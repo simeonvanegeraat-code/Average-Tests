@@ -1,6 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
-import { articleFacts } from '../../lib/articles.js';
+import { articleFacts, named, claim } from '../../lib/articles.js';
 import { withArticle, ordinal } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
 
@@ -8,7 +8,11 @@ import { STAGES } from '../../lib/hue.js';
  * Artikel: huishoudgrootte. Wat dit toevoegt aan de metriekpagina: de koppeling met
  * woninggrootte, zodat zichtbaar wordt hoeveel ruimte er per persoon overblijft.
  */
-const { idx, h, space, source, fmt } = articleFacts('household-size');
+const { idx, h, a, space, source, fmt } = articleFacts('household-size');
+const level = a.of - a.above - a.below;
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(!space || space.ratioPerson > space.ratioArea, 'Measured per person, the gap between countries is wider than per home');
 const W = (name: string) => withArticle(name);
 const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -55,8 +59,30 @@ const description =
         {' '}gives the least, at {fmt(space.leastSpace.per)} m²: {fmt(space.leastSpace.m2)} m² for {fmt(space.leastSpace.people)} people.
         The country with the biggest homes, {W(space.biggest.name)}, ranks {space.biggest.personRank === 1 ? 'first' : ordinal(space.biggest.personRank)} of {space.of} on space per person.
       </p>
+      <p>
+        Measured per person, the gap between countries is wider than measured per home. The country with
+        the most room per person has {fmt(space.ratioPerson)} times as much as the one with the least,
+        against {fmt(space.ratioArea)} times for the size of the home itself. {space.moved} of the {space.of}
+        {' '}countries change places once you divide by the number of people.
+      </p>
     </>
   )}
+
+  <h2>The smallest and the largest households</h2>
+  <p>
+    Households are smallest in {named(a.low, fmt)}. They are largest in {named(a.high, fmt)}.
+  </p>
+  <p>
+    {a.below} countries sit below the EU figure of {fmt(h.eu.total)} people and {a.above} above it.
+    {level > 0 && <>{' '}In the other {level} the average rounds to the same figure as the EU's.</>}
+    {' '}Because the figures are rounded to one decimal, countries with the same number can still differ
+    by almost a tenth of a person.
+  </p>
+
+  <p>
+    The household size page puts every country on a map and in one table, so you can pick your own country
+    and see where it sits next to the others.
+  </p>
 
   <h2>Why this note does not compare years</h2>
   <p>

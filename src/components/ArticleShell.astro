@@ -94,6 +94,8 @@ const url = pageUrl(path, lang, Astro.site);
   </article>
 
   <style is:global>
+    /* Een bronvermelding met een lange URL (de OECD schrijft de volledige link voor) mag op een telefoon afbreken. */
+    .art-cite { font-size: 0.85em; overflow-wrap: anywhere; }
     .art-hero { padding-bottom: clamp(20px, 3vw, 36px); }
     .art-hero h1 { max-width: 20ch; font-size: clamp(2.2rem, 1.3rem + 3.4vw, 4rem); }
     .art-lead { max-width: 62ch; }

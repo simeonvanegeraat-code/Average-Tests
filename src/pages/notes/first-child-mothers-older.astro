@@ -1,6 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
-import { claim, articleFacts } from '../../lib/articles.js';
+import { claim, articleFacts, named, andList } from '../../lib/articles.js';
 import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
 
@@ -8,8 +8,10 @@ import { STAGES } from '../../lib/hue.js';
  * Artikel: leeftijd van moeders bij het eerste kind. Het nieuws in de data: in vrijwel elk
  * land was een moeder bij haar eerste kind in het laatste jaar ouder dan het jaar ervoor.
  */
-const { idx, h, y, source, fmt } = articleFacts('first-child');
+const { idx, h, a, y, source, fmt } = articleFacts('first-child');
+const moved = (rows: any[]) => andList(rows.map((r) => `${W(r.name)} (${r.change > 0 ? '+' : '−'}${fmt(Math.abs(r.change))})`));
 const W = (name: string) => withArticle(name);
+const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
 claim(y.up.length > y.rows.length / 2, 'First-time mothers got older across Europe');
@@ -56,6 +58,16 @@ const description =
     {' '}{h.countries} countries with a figure for {h.year}, that is the full range.
   </p>
 
+  <h2>The oldest and the youngest first-time mothers</h2>
+  <p>
+    First-time mothers are oldest in {named(a.high, fmt)}, and youngest in {named(a.low, fmt)}. They are
+    older than the EU average in {a.above} of the {a.of} countries and younger in {a.below}.
+  </p>
+  <p>
+    After {W(y.rows.at(-1).name)}, the biggest rises over the last year were in {moved(y.rows.slice(-4, -1).reverse())}.
+    {y.down.length > 1 && <>{' '}The {y.down.length} countries where the age fell were {moved(y.down)}.</>}
+  </p>
+
   <h2>Why this note compares one year, not ten</h2>
   <p>
     This note compares one year with the next, not with a decade ago, and that is a choice. The
@@ -63,6 +75,18 @@ const description =
     {' '}{euBreaks.join(' and ')}: points where the way the figure is put together changed. A rise measured
     across those points mixes real change with a change in method, and there is no way to tell how much
     is which. One year to the next, without a break in between, is a comparison the data can carry.
+  </p>
+
+  <h2>What an average age leaves out</h2>
+  <p>
+    An average age says when women have their first child. It does not say how many women have children
+    at all, or how many children they go on to have. A country can have older first-time mothers and
+    larger families, or younger mothers and smaller ones. This dataset does not show that, so this note
+    does not guess at it.
+  </p>
+  <p>
+    The first child page puts every country on a map and in one table, so you can pick your own country
+    and see where it sits next to the others.
   </p>
 
   <h2>What these figures do not say</h2>

@@ -1,6 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
-import { claim, articleFacts } from '../../lib/articles.js';
+import { claim, articleFacts, named, andList } from '../../lib/articles.js';
 import { withArticle, ordinal } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
 
@@ -9,7 +9,8 @@ import { STAGES } from '../../lib/hue.js';
  * concurrenten op deze zoekvraag ft² geven en deze site niet. Omrekenen is geen statistiek:
  * 1 m² is per definitie 10,7639 ft² (zie src/lib/articles.js).
  */
-const { idx, h, space, sqft, source, fmt } = articleFacts('dwelling-size');
+const { idx, h, a, space, sqft, sqftPer, source, fmt } = articleFacts('dwelling-size');
+const perList = (rows: any[]) => andList(rows.map((r) => `${withArticle(r.name)} (${fmt(r.per)} m², ${sqft(r.per)} sq ft)`));
 const W = (name: string) => withArticle(name);
 const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -58,14 +59,40 @@ const description =
         At the bottom is {W(space.leastSpace.name)}, with {fmt(space.leastSpace.per)} m² ({sqft(space.leastSpace.per)} sq ft)
         per person. Across the EU it is {fmt(space.eu?.per)} m² ({sqft(space.eu?.per ?? 0)} sq ft).
       </p>
+      <p>
+        The most room per person is in {perList(space.byPerson.slice(0, 3))}. The least is in
+        {' '}{perList(space.byPerson.slice(-3).reverse())}. {space.moved} of the {space.of} countries change
+        places once floor space is divided by the number of people who share it.
+      </p>
     </>
   )}
+
+  <h2>The largest and the smallest homes</h2>
+  <p>
+    The five countries with the largest homes are {named(a.high, fmt, ' m²')}. The five with the smallest
+    are {named(a.low, fmt, ' m²')}. Homes are larger than the EU average in {a.above} of the {a.of}
+    countries and smaller in {a.below}.
+  </p>
+
+  <h2>From square metres to square feet</h2>
+  <p>
+    Eurostat publishes floor space in square metres. One square metre is {String(sqftPer)} square feet,
+    so this note multiplies by that and rounds to the nearest whole square foot. The conversion changes
+    the unit, not the figures: the order of the countries stays exactly the same.
+  </p>
 
   <h2>Measured once</h2>
   <p>
     Eurostat measured floor space for {h.year}. There is no yearly series on the same footing, so this note does not say whether homes are
     getting bigger or smaller. Comparisons with the United States, Canada or Australia are not possible
     either: Eurostat does not cover them.
+  </p>
+
+  <h2>One figure for all households</h2>
+  <p>
+    Eurostat also splits floor space by income and by whether people own or rent their home. This note,
+    like the home size page, uses the figure for all households together. The home size page puts every country on a map and in a table, both per home and
+    per person.
   </p>
 
   <h2>What these figures do not say</h2>

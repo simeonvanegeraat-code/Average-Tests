@@ -1,6 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
-import { articleFacts } from '../../lib/articles.js';
+import { articleFacts, named, claim } from '../../lib/articles.js';
 import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
 
@@ -9,8 +9,13 @@ import { STAGES } from '../../lib/hue.js';
  * discussie over de wettelijke pensioenleeftijd. Dit artikel noemt geen wettelijke
  * leeftijden, want die staan niet in de repo; het zegt wat de gemeten leeftijd wél is.
  */
-const { idx, h, g, source, fmt } = articleFacts('pension-age');
+const { idx, h, a, g, exit, cite, source, fmt } = articleFacts('pension-age');
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(exit.eu.low.fell > 0 && exit.eu.low.risen > 0, 'For men in the EU the exit age fell, then rose');
+claim(exit.eu.lowWomen.risen > 0, 'For women it rose from a low');
 const W = (name: string) => withArticle(name);
+const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const womenLater = g.womenAbove.length;
 
 const title = `Europeans start drawing a pension at ${fmt(h.eu.total)} on average`;
@@ -55,12 +60,44 @@ const description =
     widest gap is in {W(g.widest.name)}, where women started {fmt(g.widestGap)} years earlier.
   </p>
 
+  <p>
+    Across the EU as a whole, women started drawing their pension at {fmt(a.euWomen)} and men at {fmt(a.euMen)}.
+  </p>
+
+  <h2>The earliest and the latest</h2>
+  <p>
+    People started drawing a pension earliest in {named(a.low, fmt)}, and latest in {named(a.high, fmt)}.
+    The age is above the EU figure in {a.above} of the {a.of} countries and below it in {a.below}.
+  </p>
+
+  <p>
+    The pension age page puts every country on a map and in one table, so you can pick your own country
+    and see where it sits next to the others.
+  </p>
+
   <h2>One survey, one year</h2>
   <p>
     These figures come from a one-off module of the European labour force survey, run in {h.year}.
     There is no earlier figure on the same footing, so this note does not say whether pensions start
-    earlier or later than they used to. The pension age page also shows a second measure from the
-    OECD: the age at which people actually leave the labour market. The two answer different
-    questions and cannot be subtracted from each other.
+    earlier or later than they used to.
+  </p>
+
+  <h2>A longer view: when people leave work</h2>
+  <p>
+    The OECD measures something related over a much longer period: the average age at which people leave
+    the labour market. It publishes the figure for men and women separately, with no combined number.
+    For men in the EU it was {fmt(exit.eu.low.start)} in {exit.eu.low.from}, fell to {fmt(exit.eu.low.lowValue)}
+    {' '}by {exit.eu.low.low}, and was back at {fmt(exit.eu.men)} in {exit.year}. For women, whose series starts
+    in {exit.eu.lowWomen.from}, it rose from a low of {fmt(exit.eu.lowWomen.lowValue)} in {exit.eu.lowWomen.low}
+    {' '}to {fmt(exit.eu.women)}.
+  </p>
+  <p>
+    Of the {exit.full.of} countries in the OECD series that go back to {exit.from}, the exit age for men has
+    risen since its low point in {exit.full.risen}, by {fmt(exit.full.meanRise)} years on average. These are
+    OECD figures, not Eurostat's, and they measure a different thing, so this note does not subtract one
+    from the other.
+  </p>
+  <p class="art-cite">
+    {cite.before}<a href={cite.url} rel="noopener">{cite.url}</a>{cite.after}.
   </p>
 </ArticleShell>

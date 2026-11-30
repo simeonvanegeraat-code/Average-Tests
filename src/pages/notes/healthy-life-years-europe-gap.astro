@@ -1,6 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
-import { claim, articleFacts, andList } from '../../lib/articles.js';
+import { claim, articleFacts, andList, named } from '../../lib/articles.js';
 import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
 
@@ -8,7 +8,8 @@ import { STAGES } from '../../lib/hue.js';
  * Artikel: gezonde levensjaren. Het nieuws in de data: twintig jaar verschil tussen landen,
  * en een sprong in het Europese cijfer waarvan de data niet zegt waar hij vandaan komt.
  */
-const { idx, h, g, y, lastStep, biggestBefore, flagged, first, source, fmt } = articleFacts('healthy-years');
+const { idx, h, a, g, y, lastStep, biggestBefore, flagged, first, source, fmt } = articleFacts('healthy-years');
+claim(a.above < a.below, 'Fewer countries are above the EU figure than below it');
 const W = (name: string) => withArticle(name);
 const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const biggestRise = y.rows.at(-1);
@@ -49,6 +50,7 @@ const description =
   <p>
     It went up in {y.up.length} of the {y.rows.length} countries with a comparable figure and down in {y.down.length}.
     The biggest rise was in {W(biggestRise.name)}: from {fmt(biggestRise.series[y.prev])} to {fmt(biggestRise.total)}.
+    {y.down.length > 0 && <>{' '}The biggest fall was in {W(y.rows[0].name)}: from {fmt(y.rows[0].series[y.prev])} to {fmt(y.rows[0].total)}.</>}
   </p>
   <div class="limits">
     <p>
@@ -66,10 +68,31 @@ const description =
     is the other way round; the widest gap in that direction is in {W(g.widest.name)}, at {fmt(g.widestGap)} years.
   </p>
 
+  <p>
+    For the EU as a whole, the figure is {fmt(a.euWomen)} years for women and {fmt(a.euMen)} for men.
+  </p>
+
+  <h2>Highest and lowest</h2>
+  <p>
+    A newborn can expect the most healthy years in {named(a.high, fmt)}, and the fewest in
+    {' '}{named(a.low, fmt)}. Fewer countries are above the EU figure than below it: {a.above} of the
+    {' '}{a.of} are above, {a.below} below.
+  </p>
+
+  <p>
+    The healthy years page puts every country on a map and in one table, so you can pick your own country
+    and see where it sits next to the others.
+  </p>
+
   <h2>What this figure is, and what it is not</h2>
   <p>
     Healthy life years are an expectation for a newborn, calculated from today's health and death rates
     at every age. They are not the age at which someone alive today will become ill. And they rest on
     what people report about themselves.
+  </p>
+  <p>
+    Because the figure rests on how people judge their own health, two countries with the same health
+    could still come out differently if people answer the question differently. Eurostat publishes the
+    figure as it is measured, and this site does not adjust it.
   </p>
 </ArticleShell>

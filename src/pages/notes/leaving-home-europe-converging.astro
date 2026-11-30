@@ -1,6 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
-import { claim, articleFacts } from '../../lib/articles.js';
+import { claim, articleFacts, named, andList } from '../../lib/articles.js';
 import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
 
@@ -9,8 +9,9 @@ import { STAGES } from '../../lib/hue.js';
  * Europese cijfer staat stil sinds de reeksbreuk, maar de landen kruipen naar elkaar toe.
  * Alle getallen uit src/lib/articles.js; schrijfregels in research/writing-rules.md.
  */
-const { h, t, g, source, fmt } = articleFacts('leaving-home');
+const { h, a, t, g, source, fmt } = articleFacts('leaving-home');
 const W = (name: string) => withArticle(name);
+const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const first = t.moved[0];
 const last = t.moved.at(-1);
 const exceptions = g.exceptions.map((c: any) => c.name);
@@ -64,11 +65,38 @@ const description =
     {' '}{fmt(h.gap)} years later, for the same step in life.
   </p>
 
+  <h2>Where the European figure sits</h2>
+  <p>
+    The EU figure is an average over countries that are far apart. Young people leave home earlier
+    than the EU's {fmt(h.eu.total)} in {a.below} of the {a.of} countries, and later in {a.above}.
+  </p>
+  <p>
+    The five countries where young people leave earliest are {named(a.low, fmt)}. The five where they
+    leave latest are {named(a.high, fmt)}.
+  </p>
+  <p>
+    Since {t.since} the age fell by half a year or more in {andList(t.earlier.map((c: any) => W(c.name)))}.
+    {t.later.length > 0 && <>{' '}It rose by that much in {andList(t.later.map((c: any) => W(c.name)))}.</>}
+  </p>
+
   <h2>Young women leave first, almost everywhere</h2>
   <p>
     In {g.womenLower} of the {g.of} countries young women reach that point earlier than young men, by
     {' '}{fmt(g.mean)} years on average. The widest gap is in {W(g.widest.name)}, at {fmt(g.widestGap)}
     {' '}years. {exceptions.length === 1 ? <>The only exception is {W(exceptions[0])}.</> : exceptions.length > 1 ? <>The exceptions are {exceptions.map(W).join(', ')}.</> : null}
+  </p>
+
+  <p>
+    Across the EU as a whole, half of young women had left home by {fmt(a.euWomen)}. For young men
+    that point came at {fmt(a.euMen)}.
+  </p>
+
+  <h2>Where your own age falls</h2>
+  <p>
+    Because the figure is a midpoint, it answers one question well: at your age, have most young people
+    in your country already left home, or not yet? The leaving home page lets you pick a country and enter
+    an age, and says on which side of the midpoint you are. It does not give a percentile: Eurostat
+    publishes the midpoint, not the full spread of ages, and a percentile cannot be calculated from one point.
   </p>
 
   <h2>What these figures do not say</h2>

@@ -29,6 +29,10 @@ import pensionAgeData from '../../data/pension-age/index.json';
 import healthyYearsData from '../../data/healthy-years/index.json';
 import firstChildData from '../../data/first-child/index.json';
 import wealthIndexData from '../../data/wealth/index.json';
+import under25Data from '../../data/unemployment-under25/index.json';
+import exitAgeData from '../../data/exit-age/index.json';
+import { exitAge, citation } from './exit-age.js';
+import { withArticle } from './grammar.js';
 import euroAreaData from '../../data/wealth/i9.json';
 
 const WEALTH_FILES = import.meta.glob('../../data/wealth/*.json', { eager: true, import: 'default' });
@@ -48,6 +52,25 @@ const sourceOf = (index) => ({
   dataset: index.source?.dataset ?? '',
   updated: String(index.source?.eurostatUpdated ?? '').slice(0, 10),
 });
+
+/**
+ * De uitersten en de ligging rond het EU-cijfer, voor elk artikel hetzelfde. Alleen landen
+ * met een cijfer voor het laatste jaar (les 4: elk land zijn eigen jaar, en een ranglijst
+ * mengt geen jaren).
+ */
+function around(index, n = 5) {
+  const rows = currentCountries(index).sort((a, b) => a.total - b.total);
+  const eu = euAggregate(index);
+  return {
+    low: rows.slice(0, n),
+    high: rows.slice(-n).reverse(),
+    above: eu ? rows.filter((c) => c.total > eu.total).length : null,
+    below: eu ? rows.filter((c) => c.total < eu.total).length : null,
+    of: rows.length,
+    euWomen: eu?.women ?? null,
+    euMen: eu?.men ?? null,
+  };
+}
 
 /** Wat er in het laatste jaar veranderde, alleen voor landen zonder breuk in dat jaar. */
 function lastYearMoves(index) {
@@ -75,29 +98,29 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
   switch (key) {
     case 'leaving-home': {
       const idx = L(leavingHomeData);
-      return { idx, h: headline(idx), t: trend(idx), g: genderGap(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      return { idx, a: around(idx), h: headline(idx), t: trend(idx), g: genderGap(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'household-size': {
       const idx = L(householdSizeData);
       const space = spacePerPerson(L(dwellingSizeData), idx);
       const lastBreakCount = currentCountries(idx).filter((c) => c.breaks.includes(idx.latestYear)).length;
-      return { idx, h: headline(idx), space, lastBreakCount, u: unbrokenRun(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      return { idx, a: around(idx), h: headline(idx), space, lastBreakCount, u: unbrokenRun(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'dwelling-size': {
       const idx = L(dwellingSizeData);
       const space = spacePerPerson(idx, L(householdSizeData));
       /** Een eenheid omrekenen is geen statistiek: 1 m² is per definitie 10,7639 ft². */
       const SQFT = 10.7639;
-      return { idx, h: headline(idx), space, sqft: (m2) => grouped(m2 * SQFT, { locale: lang }), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      return { idx, a: around(idx), h: headline(idx), space, sqft: (m2) => grouped(m2 * SQFT, { locale: lang }), sqftPer: SQFT, source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'working-life': {
       const idx = L(workingLifeData);
-      return { idx, h: headline(idx), u: unbrokenRun(idx, { minimumMove: 0.05 }), g: genderGap(idx), y: lastYearMoves(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      return { idx, a: around(idx), h: headline(idx), u: unbrokenRun(idx, { minimumMove: 0.05 }), g: genderGap(idx), y: lastYearMoves(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'working-hours': {
       const idx = L(workingHoursData);
       const periods = Object.keys(euAggregate(idx)?.series ?? {}).sort();
-      return { idx, h: headline(idx), g: genderGap(idx), first: periods[0], euFirst: euAt(idx, periods[0]), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      return { idx, a: around(idx), h: headline(idx), g: genderGap(idx), first: periods[0], euFirst: euAt(idx, periods[0]), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'unemployment': {
       const idx = L(unemploymentData);
@@ -107,11 +130,22 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
       const then = from
         ? idx.countries.filter((c) => c.series[from] !== undefined).sort((a, b) => b.series[from] - a.series[from])
         : [];
-      return { idx, h: headline(idx), cur, u, from, then, source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      /** Jongeren onder de 25: dezelfde maand, dezelfde dataset, een andere leeftijdsgroep. */
+      const youthIdx = L(under25Data);
+      const youthRows = currentCountries(youthIdx).sort((a, b) => b.total - a.total);
+      const youth = {
+        month: youthIdx.latestYear,
+        eu: euAggregate(youthIdx),
+        rows: youthRows,
+        top: youthRows[0],
+        low: youthRows.at(-1),
+        topAdult: cur.find((c) => c.code === youthRows[0]?.code) ?? null,
+      };
+      return { idx, a: around(idx), h: headline(idx), cur, u, from, then, youth, source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'pension-age': {
       const idx = L(pensionAgeData);
-      return { idx, h: headline(idx), g: genderGap(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      return { idx, a: around(idx), h: headline(idx), g: genderGap(idx), exit: exitAge(L(exitAgeData)), cite: citation(exitAgeData), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'healthy-years': {
       const idx = L(healthyYearsData);
@@ -122,11 +156,11 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
       const lastStep = steps.at(-1);
       const biggestBefore = steps.slice(0, -1).filter((s) => !s.broken).sort((a, b) => Math.abs(b.change) - Math.abs(a.change))[0];
       const flagged = currentCountries(idx).filter((c) => c.breaks.includes(idx.latestYear));
-      return { idx, h: headline(idx), g: genderGap(idx), y: lastYearMoves(idx), lastStep, biggestBefore, flagged, first: periods[0], source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      return { idx, a: around(idx), h: headline(idx), g: genderGap(idx), y: lastYearMoves(idx), lastStep, biggestBefore, flagged, first: periods[0], source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'first-child': {
       const idx = L(firstChildData);
-      return { idx, h: headline(idx), y: lastYearMoves(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      return { idx, a: around(idx), h: headline(idx), y: lastYearMoves(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'wealth': {
       const named = L(wealthIndexData);
@@ -138,7 +172,31 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
         .filter((r) => r.change !== null)
         .sort((a, b) => b.change - a.change);
       const median = named.countries.filter((c) => typeof c.median === 'number').sort((a, b) => b.median - a.median);
+      /** Bruto bezittingen van het middelste vijfde (Q3), en welk deel daarvan vastgoed is. */
+      const propertyShare = (area) => {
+        const parts = area.composition?.Q3 ?? [];
+        const assets = parts.filter((part) => part.side === 'asset').reduce((sum, part) => sum + part.value, 0);
+        const property = parts.find((part) => part.code === 'NUN')?.value ?? null;
+        const debt = -parts.filter((part) => part.side === 'liability').reduce((sum, part) => sum + part.value, 0);
+        return assets > 0 && property !== null ? { share: property / assets, assets, property, debt, deposits: parts.find((part) => part.code === 'F2M')?.value ?? null, mortgage: -(parts.find((part) => part.code === 'F4B')?.value ?? 0) } : null;
+      };
+      const statusOf = (area, code) => area.status?.find((s) => s.code === code)?.netWealth ?? null;
+      const shares = WEALTH_COUNTRIES
+        .map((c) => ({ area: c.area, name: nameOf[c.area] ?? c.name, ...propertyShare(c) }))
+        .filter((r) => typeof r.share === 'number')
+        .sort((a, b) => b.share - a.share);
+      const owners = WEALTH_COUNTRIES
+        .map((c) => ({ area: c.area, name: nameOf[c.area] ?? c.name, owner: statusOf(c, 'HSO'), renter: statusOf(c, 'HST') }))
+        .filter((r) => r.owner > 0 && r.renter > 0)
+        .map((r) => ({ ...r, ratio: r.owner / r.renter }))
+        .sort((a, b) => b.ratio - a.ratio);
+      const euroMix = propertyShare(euroAreaData);
       return {
+        shares,
+        euroMix,
+        owners,
+        euroOwner: statusOf(euroAreaData, 'HSO'),
+        euroRenter: statusOf(euroAreaData, 'HST'),
         window,
         growth,
         euroAreaGrowth: result.euroAreaGrowth,
@@ -148,6 +206,7 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
         fell: growth.filter((r) => r.change < 0).length,
         source: { publisher: 'European Central Bank', dataset: 'Distributional Wealth Accounts', updated: wealthIndexData.generated },
         pct: (v) => fmt(Math.abs(v) * 100, 1, lang),
+        fmt: (v) => fmt(v, 1, lang),
       };
     }
     default:
@@ -173,4 +232,12 @@ export function andList(items) {
  */
 export function claim(holds, sentence) {
   if (!holds) throw new Error(`Artikel klopt niet meer met de data: "${sentence}". Herschrijf de zin of het artikel.`);
+}
+
+/**
+ * Landen met hun waarde in een zin: "the Netherlands (33.0), Germany (34.1) and Austria
+ * (34.7)". Met lidwoord waar het Engels er een wil.
+ */
+export function named(rows, format, unit = '') {
+  return andList(rows.map((c) => `${withArticle(c.name)} (${format(c.total)}${unit})`));
 }
