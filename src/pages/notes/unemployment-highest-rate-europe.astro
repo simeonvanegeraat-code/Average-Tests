@@ -1,6 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
-import { claim, articleFacts, andList } from '../../lib/articles.js';
+import { claim, articleFacts, andList, named } from '../../lib/articles.js';
 import { withArticle, ordinal } from '../../lib/grammar.js';
 import { periodLabel } from '../../lib/period.js';
 import { STAGES } from '../../lib/hue.js';
@@ -10,7 +10,9 @@ import { STAGES } from '../../lib/hue.js';
  * niet meer een zuidelijk land. De kop noemt het land dat nu bovenaan staat, uit de data;
  * schuift dat, dan schuift de kop mee.
  */
-const { idx, h, cur, u, from, then, source, fmt } = articleFacts('unemployment');
+const { idx, h, a, cur, u, from, then, youth, source, fmt } = articleFacts('unemployment');
+const youthMonth = periodLabel(youth.month);
+const youthRank = youth.rows.findIndex((c: any) => c.code === cur[0].code) + 1;
 const W = (name: string) => withArticle(name);
 const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const top = cur[0];
@@ -80,6 +82,27 @@ const description =
   <p>
     At the other end, {W(h.earliest.name)} had a rate of {fmt(h.earliest.total)}% in {month}. That is
     {' '}{fmt(h.latest.total - h.earliest.total)} points below {W(h.latest.name)}.
+  </p>
+
+  <h2>The table at a glance</h2>
+  <p>
+    The five highest rates in {month} were in {named(a.high, fmt, '%')}. The five lowest were in
+    {' '}{named(a.low, fmt, '%')}. Unemployment was above the EU rate in {a.above} of the {a.of}
+    countries and below it in {a.below}. Across the EU, the rate for women was {fmt(a.euWomen)}% and
+    for men {fmt(a.euMen)}%.
+  </p>
+
+  <h2>Young people: highest in {W(youth.top.name)}</h2>
+  <p>
+    For people under 25 the rates are much higher. In {youthMonth} the youth unemployment rate in the EU
+    was {fmt(youth.eu.total)}%, {fmt(youth.eu.total / h.eu.total)} times the rate for all ages. It was
+    highest in {named(youth.rows.slice(0, 3), fmt, '%')}, and lowest in {W(youth.low.name)}, at
+    {' '}{fmt(youth.low.total)}%. {youthRank > 0 && <>{Cap(W(cur[0].name))}, highest for all ages, ranks {ordinal(youthRank)} of {youth.rows.length} for young people.</>}
+  </p>
+  <p>
+    A youth rate is not the share of all young people without a job. Many people under 25 are in
+    education and not looking for work, so they are not in the labour force at all. The rate is the
+    share of those working or looking who have no job.
   </p>
 
   <h2>What these figures do not say</h2>

@@ -1,6 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
-import { articleFacts } from '../../lib/articles.js';
+import { articleFacts, named } from '../../lib/articles.js';
 import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
 
@@ -10,8 +10,9 @@ import { STAGES } from '../../lib/hue.js';
  * tegenover gebruikelijke uren. Het getal uit dat persbericht staat niet in de repo en
  * dus niet in dit artikel; er staat een link.
  */
-const { idx, h, g, first, euFirst, source, fmt } = articleFacts('working-hours');
+const { idx, h, a, g, first, euFirst, source, fmt } = articleFacts('working-hours');
 const W = (name: string) => withArticle(name);
+const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const lastBreak = idx.lastBreak;
 
 const title = `Europe's working week: why you see two different numbers`;
@@ -57,12 +58,28 @@ const description =
     {' '}{h.countries} countries with a figure for {h.year}, that is the full range.
   </p>
 
+  <h2>Where the week is longest and shortest</h2>
+  <p>
+    The longest usual weeks are in {named(a.high, fmt)}. The shortest are in {named(a.low, fmt)}.
+    People usually work longer than the EU's {fmt(h.eu.total)} hours in {a.above} of the {a.of} countries
+    and shorter in {a.below}.
+  </p>
+  <p>
+    A short average week can come from many people working part-time as much as from short full-time
+    weeks. This figure combines the two, and the data on this site does not split them, so this note
+    does not say which it is in any country.
+  </p>
+
   <h2>{g.womenLower === g.of ? 'Women work fewer paid hours in every country' : 'Women work fewer paid hours in most countries'}</h2>
   <p>
     In {g.womenLower === g.of ? `all ${g.of}` : `${g.womenLower} of the ${g.of}`} countries women usually work fewer paid hours than men, by
     {' '}{fmt(g.mean)} hours a week on average. The widest gap is in {W(g.widest.name)}: {fmt(g.widestGap)}
     {' '}hours. These figures include part-time work, and they do not count unpaid work at home. They do
     not say why the gap exists.
+  </p>
+
+  <p>
+    Across the EU, women usually work {fmt(a.euWomen)} hours a week in their main job and men {fmt(a.euMen)}.
   </p>
 
   <h2>Why this note does not say the week got shorter</h2>

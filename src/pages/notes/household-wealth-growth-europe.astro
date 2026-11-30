@@ -10,7 +10,12 @@ import { STAGES } from '../../lib/hue.js';
  * land op vooruit of achteruit ging over het venster dat elk land heeft, in nominale
  * euro's. Les 5: alleen de kwartaalrekeningen (DWA), niets uit de enquête.
  */
-const { window, growth, euroAreaGrowth, median, euroArea, rose, fell, source, pct } = articleFacts('wealth');
+const { window, growth, euroAreaGrowth, median, euroArea, rose, fell, shares, euroMix, owners, euroOwner, euroRenter, source, pct, fmt } = articleFacts('wealth');
+const shareList = (rows: any[]) => rows.map((r) => `${withArticle(r.name)} (${pct(r.share)}%)`).join(rows.length === 2 ? ' and ' : ', ').replace(/, ([^,]*)$/, ' and $1');
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(euroMix.deposits > (euroMix.assets - euroMix.property) / 2, 'Cash and deposits are most of the rest');
+claim(euroMix.mortgage > euroMix.debt / 2, 'most of it a mortgage');
 const W = (name: string) => withArticle(name);
 const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const q = (p: string) => p.split('-').reverse().join(' ');
@@ -64,6 +69,32 @@ const description =
     {' '}{money(median[0].median)}. The poorest is in {W(median.at(-1).name)}, at {money(median.at(-1).median)}. Across the
     euro area the middle household is worth {money(euroArea.median)}. A fast rise from a low level can still
     leave a country far behind.
+  </p>
+
+  <h2>What the middle household owns</h2>
+  <p>
+    The ECB also shows what households own. For the middle fifth of households in the euro area,
+    property makes up {pct(euroMix.share)}% of everything they own: on average {money(euroMix.property)}
+    {' '}out of {money(euroMix.assets)}. Cash and deposits are most of the rest, at {money(euroMix.deposits)}.
+    Against that stands {money(euroMix.debt)} of debt, most of it a mortgage.
+  </p>
+  <p>
+    The share of property is highest in {shareList(shares.slice(0, 3))}, and lowest in
+    {' '}{shareList(shares.slice(-3).reverse())}. A middle household whose wealth is mostly its home moves
+    with house prices; one with more savings moves less with them. The figures show the mix, not which
+    way prices went.
+  </p>
+
+  <h2>Owners and renters</h2>
+  <p>
+    The ECB also splits households by whether they own their home. Across the euro area, homeowners are
+    worth {money(euroOwner)} on average and renters {money(euroRenter)}: {fmt(euroOwner / euroRenter)} times
+    as much. The gap is widest in {W(owners[0].name)}, at {fmt(owners[0].ratio)} times, and narrowest in
+    {' '}{W(owners.at(-1).name)}, at {fmt(owners.at(-1).ratio)} times.
+  </p>
+  <p>
+    These are averages per household, so a few very wealthy owners pull them up. And they do not say
+    whether owning a home made people richer, or whether richer people were the ones who bought.
   </p>
 
   <h2>What these figures do not say</h2>

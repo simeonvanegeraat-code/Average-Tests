@@ -1,6 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
-import { claim, articleFacts } from '../../lib/articles.js';
+import { claim, articleFacts, named } from '../../lib/articles.js';
 import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
 
@@ -8,8 +8,10 @@ import { STAGES } from '../../lib/hue.js';
  * Artikel: duur van het werkzame leven. Het nieuws in de data: een reeks zonder breuk sinds
  * 2000, en het werkzame leven is in vrijwel elk land langer geworden.
  */
-const { h, u, g, y, source, fmt } = articleFacts('working-life');
+const { h, a, u, g, y, source, fmt } = articleFacts('working-life');
+const yearTop = y?.rows.at(-1);
 const W = (name: string) => withArticle(name);
+const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const top = u.rose[0];
 const fell = u.fell;
 const womenLonger = g.womenAbove.map((c: any) => W(c.name));
@@ -64,11 +66,34 @@ const description =
     the same continent.
   </p>
 
+  <h2>The longest and the shortest working lives</h2>
+  <p>
+    A 15-year-old can expect the longest working lives in {named(a.high, fmt)}, and the shortest in
+    {' '}{named(a.low, fmt)}. Working life is longer than the EU figure in {a.above} of the {a.of}
+    countries and shorter in {a.below}.
+  </p>
+  {yearTop && yearTop.change > 0 && (
+    <p>
+      Over the last year the biggest rise was in {W(yearTop.name)}: from {fmt(yearTop.series[y.prev])} to
+      {' '}{fmt(yearTop.total)} years.
+    </p>
+  )}
+
   <h2>{baltic ? "Women's working lives are shorter, except in the Baltic states" : "Women's working lives are shorter in most countries"}</h2>
   <p>
     In {g.womenLower} of the {g.of} countries women can expect a shorter working life than men, by
     {' '}{fmt(g.mean)} years on average. The widest gap is in {W(g.widest.name)}: {fmt(g.widestGap)} years.
     {womenLonger.length > 0 && <> Women can expect to work longer than men in {womenLonger.join(', ').replace(/, ([^,]*)$/, ' and $1')}.</>}
+  </p>
+
+  <p>
+    For the EU as a whole, women can expect {fmt(a.euWomen)} years in the labour market and men
+    {' '}{fmt(a.euMen)}, a difference of {fmt(Math.abs(a.euMen - a.euWomen))} years.
+  </p>
+
+  <p>
+    The working life page puts every country on a map and in one table, so you can pick your own country
+    and see where it sits next to the others.
   </p>
 
   <h2>What this figure is, and what it is not</h2>
