@@ -1,0 +1,93 @@
+---
+/**
+ * "Questions people ask": de zoekvragen bij een metriek, met een antwoord van één alinea.
+ *
+ * Bestaat sinds 4 december 2026 (research/adsense-ready-plan.md, spoor 1). De antwoorden
+ * komen uit src/lib/questions.js en rekenen uit de data; dit onderdeel bevat geen enkel
+ * getal en geen enkele bewering.
+ *
+ * Elke vraag is een `h3` met de alinea eronder, en niet een uitklapblok: een antwoord dat
+ * je eerst moet openen is een antwoord dat de lezer mist, en deze zijn kort genoeg.
+ *
+ * Het FAQPage-blok herhaalt letterlijk wat er op de pagina staat, en alleen dat. Google
+ * toont er sinds 2023 voor de meeste sites geen uitgeklapt zoekresultaat meer bij; het
+ * staat er omdat het de vraag en het antwoord machineleesbaar aan elkaar koppelt, en
+ * omdat het niets kost zolang het de zichtbare tekst is.
+ *
+ * Voor een taal zonder vragen rendert dit niets (zie `questionsFor`).
+ */
+import { ui } from '../lib/ui.js';
+import { localeOf } from '../lib/locales.js';
+import { questionsFor } from '../lib/questions.js';
+
+interface Props {
+  /** De sleutel in src/lib/questions.js. */
+  metric: string;
+  /** De kop, in de woorden van de pagina: "Questions about working hours in Europe". */
+  title: string;
+}
+
+const { metric, title } = Astro.props;
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang).questions;
+const items = questionsFor(metric, lang);
+
+const faq = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+{
+  items.length > 0 && (
+    <section class="block" id="questions" aria-labelledby="questions-title">
+      <div class="wrap">
+        <header class="sec-head" data-reveal>
+          <p class="eyebrow mono">{t.eyebrow}</p>
+          <h2 id="questions-title">{title}</h2>
+          <p>{t.lede}</p>
+        </header>
+        <div class="qa" data-reveal>
+          {items.map((item) => (
+            <div class="qa-item">
+              <h3>{item.q}</h3>
+              <p>{item.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <script type="application/ld+json" is:inline set:html={JSON.stringify(faq)} />
+    </section>
+  )
+}
+
+<style>
+  .qa {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 14px;
+  }
+  .qa-item {
+    padding: clamp(20px, 2.4vw, 28px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .qa-item h3 {
+    margin: 0 0 10px;
+    font-size: 1.12rem;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .qa-item p {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+</style>
