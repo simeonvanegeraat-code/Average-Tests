@@ -1,0 +1,88 @@
+/**
+ * De tabel van een metriekpagina als CSV-bestand (4 december 2026).
+ *
+ * Waarom: een journalist, student of analist die de tabel wil gebruiken, moest hem tot nu
+ * toe overtikken of de Eurostat-API leren. En `Dataset`-schema zonder downloadbaar bestand
+ * is een belofte zonder inhoud. Dit is dezelfde tabel als op de pagina, niets meer.
+ *
+ * WAT ER WÉL IN STAAT, OMDAT HET ANDERS FOUT GAAT
+ *
+ * - **Elk land met zijn eigen periode** (CLAUDE.md, les 4). Een land dat achterloopt staat
+ *   erin met zijn laatste jaar, en de kolom `period` zegt welk.
+ * - **De breukvlag van die periode** (les 2). Wie een oudere download van Eurostat naast
+ *   deze legt, moet kunnen zien dat het jaar met een `b` niet met het jaar ervoor te
+ *   vergelijken is.
+ * - **Aggregaten als aggregaat** (les 3): de EU staat onderaan met `kind` = `aggregate`,
+ *   zodat een sorteer- of gemiddeldeformule hem niet als land meetelt.
+ *
+ * Getallen staan er zoals de bron ze geeft, met een punt: een CSV is voor een programma,
+ * niet voor een lezer, en een komma als decimaalteken breekt de kolommen. Dat is de reden
+ * dat hier `String()` staat en niet `format.js`.
+ *
+ * Het bestand begint met een UTF-8-BOM. Zonder BOM opent Excel het met een dubbelklik in
+ * de codetabel van Windows en staat er "TÃ¼rkiye". Wie het in code inleest en de BOM in
+ * de eerste kolomnaam terugziet, leest het als `utf-8-sig`.
+ *
+ * Licentie: Eurostat staat hergebruik toe, ook commercieel, met bronvermelding. De landen
+ * waarvoor dat niet geldt zijn al bij het bouwen uit de data gehaald (data/sources.md,
+ * "Uitgesloten landen"), dus alles wat in dit bestand staat mag verder.
+ */
+
+const BOM = '﻿';
+
+/** Eén cel: leeg voor ontbrekend, aanhalingstekens alleen waar het moet. */
+function cell(value) {
+  if (value === null || value === undefined) return '';
+  const text = String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+/** Een kop en rijen als CSV-tekst, met CRLF zoals RFC 4180 het wil. */
+export function toCsv(header, rows) {
+  return BOM + [header, ...rows].map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n';
+}
+
+/** Of de periode van deze rij zelf een breuk draagt. */
+const breakIn = (row) => ((row.breaks ?? []).includes(row.year) ? 'b' : '');
+
+/**
+ * De standaardtabel: één rij per land, dan de aggregaten.
+ *
+ * `index` is het gebouwde bestand na `localise()`, zodat de landnamen dezelfde zijn als op
+ * de pagina.
+ */
+export function metricCsv(index) {
+  const header = ['country_code', 'country', 'period', 'value', 'women', 'men', 'break_flag', 'kind'];
+  const countries = [...index.countries]
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+    .map((c) => [c.code, c.name, c.year, c.total, c.women, c.men, breakIn(c), 'country']);
+  const aggregates = (index.aggregates ?? []).map((a) => [a.code, a.name, a.year, a.total, a.women, a.men, breakIn(a), 'aggregate']);
+  return toCsv(header, [...countries, ...aggregates]);
+}
+
+/**
+ * Twee leeftijdsgroepen naast elkaar, elk met zijn eigen maand.
+ *
+ * Niet alleen de gepaarde landen van de pagina: een land waarvan de twee reeksen op
+ * verschillende maanden staan, staat er gewoon in met beide maanden. De pagina rekent geen
+ * verhouding over twee maanden, en dit bestand ook niet; dat laat het aan wie het opent.
+ */
+export function ageGroupsCsv(youthIndex, olderIndex) {
+  const header = ['country_code', 'country', 'under_25_period', 'under_25', 'age_25_to_74_period', 'age_25_to_74', 'kind'];
+  const older = new Map(olderIndex.countries.map((c) => [c.code, c]));
+  const youth = new Map(youthIndex.countries.map((c) => [c.code, c]));
+  const codes = [...new Set([...youth.keys(), ...older.keys()])];
+  const rows = codes
+    .map((code) => ({ code, young: youth.get(code), old: older.get(code) }))
+    .sort((a, b) => (a.young ?? a.old).name.localeCompare((b.young ?? b.old).name, 'en'))
+    .map(({ code, young, old }) => [code, (young ?? old).name, young?.year, young?.total, old?.year, old?.total, 'country']);
+  const olderAggregates = new Map((olderIndex.aggregates ?? []).map((a) => [a.code, a]));
+  const aggregates = (youthIndex.aggregates ?? []).map((a) => {
+    const old = olderAggregates.get(a.code);
+    return [a.code, a.name, a.year, a.total, old?.year, old?.total, 'aggregate'];
+  });
+  return toCsv(header, [...rows, ...aggregates]);
+}
+
+/** Het antwoord van een eindpunt. Bij statische output wordt dit een bestand op schijf. */
+export const csvResponse = (body) => new Response(body, { headers: { 'Content-Type': 'text/csv; charset=utf-8' } });
