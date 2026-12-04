@@ -2,6 +2,8 @@
 import { ui } from '../../lib/ui.js';
 import { localeOf, linkTo } from '../../lib/locales.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
+import Questions from '../../components/Questions.astro';
+import MetricSchema from '../../components/MetricSchema.astro';
 import Related from '../../components/Related.astro';
 import StageMap from '../../components/StageMap.astro';
 import CompareForm from '../../components/CompareForm.astro';
@@ -36,11 +38,23 @@ const description =
 ---
 
 <BaseV2 title={title} description={description} canonical="/working-life/" hue={metric.hue}>
+  <MetricSchema
+    slot="head"
+    path="/working-life/"
+    name="Duration of working life by country in Europe"
+    description={description}
+    variable="Expected years in the labour market from age 15"
+    index={index}
+    csvPath="/working-life/data.csv"
+    trail={[{ name: "Working life", path: '/working-life/' }]}
+  />
+
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
 
-      <h1 data-reveal>A working life is {amt(h.gap)} longer in some countries than others.</h1>
+      <h1 class="topic" data-reveal>How many years Europeans work</h1>
+      <p class="claim" data-reveal>A working life is {amt(h.gap)} longer in some countries than others.</p>
 
       <span class="giant num">{euValue}</span>
       <p class="unit mono">
@@ -119,6 +133,7 @@ const description =
 
       <div data-reveal>
         <RankTable index={index} metric={metric} />
+        <p class="csv-line"><a href="/working-life/data.csv" download="humanaverage-working-life.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
       </div>
     </div>
   </section>
@@ -220,6 +235,8 @@ const description =
       </div>
     </div>
   </section>
+
+  <Questions metric="working-life" title="Short answers about working life in Europe" />
 
   <Related metric="working-life" />
 

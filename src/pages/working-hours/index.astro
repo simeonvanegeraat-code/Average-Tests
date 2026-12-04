@@ -2,6 +2,8 @@
 import { ui } from '../../lib/ui.js';
 import { localeOf, linkTo } from '../../lib/locales.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
+import Questions from '../../components/Questions.astro';
+import MetricSchema from '../../components/MetricSchema.astro';
 import Related from '../../components/Related.astro';
 import StageMap from '../../components/StageMap.astro';
 import CompareForm from '../../components/CompareForm.astro';
@@ -28,13 +30,25 @@ const description = `A usual working week runs ${euValue} hours in the European 
 ---
 
 <BaseV2 title={title} description={description} canonical="/working-hours/" hue={metric.hue}>
+  <MetricSchema
+    slot="head"
+    path="/working-hours/"
+    name="Average weekly working hours by country in Europe"
+    description={description}
+    variable="Average usual weekly hours worked in the main job, ages 20 to 64"
+    index={index}
+    csvPath="/working-hours/data.csv"
+    trail={[{ name: "Working hours", path: '/working-hours/' }]}
+  />
+
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
-      <h1 data-reveal>In every country measured, women work fewer paid hours than men.</h1>
+      <h1 class="topic" data-reveal>Average working hours in Europe</h1>
+      <p class="claim" data-reveal>In every country measured, women work fewer paid hours than men.</p>
       <span class="giant num">{euValue}</span>
       <p class="unit mono">usual hours a week, main job · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">Not most countries. Not almost all. All {gender?.of} of them, without a single exception — which is not true of any other figure on this site.</p>
+      <p class="lead">The usual week runs from {fmt(h.earliest.total)} hours in {withArticle(h.earliest.name)} to {fmt(h.latest.total)} in {withArticle(h.latest.name)}. And in all {gender?.of} countries, without a single exception, women's paid week is the shorter one — which is not true of any other figure on this site.</p>
       <div class="hero-cta">
         <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
         <span class="hint">{shared.nothingLeavesBrowser}</span>
@@ -70,7 +84,10 @@ const description = `A usual working week runs ${euValue} hours in the European 
         <h2 id="table-title">All {index.countries.length} countries, shortest to longest</h2>
         <p>Sort by any column. The gap column is men minus women, and it is positive in every single row.</p>
       </header>
-      <div data-reveal><RankTable index={index} metric={metric} /></div>
+      <div data-reveal>
+        <RankTable index={index} metric={metric} />
+        <p class="csv-line"><a href="/working-hours/data.csv" download="humanaverage-working-hours.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
+      </div>
     </div>
   </section>
 
@@ -108,6 +125,8 @@ const description = `A usual working week runs ${euValue} hours in the European 
       </div>
     </div>
   </section>
+
+  <Questions metric="working-hours" title="Short answers about working hours in Europe" />
 
   <Related metric="working-hours" />
 

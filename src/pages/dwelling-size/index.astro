@@ -2,6 +2,8 @@
 import { ui } from '../../lib/ui.js';
 import { localeOf, linkTo } from '../../lib/locales.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
+import Questions from '../../components/Questions.astro';
+import MetricSchema from '../../components/MetricSchema.astro';
 import Related from '../../components/Related.astro';
 import StageMap from '../../components/StageMap.astro';
 import CompareForm from '../../components/CompareForm.astro';
@@ -48,10 +50,22 @@ const description = `The average home in the European Union is ${euValue} m² �
 ---
 
 <BaseV2 title={title} description={description} canonical="/dwelling-size/" hue={metric.hue}>
+  <MetricSchema
+    slot="head"
+    path="/dwelling-size/"
+    name="Average home size by country in Europe"
+    description={description}
+    variable="Average floor area per dwelling, in square metres"
+    index={index}
+    csvPath="/dwelling-size/data.csv"
+    trail={[{ name: "Home size", path: '/dwelling-size/' }]}
+  />
+
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
-      <h1 data-reveal>The largest homes in Europe are not where people have the most room.</h1>
+      <h1 class="topic" data-reveal>Average home size in Europe</h1>
+      <p class="claim" data-reveal>The largest homes in Europe are not where people have the most room.</p>
       <span class="giant num">{euValue}</span>
       <p class="unit mono">m² per home · <b>{shared.europeanUnion}</b> · {h.year}</p>
       <p class="lead">A home in {withArticle(h.latest.name)} averages {fmt(h.latest.total)} m² and one in {withArticle(h.earliest.name)} {fmt(h.earliest.total)} — {ratio} times the difference. Divide by the number of people living in them and the order changes.</p>
@@ -90,7 +104,10 @@ const description = `The average home in the European Union is ${euValue} m² �
         <h2 id="table-title">All {index.countries.length} countries, smallest to largest</h2>
         <p>Sort by any column. This dataset has no breakdown by sex, so those columns are empty.</p>
       </header>
-      <div data-reveal><RankTable index={index} metric={metric} /></div>
+      <div data-reveal>
+        <RankTable index={index} metric={metric} />
+        <p class="csv-line"><a href="/dwelling-size/data.csv" download="humanaverage-dwelling-size.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
+      </div>
     </div>
   </section>
 
@@ -230,6 +247,8 @@ const description = `The average home in the European Union is ${euValue} m² �
       </div>
     </div>
   </section>
+
+  <Questions metric="dwelling-size" title="Short answers about home size in Europe" />
 
   <Related metric="dwelling-size" />
 

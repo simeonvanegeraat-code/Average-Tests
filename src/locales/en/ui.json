@@ -406,7 +406,13 @@
     "theMap": "The map",
     "tapACountry": "Tap a country to see its figures.",
     "tapOrSwitch": "Tap a country, or switch between everyone, men and women.",
-    "notInDataset": "The United States, Canada and Australia are not in this dataset."
+    "notInDataset": "The United States, Canada and Australia are not in this dataset.",
+    "downloadCsv": "Download this table (CSV)",
+    "csvNote": "Eurostat data, free to reuse with credit to Eurostat."
+  },
+  "questions": {
+    "eyebrow": "Questions people ask",
+    "lede": "Each answer is worked out from the same figures as the map and the table, so it changes when they do."
   },
   "periodUnits": {
     "year": "year",

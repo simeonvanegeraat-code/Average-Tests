@@ -2,6 +2,8 @@
 import { ui } from '../../lib/ui.js';
 import { localeOf, linkTo } from '../../lib/locales.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
+import Questions from '../../components/Questions.astro';
+import MetricSchema from '../../components/MetricSchema.astro';
 import Related from '../../components/Related.astro';
 import StageMap from '../../components/StageMap.astro';
 import CompareForm from '../../components/CompareForm.astro';
@@ -28,10 +30,22 @@ const description = `A newborn in ${withArticle(h.latest.name)} can expect ${fmt
 ---
 
 <BaseV2 title={title} description={description} canonical="/healthy-years/" hue={metric.hue}>
+  <MetricSchema
+    slot="head"
+    path="/healthy-years/"
+    name="Healthy life years at birth by country in Europe"
+    description={description}
+    variable="Healthy life years at birth"
+    index={index}
+    csvPath="/healthy-years/data.csv"
+    trail={[{ name: "Healthy years", path: '/healthy-years/' }]}
+  />
+
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
-      <h1 data-reveal>Living longer and living well are not the same map.</h1>
+      <h1 class="topic" data-reveal>Healthy life years in Europe</h1>
+      <p class="claim" data-reveal>Living longer and living well are not the same map.</p>
       <span class="giant num">{euValue}</span>
       <p class="unit mono">healthy years at birth · <b>{shared.europeanUnion}</b> · {h.year}</p>
       <p class="lead">A newborn in {withArticle(h.latest.name)} can expect {fmt(h.latest.total)} years free of any limiting health problem. In {withArticle(h.earliest.name)} it is {fmt(h.earliest.total)}. That is {amt(h.gap)} of difference inside one continent.</p>
@@ -70,7 +84,10 @@ const description = `A newborn in ${withArticle(h.latest.name)} can expect ${fmt
         <h2 id="table-title">All {index.countries.length} countries, fewest to most</h2>
         <p>Sort by any column. The gap column is men minus women, so a positive number means men expect more healthy years.</p>
       </header>
-      <div data-reveal><RankTable index={index} metric={metric} /></div>
+      <div data-reveal>
+        <RankTable index={index} metric={metric} />
+        <p class="csv-line"><a href="/healthy-years/data.csv" download="humanaverage-healthy-years.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
+      </div>
     </div>
   </section>
 
@@ -105,6 +122,8 @@ const description = `A newborn in ${withArticle(h.latest.name)} can expect ${fmt
       </div>
     </div>
   </section>
+
+  <Questions metric="healthy-years" title="Short answers about healthy life years in Europe" />
 
   <Related metric="healthy-years" />
 
