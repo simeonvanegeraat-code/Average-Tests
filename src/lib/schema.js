@@ -42,6 +42,76 @@ export const pageUrl = (path, lang, site) => new URL(`${prefixOf(lang)}${path}`,
  * (een `publisher`, een `author`). Twee keer dezelfde knoop volledig beschrijven mag in
  * JSON-LD, maar dan staan er twee beschrijvingen die uiteen kunnen lopen.
  */
+/**
+ * Eurostat zelf, als maker van de data. Geen statistiek maar een adres: de licentietekst
+ * staat in data/sources.md, gelezen bij de bron op 24 oktober 2026.
+ */
+const EUROSTAT = { '@type': 'Organization', name: 'Eurostat', url: 'https://ec.europa.eu/eurostat' };
+const EUROSTAT_LICENCE = 'https://ec.europa.eu/eurostat/en/help/copyright-notice';
+
+/**
+ * Een metriekpagina als `Dataset` (4 december 2026).
+ *
+ * Google Dataset Search leest dit, en het zegt in één knoop wat de pagina is: wiens
+ * cijfers, over welke periode, onder welke licentie, en waar het bestand staat. Op 4
+ * december droeg geen enkele metriekpagina structured data.
+ *
+ * **De maker is Eurostat, de uitgever van deze pagina zijn wij.** Dat onderscheid is de
+ * reden dat `creator` en `publisher` hier allebei staan: de site rekent niets bij wat
+ * Eurostat publiceert (zie de methodesectie van elke pagina) en mag zich dus geen maker
+ * noemen.
+ *
+ * `temporalCoverage` is de reeks die de bron levert, van het eerste tot het laatste jaar
+ * of de laatste maand: "1983/2025", "2021-10/2026-09".
+ */
+export function datasetNode({ path, lang, site, name, description, variable, index, csvPath }) {
+  const url = pageUrl(path, lang, site);
+  const identity = siteIdentity(lang, site);
+  const source = index.source ?? {};
+  const first = index.years?.[0];
+  const last = index.latestYear;
+
+  return {
+    '@type': 'Dataset',
+    '@id': `${url}#dataset`,
+    name,
+    description,
+    url,
+    inLanguage: lang,
+    isAccessibleForFree: true,
+    license: EUROSTAT_LICENCE,
+    creator: EUROSTAT,
+    publisher: identity.ref('organisation'),
+    isPartOf: identity.ref('website'),
+    isBasedOn: source.doi ? `https://doi.org/${source.doi}` : undefined,
+    citation: `${source.publisher ?? 'Eurostat'}, ${source.label} (${source.dataset})${source.doi ? `, doi:${source.doi}` : ''}`,
+    variableMeasured: variable,
+    temporalCoverage: first !== undefined && String(first) !== String(last) ? `${first}/${last}` : String(last),
+    spatialCoverage: { '@type': 'Place', name: 'Europe' },
+    dateModified: source.fetchedOn ? String(source.fetchedOn).slice(0, 10) : undefined,
+    distribution: csvPath
+      ? [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: pageUrl(csvPath, lang, site) }]
+      : undefined,
+  };
+}
+
+/**
+ * Het kruimelpad van een pagina: de voordeur, dan elke stap tot de pagina zelf.
+ * `trail` is een lijst van `{ name, path }`, zonder de voordeur.
+ */
+export function breadcrumbNode(trail, lang, site) {
+  const steps = [{ name: 'HumanAverage', path: '/' }, ...trail];
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: steps.map((step, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: step.name,
+      item: pageUrl(step.path, lang, site),
+    })),
+  };
+}
+
 export function siteIdentity(lang, site) {
   const url = new URL(`${prefixOf(lang)}/`, site).href;
 

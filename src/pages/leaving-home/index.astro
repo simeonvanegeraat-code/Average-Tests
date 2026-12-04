@@ -1,6 +1,9 @@
 ---
 import { localeOf, linkTo } from '../../lib/locales.js';
+import { ui } from '../../lib/ui.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
+import Questions from '../../components/Questions.astro';
+import MetricSchema from '../../components/MetricSchema.astro';
 import StatHero from '../../components/StatHero.astro';
 import StageMap from '../../components/StageMap.astro';
 import CompareForm from '../../components/CompareForm.astro';
@@ -33,6 +36,8 @@ import { age, years } from '../../lib/leaving-home.js';
  */
 const lang = localeOf(Astro.url.pathname);
 const { index, metric, h, movement, clientJson, portugal } = leavingHomePage(lang);
+/** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
+const shared = ui(lang).metricPage;
 
 const euValue = h.eu ? age(h.eu.total) : age(h.earliest.total);
 
@@ -44,6 +49,17 @@ const description =
 ---
 
 <BaseV2 title={title} description={description} canonical="/leaving-home/" hue={STAGES.leave}>
+  <MetricSchema
+    slot="head"
+    path="/leaving-home/"
+    name="Age at which young people leave the parental home, by country in Europe"
+    description={description}
+    variable="Age by which half of young people no longer live with their parents"
+    index={index}
+    csvPath="/leaving-home/data.csv"
+    trail={[{ name: "Leaving home", path: "/leaving-home/" }]}
+  />
+
   <StatHero index={index} />
 
   <StageMap geo={geo} index={index} metric={metric} title="Where is it earliest, where is it latest?" />
@@ -90,6 +106,7 @@ const description =
 
       <div data-reveal>
         <RankTable index={index} metric={metric} />
+        <p class="csv-line"><a href="/leaving-home/data.csv" download="humanaverage-leaving-home.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
       </div>
     </div>
   </section>
@@ -136,6 +153,8 @@ const description =
       </div>
     </div>
   </section>
+
+  <Questions metric="leaving-home" title="Short answers about leaving home in Europe" />
 
   <Related metric="leaving-home" />
 

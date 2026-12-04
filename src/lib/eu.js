@@ -1,0 +1,23 @@
+/**
+ * Welke landen lid zijn van de Europese Unie, in de codes van Eurostat.
+ *
+ * Een feit, geen statistiek: de 27 lidstaten sinds 1 februari 2020. Eurostat schrijft
+ * Griekenland als `EL`, niet als `GR` (ISO); de ECB-bestanden gebruiken kleine letters
+ * en `gr`, dus vergelijk via `isEuMember()`, die beide leest.
+ *
+ * Waarom dit nodig is: de ranglijsten op de site tellen ook kandidaat-lidstaten en
+ * EVA-landen mee (Türkiye, Servië, Noorwegen). Een lezer die vraagt "welk land in de EU
+ * werkt het langst" krijgt dan Türkiye, en dat is geen EU-land. Een antwoord op die
+ * vraag moet de twee kunnen scheiden.
+ */
+export const EU_MEMBERS = Object.freeze([
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'EL', 'HU', 'IE',
+  'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+]);
+
+const SET = new Set(EU_MEMBERS);
+
+export function isEuMember(code) {
+  const upper = String(code ?? '').toUpperCase();
+  return SET.has(upper === 'GR' ? 'EL' : upper);
+}

@@ -2,6 +2,8 @@
 import { ui } from '../../../lib/ui.js';
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
+import Questions from '../../../components/Questions.astro';
+import MetricSchema from '../../../components/MetricSchema.astro';
 import StageMap from '../../../components/StageMap.astro';
 import CountryWiring from '../../../components/CountryWiring.astro';
 import geo from '../../../../data/geo/europe.json';
@@ -64,13 +66,25 @@ const description =
 ---
 
 <BaseV2 title={title} description={description} canonical="/unemployment/by-age/" hue={metric.hue}>
+  <MetricSchema
+    slot="head"
+    path="/unemployment/by-age/"
+    name="Youth unemployment rate by country in Europe"
+    description={description}
+    variable="Unemployment rate under 25 and from 25 to 74, % of the labour force, seasonally adjusted"
+    index={youthIndex}
+    csvPath="/unemployment/by-age/data.csv"
+    trail={[{ name: "Unemployment", path: "/unemployment/" }, { name: "Youth unemployment", path: "/unemployment/by-age/" }]}
+  />
+
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow mono">
         Eurostat · {matched.length} countries · {periodLabel(anchor, { locale: lang })}
       </p>
 
-      <h1 data-reveal>{heading}</h1>
+      <h1 class="topic" data-reveal>Youth unemployment in Europe</h1>
+      <p class="claim" data-reveal>{heading}</p>
 
       <span class="giant num">{times(eu?.ratio ?? null)}</span>
       <p class="unit mono">
@@ -184,6 +198,7 @@ const description =
             </>
           )}
         </p>
+        <p class="csv-line"><a href="/unemployment/by-age/data.csv" download="humanaverage-youth-unemployment.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
       </div>
     </div>
   </section>
@@ -293,6 +308,8 @@ const description =
       </div>
     </div>
   </section>
+
+  <Questions metric="unemployment-by-age" title="Short answers about youth unemployment in Europe" />
 
   <section class="block" id="method" aria-labelledby="method-title">
     <div class="wrap method-grid">

@@ -2,6 +2,8 @@
 import { ui } from '../../lib/ui.js';
 import { localeOf, linkTo } from '../../lib/locales.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
+import Questions from '../../components/Questions.astro';
+import MetricSchema from '../../components/MetricSchema.astro';
 import Related from '../../components/Related.astro';
 import StageMap from '../../components/StageMap.astro';
 import CompareForm from '../../components/CompareForm.astro';
@@ -51,10 +53,22 @@ const description = `Across the European Union people started drawing an old-age
 ---
 
 <BaseV2 title={title} description={description} canonical="/pension-age/" hue={metric.hue}>
+  <MetricSchema
+    slot="head"
+    path="/pension-age/"
+    name="Age at which people started receiving an old-age pension, by country in Europe"
+    description={description}
+    variable="Average age at which the old-age pension started"
+    index={index}
+    csvPath="/pension-age/data.csv"
+    trail={[{ name: "Pension age", path: '/pension-age/' }]}
+  />
+
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
-      <h1 data-reveal>On average a pension starts {amt(h.gap)} earlier in {withArticle(h.earliest.name)} than in {withArticle(h.latest.name)}.</h1>
+      <h1 class="topic" data-reveal>Retirement age in Europe</h1>
+      <p class="claim" data-reveal>On average a pension starts {amt(h.gap)} earlier in {withArticle(h.earliest.name)} than in {withArticle(h.latest.name)}.</p>
       <span class="giant num">{euValue}</span>
       <p class="unit mono">age an old-age pension began · <b>{shared.europeanUnion}</b> · {h.year}</p>
       <p class="lead">In {withArticle(h.earliest.name)} people started drawing one at {fmt(h.earliest.total)}, in {withArticle(h.latest.name)} at {fmt(h.latest.total)} — {amt(h.gap)} apart. The European figure sits at {euValue}.</p>
@@ -93,7 +107,10 @@ const description = `Across the European Union people started drawing an old-age
         <h2 id="table-title">All {index.countries.length} countries, earliest to latest</h2>
         <p>Sort by any column. Men and women are published separately and both are here.</p>
       </header>
-      <div data-reveal><RankTable index={index} metric={metric} /></div>
+      <div data-reveal>
+        <RankTable index={index} metric={metric} />
+        <p class="csv-line"><a href="/pension-age/data.csv" download="humanaverage-pension-age.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
+      </div>
     </div>
   </section>
 
@@ -294,6 +311,8 @@ const description = `Across the European Union people started drawing an old-age
       </div>
     </div>
   </section>
+
+  <Questions metric="pension-age" title="Short answers about retirement age in Europe" />
 
   <Related metric="pension-age" />
 

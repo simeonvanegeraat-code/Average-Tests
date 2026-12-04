@@ -406,7 +406,13 @@
     "theMap": "De kaart",
     "tapACountry": "Tik op een land voor zijn cijfers.",
     "tapOrSwitch": "Tik op een land, of wissel tussen iedereen, mannen en vrouwen.",
-    "notInDataset": "De Verenigde Staten, Canada en Australië zitten niet in deze dataset."
+    "notInDataset": "De Verenigde Staten, Canada en Australië zitten niet in deze dataset.",
+    "downloadCsv": "Download deze tabel (CSV)",
+    "csvNote": "Data van Eurostat, vrij te hergebruiken met bronvermelding."
+  },
+  "questions": {
+    "eyebrow": "Vragen die mensen stellen",
+    "lede": "Elk antwoord is uitgerekend uit dezelfde cijfers als de kaart en de tabel, en verandert dus mee."
   },
   "periodUnits": {
     "year": "jaar",

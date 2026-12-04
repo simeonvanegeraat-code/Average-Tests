@@ -1,0 +1,40 @@
+---
+/**
+ * Structured data van een metriekpagina: `Dataset` en `BreadcrumbList` in één blok.
+ *
+ * Hoort in de head-slot van BaseV2: `<MetricSchema slot="head" … />`. De knopen zelf
+ * worden in src/lib/schema.js gebouwd, met dezelfde `pageUrl()` als de canonical, zodat
+ * de poort in scripts/validate-i18n.mjs ze op de juiste taal kan controleren.
+ */
+import { localeOf } from '../lib/locales.js';
+import { datasetNode, breadcrumbNode } from '../lib/schema.js';
+
+interface Props {
+  /** Het pad van de pagina zonder taalvoorvoegsel: "/working-hours/". */
+  path: string;
+  /** De naam van de dataset zoals een zoeker hem typt: "Average weekly working hours by country in Europe". */
+  name: string;
+  description: string;
+  /** Wat er gemeten wordt, in een paar woorden. */
+  variable: string;
+  /** Het gebouwde databestand, voor bron, DOI en periode. */
+  index: any;
+  /** Het CSV-bestand van deze pagina, als die er is. */
+  csvPath?: string;
+  /** De stappen na de voordeur, de pagina zelf als laatste. */
+  trail: { name: string; path: string }[];
+}
+
+const { path, name, description, variable, index, csvPath, trail } = Astro.props;
+const lang = localeOf(Astro.url.pathname);
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    datasetNode({ path, lang, site: Astro.site, name, description, variable, index, csvPath }),
+    breadcrumbNode(trail, lang, Astro.site),
+  ],
+};
+---
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(graph)} />

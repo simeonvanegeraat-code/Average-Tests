@@ -338,6 +338,10 @@
   }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
   .hero h1 { margin-top: 22px; font-size: clamp(2.25rem, 1.2rem + 4.4vw, 4.4rem); line-height: .98; letter-spacing: -.045em; max-width: 13ch; }
+  /* Een metriekpagina zet haar onderwerp in de h1 en de stelling eronder op kopformaat
+     (4 december 2026): de kop die je ziet is de bevinding, de h1 zegt waar de pagina over gaat. */
+  .hero h1.topic { margin-top: 18px; max-width: none; font-size: clamp(1.15rem, 1rem + .6vw, 1.5rem); line-height: 1.2; letter-spacing: -.015em; color: var(--data); }
+  .hero .claim { margin-top: 10px; font: 700 clamp(2.25rem, 1.2rem + 4.4vw, 4.4rem)/.98 var(--font-display); letter-spacing: -.045em; max-width: 13ch; text-wrap: balance; }
   .giant {
     display: block; width: max-content; max-width: none; min-width: 4ch; margin-top: .06em; font-size: clamp(7rem, 3.4rem + 18vw, 14.5rem); line-height: .84; letter-spacing: -.07em; font-weight: 800; font-variant-numeric: tabular-nums;
     background: linear-gradient(168deg, var(--grad-a) 20%, var(--grad-b));
@@ -430,6 +434,9 @@
   .play:hover { background: oklch(1 0 0 / .18); transform: scale(1.06); }
   .yearout { min-width: 3.3ch; text-align: right; font: 700 1.9rem/1 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
   .brk-foot { margin-top: 14px; max-width: 70ch; color: var(--text-2); font-size: .9rem; }
+  /* De downloadregel onder een tabel (4 december 2026): klein, want hij is voor wie hem zoekt. */
+  .csv-line { margin-top: 10px; max-width: 70ch; color: var(--text-2); font-size: .9rem; }
+  .csv-line a { font-weight: 600; }
   .brkcap { margin-top: 6px; color: var(--text-2); font-size: .78rem; line-height: 1.45; }
   input[type="range"] { --p: 100%; flex: 1; min-width: 0; height: 30px; margin: 0; background: transparent; appearance: none; cursor: pointer; }
   input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(to right, var(--glow) var(--p), var(--stage-line) var(--p)); }
@@ -600,6 +607,7 @@
   @media (max-width: 1040px) {
     .hero-grid { grid-template-columns: 1fr; }
     .hero h1 { max-width: 16ch; }
+    .hero .claim { max-width: 16ch; }
     .map-grid { grid-template-columns: 1fr; }
     .ranklist { max-height: 380px; }
     .fit-grid { grid-template-columns: 1fr; }

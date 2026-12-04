@@ -2,6 +2,8 @@
 import { ui } from '../../lib/ui.js';
 import { localeOf, linkTo } from '../../lib/locales.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
+import Questions from '../../components/Questions.astro';
+import MetricSchema from '../../components/MetricSchema.astro';
 import Related from '../../components/Related.astro';
 import StageMap from '../../components/StageMap.astro';
 import CompareForm from '../../components/CompareForm.astro';
@@ -33,10 +35,22 @@ const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest
 ---
 
 <BaseV2 title={title} description={description} canonical="/first-child/" hue={metric.hue}>
+  <MetricSchema
+    slot="head"
+    path="/first-child/"
+    name="Mean age of women at the birth of their first child, by country in Europe"
+    description={description}
+    variable="Mean age of women at birth of first child"
+    index={index}
+    csvPath="/first-child/data.csv"
+    trail={[{ name: "First child", path: '/first-child/' }]}
+  />
+
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
-      <h1 data-reveal>Europe agrees about this more than about anything else measured here.</h1>
+      <h1 class="topic" data-reveal>Average age of first-time mothers in Europe</h1>
+      <p class="claim" data-reveal>Europe agrees about this more than about anything else measured here.</p>
       <span class="giant num">{euValue}</span>
       <p class="unit mono">mother's age at first child · <b>{shared.europeanUnion}</b> · {h.year}</p>
       <p class="lead">From {fmt(h.earliest.total)} in {withArticle(h.earliest.name)} to {fmt(h.latest.total)} in {withArticle(h.latest.name)}: the whole continent fits inside {amt(h.gap)}. Every other figure on this site spreads wider.</p>
@@ -75,7 +89,10 @@ const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest
         <h2 id="table-title">All {index.countries.length} countries, youngest to oldest</h2>
         <p>Sort by any column. This dataset covers mothers only, so the sex columns are empty.</p>
       </header>
-      <div data-reveal><RankTable index={index} metric={metric} /></div>
+      <div data-reveal>
+        <RankTable index={index} metric={metric} />
+        <p class="csv-line"><a href="/first-child/data.csv" download="humanaverage-first-child.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
+      </div>
     </div>
   </section>
 
@@ -113,6 +130,8 @@ const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest
       </div>
     </div>
   </section>
+
+  <Questions metric="first-child" title="Short answers about first-time mothers in Europe" />
 
   <Related metric="first-child" />
 

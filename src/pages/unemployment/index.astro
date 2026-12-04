@@ -2,6 +2,8 @@
 import { ui } from '../../lib/ui.js';
 import { localeOf, linkTo } from '../../lib/locales.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
+import Questions from '../../components/Questions.astro';
+import MetricSchema from '../../components/MetricSchema.astro';
 import Related from '../../components/Related.astro';
 import StageMap from '../../components/StageMap.astro';
 import RankTable from '../../components/RankTable.astro';
@@ -115,11 +117,23 @@ const description =
 ---
 
 <BaseV2 title={title} description={description} canonical="/unemployment/" hue={metric.hue}>
+  <MetricSchema
+    slot="head"
+    path="/unemployment/"
+    name="Unemployment rate by country in Europe"
+    description={description}
+    variable="Unemployment rate, % of the labour force aged 15 to 74, seasonally adjusted"
+    index={index}
+    csvPath="/unemployment/data.csv"
+    trail={[{ name: "Unemployment", path: '/unemployment/' }]}
+  />
+
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow mono">Eurostat · {h.countries} countries · {periodLabel(h.year, { locale: lang })}</p>
 
-      <h1 data-reveal>{heading}</h1>
+      <h1 class="topic" data-reveal>Unemployment rate in Europe</h1>
+      <p class="claim" data-reveal>{heading}</p>
 
       <span class="giant num">{euValue}</span>
       <p class="unit mono">
@@ -174,6 +188,7 @@ const description =
 
       <div data-reveal>
         <RankTable index={index} metric={metric} />
+        <p class="csv-line"><a href="/unemployment/data.csv" download="humanaverage-unemployment.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
       </div>
     </div>
   </section>
@@ -376,6 +391,8 @@ const description =
       </section>
     )
   }
+
+  <Questions metric="unemployment" title="Short answers about unemployment in Europe" />
 
   <Related metric="unemployment" />
 
