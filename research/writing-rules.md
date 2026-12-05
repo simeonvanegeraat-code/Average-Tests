@@ -140,7 +140,11 @@ not split them"); het nieuwe begint daar.*
     van de vergeleken jaren een breuk dragen, het breukjaar zelf meegeteld: dat is een
     overgangsjaar (les 2). `lastYearMoves()` in `src/lib/articles.js` doet dat; tot
     5 december sloot hij alleen een breuk in het laatste jaar uit, en telden Duitsland en
-    Servië bij het eerste kind toch mee.
+    Servië bij het eerste kind toch mee. Hetzelfde geldt voor het EU-cijfer: een zin als "a year
+    earlier it was …" staat er alleen als ook de EU-reeks in geen van de twee jaren breekt.
+    En een breuk is elke vlag met een b erin: `be`, `bp`, `bd` en `bep` ook. Tot 5 december
+    las de bouwer alleen een kale `b`, en zo noemde het artikel over gezonde levensjaren
+    Roemenië de grootste stijger, over een breuk in 2024 heen.
 
 ## Uit de tweede herschrijving (5 december 2026)
 

@@ -38,9 +38,10 @@ const description =
 >
   <p slot="lead">
     Women in the European Union who had their first child in {h.year} were <b>{fmt(h.eu.total)}</b> years old
-    on average, according to Eurostat. A year earlier it was {fmt(y.euPrev)}. The rise was not limited to a
-    few countries: in {y.up.length} of the {y.rows.length} countries with a comparable figure, first-time mothers
-    were older than the year before.
+    on average, according to Eurostat.{' '}
+    {y.euPrev !== null
+      ? `A year earlier it was ${fmt(y.euPrev)}. The rise was not limited to a few countries: in ${y.up.length} of the ${y.rows.length} countries with a comparable figure, first-time mothers were older than the year before.`
+      : `In ${y.up.length} of the ${y.rows.length} countries with a comparable figure, first-time mothers were older than the year before.`}
   </p>
 
   <h2>{y.up.length >= y.rows.length * 0.75 ? "Up almost everywhere" : y.up.length > y.down.length ? "Up in most countries" : "Not a common direction"}</h2>
@@ -72,9 +73,10 @@ const description =
   <p>
     This note compares one year with the next, not with a decade ago, and that is a choice. The
     European series carries breaks in
-    {' '}{euBreaks.join(' and ')}: points where the way the figure is put together changed. A rise measured
+    {' '}{andList(euBreaks)}: points where the way the figure is put together changed. A rise measured
     across those points mixes real change with a change in method, and there is no way to tell how much
     is which. One year to the next, without a break in between, is a comparison the data can carry.
+    {y.euBreak && <>{' '}That rules out the European figure itself: its series breaks in {y.euBreak}, so this note does not set {h.year} against {y.prev}.</>}
   </p>
 
   <h2>What an average age leaves out</h2>
