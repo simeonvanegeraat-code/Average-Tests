@@ -41,6 +41,7 @@ import pensionAgeData from '../../data/pension-age/index.json';
 import unemploymentData from '../../data/unemployment/index.json';
 import unemploymentUnder25Data from '../../data/unemployment-under25/index.json';
 import partTimeShareData from '../../data/part-time-share/index.json';
+import roomsData from '../../data/rooms-per-person/index.json';
 import exitAgeData from '../../data/exit-age/index.json';
 import retirementData from '../../data/retirement-age/index.json';
 import wealthData from '../../data/wealth/index.json';
@@ -198,6 +199,32 @@ function partTimeShare(lang) {
       { key: 'total', label: t.everyone },
       { key: 'men', label: t.men },
       { key: 'women', label: t.women },
+    ],
+  };
+}
+
+/**
+ * Kamers per persoon, Eurostat `ilc_lvho04` (5 december 2026). Net als het deeltijdaandeel
+ * een eigen dataset zonder eigen pagina: het staat in het artikel over woninggrootte, onder
+ * en boven de armoedegrens. Het blok wijst naar /dwelling-size/, want het artikel is alleen
+ * Engels. De oppervlakte per inkomensvijfde heeft geen eigen blok: dat is `ilc_lvho32`, met
+ * dezelfde definitie, dekking en uitgave als het blok van de woninggrootte.
+ */
+function roomsPerPerson(lang) {
+  const nl = lang === 'nl';
+  return {
+    key: 'rooms-per-person',
+    label: nl ? 'Kamers per persoon' : 'Rooms per person',
+    path: '/dwelling-size/',
+    hue: dwellingSize.hue,
+    unit: nl ? 'kamers' : 'rooms',
+    unitOne: nl ? 'kamer' : 'room',
+    unitShort: '',
+    decimals: 1,
+    lenses: [
+      { key: 'total', label: ui(lang).rankTable.everyone },
+      { key: 'poor', label: nl ? 'Onder de armoedegrens' : 'Below the poverty line' },
+      { key: 'rest', label: nl ? 'Erboven' : 'Above it' },
     ],
   };
 }
@@ -416,6 +443,7 @@ export function methodology(lang = DEFAULT_LOCALE) {
       eurostat(leavingHome, leavingHomeData, lang),
       eurostat(householdSize, householdSizeData, lang),
       eurostat(dwellingSize, dwellingSizeData, lang),
+      eurostat(roomsPerPerson(lang), roomsData, lang),
       eurostat(workingLife, workingLifeData, lang),
       eurostat(workingHours, workingHoursData, lang),
       eurostat(partTimeShare(lang), partTimeShareData, lang),
