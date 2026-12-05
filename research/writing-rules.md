@@ -58,3 +58,47 @@ eigen interne regels; die zijn niet nagelezen.*
   korter dan een rapport.
 - Eén gedachte per artikel die niet op de metriekpagina staat. Een samenvatting van de pagina
   is de "content van weinig waarde" waar AdSense op afwees.
+
+## Wat er sinds 5 december 2026 bij kwam
+
+*Uit het eerste artikel over twee metrieken,
+`/notes/shorter-working-week-longer-working-life/`.*
+
+### Lengte
+
+- **Een artikel over één metriek: 450 tot 800 woorden**, zoals hierboven.
+- **Een artikel over twee metrieken: 900 tot 1.400 woorden.** Het heeft meer te doen: beide
+  definities uitleggen, laten zien wie in het patroon past en wie niet, de controles
+  noemen, en zeggen wat een verband tussen landen niet bewijst. Korter wordt het een
+  bewering zonder onderbouwing.
+
+### Twee metrieken naast elkaar
+
+19. **Hetzelfde jaar voor allebei, en alleen landen die in allebei staan.** Het laatste jaar
+    dat béíde datasets hebben, niet ieders eigen laatste jaar (les 4). `src/lib/pairs.js`
+    doet dat; noem in het artikel welke landen er daardoor uitvallen.
+20. **Minstens twintig landen.** Met minder is één land genoeg om het beeld om te draaien.
+21. **Twee maten van samenhang, en allebei moeten het zeggen:** Pearson (r) en de
+    rangcorrelatie (Spearman). De eerste kan door één uitschieter gemaakt worden, de
+    tweede kijkt alleen naar de volgorde.
+22. **Probeer het patroon kapot te maken voordat je het opschrijft.** Zonder de twee landen
+    aan de uiteinden, zonder elk land afzonderlijk, alleen de EU-landen, en mannen en
+    vrouwen apart. Wat daar uitkomt, staat in het artikel, ook als het patroon zwakker
+    wordt. In het eerste artikel was het binnen de EU duidelijk zwakker, omdat Noorwegen,
+    Zwitserland, Türkiye, Servië en Noord-Macedonië het sterker maken; dat staat er nu.
+23. **De r staat niet op de pagina** (zie de kop van `src/lib/related.js`). Hij stuurt de
+    claim()-controles; de lezer krijgt tellingen ("20 van de 29 landen"), gemiddelden van
+    landengroepen ("de tien met de kortste week") en landen met naam.
+24. **Samen, niet oorzaak.** Een verband tussen landen zegt niets over mensen ("wie korter
+    werkt, werkt langer door" staat er dus níet) en niets over waarom. Elk artikel over twee
+    metrieken zegt dat in een eigen alinea.
+25. **Vermenigvuldig twee metrieken niet tot een derde getal** als de definities dat niet
+    dragen. Werkweek maal werkzaam leven lijkt "uren in een leven", maar geen van beide
+    datasets kent weken per jaar, en het werkzame leven telt werkzoekenden mee. Zeg liever
+    waarom je het niet doet; dat is de vraag die een lezer zelf ook stelt.
+
+### Een naam erboven
+
+26. **Elk artikel draagt "By Simeon"**, met een link naar /about/, en in de JSON-LD een
+    Person als auteur (`src/components/ArticleShell.astro`). Wordt een artikel later
+    herschreven, geef dan `updated` mee: dan zeggen de kop en `dateModified` dat.

@@ -1,0 +1,247 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ScatterChart from '../../components/ScatterChart.astro';
+import { claim, andList } from '../../lib/articles.js';
+import { hoursAndWorkingLife } from '../../lib/pairs.js';
+import { formatValue } from '../../lib/metric.js';
+import { withArticle } from '../../lib/grammar.js';
+import { STAGES } from '../../lib/hue.js';
+
+/**
+ * Artikel over twee metrieken: de werkweek tegen het werkzame leven (5 december 2026).
+ *
+ * Het eerste artikel dat twee datasets combineert, en daarmee iets zegt wat op geen
+ * van beide metriekpagina's staat. De cijfers komen uit src/lib/pairs.js: hetzelfde jaar
+ * voor beide, alleen landen die in allebei staan.
+ *
+ * De samenhang (r) staat niet in de tekst; zie de kop van pairs.js en van related.js. De
+ * lezer krijgt tellingen, gemiddelden van landengroepen en landen met naam. Elke bewering
+ * die niet uit één getal volgt, staat hieronder als claim(): klopt ze na een nieuwe
+ * publicatie niet meer, dan stopt de build en moet het artikel herschreven worden.
+ *
+ * Wat het artikel bewust zegt, omdat de data het afdwong:
+ * - Binnen de EU alleen is het patroon zwakker. Noorwegen en Zwitserland (korte weken)
+ *   en Türkiye, Servië en Noord-Macedonië (lange weken, korte loopbanen) maken het
+ *   sterker. Zonder die zin verkoopt het artikel een Europees verband als een EU-verband.
+ * - Het verschil tussen vrouwen en mannen komt voor een deel uit Türkiye, waar vrouwen
+ *   20,7 jaar op de arbeidsmarkt verwachten. Binnen de EU blijft het, kleiner, staan.
+ * - Werkweek maal werkzaam leven is geen levenslang aantal uren: geen van beide datasets
+ *   kent weken per jaar, en het werkzame leven telt werkzoekenden mee.
+ */
+const f = hoursAndWorkingLife('en');
+const { year, n, euX, euY, quadrants: q, thirds: t, checks, bySex, bySexEu, euMembers: eu } = f;
+
+const fmt = (v: number) => formatValue(v, { decimals: 1, locale: 'en' });
+const W = (name: string) => withArticle(name);
+const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const word = (k: number) => WORDS[k] ?? String(k);
+/** "the second-longest"; voor de eerste plek gewoon "the longest". */
+const nth = (k: number) => (k === 1 ? '' : `${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][k] ?? `${k}th`}-`);
+const byX = (rows: any[]) => [...rows].sort((a, b) => a.x - b.x);
+const names = (rows: any[]) => andList(byX(rows).map((p) => W(p.name)));
+
+const fits = q.lowXhighY.length + q.highXlowY.length;
+const against = q.lowXlowY.length + q.highXhighY.length;
+const longShort = byX(q.highXlowY);
+const top = f.above[0];
+const bottom = f.below[0];
+const rankFromTop = (p: any) => [...f.points].sort((a, b) => b.y - a.y).findIndex((r) => r.code === p.code) + 1;
+const rankFromBottom = (p: any) => [...f.points].sort((a, b) => a.y - b.y).findIndex((r) => r.code === p.code) + 1;
+const weekVsEu = (x: number) =>
+  x > euX ? `longer than the EU's ${fmt(euX)}` : x < euX ? `shorter than the EU's ${fmt(euX)}` : 'exactly the EU figure';
+const sameEnds = f.lowX.code === f.highY.code && f.highX.code === f.lowY.code;
+const dropped = checks.withoutEnds.dropped.map((code: string) => f.points.find((p: any) => p.code === code));
+const nonEuShort = t.low.filter((p: any) => !p.eu);
+const nonEuLong = t.high.filter((p: any) => !p.eu);
+
+/** Mannen en vrouwen: het verschil tussen de derden, voor alle landen en voor de EU alleen. */
+const gap = (d: any) => d.thirds.lowMeanY - d.thirds.highMeanY;
+const women = bySex?.women;
+const men = bySex?.men;
+const womenByY = women ? [...women.points].sort((a: any, b: any) => a.y - b.y) : [];
+const womenShorterWeek = women ? women.points.filter((w: any) => w.x < (men.points.find((m: any) => m.code === w.code)?.x ?? -Infinity)).length : 0;
+
+/** Welke landen een naam krijgen in de grafiek: de uitersten, de twee uitzonderingen, en een land dat in zijn vak alleen staat. */
+const labelled = [...new Set([f.lowX, f.highX, f.lowY, f.highY, top, bottom, ...(q.lowXlowY.length === 1 ? q.lowXlowY : [])].map((p: any) => p.code))];
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(n >= 20, 'Een vergelijking van twee metrieken over minstens twintig landen (research/writing-rules.md, regel 20)');
+claim(checks.r <= -0.5 && checks.rho <= -0.5, "Europe's shortest working weeks come with the longest working lives");
+claim(gap(f) >= 2, 'The countries with the shortest weeks can expect the longest working lives');
+claim(fits > against, `${fits} of ${fits + against} countries fit the pattern`);
+claim(checks.withoutEnds.r <= -0.4 && checks.leaveOneOut.weakest <= -0.5, 'The pattern does not rest on one country');
+claim(eu.checks.r <= -0.3 && gap(eu) > 0 && gap(eu) < gap(f), 'Within the EU alone the pattern is weaker, but it points the same way');
+claim(top.off > 0 && bottom.off < 0, 'The biggest exceptions');
+if (bySex) {
+  claim(gap(women) > gap(men) && gap(bySexEu.women) > gap(bySexEu.men), 'The gap is wider for women than for men');
+  claim(womenByY[1].y - womenByY[0].y >= 3, 'the shortest by far');
+}
+
+const title = "Europe's shortest working weeks come with the longest working lives";
+const description =
+  `In ${year} the ${word(t.size)} European countries with the shortest working week averaged ${fmt(t.lowMeanY)} years ` +
+  `of working life, the ${word(t.size)} with the longest ${fmt(t.highMeanY)}. Who fits, and who does not.`;
+---
+
+<ArticleShell
+  title={title}
+  description={description}
+  path="/notes/shorter-working-week-longer-working-life/"
+  hue={STAGES.hours}
+  published="2026-12-05"
+  metricPath="/working-hours/"
+  metricLabel="Working hours"
+  cta="See the usual working week in every country"
+  also={{ path: '/working-life/', label: 'Working life', cta: 'See the expected working life in every country', hue: STAGES.retire }}
+  source={f.sources}
+>
+  <p slot="lead">
+    The European countries with the shortest working weeks also have the longest working lives,
+    according to Eurostat's figures for {year}. In the {word(t.size)} countries where the usual week is
+    shortest, a 15-year-old can expect <b>{fmt(t.lowMeanY)} years</b> in the labour market, on average across
+    the {word(t.size)}. In the {word(t.size)} with the longest week, it is <b>{fmt(t.highMeanY)} years</b>.
+  </p>
+
+  <p>
+    That runs against an easy assumption: that a country with short weeks simply works less. Over a whole
+    career, the short-week countries spend more years in the labour market, not fewer. This note puts the two
+    figures side by side for the {n} countries that have both, shows who fits the pattern and who breaks it,
+    and says what the figures cannot tell you.
+  </p>
+
+  <h2>Each dot is a country</h2>
+  <p>
+    The chart puts every country on one plane: the usual working week from left to right, the expected
+    working life from bottom to top. The dashed lines are the European Union's own figures for {year}:
+    {' '}{fmt(euX)} hours a week and {fmt(euY)} years.
+  </p>
+
+  <ScatterChart
+    points={f.points}
+    euX={euX}
+    euY={euY}
+    xTitle="Usual hours a week, people in work aged 20–64"
+    yTitle="Expected years in the labour market, from age 15"
+    xUnit="hours a week"
+    yUnit="years of working life"
+    xColumn="Hours a week"
+    yColumn="Working life (years)"
+    labelled={labelled}
+    note={`Dashed lines: the EU figures, ${fmt(euX)} hours and ${fmt(euY)} years. Top left: a shorter week and a longer working life than the EU.`}
+    label={`Scatter chart of ${n} European countries in ${year}, usual weekly hours against expected working life. Countries with shorter weeks tend to have longer working lives. All figures are in the table below the chart.`}
+    tableLabel={`All ${n} countries as a table`}
+  />
+
+  {sameEnds ? (
+    <p>
+      {Cap(W(f.lowX.name))} sits in the top-left corner: the shortest week of the {n} countries,
+      {' '}{fmt(f.lowX.x)} hours, and the longest working life, {fmt(f.lowX.y)} years. {Cap(W(f.highX.name))} is at
+      the other end on both counts, with {fmt(f.highX.x)} hours and {fmt(f.highX.y)} years.
+    </p>
+  ) : (
+    <p>
+      The shortest week is in {W(f.lowX.name)}, at {fmt(f.lowX.x)} hours, and the longest working life in
+      {' '}{W(f.highY.name)}, at {fmt(f.highY.y)} years. The longest week is in {W(f.highX.name)} ({fmt(f.highX.x)} hours)
+      and the shortest working life in {W(f.lowY.name)} ({fmt(f.lowY.y)} years).
+    </p>
+  )}
+
+  <h2>{fits} of {fits + against} countries fit the pattern</h2>
+  <p>
+    Measured against the two EU figures, {word(q.lowXhighY.length)} countries combine a shorter week with a
+    longer working life: {names(q.lowXhighY)}. Another {word(q.highXlowY.length)} combine a longer week with a
+    shorter working life, from {W(longShort[0].name)} to {W(longShort.at(-1).name)}.
+    {q.onALine.length > 0 && <> {names(q.onALine)} sit exactly on one of the EU figures, so they count on neither side.</>}
+  </p>
+  <p>
+    That leaves {word(against)} that go against it.
+    {q.lowXlowY.length === 1
+      ? <> {Cap(W(q.lowXlowY[0].name))} is the only country where both the week and the working life are shorter than the EU's.</>
+      : <> In {word(q.lowXlowY.length)}, both the week and the working life are shorter than the EU's.</>}
+    {' '}In {word(q.highXhighY.length)}, {names(q.highXhighY)}, both are longer.
+  </p>
+
+  <h2>The biggest exceptions: {W(top.name)} and {W(bottom.name)}</h2>
+  <p>
+    Draw the straight line that fits the dots best, and two countries sit furthest from it.
+    {' '}{Cap(W(top.name))} has the {nth(rankFromTop(top))}longest working life in this comparison,
+    {' '}{fmt(top.y)} years, with a week of {fmt(top.x)} hours: {weekVsEu(top.x)}.
+    {' '}{Cap(W(bottom.name))} is the opposite case. Its week is {fmt(bottom.x)} hours, {weekVsEu(bottom.x)}, and it has the
+    {' '}{nth(rankFromBottom(bottom))}shortest working life, {fmt(bottom.y)} years.
+  </p>
+
+  <h2>The pattern does not rest on one country</h2>
+  <p>
+    A single extreme country can make a pattern look stronger than it is, so this note checks. Leave out
+    {' '}{andList(dropped.map((p: any) => W(p.name)))}, the countries at the ends of both scales, and the countries
+    with shorter weeks still have longer working lives. Leave out any other single country and the same holds.
+  </p>
+  <p>
+    Within the {eu.n} EU members alone the pattern is weaker, but it points the same way. The {word(eu.thirds.size)} EU
+    countries with the shortest weeks average {fmt(eu.thirds.lowMeanY)} years of working life, the {word(eu.thirds.size)}
+    with the longest {fmt(eu.thirds.highMeanY)}.
+    {nonEuShort.length > 0 && nonEuLong.length > 0 && (
+      <> Part of the European pattern comes from outside the EU: {andList(nonEuShort.map((p: any) => W(p.name)))} are among the
+      shortest weeks, {andList(nonEuLong.map((p: any) => W(p.name)))} among the longest.</>
+    )}
+  </p>
+
+  {bySex && (
+    <>
+      <h2>The gap is wider for women than for men</h2>
+      <p>
+        Eurostat publishes both figures for women and men separately. Among women, the {word(women.thirds.size)} countries
+        with the shortest weeks average {fmt(women.thirds.lowMeanY)} years of working life, against
+        {' '}{fmt(women.thirds.highMeanY)} in the {word(women.thirds.size)} with the longest: a gap of {fmt(gap(women))} years.
+        Among men, the same comparison gives {fmt(men.thirds.lowMeanY)} against {fmt(men.thirds.highMeanY)}, a gap of
+        {' '}{fmt(gap(men))} years.
+      </p>
+      <p>
+        Part of the women's gap comes from {W(womenByY[0].name)}, where women can expect {fmt(womenByY[0].y)} years
+        in the labour market, the shortest by far. But within the EU alone the gap is still wider for women,
+        {' '}{fmt(gap(bySexEu.women))} years, than for men, {fmt(gap(bySexEu.men))}.
+      </p>
+      <p>
+        Women usually work fewer hours a week than men in {womenShorterWeek === n ? <>every one of the {n} countries</> : <>{womenShorterWeek} of the {n} countries</>},
+        and the shortest women's week is in {W(women.lowX.name)}, at {fmt(women.lowX.x)} hours. How much of that is
+        part-time work these figures cannot say: the working week on this site is an average over everyone in work,
+        full-time and part-time together.
+      </p>
+    </>
+  )}
+
+  <h2>What the figures cannot tell you</h2>
+  <p>
+    This is a pattern between countries, not between people. It does not show that someone who works fewer
+    hours will work more years, and it does not show that a shorter working week would make careers longer.
+    A country's average week and its expected working life each sum up millions of different lives.
+  </p>
+  <p>
+    The two figures also measure different things. The working week is the number of hours people in work
+    aged 20 to 64 usually work in their main job. The working life is the number of years a 15-year-old can
+    expect to spend in the labour market, working or looking for work, if today's rates at every age stayed
+    the same. One describes a week, the other a whole career, and they count different groups of people.
+  </p>
+  <p>
+    It is tempting to multiply the two into a number of lifetime hours. This note does not, because neither
+    dataset says how many weeks a year people work, or how many of those years are spent looking for work
+    rather than working. The result would be a number with no definition behind it.
+  </p>
+  <p>
+    Nor do the figures say why the countries line up this way. Part-time work, pension rules, education and
+    health could all play a part, but testing any of them needs data that is not in these two datasets, so
+    this note does not guess.
+  </p>
+
+  <h2>How the comparison was made</h2>
+  <p>
+    Both figures are for the same year, {year}. A country is included only if it has both, and {n} do.
+    {f.onlyX.length > 0 && <>{' '}{andList(f.onlyX.map((p: any) => W(p.name)))}{' '}{f.onlyX.length === 1 ? 'has' : 'have'} a working-week figure but no working-life figure for {year}, so {f.onlyX.length === 1 ? 'it is' : 'they are'} left out.</>}
+    {' '}The EU figures are Eurostat's own, not an average of the countries in the chart. The averages for groups
+    of countries in this note are simple averages of their figures, with every country counting once.
+  </p>
+  <p>
+    To see where your own country sits on each scale, both pages have every country on a map and in a table.
+  </p>
+</ArticleShell>

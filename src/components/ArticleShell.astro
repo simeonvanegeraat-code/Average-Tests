@@ -8,6 +8,19 @@
  *
  * De artikelen bestaan voorlopig alleen in het Engels. `languages` zorgt dat de pagina
  * geen hreflang en geen taalkeuze naar /nl/ aanbiedt, want die pagina bestaat niet.
+ *
+ * Sinds 5 december 2026:
+ *
+ * - **Een naam erboven.** "By Simeon", met een link naar /about/, en in de JSON-LD een
+ *   Person als auteur in plaats van de organisatie. Een artikel zonder iemand die ervoor
+ *   staat is precies wat Google's richtlijnen voor betrouwbare inhoud als zwak noemen
+ *   ("who created the content"). De uitgever blijft HumanAverage. Alleen de voornaam:
+ *   zo staat Simeon ook op /about/.
+ * - **`updated`** voor een artikel dat later herschreven is: dan zegt dateModified dat,
+ *   en de kop ook. Zonder blijft het de publicatiedatum.
+ * - **`also`**, een tweede metriek, voor artikelen die twee datasets combineren
+ *   (src/lib/pairs.js): de kop linkt naar beide, onderaan staan twee wegen, en `source`
+ *   mag dan een lijst zijn.
  */
 import BaseV2 from '../layouts/BaseV2.astro';
 import { siteIdentity, pageUrl } from '../lib/schema.js';
@@ -25,13 +38,39 @@ interface Props {
   metricLabel: string;
   /** "Find your own country" of iets dat beter past. */
   cta: string;
-  source: { publisher: string; dataset: string; updated?: string };
+  /** Eén bron, of twee bij een artikel over twee metrieken. */
+  source: Source | Source[];
+  /** De datum van een latere herschrijving, als die er is. */
+  updated?: string;
+  /** De tweede metriek van een artikel over twee metrieken. */
+  also?: { path: string; label: string; cta: string; hue: number };
 }
 
-const { title, description, path, hue, published, metricPath, metricLabel, cta, source } = Astro.props;
+interface Source {
+  publisher: string;
+  dataset: string;
+  updated?: string;
+}
+
+const { title, description, path, hue, published, updated, metricPath, metricLabel, cta, source, also } = Astro.props;
 const lang = localeOf(Astro.url.pathname);
 const site = siteIdentity(lang, Astro.site);
 const url = pageUrl(path, lang, Astro.site);
+const sources: Source[] = Array.isArray(source) ? source : [source];
+
+/** De schrijver. Zie de kop: de voornaam, zoals op /about/. */
+const author = { '@type': 'Person', name: 'Simeon', url: pageUrl('/about/', lang, Astro.site) };
+
+/** Waar het artikel over gaat: één dataset als object, zoals tot nu toe; twee als lijst. */
+const datasetNode = (s: Source) => ({
+  '@type': 'Dataset',
+  name: `${s.publisher}, ${s.dataset}`,
+  creator: { '@type': 'Organization', name: s.publisher },
+});
+
+/** "Eurostat, lfsa_ewhuis, last updated by the publisher on 30 October 2026" */
+const sourceText = (s: Source) =>
+  `${s.publisher}, ${s.dataset}${s.updated ? `, last updated by the publisher on ${noteDate(s.updated, { locale: lang })}` : ''}`;
 ---
 
 <BaseV2 title={title} description={description} canonical={path} hue={hue} languages={['en']}>
@@ -45,17 +84,13 @@ const url = pageUrl(path, lang, Astro.site);
         headline: title,
         description,
         datePublished: published,
-        dateModified: published,
+        dateModified: updated ?? published,
         inLanguage: lang,
         isPartOf: site.website,
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-        author: site.organisation,
+        author,
         publisher: site.organisation,
-        about: {
-          '@type': 'Dataset',
-          name: `${source.publisher}, ${source.dataset}`,
-          creator: { '@type': 'Organization', name: source.publisher },
-        },
+        about: sources.length === 1 ? datasetNode(sources[0]) : sources.map(datasetNode),
       })}
     />
   </Fragment>
@@ -65,9 +100,14 @@ const url = pageUrl(path, lang, Astro.site);
       <div class="wrap">
         <p class="eyebrow mono" data-reveal>
           Note · {noteDate(published, { locale: lang })} · <a href={linkTo(metricPath, lang)}>{metricLabel}</a>
+          {also && <>{' '}× <a href={linkTo(also.path, lang)}>{also.label}</a></>}
         </p>
         <h1 id="art-title" data-reveal>{title}</h1>
         <div class="lead art-lead" data-reveal><slot name="lead" /></div>
+        <p class="art-byline" data-reveal>
+          By <a href={linkTo('/about/', lang)} rel="author">Simeon</a>
+          {updated && <>{' '}· updated {noteDate(updated, { locale: lang })}</>}
+        </p>
       </div>
     </section>
 
@@ -79,14 +119,31 @@ const url = pageUrl(path, lang, Astro.site);
 
     <section class="block" aria-labelledby="art-next">
       <div class="wrap">
-        <a class="art-cta hued" href={linkTo(metricPath, lang)} style={`--h:${hue}`}>
-          <span class="k mono" id="art-next">{metricLabel}</span>
-          <span class="t">{cta}</span>
-          <span class="arr">Open the page <span aria-hidden="true">→</span></span>
-        </a>
+        <div class={also ? 'art-ctas art-ctas--two' : 'art-ctas'}>
+          <a class="art-cta hued" href={linkTo(metricPath, lang)} style={`--h:${hue}`}>
+            <span class="k mono" id="art-next">{metricLabel}</span>
+            <span class="t">{cta}</span>
+            <span class="arr">Open the page <span aria-hidden="true">→</span></span>
+          </a>
+          {also && (
+            <a class="art-cta hued" href={linkTo(also.path, lang)} style={`--h:${also.hue}`}>
+              <span class="k mono">{also.label}</span>
+              <span class="t">{also.cta}</span>
+              <span class="arr">Open the page <span aria-hidden="true">→</span></span>
+            </a>
+          )}
+        </div>
         <p class="panel-source panel-source--light art-source">
-          Figures: {source.publisher}, {source.dataset}{source.updated && <>, last updated by the publisher on {noteDate(source.updated, { locale: lang })}</>}.
-          Every number in this note is calculated from the same data as the <a href={linkTo(metricPath, lang)}>{metricLabel.toLowerCase()} page</a>, when the site is built, so it moves when the source publishes again.
+          Figures: {sources.map(sourceText).join('; ')}.
+          {' '}{also ? (
+            <>
+              Every number in this note is calculated from the same data as the <a href={linkTo(metricPath, lang)}>{metricLabel.toLowerCase()}</a> and <a href={linkTo(also.path, lang)}>{also.label.toLowerCase()}</a> pages, when the site is built, so it moves when the sources publish again.
+            </>
+          ) : (
+            <>
+              Every number in this note is calculated from the same data as the <a href={linkTo(metricPath, lang)}>{metricLabel.toLowerCase()} page</a>, when the site is built, so it moves when the source publishes again.
+            </>
+          )}
           {' '}<a href={linkTo('/method/', lang)}>How we work</a>.
         </p>
       </div>
@@ -97,9 +154,15 @@ const url = pageUrl(path, lang, Astro.site);
     /* Een bronvermelding met een lange URL (de OECD schrijft de volledige link voor) mag op een telefoon afbreken. */
     .art-cite { font-size: 0.85em; overflow-wrap: anywhere; }
     .art-hero { padding-bottom: clamp(20px, 3vw, 36px); }
+    /* .eyebrow is een flexrij zonder omslag; met twee metrieken erin brak hij op een telefoon in vier smalle kolommen. */
+    .art-hero .eyebrow { flex-wrap: wrap; row-gap: .3em; }
     .art-hero h1 { max-width: 20ch; font-size: clamp(2.2rem, 1.3rem + 3.4vw, 4rem); }
     .art-lead { max-width: 62ch; }
     .art-lead p { margin: 0; }
+    .art-byline { margin: 18px 0 0; color: var(--text-2); font-size: .92rem; }
+    .art-byline a { color: var(--text); font-weight: 600; }
+    .art-ctas { display: grid; gap: 14px; max-width: 46rem; }
+    .art-ctas--two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); max-width: 60rem; }
     .art-body-wrap { padding-top: clamp(16px, 2vw, 32px); }
     .art-body { max-width: 68ch; }
     .art-body h2 { margin: 2em 0 .5em; font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); letter-spacing: -.03em; line-height: 1.15; }
@@ -107,7 +170,7 @@ const url = pageUrl(path, lang, Astro.site);
     .art-body p { line-height: 1.7; font-size: 1.08rem; }
     .art-body .limits { margin-top: 1.6em; }
     .art-cta {
-      display: grid; gap: 8px; max-width: 46rem; padding: 26px 28px; border: 1px solid color-mix(in oklab, var(--data) 40%, var(--line));
+      display: grid; gap: 8px; padding: 26px 28px; border: 1px solid color-mix(in oklab, var(--data) 40%, var(--line));
       border-radius: var(--radius-lg); background: color-mix(in oklab, var(--data) 8%, var(--surface)); color: var(--text); text-decoration: none;
       transition: transform .3s var(--ease), border-color .3s;
     }
