@@ -1,8 +1,8 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
 import ScatterChart from '../../components/ScatterChart.astro';
-import { claim, andList } from '../../lib/articles.js';
-import { hoursAndWorkingLife } from '../../lib/pairs.js';
+import { claim, andList, inWords as word, rankPrefix as nth } from '../../lib/articles.js';
+import { pairFacts } from '../../lib/pairs.js';
 import { formatValue } from '../../lib/metric.js';
 import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
@@ -28,16 +28,12 @@ import { STAGES } from '../../lib/hue.js';
  * - Werkweek maal werkzaam leven is geen levenslang aantal uren: geen van beide datasets
  *   kent weken per jaar, en het werkzame leven telt werkzoekenden mee.
  */
-const f = hoursAndWorkingLife('en');
+const f = pairFacts('working-hours', 'working-life', 'en');
 const { year, n, euX, euY, quadrants: q, thirds: t, checks, bySex, bySexEu, euMembers: eu } = f;
 
 const fmt = (v: number) => formatValue(v, { decimals: 1, locale: 'en' });
 const W = (name: string) => withArticle(name);
 const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-const word = (k: number) => WORDS[k] ?? String(k);
-/** "the second-longest"; voor de eerste plek gewoon "the longest". */
-const nth = (k: number) => (k === 1 ? '' : `${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][k] ?? `${k}th`}-`);
 const byX = (rows: any[]) => [...rows].sort((a, b) => a.x - b.x);
 const names = (rows: any[]) => andList(byX(rows).map((p) => W(p.name)));
 
@@ -123,8 +119,8 @@ const description =
     euY={euY}
     xTitle="Usual hours a week, people in work aged 20–64"
     yTitle="Expected years in the labour market, from age 15"
-    xUnit="hours a week"
-    yUnit="years of working life"
+    xTip="{v} hours a week"
+    yTip="{v} years of working life"
     xColumn="Hours a week"
     yColumn="Working life (years)"
     labelled={labelled}

@@ -241,3 +241,18 @@ export function claim(holds, sentence) {
 export function named(rows, format, unit = '') {
   return andList(rows.map((c) => `${withArticle(c.name)} (${format(c.total)}${unit})`));
 }
+
+/** Een klein aantal als woord: "ten countries", niet "10 countries". Vanaf dertien een cijfer. */
+export function inWords(n) {
+  return ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] ?? String(n);
+}
+
+/**
+ * Het begin van "the second-longest": "second-". Voor de eerste plek leeg, want daar staat
+ * gewoon "the longest". Na de tiende een cijfer ("14th-"), wat in een zin zelden voorkomt.
+ */
+export function rankPrefix(k) {
+  if (k === 1) return '';
+  const words = ['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+  return `${words[k] ?? `${k}th`}-`;
+}

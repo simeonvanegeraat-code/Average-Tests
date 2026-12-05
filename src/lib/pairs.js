@@ -33,6 +33,18 @@ import { DEFAULT_LOCALE } from './locales.js';
 
 import workingHoursData from '../../data/working-hours/index.json';
 import workingLifeData from '../../data/working-life/index.json';
+import leavingHomeData from '../../data/leaving-home/index.json';
+
+/**
+ * De datasets die in een artikel over twee metrieken staan. Een nieuw paar met een nieuwe
+ * metriek: hier een regel. Bewust geen glob over data/: elke dataset hier wordt in de
+ * build meegenomen, en een artikel hoort te weten waar zijn cijfers vandaan komen.
+ */
+const DATA = {
+  'working-hours': workingHoursData,
+  'working-life': workingLifeData,
+  'leaving-home': leavingHomeData,
+};
 
 /**
  * Onder dit aantal landen beschrijft deze module niets. Een artikel eist er zelf twintig
@@ -121,6 +133,9 @@ export function matched(xIndex, yIndex) {
     }
     points.push({ code: country.code, name: country.name, x, y, eu: isEuMember(country.code), xc: country, yc: other });
   }
+  /** Andersom: landen met een y-cijfer voor dit jaar maar zonder x-cijfer. */
+  const left = new Set(xIndex.countries.filter((country) => country.series?.[year] !== undefined).map((country) => country.code));
+  const onlyY = yIndex.countries.filter((country) => country.series?.[year] !== undefined && !left.has(country.code));
   const euX = euAggregate(xIndex)?.series?.[year] ?? null;
   const euY = euAggregate(yIndex)?.series?.[year] ?? null;
 
@@ -136,16 +151,28 @@ export function matched(xIndex, yIndex) {
           const pts = points
             .filter((p) => typeof p.xc[sex] === 'number' && typeof p.yc[sex] === 'number')
             .map((p) => ({ code: p.code, name: p.name, x: p.xc[sex], y: p.yc[sex], eu: p.eu }));
-          return [sex, { year, points: pts, onlyX: [], euX: euAggregate(xIndex)?.[sex] ?? null, euY: euAggregate(yIndex)?.[sex] ?? null }];
+          return [sex, { year, points: pts, onlyX: [], onlyY: [], euX: euAggregate(xIndex)?.[sex] ?? null, euY: euAggregate(yIndex)?.[sex] ?? null }];
         })
         .filter(([, part]) => part.points.length >= MINIMUM)
     : [];
   const bySex = sexes.length === 2 ? Object.fromEntries(sexes) : null;
 
+  /**
+   * De laatste reeksbreuk van elke dataset, en bij hoeveel van deze landen hij ligt. Een
+   * vergelijking binnen één jaar steekt geen breuk over (les 2), maar een artikel moet
+   * kunnen zeggen dat er een is, met het jaar en het aantal uit de data.
+   */
+  const breakOf = (index, side) => ({
+    year: index.lastBreak ?? null,
+    flagged: index.lastBreak ? points.filter((p) => p[side].breaks?.includes(index.lastBreak)).length : 0,
+  });
+
   return {
     year,
+    breaks: { x: breakOf(xIndex, 'xc'), y: breakOf(yIndex, 'yc') },
     points: points.map(({ xc, yc, ...rest }) => rest),
     onlyX: onlyX.map((country) => ({ code: country.code, name: country.name })),
+    onlyY: onlyY.map((country) => ({ code: country.code, name: country.name })),
     euX,
     euY,
     bySex,
@@ -197,6 +224,18 @@ export function describe(pair) {
   const line = fit(points);
   const residuals = points.map((p) => ({ ...p, off: p.y - line.at(p.x) })).sort((a, b) => b.off - a.off);
 
+  /**
+   * Welke vakken bij het patroon horen, hangt van zijn richting af. Bij een dalend verband
+   * (werkweek, werkzaam leven) zijn dat linksboven en rechtsonder; bij een stijgend
+   * verband de andere twee. Hard coderen per artikel zou bij een stijgend paar precies
+   * de verkeerde landen "uitzondering" noemen.
+   */
+  const r = pearson(points);
+  const falling = r !== null && r < 0;
+  const fits = quadrants ? (falling ? [...quadrants.lowXhighY, ...quadrants.highXlowY] : [...quadrants.lowXlowY, ...quadrants.highXhighY]) : [];
+  const against = quadrants ? (falling ? [...quadrants.lowXlowY, ...quadrants.highXhighY] : [...quadrants.lowXhighY, ...quadrants.highXlowY]) : [];
+  const againstCodes = new Set(against.map((p) => p.code));
+
   return {
     year: pair.year,
     n,
@@ -204,6 +243,8 @@ export function describe(pair) {
     euX,
     euY,
     onlyX: pair.onlyX,
+    onlyY: pair.onlyY ?? [],
+    breaks: pair.breaks ?? null,
     lowX: byX[0],
     highX: byX.at(-1),
     lowY: byY[0],
@@ -211,11 +252,19 @@ export function describe(pair) {
     byX,
     quadrants,
     thirds,
-    /** Boven de lijn: langer dan de werkweek doet verwachten. Onder: korter. */
+    /** Boven de lijn: hoger dan x doet verwachten. Onder: lager. Het verst eerst. */
     above: residuals.filter((p) => p.off > 0),
     below: residuals.filter((p) => p.off < 0).reverse(),
+    /** De landen in de vakken die bij het patroon horen, en die erin tegen. */
+    fits,
+    against,
+    /** Van de landen die tegen het patroon in gaan: het verst boven en onder de lijn eerst. */
+    exceptions: {
+      above: residuals.filter((p) => p.off > 0 && againstCodes.has(p.code)),
+      below: residuals.filter((p) => p.off < 0 && againstCodes.has(p.code)).reverse(),
+    },
     checks: {
-      r: pearson(points),
+      r,
       rho: spearman(points),
       euOnly: { n: eu.length, r: pearson(eu) },
       withoutEnds: { n: withoutEnds.length, r: pearson(withoutEnds), dropped: [...ends] },
@@ -229,15 +278,15 @@ export function describe(pair) {
 }
 
 /**
- * Werkweek (x) tegen werkzaam leven (y), met namen in de taal van de pagina.
- *
- * De bronregels gaan mee zodat het artikel onderaan beide datasets kan noemen.
+ * Twee metrieken uit DATA tegen elkaar, `xKey` op de x-as, met namen in de taal van de
+ * pagina. De bronregels gaan mee zodat het artikel onderaan beide datasets kan noemen.
  */
-export function hoursAndWorkingLife(lang = DEFAULT_LOCALE) {
-  const hours = localise(workingHoursData, lang);
-  const life = localise(workingLifeData, lang);
-  const pair = matched(hours, life);
-  if (!pair) throw new Error('hoursAndWorkingLife: geen jaar dat beide datasets hebben');
+export function pairFacts(xKey, yKey, lang = DEFAULT_LOCALE) {
+  if (!DATA[xKey] || !DATA[yKey]) throw new Error(`pairFacts: geen data voor ${DATA[xKey] ? yKey : xKey}; zet hem in DATA bovenaan pairs.js`);
+  const xIndex = localise(DATA[xKey], lang);
+  const yIndex = localise(DATA[yKey], lang);
+  const pair = matched(xIndex, yIndex);
+  if (!pair) throw new Error(`pairFacts: ${xKey} en ${yKey} hebben geen jaar gemeen`);
   const sourceOf = (index) => ({
     publisher: index.source?.publisher ?? 'Eurostat',
     dataset: index.source?.dataset ?? '',
@@ -248,11 +297,11 @@ export function hoursAndWorkingLife(lang = DEFAULT_LOCALE) {
    * Noorwegen en Zwitserland maken het patroon sterker; een artikel dat dat niet zegt,
    * verkoopt een Europees verband als een EU-verband.
    */
-  const only = (part, keep) => describe({ ...part, points: part.points.filter(keep), onlyX: [], bySex: null });
+  const only = (part, keep) => describe({ ...part, points: part.points.filter(keep), onlyX: [], onlyY: [], bySex: null });
   return {
     ...describe(pair),
     euMembers: only(pair, (p) => p.eu),
     bySexEu: pair.bySex ? Object.fromEntries(Object.entries(pair.bySex).map(([sex, part]) => [sex, only(part, (p) => p.eu)])) : null,
-    sources: [sourceOf(hours), sourceOf(life)],
+    sources: [sourceOf(xIndex), sourceOf(yIndex)],
   };
 }
