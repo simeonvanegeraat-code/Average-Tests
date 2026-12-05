@@ -138,6 +138,6 @@ not split them"); het nieuwe begint daar.*
     waaronder de werkweek en de leeftijd bij het eerste kind. Daar kan geen trend over alle
     landen. Wat nog wel kan, is een vergelijking per land, met alleen de landen die in geen
     van de vergeleken jaren een breuk dragen, het breukjaar zelf meegeteld: dat is een
-    overgangsjaar (les 2). `lastYearMoves()` in `src/lib/articles.js` sloot op 5 december
-    alleen een breuk in het laatste jaar uit en niet een in het jaar ervoor; bij het eerste
-    kind telden Duitsland en Servië daardoor mee.
+    overgangsjaar (les 2). `lastYearMoves()` in `src/lib/articles.js` doet dat; tot
+    5 december sloot hij alleen een breuk in het laatste jaar uit, en telden Duitsland en
+    Servië bij het eerste kind toch mee.

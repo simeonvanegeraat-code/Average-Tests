@@ -59,14 +59,17 @@ export function clientData(index, lang = DEFAULT_LOCALE) {
 
 /**
  * De verandering van het Europese cijfer ten opzichte van het jaar ervoor, maar alleen
- * als die twee jaren vergelijkbaar zijn. Staat er een reeksbreuk op het laatste jaar,
- * dan is er geen verschil om te tonen en geeft deze functie null.
+ * als die twee jaren vergelijkbaar zijn. Staat er een reeksbreuk op een van de twee jaren,
+ * dan is er geen verschil om te tonen en geeft deze functie null. Ook op het jaar ervoor:
+ * het breukjaar zelf is een overgangsjaar (les 2; 5 december 2026, zoals `lastYearMoves()`
+ * in src/lib/articles.js). Op die dag veranderde dat hier niets, want de EU-reeks breekt
+ * in 2021.
  */
 export function euChange(index) {
   const eu = euAggregate(index);
   if (!eu) return null;
   const previous = String(Number(index.latestYear) - 1);
-  if (eu.breaks.includes(index.latestYear) || eu.series[previous] === undefined) return null;
+  if (eu.breaks.includes(index.latestYear) || eu.breaks.includes(previous) || eu.series[previous] === undefined) return null;
   return { delta: eu.total - eu.series[previous], previousYear: previous };
 }
 
