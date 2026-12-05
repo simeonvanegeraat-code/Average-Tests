@@ -31,6 +31,26 @@ import { DEFAULT_LOCALE } from './locales.js';
  */
 const ENTRIES = [
   /*
+   * Het eerste artikel over twee metrieken, 5 december 2026. Geen `metric` maar `pair`:
+   * beide metriekpagina's tonen er een kaartje naar (pairNotesFor hieronder), en
+   * noteForMetric() vindt het niet, zodat het artikel over de metriek zelf zijn plek houdt.
+   */
+  {
+    slug: 'shorter-working-week-longer-working-life',
+    path: '/notes/shorter-working-week-longer-working-life/',
+    pair: ['working-hours', 'working-life'],
+    hue: 310,
+    published: '2026-12-05',
+    langs: ['en'],
+    text: {
+      en: {
+        title: "Europe's shortest working weeks come with the longest working lives",
+        card: 'Short weeks, long careers',
+        teaser: 'Put the working week next to the working life and the countries line up the opposite way to what you might expect. Who fits the pattern, who breaks it, and what it cannot tell you.',
+      },
+    },
+  },
+  /*
    * Tien artikelen per metriek, 21 november 2026: elk bespreekt de nieuwste cijfers van één
    * metriek en linkt ernaar. Schrijfregels in research/writing-rules.md, cijfers uit
    * src/lib/articles.js. Ze staan in de volgorde van de levenslijn.
@@ -267,6 +287,14 @@ export function notes(lang = DEFAULT_LOCALE) {
 /** Het artikel over één metriek, in deze taal, of null. Voor het kaartje op de metriekpagina. */
 export function noteForMetric(key, lang = DEFAULT_LOCALE) {
   return notes(lang).find((note) => note.metric === key) ?? null;
+}
+
+/**
+ * De artikelen die deze metriek naast een andere zetten, in deze taal. Voor het kaartje op
+ * beide metriekpagina's; een artikel over één metriek heeft `metric`, een over twee `pair`.
+ */
+export function pairNotesFor(key, lang = DEFAULT_LOCALE) {
+  return notes(lang).filter((note) => note.pair?.includes(key));
 }
 
 /** De talen waarin het artikel op dit pad bestaat, voor de taalkiezer en hreflang. */
