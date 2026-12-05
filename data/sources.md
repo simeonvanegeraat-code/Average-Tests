@@ -533,7 +533,7 @@ Het artikel zegt dat, zonder een cijfer uit de LFS.
 
 **Geen jaren vergelijken, om twee redenen.** De laatste breuk valt in 2025 (Luxemburg), dus er
 is geen vergelijkbaar venster. En sommige reeksen staan jaren stil en springen dan, zonder
-breukvlag: Griekenland heeft 25,7% eenpersoonshuishoudens in elk jaar van 2016 tot en met 2022
+breukvlag: Griekenland heeft 25,7% eenpersoonshuishoudens in elk jaar van 2013 tot en met 2022, Cyprus 20,8% van 2008 tot en met 2018,
 en 32,3% in 2023, 2024 en 2025. Litouwen ging van 38,0% in 2020 naar 55,7% in 2025, ook zonder
 breukvlag; 2024 en 2025 zijn voorlopig (`p`). Waarom, zegt de tabel niet. Het artikel rekent
 de stilstand uit de data (`frozen` in `src/lib/household-mix.js`) en trekt geen trend.

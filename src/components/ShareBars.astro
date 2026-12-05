@@ -1,0 +1,345 @@
+---
+/**
+ * Gestapelde balken: per land één geheel, verdeeld in delen die samen 100% zijn (5 december 2026).
+ *
+ * Voor artikelen die laten zien waaruit een gemiddelde bestaat. Het eerste: huishoudens naar
+ * aantal personen, per land. Wat vastligt, en waarom (de dataviz-regels):
+ *
+ * 1. **De delen zijn geordend, dus één tint van donker naar licht.** Eén persoon, twee, drie
+ *    … zes of meer is een volgorde; die staat in de kleur, en niemand hoeft zes kleuren uit
+ *    elkaar te houden. Het eerste deel is het donkerst (in het donker het lichtst), want daar
+ *    gaat het artikel over en daarop zijn de regels gesorteerd. Elke stap is een eigen
+ *    lichtheid in de tint van de pagina (`--h`), in het licht en in het donker apart gekozen.
+ * 2. **Een spleet van 2px in de kleur van het vlak tussen de delen**, geen rand.
+ * 3. **De breedte volgt het aandeel via flex-grow**, zodat een balk altijd precies vol is, ook
+ *    als de afgeronde aandelen samen 99,9 of 100,1 zijn. Een deel van nul tekent niets.
+ * 4. **Geen getal in de balk.** Eén kolom rechts zegt het eerste deel als tekst; de rest staat
+ *    in het kaartje bij aanwijzen en in de tabel eronder. Elke regel heeft een zin voor een
+ *    schermlezer met alle delen; de balken zelf zijn aria-hidden.
+ * 5. **Het kaartje** komt met een klein script: aanwijzen of aantikken van een balk toont het
+ *    land met alle delen, het aangewezen deel vet. Geen requestAnimationFrame: het paneel van
+ *    de app vuurt dat niet af.
+ * 6. **Elke klasse begint met `sb-`.** ha.css heeft globale namen (.seg, .tip, .bar).
+ */
+import { formatValue } from '../lib/metric.js';
+import { localeOf } from '../lib/locales.js';
+
+interface Row {
+  code?: string;
+  name: string;
+  /** De aandelen, in de volgorde van `parts`. */
+  shares: number[];
+  /** Waarden voor de kolommen die alleen in de tabel staan, in de volgorde van `extraColumns`. */
+  extra?: (number | null)[];
+}
+
+interface Props {
+  /** De landen, in de volgorde waarin ze moeten staan. */
+  rows: Row[];
+  /** Het EU-cijfer als eerste regel; zonder geen EU-regel. */
+  eu?: Row | null;
+  /** De namen van de delen, voor de legenda en het kaartje ("1 person", "2 people"). */
+  parts: string[];
+  /** Korte koppen voor de tabel ("1", "2", … "6+"). */
+  columns: string[];
+  /** Wat de balk is, met eenheid ("Share of households, %"). */
+  axisTitle: string;
+  /** Kop van de getallenkolom rechts: welk deel daar staat. */
+  valueTitle: string;
+  extraColumns?: string[];
+  /** Een regel onder de grafiek die zegt hoe je hem leest. */
+  note?: string;
+  /** De samenvatting van de hele grafiek, voor schermlezers. */
+  label: string;
+  /** De tekst op het knopje dat de tabel opent. */
+  tableLabel: string;
+  /** "Country" of "Land". */
+  rowHeader?: string;
+  decimals?: number;
+}
+
+const {
+  rows,
+  eu = null,
+  parts,
+  columns,
+  axisTitle,
+  valueTitle,
+  extraColumns = [],
+  note,
+  label,
+  tableLabel,
+  rowHeader = 'Country',
+  decimals = 1,
+} = Astro.props;
+
+const locale = localeOf(Astro.url.pathname);
+const show = (value: number | null | undefined) => (typeof value === 'number' ? formatValue(value, { decimals, locale }) : '–');
+const say = (row: Row) => `${row.name}: ${row.shares.map((share, i) => `${parts[i]} ${show(share)}%`).join(', ')}`;
+const data = (row: Row) => row.shares.map(show).join('|');
+const ticks = [0, 25, 50, 75, 100];
+---
+
+<figure class="sb" aria-label={label} data-parts={parts.join('|')}>
+  <figcaption class="sb-head">
+    <ul class="sb-legend">
+      {parts.map((part, i) => (
+        <li><i class={`sb-key sb-c${i + 1}`} aria-hidden="true"></i>{part}</li>
+      ))}
+    </ul>
+    <p class="sb-axistitle">{axisTitle}</p>
+  </figcaption>
+
+  <div class="sb-grid">
+    <div class="sb-axis" aria-hidden="true">
+      <span class="sb-scale">
+        {ticks.map((tick) => <span class="sb-tick" style={`--x:${tick}%`}>{tick}</span>)}
+      </span>
+      <span class="sb-colhead">{valueTitle}</span>
+    </div>
+
+    <ol class="sb-rows">
+      {eu && (
+        <li class="sb-row sb-row--eu">
+          <span class="sb-name">{eu.name}</span>
+          <span class="sb-bar" aria-hidden="true" data-name={eu.name} data-v={data(eu)}>
+            {eu.shares.map((share, i) => <i class={`sb-seg sb-c${i + 1}`} data-i={i} style={`flex-grow:${share}`}></i>)}
+          </span>
+          <span class="sb-val" aria-hidden="true">{show(eu.shares[0])}</span>
+          <span class="vh">{say(eu)}</span>
+        </li>
+      )}
+      {rows.map((row) => (
+        <li class="sb-row">
+          <span class="sb-name">{row.name}</span>
+          <span class="sb-bar" aria-hidden="true" data-name={row.name} data-v={data(row)}>
+            {row.shares.map((share, i) => <i class={`sb-seg sb-c${i + 1}`} data-i={i} style={`flex-grow:${share}`}></i>)}
+          </span>
+          <span class="sb-val" aria-hidden="true">{show(row.shares[0])}</span>
+          <span class="vh">{say(row)}</span>
+        </li>
+      ))}
+    </ol>
+    <div class="sb-tip" hidden></div>
+  </div>
+
+  {note && <p class="sb-note">{note}</p>}
+
+  <details class="sb-table">
+    <summary>{tableLabel}</summary>
+    <div class="sb-scroll" role="region" tabindex="0" aria-label={tableLabel}>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{rowHeader}</th>
+            {columns.map((column) => <th scope="col">{column}</th>)}
+            {extraColumns.map((column) => <th scope="col">{column}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {eu && (
+            <tr class="sb-tr--eu">
+              <th scope="row">{eu.name}</th>
+              {eu.shares.map((share) => <td>{show(share)}</td>)}
+              {extraColumns.map((_, i) => <td>{show(eu.extra?.[i])}</td>)}
+            </tr>
+          )}
+          {rows.map((row) => (
+            <tr>
+              <th scope="row">{row.name}</th>
+              {row.shares.map((share) => <td>{show(share)}</td>)}
+              {extraColumns.map((_, i) => <td>{show(row.extra?.[i])}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>
+
+<script>
+  /**
+   * Het kaartje. Eén per grafiek, gevuld bij aanwijzen of aantikken van een balk: het land en
+   * alle delen, het aangewezen deel vet. Geplaatst onder de regel, binnen de grafiek gehouden.
+   */
+  for (const figure of document.querySelectorAll<HTMLElement>('.sb')) {
+    const tip = figure.querySelector<HTMLElement>('.sb-tip');
+    const grid = figure.querySelector<HTMLElement>('.sb-grid');
+    if (!tip || !grid) continue;
+    const parts = (figure.dataset.parts ?? '').split('|');
+
+    const show = (bar: HTMLElement, index: number, clientX: number) => {
+      const values = (bar.dataset.v ?? '').split('|');
+      tip.replaceChildren();
+      const head = document.createElement('strong');
+      head.textContent = bar.dataset.name ?? '';
+      tip.append(head);
+      values.forEach((value, i) => {
+        const line = document.createElement('span');
+        line.className = i === index ? 'sb-tipline is-on' : 'sb-tipline';
+        const key = document.createElement('i');
+        key.className = `sb-key sb-c${i + 1}`;
+        line.append(key, `${parts[i]}: ${value}%`);
+        tip.append(line);
+      });
+      tip.hidden = false;
+      const box = grid.getBoundingClientRect();
+      const row = bar.getBoundingClientRect();
+      const width = tip.offsetWidth;
+      const left = Math.min(Math.max(clientX - box.left - width / 2, 0), box.width - width);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${row.bottom - box.top + 6}px`;
+    };
+
+    const hide = () => {
+      tip.hidden = true;
+    };
+
+    const handle = (event: PointerEvent) => {
+      const target = event.target as HTMLElement;
+      const bar = target.closest<HTMLElement>('.sb-bar');
+      if (!bar) return hide();
+      const index = Number(target.closest<HTMLElement>('.sb-seg')?.dataset.i ?? 0);
+      show(bar, index, event.clientX);
+    };
+
+    grid.addEventListener('pointermove', handle);
+    grid.addEventListener('pointerdown', handle);
+    grid.addEventListener('pointerleave', hide);
+  }
+</script>
+
+<style>
+  .sb {
+    /* Licht: van donker (het eerste deel) naar licht. */
+    --sb-1: oklch(0.4 0.15 var(--h));
+    --sb-2: oklch(0.5 0.15 var(--h));
+    --sb-3: oklch(0.6 0.13 var(--h));
+    --sb-4: oklch(0.69 0.11 var(--h));
+    --sb-5: oklch(0.77 0.08 var(--h));
+    --sb-6: oklch(0.84 0.06 var(--h));
+    --name: 10rem;
+    --val: 3.2rem;
+    --gap: 12px;
+    position: relative;
+    margin: 28px 0 8px;
+    padding: 18px 18px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  /* Donker: dezelfde volgorde, het eerste deel nu het lichtst, en het laatste nog ruim boven het vlak (L 0,19). */
+  @supports (color: light-dark(white, black)) {
+    .sb {
+      --sb-1: light-dark(oklch(0.4 0.15 var(--h)), oklch(0.88 0.09 var(--h)));
+      --sb-2: light-dark(oklch(0.5 0.15 var(--h)), oklch(0.78 0.12 var(--h)));
+      --sb-3: light-dark(oklch(0.6 0.13 var(--h)), oklch(0.68 0.13 var(--h)));
+      --sb-4: light-dark(oklch(0.69 0.11 var(--h)), oklch(0.59 0.12 var(--h)));
+      --sb-5: light-dark(oklch(0.77 0.08 var(--h)), oklch(0.5 0.1 var(--h)));
+      --sb-6: light-dark(oklch(0.84 0.06 var(--h)), oklch(0.42 0.08 var(--h)));
+    }
+  }
+  .sb-c1 { background: var(--sb-1); }
+  .sb-c2 { background: var(--sb-2); }
+  .sb-c3 { background: var(--sb-3); }
+  .sb-c4 { background: var(--sb-4); }
+  .sb-c5 { background: var(--sb-5); }
+  .sb-c6 { background: var(--sb-6); }
+
+  .sb-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 22px; }
+  .sb-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; color: var(--text); font-size: 0.9rem; }
+  .sb-legend li { display: flex; align-items: center; gap: 7px; margin: 0; line-height: 1.25; }
+  .sb-key { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 3px; }
+  .sb-axistitle { margin: 0; color: var(--text-2); font-size: 0.8rem; line-height: 1.3; }
+
+  .sb-grid { position: relative; margin-top: 14px; }
+  .sb-axis,
+  .sb-row { display: grid; grid-template-columns: var(--name) 1fr var(--val); column-gap: var(--gap); align-items: center; }
+  .sb-scale {
+    grid-column: 2;
+    position: relative;
+    height: 1.3em;
+    color: var(--text-3, var(--text-2));
+    font: 0.72rem/1.3 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .sb-tick { position: absolute; left: var(--x); transform: translateX(-50%); }
+  .sb-tick:first-child { transform: none; }
+  .sb-tick:last-child { transform: translateX(-100%); }
+  .sb-colhead { color: var(--text-2); font: 600 0.72rem/1.2 var(--font-text); text-align: right; }
+
+  .sb-rows { margin: 4px 0 0; padding: 0; list-style: none; }
+  /* Zie DumbbellChart: `.prose li` geeft elke regel anders een marge en een regelhoogte van 1,6. */
+  .sb-row { margin: 0; line-height: 1.25; padding: 3px 0; border-top: 1px solid var(--line); }
+  .sb-row:hover { background: color-mix(in oklab, var(--sb-1) 6%, transparent); }
+  .sb-row--eu { font-weight: 700; background: color-mix(in oklab, var(--sb-1) 9%, transparent); border-bottom: 1px solid var(--line-strong); }
+  .sb-name { font-size: 0.9rem; line-height: 1.25; }
+
+  .sb-bar { display: flex; gap: 2px; height: 18px; cursor: default; touch-action: manipulation; }
+  .sb-seg { display: block; flex: 0 1 0; min-width: 0; }
+  .sb-seg:first-child { border-radius: 3px 0 0 3px; }
+  .sb-seg:last-child { border-radius: 0 3px 3px 0; }
+  .sb-val { text-align: right; white-space: nowrap; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+
+  .sb-tip {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    gap: 3px;
+    min-width: 11rem;
+    padding: 9px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm, 8px);
+    background: var(--surface);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.14);
+    color: var(--text);
+    font-size: 0.82rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .sb-tip[hidden] { display: none; }
+  .sb-tip strong { font-size: 0.86rem; }
+  .sb-tip :global(.sb-tipline) { display: flex; align-items: center; gap: 7px; color: var(--text-2); }
+  .sb-tip :global(.sb-tipline.is-on) { color: var(--text); font-weight: 700; }
+  .sb-tip :global(.sb-key) { width: 10px; height: 10px; border-radius: 2px; }
+  .sb-tip :global(.sb-c1) { background: var(--sb-1); }
+  .sb-tip :global(.sb-c2) { background: var(--sb-2); }
+  .sb-tip :global(.sb-c3) { background: var(--sb-3); }
+  .sb-tip :global(.sb-c4) { background: var(--sb-4); }
+  .sb-tip :global(.sb-c5) { background: var(--sb-5); }
+  .sb-tip :global(.sb-c6) { background: var(--sb-6); }
+
+  .sb-note { margin: 12px 0 0; color: var(--text-2); font-size: 0.85rem; line-height: 1.5; }
+
+  .sb-table { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .sb-table summary { cursor: pointer; color: var(--text-2); font-size: 0.9rem; font-weight: 600; }
+  .sb-scroll { overflow-x: auto; margin-top: 10px; }
+  .sb-table table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+  .sb-table th,
+  .sb-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+  .sb-table th[scope='row'],
+  .sb-table thead th:first-child { text-align: left; font-weight: 600; }
+  .sb-tr--eu th,
+  .sb-tr--eu td { font-weight: 700; }
+  /* Zie ScatterChart.astro: ha.css zet thead th op nowrap en hoofdletters; hier mogen de koppen omslaan. */
+  .sb-table thead th {
+    position: static;
+    color: var(--text-2);
+    font: 600 0.78rem/1.3 var(--font-text);
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: normal;
+    vertical-align: bottom;
+  }
+
+  /* Smal: alles op één regel, met een smallere naamkolom die mag omslaan. */
+  @media (max-width: 640px) {
+    .sb { --name: 5.9rem; --val: 2.3rem; --gap: 6px; padding: 14px 10px 12px; }
+    .sb-name { font-size: 0.78rem; }
+    .sb-val { font-size: 0.78rem; }
+    .sb-scale { font-size: 0.66rem; }
+    .sb-legend { gap: 5px 12px; font-size: 0.82rem; }
+    .sb-tick:nth-child(even) { visibility: hidden; }
+  }
+</style>
