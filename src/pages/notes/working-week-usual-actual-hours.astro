@@ -1,24 +1,85 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
-import { articleFacts, named } from '../../lib/articles.js';
+import DumbbellChart from '../../components/DumbbellChart.astro';
+import { claim, andList, inWords as word } from '../../lib/articles.js';
+import { fullTimeFacts, PART_TIME_RULE } from '../../lib/full-time.js';
+import { EU_MEMBERS } from '../../lib/eu.js';
+import { formatValue } from '../../lib/metric.js';
 import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
 
 /**
- * Artikel: werkuren. De aanleiding: Eurostat meldde in mei 2026 een kortere werkweek dan
- * deze site toont. Dat is geen tegenspraak maar een andere maat: werkelijk gewerkte uren
- * tegenover gebruikelijke uren. Het getal uit dat persbericht staat niet in de repo en
- * dus niet in dit artikel; er staat een link.
+ * Artikel: de werkweek, herschreven op 5 december 2026 rond de voltijdweek.
+ *
+ * De eerste versie (21 november) legde uit waarom Eurostat in het nieuws een kortere week
+ * noemt dan deze site: werkelijke tegenover gebruikelijke uren. Die uitleg staat er nog,
+ * onderaan; de slug komt er ook vandaan. Het artikel zei toen ook: "A short average week can
+ * come from many people working part-time as much as from short full-time weeks … the data on
+ * this site does not split them." Sinds vandaag wel (src/lib/full-time.js), en het antwoord is
+ * de kern geworden: de voltijdweek verschilt binnen de EU maar een paar uur, het gemiddelde
+ * over iedereen meer dan twee keer zoveel, en het verschil is deeltijdwerk.
+ *
+ * Wat de data afdwong:
+ * - Nederland en IJsland tellen deeltijd met een grens van 35 uur, de meeste landen met het
+ *   antwoord van de werkende zelf. Dat raakt precies het land met de kortste week, dus het
+ *   staat in de tekst en niet in een voetnoot.
+ * - Zwitserland en Oostenrijk hebben een lángere voltijdweek dan de EU en toch een kortere
+ *   werkweek. Dat is het sterkste bewijs dat de korte gemiddelden over deeltijd gaan.
+ * - Het verband tussen het aandeel deeltijd en de afstand tot de voltijdweek is bijna
+ *   volledig (r 0,98 over 34 landen); de r staat niet op de pagina (zie related.js), de
+ *   claims hieronder leunen erop.
  */
-const { idx, h, a, g, first, euFirst, source, fmt } = articleFacts('working-hours');
-const W = (name: string) => withArticle(name);
-const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const lastBreak = idx.lastBreak;
+const f = fullTimeFacts('en');
+const { year, n, eu, thirds: t } = f;
+const as = f.allSpread;
+const fs = f.fullSpread;
 
-const title = `Europe's working week: why you see two different numbers`;
+const fmt = (v: number) => formatValue(v, { decimals: 1, locale: 'en' });
+const W = (name: string) => withArticle(name);
+const Cap = (name: string) => withArticle(name, { capitalise: true });
+/** "Bulgaria and Romania", met lidwoord waar het hoort. */
+const names = (rows: any[]) => andList(rows.map((row) => W(row.name)));
+const CapNames = (rows: any[]) => andList(rows.map((row, i) => (i === 0 ? Cap(row.name) : W(row.name))));
+const pct = (v: number) => `${fmt(v)}%`;
+const nameOf = (code: string) => f.rows.find((row: any) => row.code === code)?.name;
+
+/** Het land met de kortste werkweek, in de EU en in heel Europa. */
+const shortest = as.low.lead[0];
+const longestEurope = f.allSpreadEurope.high.lead[0];
+const longestFullEurope = f.fullSpreadEurope.high.lead[0];
+const outsideLongest = !longestEurope.eu && f.allSpreadEurope.high.lead.length === 1 && f.fullSpreadEurope.high.lead.length === 1 && longestEurope.code === longestFullEurope.code;
+const below = (eu.full - shortest.full);
+const tight = f.gap.low.lead;
+const both = f.longFullShortAll;
+const womenExceptions = f.rows.filter((row: any) => !(row.shareWomen > row.shareMen));
+const mostWomen = f.women.mostOften.lead;
+const ruleNames = PART_TIME_RULE.threshold.countries.map(nameOf);
+const askedNames = PART_TIME_RULE.asked.countries.map(nameOf);
+const selfNames = PART_TIME_RULE.selfEmployedLimit.map(nameOf);
+const shortestCounted = PART_TIME_RULE.threshold.countries.includes(shortest.code);
+
+/** De grafiek: kortste werkweek bovenaan, de EU als eerste regel. */
+const chartRows = [...f.rows]
+  .sort((a: any, b: any) => a.all - b.all || a.full - b.full)
+  .map((row: any) => ({ code: row.code, name: row.name, a: row.all, b: row.full, extra: [row.part, row.share] }));
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(f.euN === EU_MEMBERS.length, `A full-time week is … hours in every EU country (${f.euN} van de ${EU_MEMBERS.length} lidstaten hebben de cijfers)`);
+claim(as.range > 2 * fs.range, 'The average week for everyone in work varies more than twice as much');
+claim(as.low.lead.length === 1 && f.allSpreadEurope.low.lead.length === 1 && f.allSpreadEurope.low.lead[0].code === shortest.code, "Rankings of Europe's shortest working week put … first");
+claim(below > 0 && below < 2, 'a full-time worker there usually works …, only … fewer than the EU');
+claim(f.share.members.high.lead.length === 1 && f.share.members.high.lead[0].code === shortest.code, '… of people in work …, the highest share in the EU');
+claim(f.checks.members.r >= 0.8 && f.checks.members.rho >= 0.8 && f.checks.europe.r >= 0.8, 'The same holds across the EU');
+claim(t.highGap > 2 * t.lowGap, 'where part-time work is most common … where it is least common');
+claim(both.every((row: any) => row.share > eu.share), 'The reason is the same: … of workers there work part-time, against … across the EU');
+claim(f.women.moreOften.length > n / 2, 'Women do so more often than men in … countries');
+claim(eu.fullWomen < eu.fullMen && f.women.fullShorter.length > n / 2, "Even full-time, women's usual week is shorter");
+claim([...ruleNames, ...askedNames, ...selfNames].every(Boolean), 'De landen uit PART_TIME_RULE staan in de data');
+
+const title = `A full-time week is ${fmt(fs.low.value)} to ${fmt(fs.high.value)} hours in every EU country`;
 const description =
-  `A usual working week in the EU is ${fmt(h.eu.total)} hours (${h.year}), from ${fmt(h.earliest.total)} in ${W(h.earliest.name)} ` +
-  `to ${fmt(h.latest.total)} in ${W(h.latest.name)}. Why Eurostat's own headline figure is lower.`;
+  `The average working week runs from ${fmt(as.low.value)} hours in ${names(as.low.lead)} to ${fmt(as.high.value)} in ` +
+  `${names(as.high.lead)} (${year}). Full-time weeks differ far less; part-time work makes the gap.`;
 ---
 
 <ArticleShell
@@ -27,67 +88,148 @@ const description =
   path="/notes/working-week-usual-actual-hours/"
   hue={STAGES.hours}
   published="2026-11-21"
+  updated="2026-12-05"
   metricPath="/working-hours/"
   metricLabel="Working hours"
   cta="See the usual working week in every country"
-  source={source}
+  source={f.sources}
 >
   <p slot="lead">
-    People in work in the European Union usually work <b>{fmt(h.eu.total)} hours</b> a week in their main
-    job, according to Eurostat's figures for {h.year}. If you saw a lower number in the news this year,
-    neither is wrong. They measure two different weeks.
+    Full-time workers in the European Union usually work between <b>{fmt(fs.low.value)} hours</b> a week, in
+    {' '}{names(fs.low.lead)}, and <b>{fmt(fs.high.value)}</b>, in {names(fs.high.lead)}, according to Eurostat's
+    figures for {year}. The average week for everyone in work varies more than twice as much: from
+    {' '}{fmt(as.low.value)} hours in {names(as.low.lead)} to {fmt(as.high.value)} in {names(as.high.lead)}.
   </p>
 
-  <h2>Usual hours and actual hours</h2>
   <p>
-    Eurostat asks people in its labour force survey about two things. Usual hours are what someone
-    normally works in a typical week. Actual hours are what they worked in one specific week, including
-    the weeks with holidays, sick days or a bank holiday in them. Over a year, actual hours come out lower.
+    Rankings of Europe's shortest working week put {W(shortest.name)} first, and for the average that is
+    right. But a full-time worker there usually works {fmt(shortest.full)} hours, only {fmt(below)} fewer than
+    the EU's {fmt(eu.full)}. What makes the average short is how many people work part-time: {pct(shortest.share)} of
+    people in work aged 20 to 64, the highest share in the EU.
+  </p>
+
+  <h2>Each line is a country</h2>
+  <p>
+    The chart puts the two weeks side by side for the {n} countries with every figure for {year}. The filled
+    dot is the usual week of everyone in work, the ring that of full-time workers only. The country with the
+    shortest average week is at the top.
+  </p>
+
+  <DumbbellChart
+    rows={chartRows}
+    eu={{ name: 'European Union', a: eu.all, b: eu.full, extra: [eu.part, eu.share] }}
+    aLabel="Everyone in work"
+    bLabel="Full-time workers"
+    aColumn="Everyone in work (hours)"
+    bColumn="Full-time (hours)"
+    extraColumns={['Part-time (hours)', 'Part-time share (%)']}
+    axisTitle={`Usual hours a week in the main job, ages 20 to 64, ${year}`}
+    note={`Within the EU, the rings run from ${fmt(fs.low.value)} to ${fmt(fs.high.value)} hours and the dots from ${fmt(as.low.value)} to ${fmt(as.high.value)}. The table adds the part-time week and the share of people who work part-time.`}
+    label={`Chart of ${n} European countries in ${year}: for each, the usual working week of everyone in work and of full-time workers. Within the EU, full-time weeks run from ${fmt(fs.low.value)} to ${fmt(fs.high.value)} hours, the average for everyone from ${fmt(as.low.value)} to ${fmt(as.high.value)}.`}
+    spoken="{a} hours for everyone in work, {b} for full-time workers"
+    tableLabel={`All ${n} countries as a table`}
+  />
+
+  <p>
+    Within the EU the rings stay close together, between {fmt(fs.low.value)} and {fmt(fs.high.value)} hours. The
+    dots spread out, from {fmt(as.low.value)} to {fmt(as.high.value)}.
+    {outsideLongest && <>{' '}Outside the EU, {W(longestEurope.name)} has the longest weeks on both counts: {fmt(longestEurope.full)} hours full-time and {fmt(longestEurope.all)} on average.</>}
+  </p>
+
+  <h2>The difference is part-time work</h2>
+  <p>
+    The distance between a dot and its ring is the part-time workers in the average. Where few people work
+    part-time, the two almost touch: in {names(tight)}, where {andList(tight.map((row: any) => pct(row.share)))} of
+    people in work have a part-time job, the average is {fmt(f.gap.low.value)} hours below the full-time week. In
+    {' '}{names(f.gap.high.lead)} the distance is {fmt(f.gap.high.value)} hours.
+  </p>
+  <p>
+    The same holds across the EU. In the {word(t.size)} member countries where part-time work is most common,
+    the average week is {fmt(t.highGap)} hours below the full-time week. In the {word(t.size)} where it is least
+    common, the difference is {fmt(t.lowGap)} hours. Part-time workers themselves usually work
+    {' '}{fmt(eu.part)} hours a week across the EU.
+  </p>
+
+  {both.length > 0 && (
+    <>
+      <h2>Long full-time weeks, short averages</h2>
+      <p>
+        In {names(both)} the full-time week is longer than the EU's {fmt(eu.full)} hours, at
+        {' '}{andList(both.map((row: any) => fmt(row.full)))}, and yet the average week is shorter than the EU's
+        {' '}{fmt(eu.all)}, at {andList(both.map((row: any) => fmt(row.all)))}. {both.length === 1 ? 'It is the only country' : `They are the only ${word(both.length)} countries`} of
+        the {n} where both are true. The reason is the same as in {W(shortest.name)}:
+        {' '}{andList(both.map((row: any) => pct(row.share)))} of people in work there have a part-time job, against
+        {' '}{pct(eu.share)} across the EU.
+      </p>
+    </>
+  )}
+
+  <h2>Women work part-time far more often</h2>
+  <p>
+    Across the EU, {pct(eu.shareWomen)} of women in work aged 20 to 64 work part-time, against
+    {' '}{pct(eu.shareMen)} of men. Women do so more often than men in {f.women.moreOften.length} of the {n}
+    countries{womenExceptions.length > 0 && <>; the {womenExceptions.length === 1 ? 'exception is' : 'exceptions are'}{' '}{names(womenExceptions)}</>}.
+    The highest share is in {names(mostWomen)}, where {pct(f.women.mostOften.value)} of women in work have a
+    part-time job{!mostWomen.some((row: any) => row.code === shortest.code) && <>; in {W(shortest.name)} it is {pct(shortest.shareWomen)}</>}.
+  </p>
+  <p>
+    Even full-time, women's usual week is shorter: {fmt(eu.fullWomen)} hours across the EU, against
+    {' '}{fmt(eu.fullMen)} for men, and shorter than men's {f.women.fullShorter.length === n ? `in every one of the ${n} countries` : `in ${f.women.fullShorter.length} of the ${n} countries`}.
+    These figures count paid work in the main job only.
+  </p>
+
+  <h2>How part-time is counted</h2>
+  <p>
+    In most countries, people say themselves whether their job is full-time or part-time. Eurostat lists the
+    exceptions (<a href={PART_TIME_RULE.source} rel="noopener">Eurostat, Actual and usual hours of work</a>).
+    In {andList(ruleNames.map((name: any) => W(name)))}, a limit of {PART_TIME_RULE.threshold.hours} hours a week
+    decides it. In {andList(askedNames.map((name: any) => W(name)))},
+    people who work {PART_TIME_RULE.asked.from} to {PART_TIME_RULE.asked.to} hours are asked which it is, and in
+    {' '}{andList(selfNames.map((name: any) => W(name)))} a limit applies to the self-employed.
+  </p>
+  {shortestCounted && (
+    <p>
+      That matters most for {W(shortest.name)}. A job just under {PART_TIME_RULE.threshold.hours} hours counts as
+      part-time there, whatever the worker calls it, so the full-time figure of {fmt(shortest.full)} hours leaves
+      those jobs out. Elsewhere it depends on the answer. So the share in {W(shortest.name)} is not counted quite the same way as the others, although
+      Eurostat publishes them side by side.
+    </p>
+  )}
+
+  <h2>Usual hours, not actual hours</h2>
+  <p>
+    All of these are usual hours: what someone normally works in a typical week, in their main job. Eurostat
+    also asks about actual hours, what people worked in one specific week, including weeks with holidays,
+    sick days or a bank holiday in them. Over a year, actual hours come out lower.
   </p>
   <p>
     In May 2026 Eurostat's news item on the working week reported actual hours
     (<a href="https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260527-1" rel="noopener">Eurostat, 27 May 2026</a>).
-    This site shows usual hours, because they describe what a normal working week looks like in each
-    country. Both count people aged 20 to 64, full-time and part-time together.
+    If you saw a lower figure there than on this site, neither is wrong: they measure two different weeks.
+    This site shows usual hours, because they describe what a normal working week looks like.
   </p>
 
-  <h2>From {fmt(h.earliest.total)} to {fmt(h.latest.total)} hours</h2>
+  <h2>What these figures do not say</h2>
   <p>
-    The shortest usual week is in {W(h.earliest.name)}, at {fmt(h.earliest.total)} hours. The longest is in
-    {' '}{W(h.latest.name)}, at {fmt(h.latest.total)}: {fmt(h.gap)} hours more every week. Across the
-    {' '}{h.countries} countries with a figure for {h.year}, that is the full range.
+    They do not say whether people work part-time because they want to, and they do not measure what people
+    produce or earn in those hours. They count paid work in the main job: a second job, housework and care
+    are not in them.
+  </p>
+  <p>
+    Nor does this note say whether Europe's working week is getting shorter. Eurostat flags a break in these
+    series as recently as {f.lastBreak}, so there is no run of comparable years to measure that over.
   </p>
 
-  <h2>Where the week is longest and shortest</h2>
+  <h2>How the comparison was made</h2>
   <p>
-    The longest usual weeks are in {named(a.high, fmt)}. The shortest are in {named(a.low, fmt)}.
-    People usually work longer than the EU's {fmt(h.eu.total)} hours in {a.above} of the {a.of} countries
-    and shorter in {a.below}.
+    All figures are Eurostat's, for {year}, for people in work aged 20 to 64. A country is included only if it
+    has all four for that year (the usual week of everyone in work, of full-time and of part-time workers, and
+    the share who work part-time), and {n} do.
+    {f.behind.length > 0 && <>{' '}{CapNames(f.behind)}{' '}{f.behind.length === 1 ? 'has' : 'have'} older figures ({andList(f.behind.map((row: any) => row.year))}), so {f.behind.length === 1 ? 'it is' : 'they are'} left out.</>}
+    {' '}The EU figures are Eurostat's own. The averages for groups of countries in this note are simple
+    averages, with every country counting once.
   </p>
   <p>
-    A short average week can come from many people working part-time as much as from short full-time
-    weeks. This figure combines the two, and the data on this site does not split them, so this note
-    does not say which it is in any country.
-  </p>
-
-  <h2>{g.womenLower === g.of ? 'Women work fewer paid hours in every country' : 'Women work fewer paid hours in most countries'}</h2>
-  <p>
-    In {g.womenLower === g.of ? `all ${g.of}` : `${g.womenLower} of the ${g.of}`} countries women usually work fewer paid hours than men, by
-    {' '}{fmt(g.mean)} hours a week on average. The widest gap is in {W(g.widest.name)}: {fmt(g.widestGap)}
-    {' '}hours. These figures include part-time work, and they do not count unpaid work at home. They do
-    not say why the gap exists.
-  </p>
-
-  <p>
-    Across the EU, women usually work {fmt(a.euWomen)} hours a week in their main job and men {fmt(a.euMen)}.
-  </p>
-
-  <h2>Why this note does not say the week got shorter</h2>
-  <p>
-    The European figure was {fmt(euFirst)} hours in {first} and is {fmt(h.eu.total)} now. It is tempting to
-    call that a shorter working week. But the series breaks, most recently in {lastBreak}: the survey
-    changed, and a difference across that point is partly a difference in measurement. This site only
-    compares years that sit on the same side of a break, and for working hours that window is too short
-    to show a trend.
+    To see where your own country sits, the working hours page has every country on a map and in a table.
   </p>
 </ArticleShell>
