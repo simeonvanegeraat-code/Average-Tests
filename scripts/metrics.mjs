@@ -18,6 +18,45 @@
 
 const SEX = { dim: 'sex', total: 'T', men: 'M', women: 'F' };
 
+/**
+ * Een aandeel in procenten. Nul en honderd kunnen allebei (een land zonder huishoudens van
+ * zes of meer), dus de grens van het onmogelijke ligt er net buiten; de standaardgrens van
+ * de bouwer sluit nul uit.
+ */
+const SHARE = { min: -1, max: 101 };
+
+/**
+ * Huishoudens naar aantal personen (`ilc_lvph03`), één sleutel per grootte. Eurostat
+ * publiceert zes groepen, de laatste "6 persons or more"; ze worden niet samengevoegd, want
+ * een som van afgeronde aandelen is geen gepubliceerd cijfer (schrijfregel 28).
+ */
+const bySize = (key, size, plausible) => ({
+  key,
+  code: 'ilc_lvph03',
+  params: { unit: 'PC', n_person: size },
+  fixed: { unit: 'PC', n_person: size },
+  split: null,
+  expect: 'Distribution of households by household size',
+  absurd: SHARE,
+  plausible,
+});
+
+/**
+ * Mensen naar het type huishouden waarin ze wonen (`ilc_lvps02`), alleen de alleenwonenden:
+ * `hhcomp` A1 is "One adult", zonder kinderen ten laste (die heten A1_DCH), dus één persoon.
+ * Per persoon, niet per huishouden, en optioneel onder of boven de armoedegrens.
+ */
+const alone = (key, hhcomp, rskpovth, plausible) => ({
+  key,
+  code: 'ilc_lvps02',
+  params: { unit: 'PC', hhcomp, rskpovth },
+  fixed: { unit: 'PC', hhcomp, rskpovth },
+  split: null,
+  expect: 'Distribution of population by household type and income group',
+  absurd: SHARE,
+  plausible,
+});
+
 export const METRICS = [
   {
     key: 'leaving-home',
@@ -46,6 +85,36 @@ export const METRICS = [
     // tegen uitschieters. Zie de notitie bij deze metriek in data/sources.md.
     plausible: { min: 1.5, max: 7 },
   },
+  /**
+   * De samenstelling achter het gemiddelde (5 december 2026), voor het artikel over
+   * huishoudgrootte. Het oude artikel zei: "A country with many people living alone and many
+   * large families can have the same average as one where nearly every household has two or
+   * three people. The figures do not show that mix." Dit is die mix.
+   *
+   * Twee tellingen uit dezelfde enquête (EU-SILC) als het gemiddelde op /household-size/:
+   *
+   * - **per huishouden**: welk deel van de huishoudens één, twee, … zes of meer personen telt;
+   * - **per persoon**: welk deel van de mensen alleen woont, in totaal, onder en vanaf 65, en
+   *   onder en boven de armoedegrens.
+   *
+   * Een derde van de huishoudens is niet een derde van de mensen; het artikel zegt waarom en
+   * zet de twee tellingen in eigen alinea's. Geen eigen pagina en geen kaart.
+   *
+   * Eurostat telt eenpersoonshuishoudens ook in `ilc_lvph02` (huishoudtypen), en die tabel
+   * wijkt tot 1,3 punt af (Polen 2025: 24,9 tegen 23,6 hier). Hij is bewust niet gebouwd: twee
+   * cijfers voor hetzelfde aandeel op één pagina is precies de fout van les 5.
+   */
+  bySize('households-1', '1', { min: 3, max: 70 }),
+  bySize('households-2', '2', { min: 10, max: 50 }),
+  bySize('households-3', '3', { min: 3, max: 40 }),
+  bySize('households-4', '4', { min: 2, max: 35 }),
+  bySize('households-5', '5', { min: 0, max: 20 }),
+  bySize('households-6plus', 'GE6', { min: 0, max: 25 }),
+  alone('living-alone', 'A1', 'TOTAL', { min: 1, max: 50 }),
+  alone('living-alone-under65', 'A1_LT65', 'TOTAL', { min: 0, max: 35 }),
+  alone('living-alone-65plus', 'A1_GE65', 'TOTAL', { min: 0, max: 30 }),
+  alone('living-alone-poor', 'A1', 'B_60', { min: 1, max: 75 }),
+  alone('living-alone-nonpoor', 'A1', 'A_60', { min: 0.5, max: 50 }),
   {
     key: 'healthy-years',
     code: 'hlth_hlye',

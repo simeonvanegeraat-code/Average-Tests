@@ -404,6 +404,8 @@ landenlijst, elk land draagt zijn eigen jaar, en nooit rekenen over een reeksbre
 | `ilc_lvho32` (`QU1`) | artikel over woninggrootte, vraag op /dwelling-size/ | 2023 | 2023 | 33 | 0 | **één jaar** | nee |
 | `ilc_lvho32` (`QU5`) | artikel over woninggrootte, vraag op /dwelling-size/ | 2023 | 2023 | 33 | 0 | **één jaar** | nee |
 | `ilc_lvho04` (`TOTAL`, `B_60`, `A_60`) | artikel over woninggrootte | 2003–2025 | 2025 | 31 | 12 | **geen** | nee |
+| `ilc_lvph03` (`1` tot en met `GE6`) | artikel over huishoudgrootte | 2003–2025 | 2025 | 31 | 9 | **geen** | nee |
+| `ilc_lvps02` (`A1`, `A1_LT65`, `A1_GE65`; `TOTAL`, `B_60`, `A_60`) | artikel over huishoudgrootte | 2003–2025 | 2025 | 31 | 11–13 | **geen** | nee |
 
 De twee `une_rt_m`-regels onder de hoofdregel zijn **geen aparte metrieken** maar dezelfde
 dataset met een andere doorsnede op `age`. Ze staan niet in de catalogus en dus niet in het
@@ -481,6 +483,63 @@ jaar; een metriekpagina met een kaart zou de keuze opnieuw moeten maken.
 
 **De poort** is dezelfde als voor elke metriek (`npm run metrics:validate`). De oppervlakte heeft
 één jaargang; de kamers breken het laatst in 2025, dus het artikel vergelijkt geen jaren.
+
+### Huishoudens naar grootte, en wie alleen woont (5 december 2026)
+
+**Opgehaald** 2026-12-05, allebei uit Eurostats uitgave van 20 oktober 2026: dezelfde uitgave als
+`ilc_lvph01`, het gemiddelde op /household-size/ (opgehaald op 1 november). Nagekeken in
+`data/raw/eurostat/fetch-log.json` (`eurostatUpdated`).
+
+- **`ilc_lvph03`** (`households-1` tot en met `households-6plus`): het aandeel van de huishoudens
+  met één, twee, drie, vier, vijf en zes of meer personen, in procenten van alle huishoudens.
+  Eurostats titel: "Distribution of households by household size". Zes sleutels, niet
+  samengevoegd: een som van afgeronde aandelen is geen gepubliceerd cijfer (schrijfregel 28).
+- **`ilc_lvps02`** met `hhcomp` A1 (`living-alone`), `A1_LT65` en `A1_GE65` (onder en vanaf 65),
+  en A1 met `rskpovth` B_60 en A_60 (onder en boven de armoedegrens): het aandeel van de mensen
+  dat als enige volwassene zonder kinderen ten laste in een huishouden woont, dus alleen, in
+  procenten van de bevolking of van de mensen onder of boven de grens. Eurostats titel:
+  "Distribution of population by household type and income group".
+
+Geen eigen metriek en geen kaart; elk van de twee datasets krijgt wel een blok op /method/.
+
+**De definities**, uit Eurostats woordenlijst (gelezen op 5 december 2026):
+
+- Een huishouden is één persoon die alleen woont, of een groep mensen, niet per se familie, op
+  hetzelfde adres met een gezamenlijke huishouding:
+  https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Household_-_social_statistics
+- Kinderen ten laste zijn 0 tot en met 17 jaar, en 18 tot en met 24 als ze inactief zijn en bij
+  minstens één ouder wonen:
+  https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Dependent_children
+- De armoedegrens ligt op 60% van het mediane equivalente inkomen van het eigen land. Het
+  equivalente inkomen deelt het huishoudinkomen door 1,0 voor de eerste volwassene, 0,5 voor
+  elke volgende persoon van 14 of ouder en 0,3 voor elk kind onder de 14:
+  https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Equivalised_disposable_income
+
+**Twee tellingen, per huishouden en per persoon.** Een eenpersoonshuishouden telt één persoon,
+een gezin van vier telt er vier; daarom is het aandeel eenpersoonshuishoudens veel groter dan het
+aandeel mensen dat alleen woont. Het artikel zet de twee in eigen alinea's, en geen zin bevat een
+cijfer uit allebei: ze komen uit twee tabellen die niet hetzelfde indelen (naar grootte, naar
+type).
+
+**Niet gebouwd: `ilc_lvph02`** (huishoudtypen). Die tabel telt eenpersoonshuishoudens ook, als
+`hhcomp` A1, en wijkt tot 1,3 punt af van `ilc_lvph03` (Polen 2025: 24,9 tegen 23,6; de EU 35,7
+tegen 35,6). Twee cijfers voor hetzelfde aandeel op één pagina is de fout van les 5. De
+uitsplitsing naar leeftijd komt daarom uit `ilc_lvps02`, per persoon.
+
+**Eurostats eigen artikel over huishoudens rekent met een andere enquête.** "Household
+composition statistics" in Statistics Explained gebruikt de Labour Force Survey, niet EU-SILC:
+https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Household_composition_statistics.
+Het artikel zegt dat, zonder een cijfer uit de LFS.
+
+**Geen jaren vergelijken, om twee redenen.** De laatste breuk valt in 2025 (Luxemburg), dus er
+is geen vergelijkbaar venster. En sommige reeksen staan jaren stil en springen dan, zonder
+breukvlag: Griekenland heeft 25,7% eenpersoonshuishoudens in elk jaar van 2016 tot en met 2022
+en 32,3% in 2023, 2024 en 2025. Litouwen ging van 38,0% in 2020 naar 55,7% in 2025, ook zonder
+breukvlag; 2024 en 2025 zijn voorlopig (`p`). Waarom, zegt de tabel niet. Het artikel rekent
+de stilstand uit de data (`frozen` in `src/lib/household-mix.js`) en trekt geen trend.
+
+**De poort** is dezelfde als voor elke metriek (`npm run metrics:validate`): elk cijfer en elke
+breukvlag teruggerekend naar het ruwe antwoord.
 
 ### `une_rt_m` is de eerste maandreeks, en dat verandert vier dingen
 
@@ -654,6 +713,8 @@ eigendomsvorm, en die hebben allebei een `TOTAL`. Daarmee is er geen doorsnede t
 - `une_rt_m` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm)
 - `lfsa_eppga` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/lfsa_esms.htm) (dezelfde LFS-toelichting als `lfsa_ewhuis`)
 - `ilc_lvho04` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/ilc_sieusilc.htm) (dezelfde EU-SILC-toelichting als `ilc_lvho32`)
+- `ilc_lvph03` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/ilc_sieusilc.htm) (dezelfde EU-SILC-toelichting als `ilc_lvph01`)
+- `ilc_lvps02` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/ilc_sieusilc.htm) (dezelfde EU-SILC-toelichting als `ilc_lvph01`)
 
 ---
 
