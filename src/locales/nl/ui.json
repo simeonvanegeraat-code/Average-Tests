@@ -414,6 +414,14 @@
     "eyebrow": "Vragen die mensen stellen",
     "lede": "Elk antwoord is uitgerekend uit dezelfde cijfers als de kaart en de tabel, en verandert dus mee."
   },
+  "retirementChart": {
+    "legendNow": "Met pensioen in {year}",
+    "legendFuture": "Op je 22e begonnen in {year}",
+    "women": "Vrouwen",
+    "men": "Mannen",
+    "spoken": "{now} voor wie in {year} met pensioen ging, {future} voor wie in {year} op zijn 22e begon te werken",
+    "axisLabel": "Leeftijd waarop de wet een volledig pensioen geeft"
+  },
   "periodUnits": {
     "year": "jaar",
     "quarter": "kwartaal",

@@ -7,20 +7,26 @@ import StageMap from '../../../components/StageMap.astro';
 import CompareForm from '../../../components/CompareForm.astro';
 import RankTable from '../../../components/RankTable.astro';
 import MetricPersonal from '../../../components/MetricPersonal.astro';
+import RetirementChart from '../../../components/RetirementChart.astro';
 import geo from '../../../../data/geo/europe.json';
 import { grammarOf } from '../../../lib/grammar.js';
+import { isEuMember } from '../../../lib/eu.js';
+import { age } from '../../../lib/retirement-age.js';
 import { pensionAgePage } from '../../../lib/pages/pension-age.js';
 
 /**
  * De Nederlandse /pension-age/.
  *
- * Eigen pagina, geen vertaling: het rekenwerk van beide uitgevers komt uit
+ * Eigen pagina, geen vertaling: het rekenwerk van alle drie de maten komt uit
  * `src/lib/pages/pension-age.js`, de woorden staan hier.
  *
  * Wat hier het meest misleidend kan zijn staat in de hero-noot, en in het Nederlands is
  * dat risico gróter dan in het Engels: "pensioenleeftijd" betekent in het dagelijks
  * gebruik bijna altijd de wéttelijke leeftijd (de AOW-leeftijd), terwijl deze pagina over
- * de feitelijke leeftijd gaat. De noot zegt dat daarom in de eerste zin, vet.
+ * de feitelijke leeftijd gaat. De noot zegt dat daarom in de eerste zin, vet, en sinds 5
+ * december 2026 wijst hij naar de wettelijke leeftijd van de OECD, direct eronder
+ * (`#statutory`). Zoals op de Engelse pagina staan de drie maten elk apart, en bevat geen
+ * zin een cijfer uit twee ervan (les 5 in CLAUDE.md).
  *
  * `count()` uit grammar.js gooit voor het Nederlands, want een meervoudsregel bestaat
  * hier niet. De enkelvoud/meervoud-keuzes staan daarom uitgeschreven in de zinnen
@@ -41,6 +47,9 @@ const {
   exit,
   exitRows,
   cite,
+  retIndex,
+  ret,
+  retCite,
   euValue,
   early5,
   late5,
@@ -61,8 +70,59 @@ const g = grammarOf(lang);
  */
 const peakDecade = `jaren ${String(exit.full.peak[0]).replace(/s$/, '')}`;
 
-const title = `Gemiddelde pensioenleeftijd per land in Europa (${h.year})`;
-const description = `In de Europese Unie gingen mensen op ${euValue} een ouderdomspensioen ontvangen — ${fmt(h.earliest.total)} in ${g.withArticle(h.earliest.name)} en ${fmt(h.latest.total)} in ${g.withArticle(h.latest.name)}. Niet de wettelijke leeftijd, maar de leeftijd waarop het werkelijk gebeurde, voor alle ${h.countries} landen.`;
+/** Een leeftijd zoals de wet hem schrijft: "65", "63,5". Gemiddelden houden hun decimaal (fmt). */
+const a = (value: number) => age(value, lang);
+
+/** "a, b en c": articles.js kent alleen het Engelse "and". */
+const lijst = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} en ${items.at(-1)}`);
+
+/** "65" als mannen en vrouwen gelijk zijn, anders "65 voor mannen en 63,5 voor vrouwen". */
+const paar = (p: { men: number; women: number }) =>
+  p.men === p.women ? a(p.men) : `${a(p.men)} voor mannen en ${a(p.women)} voor vrouwen`;
+
+/** Waar een uiterste valt, en voor wie: "in Denemarken", "voor vrouwen in Türkiye". */
+const waar = (hits: any[]) => {
+  const group = (who: string) => hits.filter((hit) => hit.who === who).map((hit) => g.withArticle(hit.country.name));
+  return [
+    group('both').length ? `in ${lijst(group('both'))}` : null,
+    group('women').length ? `voor vrouwen in ${lijst(group('women'))}` : null,
+    group('men').length ? `voor mannen in ${lijst(group('men'))}` : null,
+  ]
+    .filter(Boolean)
+    .join(' en ');
+};
+
+const top = ret.highest.future;
+const topCountry = top.hits.length === 1 ? top.hits[0].country : null;
+const goesDown = ret.countries.filter((c: any) => c.future.men < c.now.men || c.future.women < c.now.women);
+const widestWomen = ret.womenEarlier.now[0] ?? null;
+const outsideEu = ret.countries.filter((c: any) => !isEuMember(c.geo));
+
+/** De zinnen van de tegels als strings, zoals op de Engelse pagina: zo staan de spaties in zicht. */
+const topText =
+  `${waar(top.hits)}, voor wie in ${ret.year} op zijn 22e begon te werken: de hoogste van de ${ret.of} landen.` +
+  (topCountry ? ` Voor wie dat jaar met pensioen ging, was het ${paar(topCountry.now)}.` : '');
+
+const movesText =
+  `landen geven mannen die in ${ret.year} begonnen te werken later een volledig pensioen dan mannen die dat jaar met pensioen gingen; bij vrouwen zijn het er ${ret.moves.women.up.length}.` +
+  (goesDown.length === 0
+    ? ' In geen enkel land gaat het omlaag.'
+    : goesDown.length === 1
+      ? ` Alleen ${g.withArticle(goesDown[0].name)} gaat de andere kant op: wie daar in ${ret.year} begon te werken, krijgt een volledig pensioen op ${paar(goesDown[0].future)}; wie dat jaar met pensioen ging, kreeg het op ${paar(goesDown[0].now)}.`
+      : ` ${lijst(goesDown.map((c: any, i: number) => g.withArticle(c.name, { capitalise: i === 0 })))} gaan de andere kant op.`);
+
+const womenFuture = ret.womenEarlier.future;
+const womenText =
+  `landen waar de wet vrouwen een lagere leeftijd geeft dan mannen: ${ret.womenEarlier.now.length} voor wie in ${ret.year} met pensioen ging, ` +
+  `${womenFuture.length} voor wie dat jaar begon te werken` +
+  (womenFuture.length ? ` (${lijst(womenFuture.map((c: any) => g.withArticle(c.name)))})` : '') +
+  '.' +
+  (widestWomen ? ` Het grootste verschil zit nu in ${g.withArticle(widestWomen.name)}: ${a(widestWomen.now.women)} voor vrouwen, ${a(widestWomen.now.men)} voor mannen.` : '') +
+  (ret.womenLater.now.length === 0 && ret.womenLater.future.length === 0 ? ' In geen enkel land is het andersom.' : '');
+const byName = [...ret.countries].sort((x: any, y: any) => x.name.localeCompare(y.name, lang));
+
+const title = 'Pensioenleeftijd per land in Europa: wettelijk en werkelijk';
+const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen, voor wie nu met pensioen gaat en voor wie nu begint te werken (OECD, ${ret.year}). En de leeftijd waarop mensen werkelijk een ouderdomspensioen gingen ontvangen (Eurostat, ${h.year}).`;
 ---
 
 <BaseV2 title={title} description={description} canonical="/pension-age/" hue={metric.hue}>
@@ -77,7 +137,128 @@ const description = `In de Europese Unie gingen mensen op ${euValue} een ouderdo
         <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
         <span class="hint">{shared.nothingLeavesBrowser}</span>
       </div>
-      <p class="hero-note"><b>Dit is niet de wettelijke pensioenleeftijd.</b> Eurostat vroeg mensen die een ouderdomspensioen ontvangen hoe oud ze waren toen het begon, dus het cijfer kijkt terug over decennia van verschillende regels in plaats van die van nu te beschrijven. Een land dat zijn wettelijke leeftijd verhoogd heeft, ziet dat pas terug zodra die cohorten met pensioen gaan.</p>
+      <p class="hero-note"><b>Dit is niet de wettelijke pensioenleeftijd.</b> Eurostat vroeg mensen die een ouderdomspensioen ontvangen hoe oud ze waren toen het begon, dus het cijfer kijkt terug over decennia van verschillende regels in plaats van die van nu te beschrijven. Een land dat zijn wettelijke leeftijd verhoogd heeft, ziet dat pas terug zodra die cohorten met pensioen gaan. <a href="#statutory">De wettelijke leeftijd per land staat direct hieronder.</a></p>
+    </div>
+  </section>
+
+  <section class="block" id="statutory" aria-labelledby="statutory-title">
+    <div class="wrap">
+      <header class="sec-head" data-reveal>
+        <p class="eyebrow mono">OECD · {ret.of} landen · regels van {ret.year}</p>
+        <h2 id="statutory-title">De wettelijke pensioenleeftijd, per land</h2>
+        <p>
+          Wat de wet zegt, zoals de OECD hem leest: de leeftijd waarop iemand die op zijn 22e begon te werken en
+          bleef werken een volledig pensioen krijgt, zonder korting. Twee leeftijden per land — voor wie in
+          {' '}{ret.year} met pensioen ging, en voor wie dat jaar begon te werken, onder de wet zoals die toen gold.
+        </p>
+      </header>
+
+      <div data-reveal>
+        <div class="bento">
+          {ret.eu && (
+            <div class="tile s4">
+              <div>
+                <b>{fmt(ret.eu.now.men)} / {fmt(ret.eu.now.women)}</b>
+                <p>
+                  voor mannen en vrouwen die in {ret.year} in de Europese Unie met pensioen gingen: een ongewogen
+                  gemiddelde van de{' '}{ret.members} lidstaten, dus elk land telt één keer, hoe groot het ook is.
+                  Voor wie dat jaar begon te werken, is het {fmt(ret.eu.future.men)} en {fmt(ret.eu.future.women)}.
+                </p>
+              </div>
+              <span class="meta mono">het EU-gemiddelde van de OECD</span>
+            </div>
+          )}
+          <div class="tile dark">
+            <div>
+              <b>{a(top.value)}</b>
+              <p>{topText}</p>
+            </div>
+            <span class="meta mono">de hoogste, voor wie nu begint</span>
+          </div>
+        </div>
+
+        <!-- "21 van de 32" is langer dan "21 of 32": de brede tegel hier, de smalle voor "10 → 3". -->
+        <div class="bento" style="margin-top:14px">
+          <div class="tile s4">
+            <div>
+              <b>{ret.moves.men.up.length} van de {ret.of}</b>
+              <p>{movesText}</p>
+            </div>
+            <span class="meta mono">later voor de volgende generatie</span>
+          </div>
+          <div class="tile">
+            <div>
+              <b>{ret.womenEarlier.now.length} → {ret.womenEarlier.future.length}</b>
+              <p>{womenText}</p>
+            </div>
+            <span class="meta mono">vrouwen en mannen</span>
+          </div>
+        </div>
+
+        <RetirementChart facts={ret} />
+
+        <div class="limits">
+          <b>Wat deze leeftijd is, en wat niet</b>
+          <p>
+            Het is hoe de OECD de wet leest voor één loopbaan: iemand die op zijn 22e begon te werken en bleef
+            werken. Een andere loopbaan kan een andere leeftijd betekenen, en waar de wet na een lange loopbaan
+            eerder een volledig pensioen geeft, is dit die eerdere leeftijd. De leeftijd voor wie in {ret.year} begon
+            te werken is de wet van {ret.year} doorgerekend, inclusief de koppelingen aan de levensverwachting die
+            erin staan: een doorrekening van die wet, geen voorspelling van wat volgende regeringen besluiten. En het
+            is niet de leeftijd waarop mensen echt stoppen met werken of hun pensioen gaan ontvangen. Dat zijn de
+            andere twee cijfers op deze pagina, en die beantwoorden andere vragen.
+          </p>
+        </div>
+
+        <details class="ret-table">
+          <summary>Alle vier de leeftijden in één tabel, van A tot Z</summary>
+          <div class="tablewrap" tabindex="0" role="region" aria-label="Normale pensioenleeftijd per land">
+            <table>
+              <caption class="vh">Normale pensioenleeftijd per land, voor wie in {ret.year} met pensioen ging en voor wie in {ret.year} op zijn 22e begon te werken, vrouwen en mannen</caption>
+              <thead>
+                <tr>
+                  <th scope="col" rowspan="2">Land</th>
+                  <th scope="colgroup" colspan="2" class="n">Met pensioen in {ret.year}</th>
+                  <th scope="colgroup" colspan="2" class="n">Begonnen te werken in {ret.year}</th>
+                </tr>
+                <tr>
+                  <th scope="col" class="n">Vrouwen</th>
+                  <th scope="col" class="n">Mannen</th>
+                  <th scope="col" class="n">Vrouwen</th>
+                  <th scope="col" class="n">Mannen</th>
+                </tr>
+              </thead>
+              <tbody>
+                {byName.map((row: any) => (
+                  <tr>
+                    <th scope="row">{row.name}</th>
+                    <td class="n">{a(row.now.women)}</td>
+                    <td class="n">{a(row.now.men)}</td>
+                    <td class="n strong">{a(row.future.women)}</td>
+                    <td class="n strong">{a(row.future.men)}</td>
+                  </tr>
+                ))}
+                {retIndex.aggregates.map((row: any) => (
+                  <tr class="emphasis">
+                    <th scope="row">{row.name}</th>
+                    <td class="n">{fmt(row.now.women)}</td>
+                    <td class="n">{fmt(row.now.men)}</td>
+                    <td class="n strong">{fmt(row.future.women)}</td>
+                    <td class="n strong">{fmt(row.future.men)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <p class="table-note">
+          Bron: OECD, {retIndex.source.name}, maten <code>{retIndex.source.measures.now}</code> en
+          {' '}<code>{retIndex.source.measures.future}</code>, {ret.year}, opgehaald {retIndex.source.fetchedOn.slice(0, 10)}.
+          {' '}De twee gemiddelden zijn die van de OECD zelf. {retCite.before}<a href={retCite.url} data-method-link>data-explorer.oecd.org</a>{retCite.after}.
+          {' '}<a href="/pension-age/statutory.csv" download="humanaverage-legal-retirement-age.csv">Download deze tabel als CSV</a>, met Engelse landnamen en vrij te hergebruiken met die bronvermelding.
+        </p>
+      </div>
     </div>
   </section>
 
@@ -319,19 +500,23 @@ const description = `In de Europese Unie gingen mensen op ${euValue} een ouderdo
       <header class="sec-head" data-reveal style="margin: 0">
         <p class="eyebrow mono">{shared.method}</p>
         <h2 id="method-title">{shared.howMeasured}</h2>
-        <p>Twee uitgevers, twee vragen. Er wordt hier niets bij geschat boven wat zij publiceren.</p>
+        <p>Twee uitgevers, drie vragen. Er wordt hier niets bij geschat boven wat zij publiceren.</p>
       </header>
       <div data-reveal>
         <dl>
           <div><dt>Wat het cijfer bovenaan is</dt><dd>De gemiddelde leeftijd waarop iemand een ouderdomspensioen is gaan ontvangen, uit een eenmalige module van de Europese arbeidskrachtenenquête uit {h.year}. Het wordt gerapporteerd door de mensen die het pensioen ontvangen, en daarom beschrijft het het verleden en niet de huidige wet. Eurostat publiceert ook een mediaan; deze pagina gebruikt het gemiddelde.</dd></div>
-          <div><dt>{shared.whatItIsNot}</dt><dd>Niet de wettelijke pensioenleeftijd, niet de vroegste leeftijd waarop een pensioen aangevraagd kan worden, en niet de leeftijd waarop mensen stoppen met werken — dat laatste is het OECD-cijfer hierboven. Het is ook geen verdeling: één getal per land, dus er valt geen percentiel te halen, alleen aan welke kant van het gemiddelde je zit.</dd></div>
-          <div><dt>Wat het OECD-cijfer is</dt><dd>De effectieve uittredingsleeftijd van de arbeidsmarkt, uit de database {exitIndex.source.name} van de OECD. De OECD leidt het af uit het aandeel van elke leeftijdsgroep dat werkt, dus het beschrijft de arbeidsmarkt van dit jaar en niet individuele geschiedenissen, en het bestaat alleen voor mannen en voor vrouwen — nooit voor beide samen.</dd></div>
+          <div><dt>{shared.whatItIsNot}</dt><dd>Niet de wettelijke pensioenleeftijd, want die staat als <a href="#statutory">de wettelijke leeftijd van de OECD</a> bovenaan deze pagina; niet de vroegste leeftijd waarop een pensioen aangevraagd kan worden; en niet de leeftijd waarop mensen stoppen met werken, want dat is <a href="#exit-age">de uittredingsleeftijd van de OECD</a> verderop. Het is ook geen verdeling: één getal per land, dus er valt geen percentiel te halen, alleen aan welke kant van het gemiddelde je zit.</dd></div>
+          <div><dt>Wat de wettelijke leeftijd is</dt><dd>De normale pensioenleeftijd van de OECD, uit de database {retIndex.source.name}. In de woorden van de OECD zelf is het <span lang="en">"the eligibility age to pensions without penalty in all schemes combined after a full career from age 22"</span>: de leeftijd waarop je na een volledige loopbaan vanaf je 22e in alle regelingen samen zonder korting met pensioen kunt. Hij wordt twee keer gemeten: voor wie in {ret.year} met pensioen ging (<code>{retIndex.source.measures.now}</code>) en voor wie dat jaar op zijn 22e begon te werken (<code>{retIndex.source.measures.future}</code>). De tweede rekent de wet van {ret.year} door en gaat ervan uit dat de koppelingen aan de levensverwachting die erin staan, ook worden toegepast. Mannen en vrouwen apart, nooit samen.</dd></div>
+          <div><dt>Wat de uittredingsleeftijd van de OECD is</dt><dd>De effectieve uittredingsleeftijd van de arbeidsmarkt, uit dezelfde database van de OECD. De OECD leidt het af uit het aandeel van elke leeftijdsgroep dat werkt, dus het beschrijft de arbeidsmarkt van dit jaar en niet individuele geschiedenissen, en het bestaat alleen voor mannen en voor vrouwen — nooit voor beide samen.</dd></div>
           <div>
             <dt>{shared.coverage}</dt>
             <dd>
               {h.countries} landen hebben een cijfer voor de pensioenstart in {h.year}.
               {stale.length > 0 && (<> {stale.slice(0, 6).map((country: any) => `${country.name} (${country.year})`).join(', ')} staan op hun meest recente jaar.</>)}
-              {' '}De OECD-reeks dekt {exit.of} landen, {exit.beyond.length} daarvan buiten Europa —
+              {' '}De wettelijke leeftijd staat er voor {ret.of} landen: de {ret.members} lidstaten van de EU plus
+              {' '}{lijst(outsideEu.map((c: any) => g.withArticle(c.name)))}. De OECD publiceert hem voor nog{' '}
+              {ret.notShown} landen, die deze pagina weglaat.
+              {' '}De reeks van de uittredingsleeftijd dekt {exit.of} landen, {exit.beyond.length} daarvan buiten Europa —
               {' '}{names(exit.beyond.slice(0, 4))} daaronder — en is het enige cijfer op deze site dat
               verder reikt dan Europa.
             </dd>
@@ -342,7 +527,9 @@ const description = `In de Europese Unie gingen mensen op ${euValue} een ouderdo
               Eurostat markeert er hier geen, want één jaar kan niet breken. De OECD markeert er ook geen:
               elke observatie die hij voor deze maat publiceert draagt de status <span lang="en">"normal
               value"</span>, en dat is wat deze pagina toestaat om {exit.from} en {exit.until} in één zin
-              te noemen. De poort in <code>scripts/validate-oecd.mjs</code> faalt als dat ooit verandert.
+              te noemen. De poort in <code>scripts/validate-oecd.mjs</code> faalt als dat ooit verandert. De
+              wettelijke leeftijden gelden voor één jaar, dus ook daar kan niets breken;
+              {' '}<code>scripts/validate-retirement.mjs</code> controleert elk ervan tegen het antwoord van de OECD zelf.
             </dd>
           </div>
         </dl>
@@ -357,14 +544,20 @@ const description = `In de Europese Unie gingen mensen op ${euValue} een ouderdo
           <li><strong>OECD-reeks</strong> {exit.from} tot {exit.until}, opgehaald {exitIndex.source.fetchedOn.slice(0, 10)}</li>
           <li>
             <strong>OECD-citatie</strong>
-            <span>{cite.before}<a href={cite.url} data-method-link>OECD Data Explorer</a>{cite.after}</span>
+            <span>{cite.before}<a href={cite.url} data-method-link>data-explorer.oecd.org</a>{cite.after}</span>
+          </li>
+          <li><strong>Derde dataset</strong> OECD <code>{retIndex.source.dataset}</code>, maten <code>{retIndex.source.measures.now}</code> en <code>{retIndex.source.measures.future}</code> — normale pensioenleeftijd</li>
+          <li><strong>OECD wettelijke leeftijd</strong>{' '}{ret.year}, opgehaald {retIndex.source.fetchedOn.slice(0, 10)}</li>
+          <li>
+            <strong>OECD-citatie</strong>
+            <span>{retCite.before}<a href={retCite.url} data-method-link>data-explorer.oecd.org</a>{retCite.after}</span>
           </li>
         </ul>
 
         <p class="source-note">
           Licenties: data van Eurostat mag hergebruikt worden, ook commercieel, met bronvermelding. De
           voorwaarden van de OECD staan hetzelfde toe — <span lang="en">"even for commercial use"</span> —
-          op voorwaarde dat de citatie hierboven gegeven wordt; daarom staat hij hier en niet alleen in
+          op voorwaarde dat de citaties hierboven gegeven worden; daarom staan ze hier en niet alleen in
           onze notities.
           {cite.terms && (<> <a href={cite.terms} data-method-link>De voorwaarden van de OECD staan hier</a>.</>)}
           {' '}Hoe wij met data omgaan staat op <a href={linkTo('/method/', lang)}>{shared.theMethodPage}</a>.
@@ -381,6 +574,14 @@ const description = `In de Europese Unie gingen mensen op ${euValue} een ouderdo
     .prose { margin-top: 28px; max-width: 70ch; color: var(--text-2); }
     .prose p { margin: 0; line-height: 1.7; }
     #exit-age .tablewrap { margin-top: 22px; }
+    .ret-table { margin-top: 22px; }
+    .ret-table summary { cursor: pointer; padding: 6px 0; color: var(--data); font-weight: 600; }
+    .ret-table .tablewrap { margin-top: 10px; }
+    #statutory .table-note { margin-top: 16px; }
+    /* Het kaartpaneel hieronder schuift 56px over het blok erboven (.stage-sec in ha.css), en een
+       .block heeft geen ondermarge. De kop maakt daar ruimte voor; deze sectie staat nu op die plek
+       en krijgt dezelfde ruimte, anders valt de bronregel onder het paneel. */
+    #statutory { padding-bottom: clamp(96px, 12vw, 168px); }
     .table-note { margin-top: 12px; max-width: 70ch; color: var(--text-2); font-size: 0.88rem; line-height: 1.6; }
     .source-list { list-style: none; padding: 0; }
     .source-list li { padding: 0.35rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }

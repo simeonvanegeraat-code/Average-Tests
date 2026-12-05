@@ -84,5 +84,21 @@ export function ageGroupsCsv(youthIndex, olderIndex) {
   return toCsv(header, [...rows, ...aggregates]);
 }
 
+/**
+ * De normale pensioenleeftijd van de OECD (/pension-age/statutory.csv).
+ *
+ * Twee codes per land: de OECD-code waaronder de OECD het publiceert, en de Eurostat-code
+ * waarmee het naast de andere bestanden van deze site te leggen is. `current` en `future`
+ * volgen de namen van de OECD-maten (CRPLF22 en FRPLF22). Geen kolom met een totaal: de OECD
+ * publiceert er geen, en een gemiddelde van mannen en vrouwen staat in geen enkele wet.
+ */
+export function retirementCsv(index) {
+  const header = ['country_code', 'eurostat_code', 'country', 'year', 'current_women', 'current_men', 'future_women', 'future_men', 'kind'];
+  const row = (area, kind) => [area.code, area.geo ?? '', area.name, index.year, area.now.women, area.now.men, area.future.women, area.future.men, kind];
+  const countries = [...index.countries].sort((a, b) => a.name.localeCompare(b.name, 'en')).map((area) => row(area, 'country'));
+  const aggregates = (index.aggregates ?? []).map((area) => row(area, 'aggregate'));
+  return toCsv(header, [...countries, ...aggregates]);
+}
+
 /** Het antwoord van een eindpunt. Bij statische output wordt dit een bestand op schijf. */
 export const csvResponse = (body) => new Response(body, { headers: { 'Content-Type': 'text/csv; charset=utf-8' } });
