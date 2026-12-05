@@ -160,7 +160,9 @@
   .btn[disabled] { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
   .btn svg { width: 18px; height: 18px; flex: none; }
   .arr-ic { width: 1em; height: 1em; display: inline-block; vertical-align: -.14em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-  .arr { display: inline-flex; }
+  /* Met gap: in een flexcontainer verdwijnt de spatie tussen "Open it" en de pijl, dus stond er
+     op elke kaart "Open it→" (gevonden 5 december 2026). Bij een .arr met alleen een pijl doet gap niets. */
+  .arr { display: inline-flex; gap: .3em; }
   .tile b .arr-ic { width: .62em; height: .62em; margin-inline: .08em; stroke-width: 3; vertical-align: .04em; }
   .icon-btn { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; cursor: pointer; transition: background-color .2s; }
   .icon-btn:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
