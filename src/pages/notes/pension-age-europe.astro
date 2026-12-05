@@ -6,8 +6,14 @@ import { STAGES } from '../../lib/hue.js';
 
 /**
  * Artikel: de leeftijd waarop mensen een ouderdomspensioen kregen. De aanleiding: de
- * discussie over de wettelijke pensioenleeftijd. Dit artikel noemt geen wettelijke
- * leeftijden, want die staan niet in de repo; het zegt wat de gemeten leeftijd wél is.
+ * discussie over de wettelijke pensioenleeftijd. Dit artikel zegt wat de gemeten leeftijd
+ * wél is.
+ *
+ * Toen het geschreven werd (21 november 2026) stonden er geen wettelijke leeftijden in de
+ * repo. Sinds 5 december wel: de OECD-dataset in data/retirement-age/, bovenaan
+ * /pension-age/. Dit artikel noemt ze nog niet. Komen ze erin, dan in een eigen alinea met
+ * de OECD als bron, en geen zin met een cijfer uit beide (les 5): de wet en de enquête
+ * meten iets anders.
  */
 const { idx, h, a, g, exit, cite, source, fmt } = articleFacts('pension-age');
 
