@@ -36,6 +36,21 @@ const ENTRIES = [
    * noteForMetric() vindt het niet, zodat het artikel over de metriek zelf zijn plek houdt.
    */
   {
+    slug: 'leaving-home-early-longer-working-life',
+    path: '/notes/leaving-home-early-longer-working-life/',
+    pair: ['leaving-home', 'working-life'],
+    hue: 262,
+    published: '2026-12-05',
+    langs: ['en'],
+    text: {
+      en: {
+        title: 'Where young Europeans leave home earliest, working lives are longest',
+        card: 'Leaving home and working life',
+        teaser: 'Put the age young people leave home next to the length of the working life, and most countries line up the same way, inside the EU as well as outside it. Who fits the pattern, who breaks it, and what it cannot tell you.',
+      },
+    },
+  },
+  {
     slug: 'shorter-working-week-longer-working-life',
     path: '/notes/shorter-working-week-longer-working-life/',
     pair: ['working-hours', 'working-life'],

@@ -1,0 +1,228 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import ScatterChart from '../../components/ScatterChart.astro';
+import { claim, andList, inWords as word, rankPrefix as nth } from '../../lib/articles.js';
+import { pairFacts } from '../../lib/pairs.js';
+import { notes } from '../../lib/notes.js';
+import { formatValue } from '../../lib/metric.js';
+import { withArticle } from '../../lib/grammar.js';
+import { linkTo } from '../../lib/locales.js';
+import { STAGES } from '../../lib/hue.js';
+
+/**
+ * Artikel over twee metrieken: de leeftijd waarop jongeren het huis uit gaan, tegen het
+ * werkzame leven (5 december 2026). Het tweede artikel van deze soort; de regels staan in
+ * research/writing-rules.md (19 tot 26), de cijfers komen uit src/lib/pairs.js.
+ *
+ * Dit is het sterkste paar van alle 36 die door pairs.js gingen: het patroon houdt stand
+ * binnen de EU alleen, zonder de uitersten, zonder elk land afzonderlijk, en voor mannen
+ * en vrouwen apart. Anders dan bij de werkweek zijn het hier niet de landen buiten de EU
+ * die het verband maken.
+ *
+ * Les 1 geldt dubbel: Eurostat noemt het cijfer "estimated average age", maar de eigen
+ * definitie is de leeftijd waarop de helft niet meer bij de ouders woont. Het artikel
+ * zegt "the age by which half have left", nooit "the average age".
+ */
+const f = pairFacts('leaving-home', 'working-life', 'en');
+const { year, n, euX, euY, quadrants: q, thirds: t, checks, bySex, bySexEu, euMembers: eu } = f;
+
+const fmt = (v: number) => formatValue(v, { decimals: 1, locale: 'en' });
+const W = (name: string) => withArticle(name);
+const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const byX = (rows: any[]) => [...rows].sort((a, b) => a.x - b.x);
+const names = (rows: any[]) => andList(byX(rows).map((p) => W(p.name)));
+
+const lateShort = byX(q.highXlowY);
+const above = f.exceptions.above[0];
+const below = f.exceptions.below[0];
+const rankFromTop = (p: any) => [...f.points].sort((a, b) => b.y - a.y).findIndex((r) => r.code === p.code) + 1;
+const rankFromBottom = (p: any) => [...f.points].sort((a, b) => a.y - b.y).findIndex((r) => r.code === p.code) + 1;
+/**
+ * Waar een land staat tegenover het EU-cijfer. "Just" onder het halve jaar: België zat er
+ * 0,1 jaar onder, en "earlier than the EU's" zonder meer verkocht dat als een tegenvoorbeeld
+ * aan beide kanten, terwijl het verschil vrijwel alleen in het werkzame leven zit.
+ */
+const leaveVsEu = (x: number) => {
+  const just = Math.abs(x - euX) < 0.5 ? 'just ' : '';
+  return x > euX ? `${just}later than the EU's ${fmt(euX)}` : x < euX ? `${just}earlier than the EU's ${fmt(euX)}` : 'exactly the EU figure';
+};
+const dropped = checks.withoutEnds.dropped.map((code: string) => f.points.find((p: any) => p.code === code));
+const gap = (d: any) => d.thirds.lowMeanY - d.thirds.highMeanY;
+const women = bySex?.women;
+const men = bySex?.men;
+/** Wie er buiten valt, per kant gegroepeerd: "Türkiye and Switzerland have …". */
+const missing = [
+  { rows: f.onlyX, has: 'a leaving-home figure but no working-life figure' },
+  { rows: f.onlyY, has: 'a working-life figure but no leaving-home figure' },
+].filter((group) => group.rows.length > 0);
+
+/** Het eerste artikel van deze soort, voor de verwijzing onderaan. */
+const sibling = notes('en').find((note: any) => note.slug === 'shorter-working-week-longer-working-life');
+
+const labelled = [...new Set([f.lowX, f.highX, f.lowY, f.highY, above, below].filter(Boolean).map((p: any) => p.code))];
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(n >= 20, 'Een vergelijking van twee metrieken over minstens twintig landen (research/writing-rules.md, regel 20)');
+claim(checks.r <= -0.5 && checks.rho <= -0.5, 'Where young Europeans leave home earliest, working lives are longest');
+claim(gap(f) >= 2, 'the countries where young people leave earliest can expect the longest working lives');
+claim(f.fits.length > 2 * f.against.length, `${f.fits.length} of ${f.fits.length + f.against.length} countries fit the pattern`);
+claim(checks.withoutEnds.r <= -0.5 && checks.leaveOneOut.weakest <= -0.5, 'The pattern does not rest on one country');
+claim(eu.checks.r <= -0.5 && gap(eu) >= 2, 'It holds within the EU alone');
+claim(above !== undefined && below !== undefined, 'The biggest exceptions');
+if (bySex) {
+  claim(men.checks.r <= -0.5 && women.checks.r <= -0.5 && men.checks.rho <= -0.5 && women.checks.rho <= -0.5, 'the pattern holds for both');
+}
+
+const title = 'Where young Europeans leave home earliest, working lives are longest';
+const description =
+  `In ${year} the ${word(t.size)} European countries where young people leave home earliest averaged ${fmt(t.lowMeanY)} ` +
+  `years of working life; the ${word(t.size)} where they leave latest, ${fmt(t.highMeanY)}.`;
+---
+
+<ArticleShell
+  title={title}
+  description={description}
+  path="/notes/leaving-home-early-longer-working-life/"
+  hue={STAGES.leave}
+  published="2026-12-05"
+  metricPath="/leaving-home/"
+  metricLabel="Leaving home"
+  cta="See the leaving-home age in every country"
+  also={{ path: '/working-life/', label: 'Working life', cta: 'See the expected working life in every country', hue: STAGES.retire }}
+  source={f.sources}
+>
+  <p slot="lead">
+    In the European countries where young people leave their parents' home earliest, working lives are
+    the longest, according to Eurostat's figures for {year}. In the {word(t.size)} countries where half of
+    young people have left home at the youngest age, a 15-year-old can expect <b>{fmt(t.lowMeanY)} years</b> in
+    the labour market, on average across the {word(t.size)}. In the {word(t.size)} where they leave latest, it
+    is <b>{fmt(t.highMeanY)} years</b>.
+  </p>
+
+  <p>
+    Leaving home late is often discussed as a question of housing costs or family habits. Put next to the
+    working life, it lines up with something else as well: in most countries where young people stay with
+    their parents longer, the working life is shorter. This note puts the two side by side for the {n}
+    countries that have both, shows who fits the pattern and who breaks it, and says what the figures
+    cannot tell you.
+  </p>
+
+  <h2>Each dot is a country</h2>
+  <p>
+    The chart puts every country on one plane: the age by which half of young people have left home from
+    left to right, the expected working life from bottom to top. The dashed lines are the European
+    Union's own figures for {year}: half have left home by {fmt(euX)}, and the working life is {fmt(euY)} years.
+  </p>
+
+  <ScatterChart
+    points={f.points}
+    euX={euX}
+    euY={euY}
+    xTitle="Age by which half of young people have left home"
+    yTitle="Expected years in the labour market, from age 15"
+    xTip="Half left home by {v}"
+    yTip="{v} years of working life"
+    xColumn="Half left home by"
+    yColumn="Working life (years)"
+    labelled={labelled}
+    note={`Dashed lines: the EU figures, ${fmt(euX)} and ${fmt(euY)} years. Top left: young people leave home earlier and the working life is longer than in the EU as a whole.`}
+    label={`Scatter chart of ${n} European countries in ${year}, the age by which half of young people have left home against the expected working life. Countries where young people leave earlier tend to have longer working lives. All figures are in the table below the chart.`}
+    tableLabel={`All ${n} countries as a table`}
+  />
+
+  <p>
+    Half of young people have left home by {fmt(f.lowX.x)} in {W(f.lowX.name)}, the earliest of the {n}
+    countries, and only by {fmt(f.highX.x)} in {W(f.highX.name)}, the latest. The longest working life is in
+    {' '}{W(f.highY.name)}, {fmt(f.highY.y)} years, and the shortest in {W(f.lowY.name)}, {fmt(f.lowY.y)}.
+  </p>
+
+  <h2>{f.fits.length} of {f.fits.length + f.against.length} countries fit the pattern</h2>
+  <p>
+    Measured against the two EU figures, {word(q.lowXhighY.length)} countries combine an earlier move out with
+    a longer working life: {names(q.lowXhighY)}. Another {word(q.highXlowY.length)} combine a later move out
+    with a shorter working life, from {W(lateShort[0].name)} to {W(lateShort.at(-1).name)}.
+    {q.onALine.length > 0 && <>{' '}{names(q.onALine)}{' '}{q.onALine.length === 1 ? 'sits' : 'sit'} exactly on one of the EU figures, so {q.onALine.length === 1 ? 'it counts' : 'they count'} on neither side.</>}
+  </p>
+  <p>
+    That leaves {word(f.against.length)} that go against it.
+    {q.lowXlowY.length === 1
+      ? <> {Cap(W(q.lowXlowY[0].name))} is the only country where young people leave earlier than in the EU as a whole and the working life is still shorter.</>
+      : <> In {word(q.lowXlowY.length)}, young people leave earlier and the working life is still shorter.</>}
+    {' '}In {word(q.highXhighY.length)}, {names(q.highXhighY)}, young people leave later and the working life is longer.
+  </p>
+
+  <h2>The biggest exceptions: {W(above.name)} and {W(below.name)}</h2>
+  <p>
+    Of the countries that go against the pattern, two sit furthest from the line that fits the dots best.
+    In {W(above.name)}, half of young people have left home only by {fmt(above.x)}, {leaveVsEu(above.x)}, yet
+    a 15-year-old can expect {fmt(above.y)} years in the labour market: the {nth(rankFromTop(above))}longest
+    working life of the {n}. {Cap(W(below.name))} is the opposite case. Half have left home by {fmt(below.x)},
+    {' '}{leaveVsEu(below.x)}, and the working life is {fmt(below.y)} years, the {nth(rankFromBottom(below))}shortest.
+  </p>
+
+  <h2>The pattern does not rest on one country</h2>
+  <p>
+    A single extreme country can make a pattern look stronger than it is, so this note checks. Leave out
+    {' '}{andList(dropped.map((p: any) => W(p.name)))}, the countries at the ends of both scales, and the countries
+    where young people leave earlier still have longer working lives. Leave out any other single country
+    and the same holds.
+  </p>
+  <p>
+    It also holds within the {eu.n} EU members alone. The {word(eu.thirds.size)} EU countries where young people
+    leave home earliest average {fmt(eu.thirds.lowMeanY)} years of working life, the {word(eu.thirds.size)} where
+    they leave latest {fmt(eu.thirds.highMeanY)}. So this is not a pattern that only appears once the
+    countries outside the EU are added.
+  </p>
+
+  {bySex && (
+    <>
+      <h2>For women and for men</h2>
+      <p>
+        Eurostat publishes both figures for women and men separately, and the pattern holds for both. Among
+        women, the {word(women.thirds.size)} countries where young women leave home earliest average
+        {' '}{fmt(women.thirds.lowMeanY)} years of working life, against {fmt(women.thirds.highMeanY)} in the
+        {' '}{word(women.thirds.size)} where they leave latest: a gap of {fmt(gap(women))} years. Among men it is
+        {' '}{fmt(men.thirds.lowMeanY)} against {fmt(men.thirds.highMeanY)}, a gap of {fmt(gap(men))} years.
+      </p>
+      <p>
+        In the EU as a whole, half of young women have left home by {fmt(women.euX)} and half of young men by
+        {' '}{fmt(men.euX)}. The working life is {fmt(women.euY)} years for women and {fmt(men.euY)} for men.
+      </p>
+    </>
+  )}
+
+  <h2>What the figures cannot tell you</h2>
+  <p>
+    This is a pattern between countries, not between people. It does not show that a young person who
+    leaves home early will work longer, and it does not show that helping young people move out sooner
+    would make working lives longer. Each country's figure sums up millions of different lives.
+  </p>
+  <p>
+    The two figures measure different things, although both draw on the EU Labour Force Survey.
+    The leaving-home figure is the age by which half of young people no longer live in their parents'
+    household. Eurostat calls it an estimated average age, but its own definition makes it a midpoint.
+    The working life is the number of years a 15-year-old can expect to spend in the labour market, working
+    or looking for work, if today's rates at every age stayed the same.
+  </p>
+  <p>
+    Nor do the figures say why the countries line up this way. Housing costs, the length of education, how
+    easy it is to find a first job and family habits could all play a part, but testing any of them needs
+    data that is not in these two datasets, so this note does not choose between them.
+  </p>
+
+  <h2>How the comparison was made</h2>
+  <p>
+    Both figures are for the same year, {year}. A country is included only if it has both, and {n} do.
+    {missing.map((group: any) => <>{' '}{Cap(andList(group.rows.map((p: any) => W(p.name))))}{' '}{group.rows.length === 1 ? 'has' : 'have'}{' '}{group.has} for {year}.</>)}
+    {f.breaks.x.year && f.breaks.x.year <= year && (
+      <>{' '}The leaving-home series breaks in {f.breaks.x.year} in {f.breaks.x.flagged === n ? <>all {n} of these countries</> : <>{f.breaks.x.flagged} of these {n} countries</>}, when the survey was
+      rebuilt; a comparison within one year does not cross that break.</>
+    )}
+    {' '}The EU figures are Eurostat's own, and the averages for groups of countries in this note are simple
+    averages, with every country counting once.
+  </p>
+  <p>
+    To see where your own country sits on each scale, both pages have every country on a map and in a table.
+    {sibling && <>{' '}The same working life, set against the working week: <a href={linkTo(sibling.path, 'en')}>{sibling.title}</a>.</>}
+  </p>
+</ArticleShell>

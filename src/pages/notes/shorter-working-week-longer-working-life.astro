@@ -3,8 +3,10 @@ import ArticleShell from '../../components/ArticleShell.astro';
 import ScatterChart from '../../components/ScatterChart.astro';
 import { claim, andList, inWords as word, rankPrefix as nth } from '../../lib/articles.js';
 import { pairFacts } from '../../lib/pairs.js';
+import { notes } from '../../lib/notes.js';
 import { formatValue } from '../../lib/metric.js';
 import { withArticle } from '../../lib/grammar.js';
+import { linkTo } from '../../lib/locales.js';
 import { STAGES } from '../../lib/hue.js';
 
 /**
@@ -57,6 +59,9 @@ const women = bySex?.women;
 const men = bySex?.men;
 const womenByY = women ? [...women.points].sort((a: any, b: any) => a.y - b.y) : [];
 const womenShorterWeek = women ? women.points.filter((w: any) => w.x < (men.points.find((m: any) => m.code === w.code)?.x ?? -Infinity)).length : 0;
+
+/** Het tweede artikel over hetzelfde werkzame leven, voor de verwijzing onderaan. */
+const sibling = notes('en').find((note: any) => note.slug === 'leaving-home-early-longer-working-life');
 
 /** Welke landen een naam krijgen in de grafiek: de uitersten, de twee uitzonderingen, en een land dat in zijn vak alleen staat. */
 const labelled = [...new Set([f.lowX, f.highX, f.lowY, f.highY, top, bottom, ...(q.lowXlowY.length === 1 ? q.lowXlowY : [])].map((p: any) => p.code))];
@@ -239,5 +244,6 @@ const description =
   </p>
   <p>
     To see where your own country sits on each scale, both pages have every country on a map and in a table.
+    {sibling && <>{' '}The same working life, set against the age young people leave home: <a href={linkTo(sibling.path, 'en')}>{sibling.title}</a>.</>}
   </p>
 </ArticleShell>
