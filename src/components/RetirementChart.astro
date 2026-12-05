@@ -1,0 +1,140 @@
+---
+/**
+ * De normale pensioenleeftijd per land, nu en voor wie nu begint: een haltergrafiek.
+ *
+ * Per land één regel, of twee als de wet mannen en vrouwen verschillend behandelt. Een
+ * lichte stip voor wie in het jaar van de bron met pensioen ging, een donkere voor wie
+ * toen op zijn 22e begon te werken, en een lijn ertussen. De volgorde loopt van de
+ * hoogste toekomstige leeftijd naar de laagste, want dat is wat deze grafiek laat zien
+ * en een tabel niet: waar de volgende generatie het langst moet werken.
+ *
+ * Wat vastligt, en waarom:
+ *
+ * 1. **Alles staat als tekst in de lijst.** Elke regel draagt de naam van het land, voor
+ *    wie, en beide leeftijden — zichtbaar als "65 → 67", en voor een schermlezer als zin.
+ *    De stippen zijn versiering bovenop dezelfde informatie (aria-hidden), dus er is geen
+ *    tooltip nodig om een waarde te lezen.
+ * 2. **Eén tint, twee stappen** (de dataviz-regel voor voor-en-na). De donkere is `--data`,
+ *    de lichte is dezelfde tint lichter in het licht en donkerder in het donker. Beide
+ *    paren zijn nagerekend met de palettoets van de dataviz-skill (`--ordinal`): de lichte
+ *    stap haalt 2,4:1 tegen de achtergrond in het licht en 4,0:1 in het donker.
+ * 3. **De as begint niet bij nul en dat mag**: een leeftijd heeft geen nulpunt dat iets
+ *    betekent, en de lijn meet een afstand, geen hoeveelheid. Hij loopt over hele
+ *    vijftallen (src/lib/retirement-age.js), zodat Türkiye met 49 erop past zonder dat de
+ *    rest van Europa in een hoek gedrukt wordt — wat wel gebeurt, en wat klopt.
+ * 4. **Geen JavaScript.** Plek is een percentage van de breedte, grootte een vast aantal
+ *    pixels; de grafiek staat zonder script en blijft op elke breedte scherp.
+ * 5. **Elke klasse begint met `ret-`.** De scoping van Astro voegt een attribuut toe aan
+ *    de regels hieronder, maar houdt globale regels niet tegen. `public/css/ha.css` heeft
+ *    een `.seg` voor de schakelknoppen, met padding, een ronde achtergrond en op smalle
+ *    schermen `width: 100%`; het lijnstuk heette eerst ook zo en werd een dikke balk met
+ *    een staartje naast elke stip. De schermafdruk liet het zien, de build niet.
+ */
+import { localeOf } from '../lib/locales.js';
+import { ui, fill } from '../lib/ui.js';
+import { age, chartRows } from '../lib/retirement-age.js';
+
+interface Props {
+  /** De uitkomst van retirementAge() uit src/lib/retirement-age.js. */
+  facts: any;
+}
+
+const { facts } = Astro.props;
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang).retirementChart;
+const rows = chartRows(facts);
+const { at, ticks } = facts.axis;
+const year = facts.year;
+const whoLabel: Record<string, string> = { women: t.women, men: t.men, both: '' };
+/** Plek op de as in procenten, op twee decimalen: genoeg voor een scherm, kort genoeg voor de HTML. */
+const pos = (value: number) => `${Math.round(at(value) * 100) / 100}%`;
+---
+
+<figure class="ret" aria-label={t.axisLabel}>
+  <figcaption>
+    <ul class="ret-legend">
+      <li><i class="ret-key now" aria-hidden="true"></i>{fill(t.legendNow, { year })}</li>
+      <li><i class="ret-key future" aria-hidden="true"></i>{fill(t.legendFuture, { year })}</li>
+    </ul>
+  </figcaption>
+
+  <div class="ret-axis" aria-hidden="true">
+    <span class="ret-scale">
+      {ticks.map((tick: number) => <span class="ret-tick" style={`--x:${pos(tick)}`}>{tick}</span>)}
+    </span>
+  </div>
+
+  <ol class="ret-rows" style={`--n:${ticks.length - 1}`}>
+    {rows.map(({ country, lines }: any) => (
+      <li class="ret-row">
+        <span class="ret-name">{country.name}</span>
+        <div class="ret-lines">
+          {lines.map((line: any) => (
+            <div class="ret-line">
+              <span class="ret-who">{whoLabel[line.who]}</span>
+              <span class="ret-track" aria-hidden="true">
+                <i class="ret-seg" style={`--a:${pos(Math.min(line.now, line.future))};--b:${pos(Math.max(line.now, line.future))}`} />
+                <i class="ret-dot now" style={`--x:${pos(line.now)}`} />
+                <i class="ret-dot future" style={`--x:${pos(line.future)}`} />
+              </span>
+              <span class="ret-val">
+                <span aria-hidden="true">{age(line.now, lang)} → {age(line.future, lang)}</span>
+                <span class="vh">{fill(t.spoken, { now: age(line.now, lang), future: age(line.future, lang), year })}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .ret {
+    /* Licht: oklch 0.72 haalt 2,4:1 op de achtergrond; donker: 0.55 haalt 4,0:1. Zie punt 2 bovenaan. */
+    --ret-now: oklch(0.72 0.12 var(--h));
+    --name: 9.5rem;
+    --who: 4rem;
+    --val: 6rem;
+    --gap: 12px;
+    margin: 30px 0 0;
+  }
+  @supports (color: light-dark(white, black)) {
+    .ret { --ret-now: light-dark(oklch(0.72 0.12 var(--h)), oklch(0.55 0.1 var(--h))); }
+  }
+
+  .ret-legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 0; list-style: none; color: var(--text-2); font-size: .9rem; }
+  .ret-legend li { display: flex; align-items: center; gap: 8px; }
+  .ret-key { width: 10px; height: 10px; border-radius: 50%; }
+  .ret-key.now, .ret-dot.now { background: var(--ret-now); }
+  .ret-key.future, .ret-dot.future { background: var(--data); }
+
+  .ret-axis { display: grid; grid-template-columns: var(--name) var(--who) 1fr var(--val); column-gap: var(--gap); margin-top: 16px; }
+  .ret-scale { grid-column: 3; position: relative; height: 1.3em; margin-inline: 6px; color: var(--text-3, var(--text-2)); font-size: .75rem; font-variant-numeric: tabular-nums; }
+  .ret-tick { position: absolute; left: var(--x); transform: translateX(-50%); }
+
+  .ret-rows { margin: 4px 0 0; padding: 0; list-style: none; }
+  .ret-row { display: grid; grid-template-columns: var(--name) 1fr; column-gap: var(--gap); align-items: center; padding: 5px 0; border-top: 1px solid var(--line); }
+  .ret-row:hover { background: color-mix(in oklab, var(--data) 6%, transparent); }
+  .ret-name { font-weight: 600; font-size: .95rem; line-height: 1.25; }
+  .ret-line { display: grid; grid-template-columns: var(--who) 1fr var(--val); column-gap: var(--gap); align-items: center; min-height: 24px; }
+  .ret-who { color: var(--text-2); font-size: .8rem; }
+
+  /* Rasterlijnen om de vijf jaar, als achtergrond van het spoor: haarlijnen, doorgetrokken. */
+  .ret-track {
+    position: relative; height: 22px; margin-inline: 6px;
+    background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px calc(100% / var(--n)));
+    box-shadow: inset -1px 0 var(--line);
+  }
+  .ret-seg { position: absolute; top: 50%; left: var(--a); width: calc(var(--b) - var(--a)); height: 2px; margin-top: -1px; border-radius: 1px; background: color-mix(in oklab, var(--data) 45%, transparent); }
+  .ret-dot { position: absolute; top: 50%; left: var(--x); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--bg); }
+  .ret-val { text-align: right; white-space: nowrap; font-size: .92rem; font-variant-numeric: tabular-nums; }
+
+  /* Smal: de naam op een eigen regel, het spoor krijgt de hele breedte. */
+  @media (max-width: 640px) {
+    .ret { --who: 3.6rem; --val: 5.2rem; --gap: 8px; }
+    .ret-axis { grid-template-columns: var(--who) 1fr var(--val); }
+    .ret-scale { grid-column: 2; }
+    .ret-row { grid-template-columns: 1fr; row-gap: 2px; padding: 8px 0; }
+  }
+</style>

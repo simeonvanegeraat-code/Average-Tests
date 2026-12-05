@@ -14,6 +14,7 @@ import { headline, staleCountries, currentCountries } from './metric.js';
 import { localiseMetric } from './metric-names.js';
 import { localise } from './country-names.js';
 import { DEFAULT_LOCALE } from './locales.js';
+import { ui } from './ui.js';
 import { periodLabel } from './period.js';
 import { formatPeriod } from './wealth.js';
 import { STAGES } from './hue.js';
@@ -40,6 +41,7 @@ import pensionAgeData from '../../data/pension-age/index.json';
 import unemploymentData from '../../data/unemployment/index.json';
 import unemploymentUnder25Data from '../../data/unemployment-under25/index.json';
 import exitAgeData from '../../data/exit-age/index.json';
+import retirementData from '../../data/retirement-age/index.json';
 import wealthData from '../../data/wealth/index.json';
 import wealthCheck from '../../data/wealth-validation.json';
 import wealthAgeData from '../../data/wealth-age/index.json';
@@ -269,7 +271,7 @@ function oecd(lang) {
 
   return {
     key: 'exit-age',
-    label: 'Exit age',
+    label: lang === 'nl' ? 'Uittredingsleeftijd' : 'Exit age',
     path: '/pension-age/#exit-age',
     hue: pensionAge.hue,
 
@@ -284,8 +286,8 @@ function oecd(lang) {
 
     unit: 'years',
     decimals: 1,
-    /** Geen "Everyone": de OECD publiceert geen totaal. */
-    lenses: ['Men', 'Women'],
+    /** Geen "Everyone": de OECD publiceert geen totaal. De namen uit ui.json, zoals de tabellen ze schrijven. */
+    lenses: [ui(lang).rankTable.men, ui(lang).rankTable.women],
 
     countries: exitAgeData.countriesAtLatestYear,
     year: exitAgeData.latestYear,
@@ -297,6 +299,50 @@ function oecd(lang) {
     stale: (exitAgeData.countries ?? [])
       .filter((country) => country.year !== exitAgeData.latestYear)
       .map((country) => ({ name: country.name, year: country.year })),
+
+    published: null,
+    fetched: day(source.fetchedOn),
+  };
+}
+
+/**
+ * De normale pensioenleeftijd van de OECD (5 december 2026), de derde maat op
+ * /pension-age/. Een eigen blok om dezelfde reden als de uittreedleeftijd: een eigen
+ * maat, een eigen poort (scripts/validate-retirement.mjs) en een eigen ophaaldatum.
+ *
+ * De definitie is die uit Pensions at a Glance, niet de beschrijving van de database: de
+ * database beschrijft zichzelf, niet wat deze maat is. Eén jaar, dus "single-year".
+ */
+function oecdLegal(lang) {
+  const source = retirementData.source ?? {};
+
+  return {
+    key: 'retirement-age',
+    label: lang === 'nl' ? 'Wettelijke leeftijd' : 'Legal age',
+    path: '/pension-age/#statutory',
+    hue: pensionAge.hue,
+
+    publisher: source.publisher ?? 'OECD',
+    dataset: source.dataset ?? null,
+    doi: null,
+    /** Het hoofdstuk waar de definitie staat; de API zelf beschrijft deze maat niet. */
+    metadata: source.definitionUrl ?? source.terms ?? null,
+    api: source.url ?? null,
+
+    sourceLabel: [source.labels?.now, source.labels?.future].filter(Boolean).join(' · ') || null,
+    definition: source.definition ?? null,
+
+    unit: 'years',
+    decimals: 1,
+    /** Geen "Everyone": ook deze maat bestaat alleen per geslacht. */
+    lenses: [ui(lang).rankTable.men, ui(lang).rankTable.women],
+
+    countries: retirementData.countries.length,
+    year: retirementData.year,
+    firstYear: null,
+    lastYear: null,
+    comparability: { kind: 'single-year', year: retirementData.year },
+    stale: [],
 
     published: null,
     fetched: day(source.fetchedOn),
@@ -331,6 +377,7 @@ export function methodology(lang = DEFAULT_LOCALE) {
       eurostat(unemploymentUnder25, unemploymentUnder25Data, lang),
       eurostat(pensionAge, pensionAgeData, lang),
       oecd(lang),
+      oecdLegal(lang),
       eurostat(healthyYears, healthyYearsData, lang),
       eurostat(firstChild, firstChildData, lang),
       wealth(lang),

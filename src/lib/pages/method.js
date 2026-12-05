@@ -15,19 +15,22 @@ import rawLeaving from '../../../data/leaving-home/index.json';
 import rawWealth from '../../../data/wealth/index.json';
 import wealthCheck from '../../../data/wealth-validation.json';
 import rawExitAge from '../../../data/exit-age/index.json';
+import rawRetirement from '../../../data/retirement-age/index.json';
 
 export function methodPage(lang) {
-  /** De dertien datasets in de taal van deze pagina. Zie src/lib/methodology.js. */
+  /** De veertien datasets in de taal van deze pagina. Zie src/lib/methodology.js. */
   const sets = methodology(lang);
   const leaving = localise(rawLeaving, lang);
   const wealth = localise(rawWealth, lang);
   const exitAge = localise(rawExitAge, lang);
+  const retirement = localise(rawRetirement, lang);
 
   return {
     sets,
     leaving,
     wealth,
     exitAge,
+    retirement,
     wealthCheck,
     /**
      * De grootste afwijking van de balanscontrole, opgemaakt. Kwam als rúw getal uit het

@@ -414,6 +414,14 @@
     "eyebrow": "Questions people ask",
     "lede": "Each answer is worked out from the same figures as the map and the table, so it changes when they do."
   },
+  "retirementChart": {
+    "legendNow": "Retired in {year}",
+    "legendFuture": "Started work at 22 in {year}",
+    "women": "Women",
+    "men": "Men",
+    "spoken": "{now} for people who retired in {year}, {future} for people who started work at 22 in {year}",
+    "axisLabel": "Age at which the law gives a full pension"
+  },
   "periodUnits": {
     "year": "year",
     "quarter": "quarter",

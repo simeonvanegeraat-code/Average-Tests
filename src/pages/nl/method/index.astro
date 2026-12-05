@@ -30,6 +30,7 @@ const {
   leaving,
   wealth,
   exitAge,
+  retirement,
   wealthCheck,
   maxDeviation,
   h,
@@ -131,7 +132,9 @@ const description =
               <b class="code">{exitAge.source.measure}</b> — {exitAge.source.label}, uit de database{' '}
               {exitAge.source.name}. Het verste bereik van alles hier: {exitAge.countries.length}{' '}
               landen, {exitAge.years[0]} tot {exitAge.years[exitAge.years.length - 1]}, en de enige
-              reeks die buiten Europa komt.
+              reeks die buiten Europa komt. Uit dezelfde database de wettelijke pensioenleeftijd
+              (<b class="code">{retirement.source.measures.now}</b>, <b class="code">{retirement.source.measures.future}</b>)
+              voor {retirement.countries.length} Europese landen.
             </p>
           </div>
           <span class="meta mono">{t.menAndWomenNever}</span>

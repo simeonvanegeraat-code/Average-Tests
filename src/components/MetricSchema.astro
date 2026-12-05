@@ -23,15 +23,18 @@ interface Props {
   csvPath?: string;
   /** De stappen na de voordeur, de pagina zelf als laatste. */
   trail: { name: string; path: string }[];
+  /** Nog een dataset op dezelfde pagina, van een andere uitgever (/pension-age/: de OECD). */
+  extra?: any[];
 }
 
-const { path, name, description, variable, index, csvPath, trail } = Astro.props;
+const { path, name, description, variable, index, csvPath, trail, extra = [] } = Astro.props;
 const lang = localeOf(Astro.url.pathname);
 
 const graph = {
   '@context': 'https://schema.org',
   '@graph': [
     datasetNode({ path, lang, site: Astro.site, name, description, variable, index, csvPath }),
+    ...extra,
     breadcrumbNode(trail, lang, Astro.site),
   ],
 };

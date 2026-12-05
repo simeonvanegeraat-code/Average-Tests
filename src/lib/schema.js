@@ -95,6 +95,47 @@ export function datasetNode({ path, lang, site, name, description, variable, ind
   };
 }
 
+const OECD = { '@type': 'Organization', name: 'OECD', url: 'https://www.oecd.org' };
+
+/**
+ * De normale pensioenleeftijd van de OECD als tweede `Dataset` op /pension-age/.
+ *
+ * Een eigen knoop, omdat het een andere maker is met andere voorwaarden: de OECD staat
+ * hergebruik toe, ook commercieel, mits de voorgeschreven bronvermelding erbij staat. Die
+ * staat daarom in `citation`, in dezelfde vorm als op de pagina (src/lib/retirement-age.js).
+ * Het `@id` verschilt van de Eurostat-dataset op dezelfde URL, anders zijn het voor een
+ * lezer van de graaf twee beschrijvingen van één ding.
+ */
+export function retirementDatasetNode({ path, lang, site, name, description, index, csvPath }) {
+  const url = pageUrl(path, lang, site);
+  const identity = siteIdentity(lang, site);
+  const source = index.source ?? {};
+  const day = String(source.fetchedOn ?? '').slice(0, 10);
+
+  return {
+    '@type': 'Dataset',
+    '@id': `${url}#legal-age-dataset`,
+    name,
+    description,
+    url,
+    inLanguage: lang,
+    isAccessibleForFree: true,
+    license: source.terms,
+    creator: OECD,
+    publisher: identity.ref('organisation'),
+    isPartOf: identity.ref('website'),
+    isBasedOn: source.explorer,
+    citation: `OECD (${day.slice(0, 4)}), ${source.name ?? 'Pensions at a glance'}, OECD Data Explorer, ${source.explorer} (accessed on ${day})`,
+    variableMeasured: [source.labels?.now, source.labels?.future].filter(Boolean),
+    temporalCoverage: String(index.year),
+    spatialCoverage: { '@type': 'Place', name: 'Europe' },
+    dateModified: day || undefined,
+    distribution: csvPath
+      ? [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: pageUrl(csvPath, lang, site) }]
+      : undefined,
+  };
+}
+
 /**
  * Het kruimelpad van een pagina: de voordeur, dan elke stap tot de pagina zelf.
  * `trail` is een lijst van `{ name, path }`, zonder de voordeur.

@@ -695,6 +695,144 @@ heeft een eigen blok voor deze dataset (`#ds-exit-age`), los van de Eurostat-reg
 
 ---
 
+## OECD — normale pensioenleeftijd
+
+**Uitgever** OECD (Organisation for Economic Co-operation and Development)
+**Licentie** Dezelfde voorwaarden als de uittreedleeftijd hierboven, want het is dezelfde
+dataflow. **Opnieuw gelezen bij de bron op 5 december 2026**: de pagina zegt "Last updated
+on 1 July 2024" en de sectie "Permitted Use" staat er woord voor woord zoals hierboven
+geciteerd. Ze voegt er één zin aan toe die voor de CSV-download telt: wie werk deelt dat op
+de data is gebouwd, neemt dezelfde bronvermelding over. De download zegt daarom "free to
+reuse with that citation".
+
+De voorgeschreven vermelding bouwt `retirementCitation()` in `src/lib/retirement-age.js`,
+met de **eigen** ophaaldatum van deze maat: die verschilt van die van de uittreedleeftijd,
+en een vermelding met de verkeerde datum zou precies de achtergebleven datum zijn die
+niemand ziet.
+
+**Opgehaald** 2026-12-04, via de publieke SDMX-API van de OECD (geen sleutel nodig)
+**Gebruikt voor** de sectie `#statutory` op `/pension-age/`, direct onder de kop: de leeftijd
+waarop de wet een volledig pensioen geeft
+
+### Dataset
+
+| | |
+|---|---|
+| Dataflow | `OECD.ELS.SPD,DSD_PAG@DF_PAG,1.0` (dezelfde als de uittreedleeftijd) |
+| Titel | Pensions at a glance |
+| Maten | `CRPLF22` — Current retirement age for a person who entered the labour force at age 22 |
+| | `FRPLF22` — Future retirement age for a person who entered the labour force at age 22 |
+| Data Explorer | https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PAG%40DF_PAG |
+| Dimensies | REF_AREA (53) × FREQ (A) × MEASURE (2) × UNIT_MEASURE (Y) × SEX (M/F) × AGE (`_Z`) × OPTIONALITY (`_Z`) × TIME_PERIOD (2024) |
+| Waarnemingen | 209: 52 gebieden met alle vier de cijfers, plus Rusland met één |
+| Vlaggen | alle 209 op `OBS_STATUS = A` ("normal value") |
+
+### Lees de definitie, niet de naam
+
+De API geeft alleen de namen hierboven. De definitie staat in de publicatie, Pensions at a
+Glance 2025 (verschenen 27 november 2025, **gelezen op 4 december 2026**), in de
+hoofdstukken over huidige en toekomstige pensioenleeftijden:
+
+- https://www.oecd.org/en/publications/pensions-at-a-glance-2025_e40274c1-en/full-report/current-retirement-ages_0f63b747.html
+- https://www.oecd.org/en/publications/pensions-at-a-glance-2025_e40274c1-en/full-report/future-retirement-ages_23752280.html
+
+> "The normal retirement age (NRA) is the eligibility age to pensions without penalty in
+> all schemes combined after a full career from age 22."
+
+Die zin staat in `scripts/oecd.mjs` en gaat via de build mee naar `/method/`, zodat de site
+hem citeert in plaats van samenvat. Twee dingen volgen eruit, en de pagina zegt ze allebei
+in het blok "What this age is, and what it is not":
+
+1. **Het is niet altijd de leeftijd die een wet "de pensioenleeftijd" noemt.** Het gaat om
+   één loopbaan, begonnen op 22 en doorgewerkt. Waar een lange loopbaan eerder een volledig
+   pensioen geeft, is het die lagere leeftijd. De publicatie noemt in haar tekst ook
+   getallen; **de site neemt daar geen enkel getal uit over**, alleen de definitie. Elk
+   cijfer op de pagina komt uit de API, en de poort rekent het terug.
+2. **`FRPLF22` is een doorrekening, geen voorspelling.** Het is de wet van 2024 toegepast op
+   iemand die dat jaar op zijn 22e begon, "based on current legislation" en "assuming that
+   legislated life-expectancy links are applied". Wat een volgende regering beslist, zit
+   er niet in.
+
+### Geen totaal, en hier is dat inhoud
+
+Net als de uittreedleeftijd bestaan deze maten alleen voor mannen en voor vrouwen. Hier is
+dat geen beperking maar het onderwerp: op 4 december 2026 geeft de wet vrouwen een lagere
+leeftijd in 10 van de 32 landen voor wie in 2024 met pensioen ging, en in 3 voor wie dat jaar
+begon. Een gemiddelde van de twee zou een leeftijd zijn die in geen enkele wet staat. De
+grafiek geeft een land één regel als de wet beide gelijk behandelt, en twee als dat niet zo
+is.
+
+### Welke landen
+
+**32**: de 27 lidstaten, IJsland, Noorwegen, Zwitserland, Türkiye en het Verenigd Koninkrijk
+(`EUROPE` in `scripts/oecd.mjs`, met de Eurostat-code die de rest van de site gebruikt).
+
+- **Het VK staat er wél in.** Bij Eurostat staat het op de lijst met uitgesloten landen om de
+  licentie van Eurostat (zie "Uitgesloten landen"); de OECD-voorwaarden staan hergebruik
+  voor elk land toe, en de uittreedleeftijd-tabel toont het VK al.
+- **19 landen staan in het antwoord maar niet op de site**: de 18 buiten Europa (Argentinië
+  tot Zuid-Afrika) en Rusland, waarvoor de OECD één van de vier cijfers geeft. De poort
+  noemt ze bij naam, zodat een nieuw land opvalt.
+
+### De twee gemiddelden
+
+`EU27` en `OECD_REP` komen van de OECD zelf en staan apart van de landen. De pagina zegt
+over het EU-cijfer "an unweighted average of the 27 member states, so each counts once":
+**de poort rekent dat na**, voor alle vier de cellen, als het ongewogen gemiddelde van de 27
+lidstaten op één decimaal. Gaat de OECD het ooit anders berekenen, dan klopt die zin niet
+meer en valt de poort om.
+
+### Bewerkingen
+
+`npm run oecd` haalt beide OECD-maten op, bouwt ze en valideert ze. Apart:
+`node scripts/fetch-oecd.mjs retirement-age` haalt alleen deze. Het ruwe antwoord gaat
+ongewijzigd naar `data/raw/oecd/retirement-age.json`; de build schrijft
+`data/retirement-age/index.json`.
+
+- **Eén jaar.** De OECD publiceert deze maten nu alleen voor 2024. De build neemt het
+  laatste jaar; komt er een bij, dan zegt de poort het.
+- **Alle vier de cijfers of geen land.** Ontbreekt er één, dan weigert de build in plaats
+  van een land half te tonen.
+- **Alleen `OBS_STATUS = A`.** Een andere status laat de build stoppen tot iemand heeft
+  gekeken wat hij betekent.
+
+### Validatie
+
+`node scripts/validate-retirement.mjs` (draait mee in `npm run oecd:validate`) legt zelf een
+tabel aan van elke waarneming in het ruwe antwoord. Op 5 december 2026: **136 cijfers
+teruggerekend**, 32 landen en 2 gemiddelden op 2024, nul problemen. Met vijf opzettelijke
+fouten in het gebouwde bestand (een cijfer, een veld `total`, het VK weg, het EU-gemiddelde
+0,1 hoger, een verkeerde Eurostat-code) gaf hij zes meldingen: de fout in het EU-gemiddelde
+valt bij twee controles op.
+
+| Controle | Waarom |
+|---|---|
+| Elk van de vier cijfers per land en per gemiddelde tegen het ruwe antwoord | het gebouwde bestand bewijst niets over zichzelf |
+| Maten precies `CRPLF22`/`FRPLF22`, eenheid jaren, `SEX` precies `F/M` | komt er een totaal bij, dan moet de pagina herzien worden |
+| `OBS_STATUS` overal `A` | zie hierboven |
+| Het bestand staat op het laatste jaar van het antwoord | de pagina noemt het jaar in elke zin |
+| Geen veld dat mannen en vrouwen samenvat | zie "Geen totaal" |
+| Precies de 32 landen uit `EUROPE`, met de juiste Eurostat-code | een ontbrekend land moet opvallen vóór de tabel het mist |
+| De lijst van niet-getoonde landen klopt met het antwoord | idem, de andere kant op |
+| 27 lidstaten, en `EU27` is hun ongewogen gemiddelde | de zin op de pagina |
+| Elke waarde tussen 45 en 80 | vangrail tegen schaalfouten |
+
+### Hetzelfde onopgeloste punt
+
+Ook dit antwoord draagt `NonProductionDataflow = true`, op de structuur van de dataflow. Wat
+er bij de uittreedleeftijd over staat, geldt hier ongewijzigd: niet uitgezocht, en de cijfers
+hangen er niet van af.
+
+### Bronvermelding op de site
+
+`/pension-age/#statutory` noemt de twee maten, het jaar, de ophaaldatum en de voorgeschreven
+OECD-vermelding met een link naar de Data Explorer. De tabel staat als CSV op
+`/pension-age/statutory.csv`. `/method/` heeft een eigen blok (`#ds-retirement-age`), en de
+structured data van de pagina heeft een eigen `Dataset` (`#legal-age-dataset`) naast die van
+Eurostat: les 5 geldt ook voor wat een zoekmachine leest.
+
+---
+
 ## Natural Earth — landgrenzen voor de Europakaart
 
 **Uitgever** Natural Earth

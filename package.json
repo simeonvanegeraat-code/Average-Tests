@@ -27,7 +27,7 @@
     "metrics": "npm run metrics:fetch && npm run metrics:build && npm run metrics:validate",
     "oecd:fetch": "node scripts/fetch-oecd.mjs",
     "oecd:build": "node scripts/build-oecd.mjs",
-    "oecd:validate": "node scripts/validate-oecd.mjs",
+    "oecd:validate": "node scripts/validate-oecd.mjs && node scripts/validate-retirement.mjs",
     "oecd": "npm run oecd:fetch && npm run oecd:build && npm run oecd:validate"
   },
   "devDependencies": {

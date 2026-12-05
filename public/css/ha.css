@@ -710,7 +710,8 @@
   .dataset dt { font: 500 .7rem/1.2 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
   .dataset dd { margin: 7px 0 0; font-size: .95rem; line-height: 1.55; }
   .dataset dd.quote { padding-left: 14px; border-left: 2px solid var(--data); color: var(--text-2); font-style: italic; }
-  .dataset dd a { word-break: break-word; }
+  /* Ook gewone tekst: een bestandsnaam als HFCS_Statistical_Tables_…xlsx is één woord en maakte /method/ op een telefoon 448px breed. */
+  .dataset dd, .dataset dd a { word-break: break-word; }
   .dataset .wide { grid-column: 1 / -1; }
   @media (max-width: 680px) { .dataset dl { grid-template-columns: 1fr; } }
   /* ---------- vermogen: de ECB-pagina's hebben een eigen vorm ---------- */

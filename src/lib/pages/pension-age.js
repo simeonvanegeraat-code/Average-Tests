@@ -1,13 +1,16 @@
 /**
  * Alles wat de pagina /pension-age/ uitrekent, los van de taal waarin hij het verwoordt.
  *
- * Achtste pagina in de vorm van 3 november 2026, en de enige met twee uitgevers:
+ * Achtste pagina in de vorm van 3 november 2026, en de enige met twee uitgevers. Sinds 5
+ * december 2026 draagt hij drie maten:
  *
- *   boven   Eurostat `lfso_23pens03` — de leeftijd waarop mensen een ouderdomspensioen
+ *   kop     Eurostat `lfso_23pens03` — de leeftijd waarop mensen een ouderdomspensioen
  *           zijn gaan ontvangen
+ *   daarna  de OECD — de leeftijd waarop de wet een volledig pensioen geeft, nu en voor
+ *           wie nu begint te werken (src/lib/retirement-age.js)
  *   onder   de OECD — de leeftijd waarop mensen de arbeidsmarkt verlaten
  *
- * Twee vragen, geen twee metingen van hetzelfde. De pagina zegt dat uitdrukkelijk en
+ * Drie vragen, geen drie metingen van hetzelfde. De pagina zegt dat uitdrukkelijk en
  * trekt ze niet van elkaar af; zie `src/lib/exit-age.js`. Les 5 uit CLAUDE.md geldt hier
  * dubbel, want hier zijn het zelfs twee verschillende uitgevers.
  */
@@ -23,9 +26,11 @@ import {
   staleCountries,
 } from '../metric.js';
 import { citation, exitAge, exitAgeRows } from '../exit-age.js';
+import { retirementAge, retirementCitation } from '../retirement-age.js';
 import baseMetric from '../metrics/pension-age.js';
 import rawIndex from '../../../data/pension-age/index.json';
 import rawExitIndex from '../../../data/exit-age/index.json';
+import rawRetirementIndex from '../../../data/retirement-age/index.json';
 
 /** De zes grote economieën die de alinea over rijkdom noemt. */
 const BIG = ['DE', 'FR', 'IT', 'ES', 'PL', 'NL'];
@@ -43,6 +48,9 @@ export function pensionAgePage(lang) {
   const exit = exitAge(exitIndex);
   const exitRows = exitAgeRows(exitIndex);
   const cite = citation(exitIndex);
+  const retIndex = localise(rawRetirementIndex, lang);
+  const ret = retirementAge(retIndex);
+  const retCite = retirementCitation(retIndex);
 
   /** Opmaak in de taal van deze pagina: `metric` draagt zijn locale. */
   const fmt = (value) => formatValue(value, metric);
@@ -69,6 +77,9 @@ export function pensionAgePage(lang) {
     exit,
     exitRows,
     cite,
+    retIndex,
+    ret,
+    retCite,
     fmt,
     amt,
     names,
