@@ -122,8 +122,8 @@ export const METRICS = [
     key: 'dwelling-size',
     code: 'ilc_lvho32',
     // quant_inc en tenure hebben allebei een TOTAL, dus er valt hier niets te kiezen.
-    // Dat is het verschil met ilc_lvho04 (kamers per persoon), dat daarom in NOT_BUILT
-    // staat: daar is de doorsnede wél een redactionele keuze.
+    // Dat is het verschil met ilc_lvho04 (kamers per persoon): daar is de doorsnede wél
+    // een redactionele keuze (zie `rooms-per-person` hieronder).
     params: { unit: 'M2', quant_inc: 'TOTAL', tenure: 'TOTAL' },
     fixed: { unit: 'M2', quant_inc: 'TOTAL', tenure: 'TOTAL' },
     split: null,
@@ -133,6 +133,74 @@ export const METRICS = [
     // m² is geen leeftijd, dus de globale vangrail van 120 geldt hier niet.
     absurd: { min: 0, max: 500 },
     plausible: { min: 30, max: 220 },
+  },
+  /**
+   * Dezelfde dataset, alleen het armste en het rijkste vijfde (5 december 2026). Geen
+   * eigen pagina: ze staan in het artikel over woninggrootte. Een kwintiel is dat van het
+   * eigen land, dus het armste vijfde van Luxemburg is niet arm in Europese termen; het
+   * artikel zegt dat. `tenure` blijft TOTAL, zoals bij het kopcijfer.
+   */
+  {
+    key: 'dwelling-size-q1',
+    code: 'ilc_lvho32',
+    params: { unit: 'M2', quant_inc: 'QU1', tenure: 'TOTAL' },
+    fixed: { unit: 'M2', quant_inc: 'QU1', tenure: 'TOTAL' },
+    split: null,
+    expect: 'Average size of dwelling by income quintile and tenure status',
+    absurd: { min: 0, max: 500 },
+    plausible: { min: 30, max: 220 },
+  },
+  {
+    key: 'dwelling-size-q5',
+    code: 'ilc_lvho32',
+    params: { unit: 'M2', quant_inc: 'QU5', tenure: 'TOTAL' },
+    fixed: { unit: 'M2', quant_inc: 'QU5', tenure: 'TOTAL' },
+    split: null,
+    expect: 'Average size of dwelling by income quintile and tenure status',
+    absurd: { min: 0, max: 500 },
+    plausible: { min: 30, max: 250 },
+  },
+  /**
+   * Kamers per persoon (`ilc_lvho04`), voor alle huishoudens samen, en onder en boven de
+   * armoedegrens van 60% van het mediane inkomen (5 december 2026). Dezelfde enquête als
+   * de woninggrootte, maar een andere maat: kamers in plaats van vierkante meters, per
+   * persoon in plaats van per woning, en de armoedegrens in plaats van kwintielen. Het
+   * artikel over woninggrootte zet het daarom in een eigen alinea, met een eigen bron,
+   * en geen zin bevat een cijfer uit allebei (les 5).
+   *
+   * De doorsnede is hiermee een keuze, en die stond in NOT_BUILT open: alle
+   * huishoudtypen samen (`hhcomp` TOTAL), want het artikel gaat over iedereen. Een
+   * metriekpagina met een kaart is het niet; daarvoor zou dezelfde keuze opnieuw moeten.
+   */
+  {
+    key: 'rooms-per-person',
+    code: 'ilc_lvho04',
+    params: { unit: 'AVG', rskpovth: 'TOTAL', hhcomp: 'TOTAL' },
+    fixed: { unit: 'AVG', rskpovth: 'TOTAL', hhcomp: 'TOTAL' },
+    split: null,
+    expect: 'Average number of rooms per person by type of household and income group from 2003',
+    absurd: { min: 0, max: 10 },
+    plausible: { min: 0.5, max: 3.5 },
+  },
+  {
+    key: 'rooms-per-person-poor',
+    code: 'ilc_lvho04',
+    params: { unit: 'AVG', rskpovth: 'B_60', hhcomp: 'TOTAL' },
+    fixed: { unit: 'AVG', rskpovth: 'B_60', hhcomp: 'TOTAL' },
+    split: null,
+    expect: 'Average number of rooms per person by type of household and income group from 2003',
+    absurd: { min: 0, max: 10 },
+    plausible: { min: 0.5, max: 3.5 },
+  },
+  {
+    key: 'rooms-per-person-nonpoor',
+    code: 'ilc_lvho04',
+    params: { unit: 'AVG', rskpovth: 'A_60', hhcomp: 'TOTAL' },
+    fixed: { unit: 'AVG', rskpovth: 'A_60', hhcomp: 'TOTAL' },
+    split: null,
+    expect: 'Average number of rooms per person by type of household and income group from 2003',
+    absurd: { min: 0, max: 10 },
+    plausible: { min: 0.5, max: 3.5 },
   },
   {
     key: 'unemployment',
@@ -226,10 +294,11 @@ export const METRICS = [
  *   vrouwen. Er is geen gepubliceerd totaal. Dat zelf middelen zou een verzonnen
  *   statistiek zijn, dus de bouwer weigert een metriek zonder totaal.
  *
- * - **Kamers per persoon** (`ilc_lvho04`). Heeft dimensies voor
- *   armoederisico en huishoudsamenstelling; welke doorsnede de juiste is, is een
- *   redactionele keuze die eerst gemaakt moet worden.
+ * Kamers per persoon (`ilc_lvho04`) stond hier tot 5 december 2026: de dataset heeft
+ * dimensies voor armoederisico en huishoudsamenstelling, en welke doorsnede de juiste is,
+ * was nog niet gekozen. Voor het artikel over woninggrootte is die keuze gemaakt (zie
+ * `rooms-per-person` hierboven); een metriekpagina is het niet geworden.
  */
-export const NOT_BUILT = ['tps00014', 'ilc_lvho04'];
+export const NOT_BUILT = ['tps00014'];
 
 export const metricByKey = (key) => METRICS.find((metric) => metric.key === key);

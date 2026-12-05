@@ -401,10 +401,15 @@ landenlijst, elk land draagt zijn eigen jaar, en nooit rekenen over een reeksbre
 | `lfsa_ewhuis` (`FT`) | artikel over de voltijdweek | 1983–2025 | 2025 | 34 | 27 | **geen** | ja |
 | `lfsa_ewhuis` (`PT`) | artikel over de voltijdweek | 1983–2025 | 2025 | 34 | 27 | **geen** | ja |
 | `lfsa_eppga` | artikel over de voltijdweek, vraag op /working-hours/ | 1983–2025 | 2025 | 34 | 27 | **geen** | ja |
+| `ilc_lvho32` (`QU1`) | artikel over woninggrootte, vraag op /dwelling-size/ | 2023 | 2023 | 33 | 0 | **één jaar** | nee |
+| `ilc_lvho32` (`QU5`) | artikel over woninggrootte, vraag op /dwelling-size/ | 2023 | 2023 | 33 | 0 | **één jaar** | nee |
+| `ilc_lvho04` (`TOTAL`, `B_60`, `A_60`) | artikel over woninggrootte | 2003–2025 | 2025 | 31 | 12 | **geen** | nee |
 
 De twee `une_rt_m`-regels onder de hoofdregel zijn **geen aparte metrieken** maar dezelfde
 dataset met een andere doorsnede op `age`. Ze staan niet in de catalogus en dus niet in het
-menu, en ze delen de tint van de hoofdpagina.
+menu, en ze delen de tint van de hoofdpagina. De regels daaronder, vanaf `lfsa_ewhuis` (`FT`),
+zijn ook geen metrieken: doorsneden en datasets voor een artikel, zonder eigen pagina. De twee
+paragrafen hieronder zeggen waarvoor.
 
 ### Voltijd, deeltijd en het deeltijdaandeel (5 december 2026)
 
@@ -440,6 +445,42 @@ constanten met deze bron in `src/lib/full-time.js`.
 **De poort** is dezelfde als voor elke metriek (`npm run metrics:validate`): elk cijfer en elke
 breukvlag teruggerekend naar het ruwe antwoord. De laatste breuk valt in 2024, dus er is geen
 vergelijkbaar venster en het artikel vergelijkt geen jaren.
+
+### Woninggrootte naar inkomen, en kamers per persoon (5 december 2026)
+
+**Opgehaald** 2026-12-05. De twee kwintielen komen uit dezelfde uitgave van `ilc_lvho32` als het
+kopcijfer op /dwelling-size/ (13 mei 2026); `ilc_lvho04` uit die van 20 oktober 2026.
+
+- **`ilc_lvho32` met `quant_inc=QU1` en `quant_inc=QU5`** (`dwelling-size-q1`,
+  `dwelling-size-q5`): de gemiddelde oppervlakte van de woning in m² voor het armste en het
+  rijkste vijfde naar inkomen, `tenure` TOTAL. Geen eigen methodeblok: dezelfde dataset,
+  definitie, dekking en uitgave als het blok van de woninggrootte.
+- **`ilc_lvho04`** (`rooms-per-person`, `rooms-per-person-poor`, `rooms-per-person-nonpoor`):
+  het gemiddelde aantal kamers per persoon, voor alle huishoudtypen samen (`hhcomp` TOTAL),
+  voor iedereen en onder en boven de armoedegrens (60% van het mediane equivalente inkomen
+  van het eigen land). Eurostats eigen titel: "Average number of rooms per person by type of
+  household and income group from 2003". Wel een eigen blok op /method/.
+
+**De definities**, uit Eurostats methodepagina "EU statistics on income and living conditions
+(EU-SILC) methodology - housing conditions" (gelezen op 5 december 2026):
+https://ec.europa.eu/eurostat/statistics-explained/index.php?title=EU_statistics_on_income_and_living_conditions_(EU-SILC)_methodology_-_housing_conditions.
+Kamers per persoon is per persoon gewogen: het aantal kamers van het huishouden gedeeld door
+het aantal leden, gemiddeld over de mensen. Een kamer is minstens 4 m²; een keuken telt alleen
+als er ook iets anders in gebeurt.
+
+**Twee maten, gescheiden gehouden (les 5).** Vierkante meters per woning tegen kamers per
+persoon, en kwintielen tegen de armoedegrens: er is geen getal dat de twee verbindt. Het
+artikel zet ze in eigen alinea's, en geen zin bevat een cijfer uit allebei. Huishoudgrootte
+per inkomensvijfde publiceert Eurostat niet; ruimte per persoon naar inkomen staat daarom
+nergens op de site.
+
+**Welke doorsnede, en waarom.** `ilc_lvho04` stond in NOT_BUILT omdat de doorsnede een keuze
+vroeg (zie hieronder). Voor dit artikel is het alle huishoudtypen samen, want het gaat over
+iedereen. Het artikel gebruikt 2023, het jaar van de oppervlakte, en noemt 2025 als het laatste
+jaar; een metriekpagina met een kaart zou de keuze opnieuw moeten maken.
+
+**De poort** is dezelfde als voor elke metriek (`npm run metrics:validate`). De oppervlakte heeft
+één jaargang; de kamers breken het laatst in 2025, dus het artikel vergelijkt geen jaren.
 
 ### `une_rt_m` is de eerste maandreeks, en dat verandert vier dingen
 
@@ -588,13 +629,13 @@ met de licentiereden hierboven is dat genoeg om hem niet te tonen.
 ### Niet gebouwd, en waarom
 
 - `tps00014`
-- `ilc_lvho04`
 
-De redenen staan in `scripts/metrics.mjs`. Kort: **trouwleeftijd** (`tps00014`) splitst
+De reden staat in `scripts/metrics.mjs`. Kort: **trouwleeftijd** (`tps00014`) splitst
 in mannen en vrouwen zonder een gepubliceerd totaal, en dat zelf middelen zou een verzonnen
 statistiek zijn, dus de bouwer weigert een metriek zonder totaal. **Kamers per persoon**
-(`ilc_lvho04`) heeft dimensies voor armoederisico en huishoudsamenstelling waarvan de
-juiste doorsnede eerst een redactionele keuze vraagt.
+(`ilc_lvho04`) stond hier tot 5 december 2026, omdat de juiste doorsnede eerst een
+redactionele keuze vroeg; die is voor het artikel over woninggrootte gemaakt (zie hierboven).
+Een metriekpagina is het niet.
 
 Dat tweede geldt uitdrukkelijk **niet** voor `ilc_lvho32` (woninggrootte in m²), dat er
 sinds 25 oktober 2026 wel op staat: die dataset splitst naar inkomenskwintiel en
@@ -612,6 +653,7 @@ eigendomsvorm, en die hebben allebei een `TOTAL`. Daarmee is er geen doorsnede t
 - `lfso_23pens03` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/lfso_23_esms.htm)
 - `une_rt_m` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm)
 - `lfsa_eppga` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/lfsa_esms.htm) (dezelfde LFS-toelichting als `lfsa_ewhuis`)
+- `ilc_lvho04` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/ilc_sieusilc.htm) (dezelfde EU-SILC-toelichting als `ilc_lvho32`)
 
 ---
 

@@ -4,8 +4,8 @@
  * Eurostat `ilc_lvho32`: de gemiddelde oppervlakte van een woning in vierkante
  * meter, uit EU-SILC. De dataset splitst naar inkomenskwintiel en eigendomsvorm;
  * wij nemen van allebei `TOTAL`, want dat ís het kopcijfer. Dat is het verschil met
- * `ilc_lvho04` (kamers per persoon), dat in NOT_BUILT staat omdat daar wél een
- * redactionele keuze nodig is.
+ * `ilc_lvho04` (kamers per persoon), waar wél een redactionele keuze nodig is (zie
+ * `rooms-per-person` in scripts/metrics.mjs).
  *
  * Eén waarneming: 2023. Er is dus geen venster waarin een ontwikkeling te tonen is,
  * en deze pagina hoort er geen te hebben.

@@ -115,9 +115,9 @@ const ENTRIES = [
     langs: ['en'],
     text: {
       en: {
-        title: "How big is the average home in Europe, in m² and square feet",
-        card: "Home size in square feet",
-        teaser: "Floor space per home in every European country, converted to square feet, and why the biggest homes do not give people the most room.",
+        title: "How much bigger the homes of Europe's richest fifth are",
+        card: "Home size by income",
+        teaser: "In every European country the richest fifth have the bigger homes, but by very different margins. In square metres and square feet, plus what a second Eurostat table says about room per person.",
       },
     },
   },

@@ -141,3 +141,18 @@ not split them"); het nieuwe begint daar.*
     overgangsjaar (les 2). `lastYearMoves()` in `src/lib/articles.js` doet dat; tot
     5 december sloot hij alleen een breuk in het laatste jaar uit, en telden Duitsland en
     Servië bij het eerste kind toch mee.
+
+## Uit de tweede herschrijving (5 december 2026)
+
+*Uit `/notes/home-size-europe-square-feet/`: woninggrootte naar inkomen.*
+
+32. **Een kwintiel is een vijfde van het eigen land.** Zeg dat, en laat zien wat het
+    betekent, want een lezer leest "het armste vijfde" als arm in Europese termen. In het
+    artikel: het armste vijfde van Malta woont groter dan het rijkste vijfde in 22 van de
+    33 landen.
+33. **De voor de hand liggende tegenwerping hoort erin.** Bij woninggrootte naar inkomen is
+    dat: rijkere huishoudens zijn misschien gewoon groter. Heeft de uitgever een tweede tabel
+    die er iets over zegt, gebruik die, in een eigen alinea en met een eigen bron als het een
+    andere maat is (les 5): hier kamers per persoon onder en boven de armoedegrens. Kan geen
+    tabel haar beantwoorden, zeg dan precies dat ("Floor space per person by income is
+    therefore not something this note can give").
