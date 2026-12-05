@@ -239,6 +239,9 @@ const description =
                             het vergelijkbare venster na de laatste daarvan.
                           </>
                         )}
+                        {set.comparability.alone && (
+                          <>{' '}Dan blijft alleen {set.comparability.since} over: de ranglijst houdt stand, een trend niet.</>
+                        )}
                       </>
                     )}
                     {set.comparability.kind === 'break-at-end' && (

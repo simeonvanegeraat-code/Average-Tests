@@ -139,6 +139,15 @@ const sourceText = (s: Source) =>
             <>
               Every number in this note is calculated from the same data as the <a href={linkTo(metricPath, lang)}>{metricLabel.toLowerCase()}</a> and <a href={linkTo(also.path, lang)}>{also.label.toLowerCase()}</a> pages, when the site is built, so it moves when the sources publish again.
             </>
+          ) : sources.length > 1 ? (
+            /*
+             * Eén metriekpagina maar meer dan één dataset (5 december 2026): het artikel over de
+             * voltijdweek rekent ook met cijfers die niet op /working-hours/ staan. "The same data
+             * as the working hours page" was daar maar half waar.
+             */
+            <>
+              Every number in this note is calculated from these datasets when the site is built, so it moves when the sources publish again.
+            </>
           ) : (
             <>
               Every number in this note is calculated from the same data as the <a href={linkTo(metricPath, lang)}>{metricLabel.toLowerCase()} page</a>, when the site is built, so it moves when the source publishes again.

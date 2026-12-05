@@ -54,8 +54,12 @@ eigen interne regels; die zijn niet nagelezen.*
 
 ## Lengte en vorm
 
-- 450 tot 800 woorden. Lang genoeg om iets toe te voegen dat niet op de metriekpagina staat;
-  korter dan een rapport.
+- **900 tot 1.400 woorden** (`research/adsense-ready-plan.md` §4, punt 3). Tot 5 december
+  stond hier 450 tot 800, en de artikelen van die lengte waren samenvattingen van hun
+  metriekpagina. De lengte volgt uit wat een artikel moet doen, niet andersom: een tweede
+  dataset of een uitsplitsing die de metriekpagina niet heeft, een grafiek die nergens anders
+  staat, de uitzonderingen, en wat de cijfers niet zeggen. Is dat in 700 woorden gezegd, dan
+  is het artikel af. Opvullen tot 900 is erger dan kort.
 - Eén gedachte per artikel die niet op de metriekpagina staat. Een samenvatting van de pagina
   is de "content van weinig waarde" waar AdSense op afwees.
 
@@ -66,7 +70,7 @@ eigen interne regels; die zijn niet nagelezen.*
 
 ### Lengte
 
-- **Een artikel over één metriek: 450 tot 800 woorden**, zoals hierboven.
+- **Een artikel over één metriek** volgt "Lengte en vorm" hierboven.
 - **Een artikel over twee metrieken: 900 tot 1.400 woorden.** Het heeft meer te doen: beide
   definities uitleggen, laten zien wie in het patroon past en wie niet, de controles
   noemen, en zeggen wat een verband tussen landen niet bewijst. Korter wordt het een
@@ -102,3 +106,38 @@ eigen interne regels; die zijn niet nagelezen.*
 26. **Elk artikel draagt "By Simeon"**, met een link naar /about/, en in de JSON-LD een
     Person als auteur (`src/components/ArticleShell.astro`). Wordt een artikel later
     herschreven, geef dan `updated` mee: dan zeggen de kop en `dateModified` dat.
+
+## Wat de eerste herschrijving toevoegde (5 december 2026)
+
+*Uit `/notes/working-week-usual-actual-hours/`, het eerste artikel dat opnieuw geschreven is
+in plaats van bijgewerkt. Het oude gaf zelf toe waar het ophield ("the data on this site does
+not split them"); het nieuwe begint daar.*
+
+27. **Begin bij wat het oude artikel niet kon.** Een eerlijke beperking in een artikel is
+    vaak de vraag voor het volgende: zoek of er een dataset is die haar beantwoordt. Hier
+    waren het de uren van voltijd- en deeltijdwerkers apart, uit dezelfde Eurostat-tabel.
+28. **Neem een aandeel dat de uitgever publiceert van de uitgever, en reken het niet zelf
+    uit.** Uit de uren van voltijders, deeltijders en iedereen valt een deeltijdaandeel terug
+    te rekenen, maar dat is een eigen schatting (dataregel 1) en hij klopt niet eens: wie geen
+    antwoord gaf, zit wel in het totaal en in geen van beide groepen. `lfsa_eppga` is
+    Eurostats eigen cijfer. Zoek eerst of een cijfer bestaat voordat je het bouwt.
+29. **Telt een land anders, dan zegt het artikel dat, met de bron, en niet meer dan de bron.**
+    Voltijd en deeltijd zijn meestal wat de werkende zelf zegt, maar in Nederland en IJsland
+    beslist een grens van 35 uur. Dat raakt precies het land met de kortste week, dus het
+    staat erin. Eurostat zegt niet welke uren die grens meet, dus het artikel zegt "a limit of
+    35 hours" en niet "fewer than 35 usual hours". Een woord erbij is een bewering erbij.
+30. **Twee waarden per land in dezelfde eenheid: `src/components/DumbbellChart.astro`.** Eén
+    kleur; de vorm zegt wat wat is (gevulde stip, open ring), met een legenda erboven; elke rij
+    draagt haar getallen als tekst, zodat niemand een waarde van een as hoeft te schatten; de
+    EU staat bovenaan; een zin voor schermlezers en de tabel in een uitklapper. Hij past op
+    voltijd naast iedereen, mannen naast vrouwen, of twee jaren binnen één vergelijkbaar
+    venster. Twee metrieken met elk een eigen eenheid horen in de spreidingsgrafiek.
+31. **Kijk eerst of er een vergelijkbaar venster is** voordat je een artikel over verandering
+    plant. `npm run metrics:validate` zegt het per metriek ("geen vergelijkbaar venster"), en
+    /method/ ook, onder "Comparing across time". Op 5 december gold dat voor zes metrieken,
+    waaronder de werkweek en de leeftijd bij het eerste kind. Daar kan geen trend over alle
+    landen. Wat nog wel kan, is een vergelijking per land, met alleen de landen die in geen
+    van de vergeleken jaren een breuk dragen, het breukjaar zelf meegeteld: dat is een
+    overgangsjaar (les 2). `lastYearMoves()` in `src/lib/articles.js` sloot op 5 december
+    alleen een breuk in het laatste jaar uit en niet een in het jaar ervoor; bij het eerste
+    kind telden Duitsland en Servië daardoor mee.

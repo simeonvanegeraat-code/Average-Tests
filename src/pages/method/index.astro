@@ -227,6 +227,9 @@ const description =
                             comparable window starts after the latest of them.
                           </>
                         )}
+                        {set.comparability.alone && (
+                          <>{' '}That leaves only {set.comparability.since}: the ranking holds, a trend would not.</>
+                        )}
                       </>
                     )}
                     {set.comparability.kind === 'break-at-end' && (

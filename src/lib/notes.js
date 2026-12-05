@@ -149,9 +149,9 @@ const ENTRIES = [
     langs: ['en'],
     text: {
       en: {
-        title: "Europe's working week: why you see two different numbers",
-        card: "Two working weeks",
-        teaser: "Usual hours and actual hours measure different weeks. Which one this site shows, which one makes the news, and why neither is wrong.",
+        title: "Europe's full-time week varies far less than its average",
+        card: 'The full-time week',
+        teaser: "The shortest average working weeks in Europe are not short full-time weeks. What part-time work does to the averages, who works part-time, and how Eurostat counts it.",
       },
     },
   },

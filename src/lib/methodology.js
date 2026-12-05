@@ -40,6 +40,7 @@ import firstChildData from '../../data/first-child/index.json';
 import pensionAgeData from '../../data/pension-age/index.json';
 import unemploymentData from '../../data/unemployment/index.json';
 import unemploymentUnder25Data from '../../data/unemployment-under25/index.json';
+import partTimeShareData from '../../data/part-time-share/index.json';
 import exitAgeData from '../../data/exit-age/index.json';
 import retirementData from '../../data/retirement-age/index.json';
 import wealthData from '../../data/wealth/index.json';
@@ -143,8 +144,21 @@ function eurostat(rawMetric, rawIndex, lang) {
               since: periodLabel(index.comparableSince, { locale: lang }),
               year: periodLabel(index.lastBreak, { locale: lang }),
               broken: broken.length,
+              /*
+               * Eén jaar na de breuk is nog geen venster (5 december 2026). Arbeidsuren en
+               * deeltijd breken in 2024 en lopen tot 2025: "comparable since 2025" klopte, maar
+               * zei er niet bij dat er dan niets over tijd te vergelijken valt. De poort
+               * (validate-metrics) zegt dat wel: "geen vergelijkbaar venster".
+               */
+              alone: index.comparableSince === index.years?.[index.years.length - 1],
               others: alsoBroken.length,
+              /*
+               * Op volgorde (5 december 2026). In landvolgorde stond er "2005, 2006, 2013, 2021,
+               * 2007, …": 26 jaartallen die niemand kan lezen. De codes zijn "2021" of "2023-06",
+               * binnen één dataset steeds dezelfde vorm, dus een gewone sortering klopt.
+               */
               otherYears: [...new Set(alsoBroken.flatMap((country) => country.breaks))]
+                .sort()
                 .map((p) => periodLabel(p, { locale: lang }))
                 .join(', '),
             }
@@ -154,6 +168,37 @@ function eurostat(rawMetric, rawIndex, lang) {
 
     published: day(source.eurostatUpdated),
     fetched: day(source.fetchedOn),
+  };
+}
+
+/**
+ * Het deeltijdaandeel, Eurostat `lfsa_eppga` (5 december 2026). Een eigen dataset maar geen
+ * eigen metriekpagina: het staat in het artikel over de voltijdweek en als vraag op
+ * /working-hours/. Daar wijst dit blok heen, en niet naar het artikel: dat is alleen Engels,
+ * en een link naar /nl/notes/… zou op de Nederlandse pagina een 404 zijn.
+ *
+ * Een beschrijving hier en niet in src/lib/metrics, net als de uittreedleeftijd hieronder:
+ * een bestand daar hoort bij een kaart, met klassegrenzen en kaartwoorden, en die kaart
+ * is er niet. De voltijd- en deeltijduren uit hetzelfde artikel hebben geen eigen blok: ze
+ * zijn `lfsa_ewhuis`, met dezelfde definitie, dekking en uitgave als het blok van de
+ * werkuren (zie data/sources.md).
+ */
+function partTimeShare(lang) {
+  const t = ui(lang).rankTable;
+  return {
+    key: 'part-time-share',
+    label: lang === 'nl' ? 'Deeltijdwerk' : 'Part-time work',
+    path: '/working-hours/',
+    hue: workingHours.hue,
+    unit: lang === 'nl' ? 'procentpunt' : 'percentage points',
+    unitOne: lang === 'nl' ? 'procentpunt' : 'percentage point',
+    unitShort: '%',
+    decimals: 1,
+    lenses: [
+      { key: 'total', label: t.everyone },
+      { key: 'men', label: t.men },
+      { key: 'women', label: t.women },
+    ],
   };
 }
 
@@ -373,6 +418,7 @@ export function methodology(lang = DEFAULT_LOCALE) {
       eurostat(dwellingSize, dwellingSizeData, lang),
       eurostat(workingLife, workingLifeData, lang),
       eurostat(workingHours, workingHoursData, lang),
+      eurostat(partTimeShare(lang), partTimeShareData, lang),
       eurostat(unemployment, unemploymentData, lang),
       eurostat(unemploymentUnder25, unemploymentUnder25Data, lang),
       eurostat(pensionAge, pensionAgeData, lang),

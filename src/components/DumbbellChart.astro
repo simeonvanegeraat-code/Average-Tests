@@ -1,0 +1,308 @@
+---
+/**
+ * Een haltergrafiek: per land twee waarden op één as (5 december 2026).
+ *
+ * Voor artikelen die per land twee cijfers naast elkaar zetten. Het eerste: de werkweek van
+ * alle werkenden tegen die van voltijders. Mannen tegen vrouwen of een begin- tegen een
+ * eindjaar passen in dezelfde vorm. RetirementChart.astro is er ook een, voor de wettelijke
+ * pensioenleeftijd; die blijft zoals hij is, want hij rekent met zijn eigen gegevens.
+ *
+ * Wat vastligt, en waarom (de dataviz-regels):
+ *
+ * 1. **Vorm, niet kleur, zegt welke stip wat is.** Een dichte stip voor de eerste waarde,
+ *    een open ring voor de tweede, allebei in de tint van de pagina. Eén tint kan niet
+ *    misgaan voor wie kleuren slecht onderscheidt, en het teken staat ook in de legenda
+ *    en boven elke kolom getallen. In het licht `--data-l`, in het donker dezelfde eigen
+ *    stap als ScatterChart (L 0,68), die binnen de lichtheidsband van de palettoets valt.
+ * 2. **Elke waarde staat als tekst in de regel**, in twee kolommen rechts. Geen getal zit
+ *    achter een kaartje of een tik, dus er is geen script nodig. De stippen zijn versiering
+ *    bovenop dezelfde informatie (aria-hidden); elke regel heeft een zin voor een
+ *    schermlezer.
+ * 3. **De lijn ertussen stopt aan de rand van de stippen, en de ring is open.** Liggen de
+ *    twee waarden bijna op elkaar, dan zie je een ring om een stip: bijna hetzelfde cijfer.
+ * 4. **De volgorde komt van de pagina**, want die weet wat de grafiek moet laten zien.
+ * 5. **Het EU-cijfer staat bovenaan**, vet en licht getint: het ijkpunt voor elke regel.
+ * 6. **Plek in procenten, grootte in pixels**, zoals de andere grafieken: scherp op elke
+ *    breedte, zonder uitgerekte svg.
+ * 7. **Een tabel met alles erin**, ook kolommen die de grafiek niet toont (`extra`), in een
+ *    <details> eronder.
+ * 8. **Elke klasse begint met `dd-`.** ha.css heeft globale namen (.seg, .tip, .bar) die
+ *    door de scoping van Astro heen werken.
+ */
+import { formatValue } from '../lib/metric.js';
+import { localeOf } from '../lib/locales.js';
+
+interface Row {
+  code: string;
+  name: string;
+  a: number;
+  b: number;
+  /** Waarden voor de kolommen die alleen in de tabel staan, in de volgorde van `extraColumns`. */
+  extra?: (number | null)[];
+}
+
+interface Props {
+  /** De landen, in de volgorde waarin ze moeten staan. */
+  rows: Row[];
+  /** Het EU-cijfer als eerste regel; zonder geen EU-regel. */
+  eu?: (Omit<Row, 'code'> & { code?: string }) | null;
+  /** Wat de dichte stip en de open ring zijn, voor de legenda. */
+  aLabel: string;
+  bLabel: string;
+  /** Korte koppen voor de tabel ("All workers", "Full-time"). */
+  aColumn: string;
+  bColumn: string;
+  /** Wat de as meet, met eenheid. */
+  axisTitle: string;
+  /** Kolommen die alleen in de tabel staan. */
+  extraColumns?: string[];
+  /** Een regel onder de grafiek die zegt hoe je hem leest. */
+  note?: string;
+  /** De samenvatting van de hele grafiek, voor schermlezers. */
+  label: string;
+  /** De zin per regel voor schermlezers, met {a} en {b}: "{a} hours for everyone in work, {b} for full-time workers". */
+  spoken: string;
+  /** De tekst op het knopje dat de tabel opent. */
+  tableLabel: string;
+  decimals?: number;
+  /** Stap tussen de getallen op de as. */
+  step?: number;
+}
+
+const {
+  rows,
+  eu = null,
+  aLabel,
+  bLabel,
+  aColumn,
+  bColumn,
+  axisTitle,
+  extraColumns = [],
+  note,
+  label,
+  spoken,
+  tableLabel,
+  decimals = 1,
+  step = 2,
+} = Astro.props;
+
+const locale = localeOf(Astro.url.pathname);
+const show = (value: number | null | undefined) => (typeof value === 'number' ? formatValue(value, { decimals, locale }) : '–');
+const say = (row: { a: number; b: number }) => spoken.replace('{a}', show(row.a)).replace('{b}', show(row.b));
+
+/**
+ * Een as over hele stappen met een kwart stap lucht aan beide kanten, zodat geen stip
+ * half over de rand valt. Gelijke stappen, want het raster is een herhalend verloop.
+ */
+const values = [...rows, ...(eu ? [eu] : [])].flatMap((row) => [row.a, row.b]);
+const lo = Math.floor((Math.min(...values) - step / 4) / step) * step;
+const hi = Math.ceil((Math.max(...values) + step / 4) / step) * step;
+const ticks: number[] = [];
+for (let t = lo; t <= hi + 1e-9; t += step) ticks.push(Math.round(t * 100) / 100);
+const pos = (value: number) => `${Math.round(((value - lo) / (hi - lo)) * 10000) / 100}%`;
+
+const line = (row: { a: number; b: number }) => `--l:${pos(Math.min(row.a, row.b))};--r:${pos(Math.max(row.a, row.b))}`;
+---
+
+<figure class="dd" aria-label={label}>
+  <figcaption class="dd-head">
+    <ul class="dd-legend">
+      <li><i class="dd-key dd-key--a" aria-hidden="true"></i>{aLabel}</li>
+      <li><i class="dd-key dd-key--b" aria-hidden="true"></i>{bLabel}</li>
+    </ul>
+    <p class="dd-axistitle">{axisTitle}</p>
+  </figcaption>
+
+  <div class="dd-grid">
+    <div class="dd-axis" aria-hidden="true">
+      <span class="dd-scale">
+        {ticks.map((tick) => <span class="dd-tick" style={`--x:${pos(tick)}`}>{tick}</span>)}
+      </span>
+      <span class="dd-colhead"><i class="dd-key dd-key--a"></i></span>
+      <span class="dd-colhead"><i class="dd-key dd-key--b"></i></span>
+    </div>
+
+    <ol class="dd-rows" style={`--n:${ticks.length - 1}`}>
+      {eu && (
+        <li class="dd-row dd-row--eu">
+          <span class="dd-name">{eu.name}</span>
+          <span class="dd-track" aria-hidden="true">
+            <i class="dd-seg" style={line(eu)}></i>
+            <i class="dd-dot dd-dot--a" style={`--x:${pos(eu.a)}`}></i>
+            <i class="dd-dot dd-dot--b" style={`--x:${pos(eu.b)}`}></i>
+          </span>
+          <span class="dd-val" aria-hidden="true">{show(eu.a)}</span>
+          <span class="dd-val" aria-hidden="true">{show(eu.b)}</span>
+          <span class="vh">{say(eu)}</span>
+        </li>
+      )}
+      {rows.map((row) => (
+        <li class="dd-row">
+          <span class="dd-name">{row.name}</span>
+          <span class="dd-track" aria-hidden="true">
+            <i class="dd-seg" style={line(row)}></i>
+            <i class="dd-dot dd-dot--a" style={`--x:${pos(row.a)}`}></i>
+            <i class="dd-dot dd-dot--b" style={`--x:${pos(row.b)}`}></i>
+          </span>
+          <span class="dd-val" aria-hidden="true">{show(row.a)}</span>
+          <span class="dd-val" aria-hidden="true">{show(row.b)}</span>
+          <span class="vh">{say(row)}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  {note && <p class="dd-note">{note}</p>}
+
+  <details class="dd-table">
+    <summary>{tableLabel}</summary>
+    <div class="dd-scroll" role="region" tabindex="0" aria-label={tableLabel}>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Country</th>
+            <th scope="col">{aColumn}</th>
+            <th scope="col">{bColumn}</th>
+            {extraColumns.map((column) => <th scope="col">{column}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {eu && (
+            <tr class="dd-tr--eu">
+              <th scope="row">{eu.name}</th>
+              <td>{show(eu.a)}</td>
+              <td>{show(eu.b)}</td>
+              {extraColumns.map((_, i) => <td>{show(eu.extra?.[i])}</td>)}
+            </tr>
+          )}
+          {rows.map((row) => (
+            <tr>
+              <th scope="row">{row.name}</th>
+              <td>{show(row.a)}</td>
+              <td>{show(row.b)}</td>
+              {extraColumns.map((_, i) => <td>{show(row.extra?.[i])}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>
+
+<style>
+  .dd {
+    --dd-dot: var(--data-l);
+    --name: 10rem;
+    --val: 3.2rem;
+    --gap: 12px;
+    margin: 28px 0 8px;
+    padding: 18px 18px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  @supports (color: light-dark(white, black)) {
+    .dd { --dd-dot: light-dark(var(--data-l), oklch(0.68 0.15 var(--h))); }
+  }
+
+  .dd-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 22px; }
+  .dd-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0; list-style: none; color: var(--text); font-size: 0.9rem; }
+  .dd-legend li { display: flex; align-items: center; gap: 8px; }
+  .dd-axistitle { margin: 0; color: var(--text-2); font-size: 0.8rem; line-height: 1.3; }
+
+  /* De sleutel en de stip zijn hetzelfde teken: dicht, of een open ring. */
+  .dd-key,
+  .dd-dot { box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; }
+  .dd-key { display: inline-block; flex: none; }
+  .dd-key--a,
+  .dd-dot--a { background: var(--dd-dot); }
+  .dd-key--b,
+  .dd-dot--b { border: 2px solid var(--dd-dot); background: transparent; }
+
+  .dd-grid { margin-top: 14px; }
+  .dd-axis,
+  .dd-row { display: grid; grid-template-columns: var(--name) 1fr var(--val) var(--val); column-gap: var(--gap); align-items: center; }
+  .dd-scale {
+    grid-column: 2;
+    position: relative;
+    height: 1.3em;
+    margin-inline: 6px;
+    color: var(--text-3, var(--text-2));
+    font: 0.72rem/1.3 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .dd-tick { position: absolute; left: var(--x); transform: translateX(-50%); }
+  .dd-colhead { display: flex; justify-content: flex-end; }
+
+  .dd-rows { margin: 4px 0 0; padding: 0; list-style: none; }
+  /*
+   * In een artikel staat de grafiek in .prose, en `.prose li` geeft elke regel een marge
+   * en een regelhoogte van 1,6: de regels werden 36px in plaats van 27. Zelfde soort lek
+   * als de globale .seg in RetirementChart.
+   */
+  .dd-row,
+  .dd-legend li { margin: 0; line-height: 1.25; }
+  .dd-row { position: relative; padding: 3px 0; border-top: 1px solid var(--line); }
+  .dd-row:hover { background: color-mix(in oklab, var(--dd-dot) 6%, transparent); }
+  .dd-row--eu { font-weight: 700; background: color-mix(in oklab, var(--dd-dot) 9%, transparent); border-bottom: 1px solid var(--line-strong); }
+  .dd-name { font-size: 0.9rem; line-height: 1.25; }
+
+  /* Rasterlijnen op elke stap, als achtergrond van het spoor: haarlijnen, doorgetrokken. */
+  .dd-track {
+    position: relative;
+    height: 20px;
+    margin-inline: 6px;
+    background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px calc(100% / var(--n)));
+    box-shadow: inset -1px 0 var(--line);
+  }
+  .dd-seg {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--l) + 5px);
+    width: max(0px, calc(var(--r) - var(--l) - 10px));
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 1px;
+    background: color-mix(in oklab, var(--dd-dot) 45%, transparent);
+  }
+  .dd-dot { position: absolute; top: 50%; left: var(--x); margin: -5px 0 0 -5px; }
+  .dd-dot--a { box-shadow: 0 0 0 2px var(--surface); }
+  /* Een smalle halo om de ring: valt hij bijna op de stip (Bulgarije: 39,9 en 40,1), dan
+     blijft het een ring over een stip in plaats van één groter bolletje. */
+  .dd-dot--b { box-shadow: 0 0 0 1.5px var(--surface); }
+  .dd-row--eu .dd-dot { box-shadow: none; }
+  .dd-val { text-align: right; white-space: nowrap; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+
+  .dd-note { margin: 12px 0 0; color: var(--text-2); font-size: 0.85rem; line-height: 1.5; }
+
+  .dd-table { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .dd-table summary { cursor: pointer; color: var(--text-2); font-size: 0.9rem; font-weight: 600; }
+  .dd-scroll { overflow-x: auto; margin-top: 10px; }
+  .dd-table table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+  .dd-table th,
+  .dd-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+  .dd-table th[scope='row'],
+  .dd-table thead th:first-child { text-align: left; font-weight: 600; }
+  .dd-tr--eu th,
+  .dd-tr--eu td { font-weight: 700; }
+  /* Zie ScatterChart.astro: ha.css zet thead th op nowrap en hoofdletters; hier mogen de koppen omslaan. */
+  .dd-table thead th {
+    position: static;
+    color: var(--text-2);
+    font: 600 0.78rem/1.3 var(--font-text);
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: normal;
+    vertical-align: bottom;
+  }
+
+  /* Smal: alles op één regel houden, met een smallere naamkolom die mag omslaan. */
+  @media (max-width: 640px) {
+    .dd { --name: 5.9rem; --val: 2.3rem; --gap: 5px; padding: 14px 10px 12px; }
+    .dd-name { font-size: 0.78rem; }
+    .dd-val { font-size: 0.78rem; }
+    .dd-scale { font-size: 0.66rem; }
+    /* Negen getallen in een spoor van 150px lopen in elkaar; de rasterlijnen blijven staan. */
+    .dd-tick:nth-child(even) { visibility: hidden; }
+  }
+</style>

@@ -67,7 +67,11 @@ const EXCLUDED = new Map([
  */
 export async function readRaw(spec) {
   const json = JSON.parse(await readFile(new URL(`${spec.key}.json`, RAW_DIR), 'utf8'));
-  const log = JSON.parse(await readFile(new URL('fetch-log.json', RAW_DIR), 'utf8'));
+  const all = JSON.parse(await readFile(new URL('fetch-log.json', RAW_DIR), 'utf8'));
+  // De ophaaldatum van déze dataset; de globale is de terugval voor een log van vóór
+  // 5 december 2026, toen er maar één datum was (zie fetch-metrics.mjs).
+  const entry = (all.datasets ?? []).find((d) => d.key === spec.key);
+  const log = { ...all, fetchedOn: entry?.fetchedOn ?? all.fetchedOn };
   return { json, log };
 }
 

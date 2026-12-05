@@ -8,7 +8,7 @@
  * gevaarlijkste scenario is een stil hergebruikte code die netjes HTTP 200 geeft
  * met andere data erin.
  */
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fetchDataset, reader, RAW_DIR } from './lib/eurostat.mjs';
 import { METRICS } from './metrics.mjs';
 
@@ -22,6 +22,18 @@ if (todo.length === 0) {
 
 await mkdir(RAW_DIR, { recursive: true });
 const log = [];
+const fetchedOn = new Date().toISOString();
+
+/**
+ * De vorige log, om samen te voegen. Tot 5 december 2026 schreef dit script de log
+ * telkens opnieuw, met één `fetchedOn` voor alles. Een run met één sleutel liet dan
+ * alleen die sleutel over, en bij de volgende build kreeg elke andere metriek de
+ * ophaaldatum van vandaag terwijl zijn ruwe bestand weken ouder was. Nu draagt elke
+ * dataset zijn eigen datum, en blijft wat niet opnieuw is opgehaald staan.
+ */
+const previous = await readFile(new URL('fetch-log.json', RAW_DIR), 'utf8')
+  .then((text) => JSON.parse(text))
+  .catch(() => ({ datasets: [] }));
 
 for (const spec of todo) {
   const { url, json } = await fetchDataset(spec.code, spec.params ?? {});
@@ -45,13 +57,19 @@ for (const spec of todo) {
     url,
     label: data.label,
     eurostatUpdated: data.updated,
+    fetchedOn,
     years: [time[0], time[time.length - 1]],
     areas: data.categories('geo'),
   });
 }
 
+const kept = (previous.datasets ?? [])
+  .filter((entry) => !log.some((fresh) => fresh.key === entry.key))
+  .map((entry) => ({ ...entry, fetchedOn: entry.fetchedOn ?? previous.fetchedOn }));
+const order = (entry) => METRICS.findIndex((m) => m.key === entry.key);
+
 await writeFile(
   new URL('fetch-log.json', RAW_DIR),
-  JSON.stringify({ fetchedOn: new Date().toISOString(), datasets: log }, null, 2) + '\n',
+  JSON.stringify({ fetchedOn, datasets: [...kept, ...log].sort((a, b) => order(a) - order(b)) }, null, 2) + '\n',
 );
-console.log(`\n${log.length} dataset(s) in data/raw/eurostat/.`);
+console.log(`\n${log.length} dataset(s) opgehaald naar data/raw/eurostat/, ${kept.length} ongewijzigd in de log.`);
