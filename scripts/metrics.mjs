@@ -64,6 +64,51 @@ export const METRICS = [
     expect: 'Average usual weekly hours of work in main job',
     plausible: { min: 25, max: 50 },
   },
+  /**
+   * Dezelfde dataset, maar alleen voltijd- of alleen deeltijdwerkers (5 december 2026).
+   * Geen eigen pagina: ze staan in het artikel over de werkweek, dat laat zien dat de
+   * voltijdweek van land tot land veel minder verschilt dan het gemiddelde over iedereen.
+   * Dezelfde leeftijd, status en beroepen als het totaal hierboven, zodat de drie cijfers
+   * over dezelfde mensen gaan; alleen `worktime` verschilt. Wie geen antwoord gaf op
+   * voltijd of deeltijd (NRP) zit wel in het totaal en in geen van beide, dus het totaal
+   * is niet precies een mengsel van deze twee — het artikel rekent er dan ook niet mee.
+   */
+  {
+    key: 'working-hours-fulltime',
+    code: 'lfsa_ewhuis',
+    params: { unit: 'HR', age: 'Y20-64', worktime: 'FT', wstatus: 'EMP', isco08: 'TOTAL' },
+    fixed: { unit: 'HR', age: 'Y20-64', worktime: 'FT', wstatus: 'EMP', isco08: 'TOTAL' },
+    split: SEX,
+    expect: 'Average usual weekly hours of work in main job',
+    plausible: { min: 30, max: 55 },
+  },
+  {
+    key: 'working-hours-parttime',
+    code: 'lfsa_ewhuis',
+    params: { unit: 'HR', age: 'Y20-64', worktime: 'PT', wstatus: 'EMP', isco08: 'TOTAL' },
+    fixed: { unit: 'HR', age: 'Y20-64', worktime: 'PT', wstatus: 'EMP', isco08: 'TOTAL' },
+    split: SEX,
+    expect: 'Average usual weekly hours of work in main job',
+    plausible: { min: 8, max: 35 },
+  },
+  /**
+   * Hoeveel werkenden deeltijd werken, in procenten (5 december 2026). Voor hetzelfde
+   * artikel: het verschil tussen de voltijdweek en het gemiddelde over iedereen komt van
+   * de deeltijdwerkers, en dit is het gepubliceerde aandeel. Het zelf terugrekenen uit de
+   * drie uurcijfers zou een eigen schatting zijn (CLAUDE.md, dataregel 1), en klopt ook
+   * niet precies, want wie geen antwoord gaf op voltijd of deeltijd zit wel in het totaal.
+   * Dezelfde leeftijdsgroep als de uren, 20 tot 64.
+   */
+  {
+    key: 'part-time-share',
+    code: 'lfsa_eppga',
+    params: { unit: 'PC', age: 'Y20-64' },
+    fixed: { unit: 'PC', age: 'Y20-64' },
+    split: SEX,
+    expect: 'Persons in part-time employment by age - % of total employment',
+    absurd: { min: 0, max: 100 },
+    plausible: { min: 0.5, max: 75 },
+  },
   {
     key: 'first-child',
     code: 'demo_find',

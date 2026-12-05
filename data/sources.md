@@ -398,10 +398,48 @@ landenlijst, elk land draagt zijn eigen jaar, en nooit rekenen over een reeksbre
 | `une_rt_m` | /unemployment/ | 2021-10–2026-09 | 2026-09 | 31 | 2 | 2025-02–2026-09 | ja |
 | `une_rt_m` (`Y_LT25`) | /unemployment/by-age/ | 2021-10–2026-09 | 2026-09 | 30 | 3 | 2025-02–2026-09 | ja |
 | `une_rt_m` (`Y25-74`) | /unemployment/by-age/ | 2021-10–2026-09 | 2026-09 | 30 | 2 | 2025-02–2026-09 | ja |
+| `lfsa_ewhuis` (`FT`) | artikel over de voltijdweek | 1983–2025 | 2025 | 34 | 27 | **geen** | ja |
+| `lfsa_ewhuis` (`PT`) | artikel over de voltijdweek | 1983–2025 | 2025 | 34 | 27 | **geen** | ja |
+| `lfsa_eppga` | artikel over de voltijdweek, vraag op /working-hours/ | 1983–2025 | 2025 | 34 | 27 | **geen** | ja |
 
-De onderste twee zijn **geen aparte metrieken** maar dezelfde dataset met een andere
-doorsnede op `age`. Ze staan niet in de catalogus en dus niet in het menu, en ze delen de
-tint van de hoofdpagina.
+De twee `une_rt_m`-regels onder de hoofdregel zijn **geen aparte metrieken** maar dezelfde
+dataset met een andere doorsnede op `age`. Ze staan niet in de catalogus en dus niet in het
+menu, en ze delen de tint van de hoofdpagina.
+
+### Voltijd, deeltijd en het deeltijdaandeel (5 december 2026)
+
+**Opgehaald** 2026-12-05, alle drie uit de uitgave van Eurostat van 30 oktober 2026 — dezelfde
+uitgave als het totaal van `lfsa_ewhuis` dat op 1 november werd opgehaald. Dat is nagekeken in
+`data/raw/eurostat/fetch-log.json` (`eurostatUpdated`), want drie doorsneden uit twee
+verschillende uitgaven zouden niet bij elkaar passen.
+
+- **`lfsa_ewhuis` met `worktime=FT` en `worktime=PT`** (`working-hours-fulltime`,
+  `working-hours-parttime`): de gebruikelijke weekuren van alleen voltijd- of alleen
+  deeltijdwerkers. Verder dezelfde doorsnede als het totaal op /working-hours/: 20 tot 64 jaar,
+  werkenden (`EMP`), alle beroepen. Geen eigen metriek en geen methodeblok: dezelfde dataset,
+  definitie, dekking en uitgave als het blok van `lfsa_ewhuis` op /method/.
+- **`lfsa_eppga`** (`part-time-share`): het aandeel deeltijdwerkers in alle werkenden, in
+  procenten, 20 tot 64 jaar. Eurostats eigen titel: "Persons in part-time employment by age - %
+  of total employment". Wel een eigen blok op /method/, want het is een eigen dataset.
+
+**Waarom het aandeel gepubliceerd moest zijn en niet uitgerekend.** Uit het totaal, de voltijd-
+en de deeltijduren valt een aandeel terug te rekenen: voor Nederland 6,1 / 15,4 ≈ 40%. Dat is
+een eigen schatting (dataregel 1), en hij klopt niet eens precies: wie geen antwoord gaf op
+voltijd of deeltijd (`NRP`) zit wel in het totaal en in geen van beide. `lfsa_eppga` is het
+cijfer dat Eurostat zelf publiceert.
+
+**Voltijd en deeltijd zijn niet overal op dezelfde manier geteld.** Meestal is het wat de
+werkende zelf zegt. In Nederland en IJsland geldt een grens van 35 uur, in Noorwegen krijgt wie
+32 tot 36 uur werkt de vraag voorgelegd, en in Zweden geldt een grens voor zelfstandigen.
+Bron: Eurostat, Statistics Explained, "Actual and usual hours of work" (data uit mei 2026,
+gelezen op 5 december 2026):
+https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Actual_and_usual_hours_of_work.
+Het artikel zegt dit, omdat het precies het Nederlandse cijfer raakt; de grenzen staan als
+constanten met deze bron in `src/lib/full-time.js`.
+
+**De poort** is dezelfde als voor elke metriek (`npm run metrics:validate`): elk cijfer en elke
+breukvlag teruggerekend naar het ruwe antwoord. De laatste breuk valt in 2024, dus er is geen
+vergelijkbaar venster en het artikel vergelijkt geen jaren.
 
 ### `une_rt_m` is de eerste maandreeks, en dat verandert vier dingen
 
@@ -573,6 +611,7 @@ eigendomsvorm, en die hebben allebei een `TOTAL`. Daarmee is er geen doorsnede t
 - `ilc_lvho32` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/ilc_sieusilc.htm) (dezelfde EU-SILC-toelichting als `ilc_lvph01`)
 - `lfso_23pens03` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/lfso_23_esms.htm)
 - `une_rt_m` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm)
+- `lfsa_eppga` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/lfsa_esms.htm) (dezelfde LFS-toelichting als `lfsa_ewhuis`)
 
 ---
 
