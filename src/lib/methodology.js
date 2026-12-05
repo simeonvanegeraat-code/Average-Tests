@@ -143,8 +143,21 @@ function eurostat(rawMetric, rawIndex, lang) {
               since: periodLabel(index.comparableSince, { locale: lang }),
               year: periodLabel(index.lastBreak, { locale: lang }),
               broken: broken.length,
+              /*
+               * Eén jaar na de breuk is nog geen venster (5 december 2026). Arbeidsuren en
+               * deeltijd breken in 2024 en lopen tot 2025: "comparable since 2025" klopte, maar
+               * zei er niet bij dat er dan niets over tijd te vergelijken valt. De poort
+               * (validate-metrics) zegt dat wel: "geen vergelijkbaar venster".
+               */
+              alone: index.comparableSince === index.years?.[index.years.length - 1],
               others: alsoBroken.length,
+              /*
+               * Op volgorde (5 december 2026). In landvolgorde stond er "2005, 2006, 2013, 2021,
+               * 2007, …": 26 jaartallen die niemand kan lezen. De codes zijn "2021" of "2023-06",
+               * binnen één dataset steeds dezelfde vorm, dus een gewone sortering klopt.
+               */
               otherYears: [...new Set(alsoBroken.flatMap((country) => country.breaks))]
+                .sort()
                 .map((p) => periodLabel(p, { locale: lang }))
                 .join(', '),
             }
