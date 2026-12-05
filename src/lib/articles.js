@@ -72,14 +72,23 @@ function around(index, n = 5) {
   };
 }
 
-/** Wat er in het laatste jaar veranderde, alleen voor landen zonder breuk in dat jaar. */
+/**
+ * Wat er in het laatste jaar veranderde, alleen voor landen zonder breuk in een van de twee
+ * jaren.
+ *
+ * Tot 5 december 2026 telde alleen een breuk in het laatste jaar. Maar het breukjaar zelf is
+ * een overgangsjaar (CLAUDE.md, les 2), en `trend()` en /method/ laten het vergelijkbare
+ * venster daarom pas ná de breuk beginnen. Bij het eerste kind telden Duitsland en Servië,
+ * met een breuk in 2023, zo toch mee in de vergelijking 2023–2024; bij gezonde levensjaren
+ * Duitsland, Kroatië en Noorwegen.
+ */
 function lastYearMoves(index) {
   const eu = euAggregate(index);
   const periods = Object.keys(eu?.series ?? {}).sort();
   const prev = periods.at(-2);
   if (!prev) return null;
   const rows = currentCountries(index)
-    .filter((c) => c.series[prev] !== undefined && !c.breaks.includes(index.latestYear))
+    .filter((c) => c.series[prev] !== undefined && !c.breaks.includes(index.latestYear) && !c.breaks.includes(prev))
     .map((c) => ({ ...c, change: c.total - c.series[prev] }))
     .sort((a, b) => a.change - b.change);
   return {
