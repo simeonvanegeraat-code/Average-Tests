@@ -37,6 +37,7 @@ import { DEFAULT_LOCALE } from './locales.js';
 import { unemploymentByAgePage } from './pages/unemployment-by-age.js';
 import { localise } from './country-names.js';
 import { retirementAge, age as legalAge } from './retirement-age.js';
+import { fullTimeFacts } from './full-time.js';
 import rawRetirement from '../../data/retirement-age/index.json';
 
 /** "the Netherlands" midden in een zin, "The Netherlands" aan het begin. */
@@ -312,6 +313,20 @@ function workingHours() {
   out.push({
     q: 'Which European country has the shortest working week?',
     a: `${leaders(low, fmt, hrs)} a week (${h.year}).${nextUp(low, fmt)}${euEnd(low, fmt, hrs)} Part-time jobs are counted in these averages.`,
+  });
+
+  /**
+   * Deeltijd (5 december 2026): het antwoord op "waarom is die week zo kort", uit
+   * src/lib/full-time.js. Eurostats eigen aandeel, en de voltijd- en deeltijdweek uit
+   * dezelfde dataset als de pagina. Hier wijst ook het methodeblok van `lfsa_eppga` heen.
+   */
+  const ft = fullTimeFacts('en');
+  const asTotal = (key) => ft.rows.map((row) => ({ code: row.code, name: row.name, total: row[key] }));
+  const shareLow = end(asTotal('share'), 'low');
+  const shareHigh = end(asTotal('share'), 'high');
+  out.push({
+    q: 'How many people in Europe work part-time?',
+    a: `${fmt(ft.eu.share)}% of people in work aged 20 to 64 in the European Union (${ft.year}): ${fmt(ft.eu.shareWomen)}% of women and ${fmt(ft.eu.shareMen)}% of men, according to Eurostat. Across ${ft.n} countries it runs ${range(shareLow, shareHigh, fmt, '%')}.${euEnd(shareHigh, fmt, '%')} Full-time workers in the EU usually work ${fmt(ft.eu.full)} hours a week, part-time workers ${fmt(ft.eu.part)}.`,
   });
 
   if (g && h.eu?.women != null && h.eu?.men != null) {
