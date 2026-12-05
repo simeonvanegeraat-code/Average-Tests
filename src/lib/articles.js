@@ -81,6 +81,11 @@ function around(index, n = 5) {
  * venster daarom pas ná de breuk beginnen. Bij het eerste kind telden Duitsland en Servië,
  * met een breuk in 2023, zo toch mee in de vergelijking 2023–2024; bij gezonde levensjaren
  * Duitsland, Kroatië en Noorwegen.
+ *
+ * Hetzelfde geldt voor het EU-cijfer zelf: `euPrev` is null als de EU-reeks in een van de
+ * twee jaren breekt, en `euBreak` zegt dan in welk jaar. Dat kwam pas aan het licht toen de
+ * bouwer ook gecombineerde vlaggen als breuk las (5 december 2026): de EU-reeks van het eerste
+ * kind breekt in 2023 (`bep`), die van de gezonde levensjaren ook.
  */
 function lastYearMoves(index) {
   const eu = euAggregate(index);
@@ -91,13 +96,15 @@ function lastYearMoves(index) {
     .filter((c) => c.series[prev] !== undefined && !c.breaks.includes(index.latestYear) && !c.breaks.includes(prev))
     .map((c) => ({ ...c, change: c.total - c.series[prev] }))
     .sort((a, b) => a.change - b.change);
+  const euBreak = [prev, index.latestYear].find((period) => (eu?.breaks ?? []).includes(period)) ?? null;
   return {
     prev,
     rows,
     up: rows.filter((r) => r.change > 0),
     down: rows.filter((r) => r.change < 0),
     same: rows.filter((r) => r.change === 0),
-    euPrev: eu?.series?.[prev] ?? null,
+    euPrev: euBreak ? null : (eu?.series?.[prev] ?? null),
+    euBreak,
   };
 }
 
@@ -160,8 +167,13 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
       const idx = L(healthyYearsData);
       const eu = euAggregate(idx);
       const periods = Object.keys(eu?.series ?? {}).sort();
-      /** De grootste stap van een jaar op het volgende in de EU-reeks, buiten breukjaren. */
-      const steps = periods.slice(1).map((p, i) => ({ from: periods[i], to: p, change: eu.series[p] - eu.series[periods[i]], broken: (eu.breaks ?? []).includes(p) }));
+      /**
+       * De grootste stap van een jaar op het volgende in de EU-reeks, buiten breukjaren. Een stap
+       * is gebroken als een van de twee jaren een breukjaar is, want het breukjaar zelf is een
+       * overgangsjaar (les 2); tot 5 december 2026 telde alleen het jaar waarin de stap eindigt.
+       */
+      const broke = (period) => (eu.breaks ?? []).includes(period);
+      const steps = periods.slice(1).map((p, i) => ({ from: periods[i], to: p, change: eu.series[p] - eu.series[periods[i]], broken: broke(p) || broke(periods[i]) }));
       const lastStep = steps.at(-1);
       const biggestBefore = steps.slice(0, -1).filter((s) => !s.broken).sort((a, b) => Math.abs(b.change) - Math.abs(a.change))[0];
       const flagged = currentCountries(idx).filter((c) => c.breaks.includes(idx.latestYear));

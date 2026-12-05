@@ -202,7 +202,7 @@ const ENTRIES = [
       en: {
         title: "Healthy life years: the gap between European countries",
         card: "The gap in healthy years",
-        teaser: "How many years without a limiting health problem a newborn can expect, country by country, and a jump in the European figure that the data does not explain.",
+        teaser: "How many years without a limiting health problem a newborn can expect, country by country, and where that figure moved over the last year.",
       },
     },
   },
