@@ -1,26 +1,84 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
-import { claim, articleFacts, named, andList } from '../../lib/articles.js';
-import { withArticle, ordinal } from '../../lib/grammar.js';
+import DumbbellChart from '../../components/DumbbellChart.astro';
+import { claim, articleFacts, andList, inWords as word } from '../../lib/articles.js';
+import { homeIncomeFacts } from '../../lib/home-income.js';
+import { EU_MEMBERS } from '../../lib/eu.js';
+import { formatValue } from '../../lib/metric.js';
+import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
 
 /**
- * Artikel: woninggrootte, ook in vierkante voet. De SEO-audit van 26 oktober vond dat
- * concurrenten op deze zoekvraag ft² geven en deze site niet. Omrekenen is geen statistiek:
- * 1 m² is per definitie 10,7639 ft² (zie src/lib/articles.js).
+ * Artikel: woninggrootte, herschreven op 5 december 2026 rond inkomen.
+ *
+ * De eerste versie (21 november) gaf de oppervlakte in m² en in vierkante voet, en zei:
+ * "Eurostat also splits floor space by income and by whether people own or rent their home.
+ * This note, like the home size page, uses the figure for all households together." Die
+ * splitsing is nu de kern (src/lib/home-income.js): in elk land woont het rijkste vijfde
+ * groter dan het armste, maar het verschil loopt van een paar vierkante meter tot ruim
+ * zeventig. De vierkante voet blijft, want daar zoeken mensen op (SEO-audit, 26 oktober).
+ *
+ * Wat de data afdwong:
+ * - Een kwintiel is een vijfde van het eigen land. Het armste vijfde van Malta woont groter
+ *   dan het rijkste vijfde in de meeste andere landen; dat staat erin, omdat het precies is
+ *   wat een lezer anders verkeerd leest.
+ * - De voor de hand liggende tegenwerping (rijkere huishoudens zijn groter) kan deze tabel
+ *   niet beantwoorden: er is geen huishoudgrootte per kwintiel. Wel een tweede tabel, kamers
+ *   per persoon onder en boven de armoedegrens, en die zegt iets anders dan je zou denken.
+ *   Een andere maat en een andere indeling, dus een eigen alinea en geen zin met cijfers uit
+ *   allebei (les 5).
+ * - De ruimte per persoon die het oude artikel uitrekende (m² gedeeld door huishoudgrootte)
+ *   staat op de metriekpagina; hier niet meer, want het artikel hoort iets anders te zeggen.
  */
-const { idx, h, a, space, sqft, sqftPer, source, fmt } = articleFacts('dwelling-size');
-const perList = (rows: any[]) => andList(rows.map((r) => `${withArticle(r.name)} (${fmt(r.per)} m², ${sqft(r.per)} sq ft)`));
+const f = homeIncomeFacts('en');
+const { year, n, eu } = f;
+const { sqft, sqftPer } = articleFacts('dwelling-size');
+const R = f.rooms.survey;
+const L = f.rooms.latest;
+
+const fmt = (v: number) => formatValue(v, { decimals: 1, locale: 'en' });
 const W = (name: string) => withArticle(name);
-const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const Cap = (name: string) => withArticle(name, { capitalise: true });
+const names = (rows: any[]) => andList(rows.map((row) => W(row.name)));
+const m2 = (v: number) => `${fmt(v)} m²`;
+const both = (v: number) => `${fmt(v)} m² (${sqft(v)} sq ft)`;
+const times = (v: number) => formatValue(v, { decimals: 2, locale: 'en' });
+
+const pct = Math.round((eu.ratio - 1) * 100);
+const widest = f.gap.high.lead[0];
+const widestEu = f.gapMembers.high.lead[0];
+const narrowest = f.gap.low.lead[0];
+const proportion = f.ratio.high.lead[0];
+const smallest = f.totalRange.low.lead[0];
+const largest = f.totalRange.high.lead[0];
+const malta = f.poorestHigh.lead[0];
+const reverse = R.widestReverse.lead[0];
+const betweenCountries = largest.total - smallest.total;
+const missingEu = f.missingMembers;
+
+/** De grafiek: het grootste verschil bovenaan, de EU als eerste regel. */
+const chartRows = [...f.rows]
+  .sort((a: any, b: any) => b.gap - a.gap || b.richest - a.richest)
+  .map((row: any) => ({ code: row.code, name: row.name, a: row.poorest, b: row.richest, extra: [row.total, row.gap] }));
 
 // Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
-claim(!space || space.biggest.personRank > 1, 'The biggest homes do not give the most room');
+claim(f.richerBigger.length === n, 'The richest fifth live in bigger homes in every one of the … countries');
+claim(f.gap.high.lead.length === 1 && f.gap.low.lead.length === 1, 'The gap is widest in … / In … they are … apart');
+claim(f.wide.length >= 2 && f.wide[0].code === widest.code, 'In … countries the richest fifth have at least 50 m² more');
+claim(f.narrow.length >= 2 && f.narrow[0].code === narrowest.code, 'At the other end … almost the same size');
+claim(f.ratio.high.lead.length === 1, 'The difference is largest in proportion in …');
+claim(f.poorestHigh.lead.length === 1 && f.smallerRichest.length > n / 2, 'the poorest fifth in … live in …, more than the richest fifth in … of the … countries');
+claim(betweenCountries > widest.gap, 'The difference between countries is bigger than the difference within any one of them');
+claim(R.eu.poor < R.eu.rest && R.eu.rest - R.eu.poor <= 0.2, 'people below the poverty line had … rooms each, people above it …');
+claim(R.poorMore.length > 0 && R.widestReverse.lead.length === 1 && R.widestReverse.value > 0, 'In … countries, people below the line had more rooms per person, not fewer');
+claim(f.euN + missingEu.length === EU_MEMBERS.length, 'A country is included if it has all three, and … do. … has no published figure');
 
-const title = `The average home in the EU is ${fmt(h.eu.total)} m², or ${sqft(h.eu.total)} sq ft`;
+const title = `The EU's richest fifth have homes ${pct}% bigger than its poorest`;
 const description =
-  `Homes in the EU average ${fmt(h.eu.total)} m² (${sqft(h.eu.total)} sq ft) in ${h.year}: from ${fmt(h.earliest.total)} m² in ${W(h.earliest.name)} ` +
-  `to ${fmt(h.latest.total)} m² in ${W(h.latest.name)}. And why the biggest homes do not give people the most room.`;
+  `The average EU home is ${m2(eu.total)} (${sqft(eu.total)} sq ft). The richest fifth live in ${m2(eu.richest)}, the poorest in ` +
+  `${fmt(eu.poorest)}, and the gap runs from ${m2(narrowest.gap)} in ${W(narrowest.name)} to ${fmt(widest.gap)} in ${W(widest.name)} (${year}).`;
+/** "Ireland has no published figure", of "Ireland and Malta have …". */
+const CapNames = (rows: any[]) => andList(rows.map((row, i) => (i === 0 ? Cap(row.name) : W(row.name))));
 ---
 
 <ArticleShell
@@ -29,75 +87,141 @@ const description =
   path="/notes/home-size-europe-square-feet/"
   hue={STAGES.dwelling}
   published="2026-11-21"
+  updated="2026-12-05"
   metricPath="/dwelling-size/"
   metricLabel="Home size"
   cta="See the average home size in every country"
-  source={source}
+  source={f.sources}
 >
   <p slot="lead">
-    The average home in the European Union had <b>{fmt(h.eu.total)} square metres</b> of floor space in
-    {' '}{h.year}, according to Eurostat. In square feet that is {sqft(h.eu.total)}.
+    The average home in the European Union had <b>{fmt(eu.total)} square metres</b> of floor space in {year},
+    according to Eurostat: {sqft(eu.total)} square feet. For the poorest fifth of people by income it was
+    {' '}{both(eu.poorest)}, for the richest fifth {both(eu.richest)}: {pct}% more.
   </p>
 
-  <h2>From {fmt(h.earliest.total)} to {fmt(h.latest.total)} square metres</h2>
   <p>
-    The smallest homes are in {W(h.earliest.name)}, at {fmt(h.earliest.total)} m² ({sqft(h.earliest.total)} sq ft).
-    The largest are in {W(h.latest.name)}, at {fmt(h.latest.total)} m² ({sqft(h.latest.total)} sq ft):
-    {' '}{fmt(h.latest.total / h.earliest.total)} times the size.
+    The richest fifth live in bigger homes in every one of the {n} countries in Eurostat's table. What differs is
+    how much bigger: from {m2(narrowest.gap)} in {W(narrowest.name)} to {m2(widest.gap)} in {W(widest.name)}.
   </p>
 
-  {space && (
-    <>
-      <h2>The biggest homes do not give the most room</h2>
-      <p>
-        Floor space alone says little about how people live, because it is shared. Divide it by the number of
-        people in a household and the order changes. {Cap(W(space.biggest.name))} has the biggest homes but ranks
-        {' '}{space.biggest.personRank === 1 ? 'first' : ordinal(space.biggest.personRank)} of {space.of} on space per person.
-        {' '}{Cap(W(space.mostSpace.name))} comes first, at {fmt(space.mostSpace.per)} m² ({sqft(space.mostSpace.per)} sq ft) for each person.
-      </p>
-      <p>
-        At the bottom is {W(space.leastSpace.name)}, with {fmt(space.leastSpace.per)} m² ({sqft(space.leastSpace.per)} sq ft)
-        per person. Across the EU it is {fmt(space.eu?.per)} m² ({sqft(space.eu?.per ?? 0)} sq ft).
-      </p>
-      <p>
-        The most room per person is in {perList(space.byPerson.slice(0, 3))}. The least is in
-        {' '}{perList(space.byPerson.slice(-3).reverse())}. {space.moved} of the {space.of} countries change
-        places once floor space is divided by the number of people who share it.
-      </p>
-    </>
+  <h2>From {fmt(smallest.total)} to {fmt(largest.total)} square metres</h2>
+  <p>
+    The smallest homes are in {W(smallest.name)}, at {both(smallest.total)} on average. The largest are in
+    {' '}{W(largest.name)}, at {both(largest.total)}: {fmt(largest.total / smallest.total)} times the size.
+  </p>
+
+  <h2>Each line is a country</h2>
+  <p>
+    The chart sets the average home of the poorest fifth, the filled dot, against that of the richest fifth, the
+    ring, in each of the {n} countries. The widest gap is at the top.
+  </p>
+
+  <DumbbellChart
+    rows={chartRows}
+    eu={{ name: 'European Union', a: eu.poorest, b: eu.richest, extra: [eu.total, eu.gap] }}
+    aLabel="Poorest fifth"
+    bLabel="Richest fifth"
+    aColumn="Poorest fifth (m²)"
+    bColumn="Richest fifth (m²)"
+    extraColumns={['All households (m²)', 'Difference (m²)']}
+    axisTitle={`Average floor space of the home, square metres, ${year}`}
+    step={20}
+    note="The table adds the average for all households and the difference between the two fifths."
+    label={`Chart of ${n} European countries in ${year}: for each, the average home of the poorest and of the richest fifth by income. The richest fifth live in bigger homes in all ${n}; the difference runs from ${m2(narrowest.gap)} in ${W(narrowest.name)} to ${m2(widest.gap)} in ${W(widest.name)}.`}
+    spoken="{a} m² for the poorest fifth, {b} for the richest"
+    tableLabel={`All ${n} countries as a table`}
+  />
+
+  <h2>Where the gap is widest</h2>
+  <p>
+    The gap is widest in {W(widest.name)}: the poorest fifth live in {m2(widest.poorest)} on average, the richest in
+    {' '}{m2(widest.richest)}, {m2(widest.gap)} more.
+    {!widest.eu && <>{' '}Within the EU, {W(widestEu.name)} comes first, at {m2(widestEu.gap)}.</>}
+    {' '}In {word(f.wide.length)} countries the richest fifth have at least 50 m² more: {names(f.wide)}.
+  </p>
+  {proportion.code !== widest.code && (
+    <p>
+      In proportion the difference is largest in {W(proportion.name)}, where the richest fifth's homes are
+      {' '}{times(proportion.ratio)} times the size of the poorest fifth's: {m2(proportion.richest)} against {fmt(proportion.poorest)}.
+    </p>
   )}
-
-  <h2>The largest and the smallest homes</h2>
   <p>
-    The five countries with the largest homes are {named(a.high, fmt, ' m²')}. The five with the smallest
-    are {named(a.low, fmt, ' m²')}. Homes are larger than the EU average in {a.above} of the {a.of}
-    countries and smaller in {a.below}.
+    At the other end, the two fifths live in homes of almost the same size. In {W(narrowest.name)} they are
+    {' '}{m2(narrowest.gap)} apart, and in {andList(f.narrow.slice(1).map((row: any) => `${W(row.name)} ${fmt(row.gap)}`))}.
+  </p>
+
+  <h2>A fifth of one country, not of Europe</h2>
+  <p>
+    Each fifth is a fifth of its own country's incomes, so the poorest fifth in one country can be better off
+    than the richest in another. The poorest fifth in {W(malta.name)} live in {m2(malta.poorest)} on average:
+    more than the richest fifth in {f.smallerRichest.length} of the {n} countries.
+  </p>
+  <p>
+    The difference between countries is bigger than the difference within any one of them. The average home
+    runs from {m2(smallest.total)} in {W(smallest.name)} to {m2(largest.total)} in {W(largest.name)},
+    {' '}{m2(betweenCountries)} apart. The widest gap between the poorest and the richest fifth of a single
+    country is {m2(widest.gap)}, in {W(widest.name)}.
+  </p>
+
+  <h2>A bigger home, and room per person</h2>
+  <p>
+    A bigger home is not the same thing as more room for each person in it. Eurostat measures that in a second
+    table from the same survey, and it is built differently. It counts rooms, not square metres: in Eurostat's
+    definition a room is at least 4 m², and a kitchen counts only if it is also used for something else. It
+    divides those rooms by everyone in the household. And it splits people by the poverty line, 60% of the
+    median income in their country, instead of into fifths. So its figures cannot be set against the ones
+    above, and they get their own paragraph.
+  </p>
+  <p>
+    In the EU in {R.year}, people below the poverty line had {fmt(R.eu.poor)} rooms each, people above it
+    {' '}{fmt(R.eu.rest)}. In {R.poorMore.length} of the {R.n} countries in the table, people below the line had
+    more rooms per person, not fewer, and in {word(R.same.length)} the two figures are the same. The widest
+    difference that way is in {W(reverse.name)}: {fmt(reverse.poor)} rooms per person below the poverty line,
+    {' '}{fmt(reverse.rest)} above it.
+    {L && <>{' '}The figures are published to one decimal, so a difference of 0.1 can be rounding. In {L.year}, the latest year, people below the line had more rooms per person in {L.poorMore.length} of {L.n} countries.</>}
+  </p>
+  <p>
+    The table does not say why, and it does not show who lives in those rooms. A family of five in a large
+    house can have fewer rooms each than one person in a small flat.
   </p>
 
   <h2>From square metres to square feet</h2>
   <p>
-    Eurostat publishes floor space in square metres. One square metre is {String(sqftPer)} square feet,
-    so this note multiplies by that and rounds to the nearest whole square foot. The conversion changes
-    the unit, not the figures: the order of the countries stays exactly the same.
+    Eurostat publishes floor space in square metres. One square metre is {String(sqftPer)} square feet, so this
+    note multiplies by that and rounds to the nearest whole square foot. The conversion changes the unit, not the
+    figures: the order of the countries stays exactly the same.
   </p>
 
   <h2>Measured once</h2>
   <p>
-    Eurostat measured floor space for {h.year}. There is no yearly series on the same footing, so this note does not say whether homes are
-    getting bigger or smaller. Comparisons with the United States, Canada or Australia are not possible
-    either: Eurostat does not cover them.
-  </p>
-
-  <h2>One figure for all households</h2>
-  <p>
-    Eurostat also splits floor space by income and by whether people own or rent their home. This note,
-    like the home size page, uses the figure for all households together. The home size page puts every country on a map and in a table, both per home and
-    per person.
+    Eurostat measured floor space for {year}, and only then. There is no series on the same footing, so this
+    note does not say whether homes are getting bigger, or whether the gap between the poorest and the richest
+    is growing. Comparisons with the United States, Canada or Australia are not possible either: Eurostat does
+    not cover them.
   </p>
 
   <h2>What these figures do not say</h2>
   <p>
-    An average home size hides the mix of flats and houses, cities and countryside, owners and renters.
-    The figures also do not say anything about quality, age or price.
+    An average home hides the mix of flats and houses, cities and countryside, owners and renters, and it says
+    nothing about quality, age or price. The fifths rank people by household income after tax and benefits,
+    adjusted for the size of the household, within each country.
+  </p>
+  <p>
+    Nor do the tables say how many people live in the homes of each fifth. Floor space per person by income is
+    therefore not something this note can give.
+  </p>
+
+  <h2>How the comparison was made</h2>
+  <p>
+    Floor space comes from Eurostat's table of average dwelling size by income quintile, for {year}: the figure
+    for all households, for the poorest fifth and for the richest. A country is included if it has all three,
+    and {n} do.
+    {missingEu.length > 0 && <>{' '}{CapNames(missingEu)}{' '}{missingEu.length === 1 ? 'is the only EU country' : 'are the EU countries'} without them.</>}
+    {' '}Rooms per person come from a second Eurostat table, for all types of household, for people below and
+    above the poverty line, in {R.year}{L && <> and {L.year}</>}. The EU figures are Eurostat's own.
+  </p>
+  <p>
+    To see where your own country sits, the home size page has every country on a map and in a table, per home
+    and per person.
   </p>
 </ArticleShell>
