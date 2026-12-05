@@ -23,6 +23,7 @@ const {
   leaving,
   wealth,
   exitAge,
+  retirement,
   wealthCheck,
   maxDeviation,
   h,
@@ -122,7 +123,9 @@ const description =
               <b class="code">{exitAge.source.measure}</b> — {exitAge.source.label}, from the{' '}
               {exitAge.source.name} database. The widest reach of anything here: {exitAge.countries.length}{' '}
               countries, {exitAge.years[0]} to {exitAge.years[exitAge.years.length - 1]}, and the only
-              series that goes beyond Europe.
+              series that goes beyond Europe. From the same database, the legal retirement age
+              (<b class="code">{retirement.source.measures.now}</b>, <b class="code">{retirement.source.measures.future}</b>)
+              for {retirement.countries.length} European countries.
             </p>
           </div>
           <span class="meta mono">{t.menAndWomenNever}</span>

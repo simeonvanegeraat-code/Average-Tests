@@ -35,6 +35,9 @@ import { currentCountries, genderGap, formatValue } from './metric.js';
 import { periodLabel } from './period.js';
 import { DEFAULT_LOCALE } from './locales.js';
 import { unemploymentByAgePage } from './pages/unemployment-by-age.js';
+import { localise } from './country-names.js';
+import { retirementAge, age as legalAge } from './retirement-age.js';
+import rawRetirement from '../../data/retirement-age/index.json';
 
 /** "the Netherlands" midden in een zin, "The Netherlands" aan het begin. */
 const W = (name) => withArticle(name);
@@ -429,12 +432,88 @@ function youthUnemployment() {
   return out;
 }
 
+/** Waar een uiterste van de wettelijke leeftijd valt, en voor wie: "in Denmark", "for women in Türkiye". */
+function whereLegal(hits) {
+  const group = (who) => hits.filter((hit) => hit.who === who).map((hit) => W(hit.country.name));
+  return [
+    group('both').length ? `in ${andList(group('both'))}` : null,
+    group('women').length ? `for women in ${andList(group('women'))}` : null,
+    group('men').length ? `for men in ${andList(group('men'))}` : null,
+  ]
+    .filter(Boolean)
+    .join(' and ');
+}
+
+/**
+ * De wettelijke leeftijd, uit de OECD (src/lib/retirement-age.js). Eigen vragen met een
+ * eigen bron in de zin: les 5 geldt ook hier, dus geen antwoord bevat een cijfer van
+ * Eurostat én een van de OECD.
+ */
+function legalRetirement() {
+  const r = retirementAge(localise(rawRetirement, DEFAULT_LOCALE));
+  const a = (value) => legalAge(value, DEFAULT_LOCALE);
+  const avg = (value) => formatValue(value, { decimals: 1, locale: DEFAULT_LOCALE });
+  const pair = (p) => (p.men === p.women ? a(p.men) : `${a(p.men)} for men and ${a(p.women)} for women`);
+  const y = r.year;
+  const out = [];
+
+  if (r.eu) {
+    const low = r.lowest.now;
+    const euLow = r.euLowest.now;
+    const lowInEu = low.hits.some((hit) => isEuMember(hit.country.geo));
+    out.push({
+      q: 'What is the legal retirement age in Europe?',
+      a: `It depends on the country, and on when you started work. For people who retired in ${y}, the OECD's average across the ${r.members} EU member states, each counting once, is ${avg(r.eu.now.men)} for men and ${avg(r.eu.now.women)} for women. Across the ${r.of} countries on this page it runs from ${a(low.value)} ${whereLegal(low.hits)} to ${a(r.highest.now.value)} ${whereLegal(r.highest.now.hits)}.${lowInEu ? '' : ` Within the EU the lowest is ${a(euLow.value)}, ${whereLegal(euLow.hits)}.`} For someone who started work at 22 in ${y}, the EU average is ${avg(r.eu.future.men)} for men and ${avg(r.eu.future.women)} for women.`,
+    });
+  }
+
+  const next = r.nextFuture;
+  out.push({
+    q: 'Which country has the highest retirement age in Europe?',
+    a: `For people who retired in ${y} it is highest ${whereLegal(r.highest.now.hits)}, at ${a(r.highest.now.value)}, according to the OECD. For someone who started work at 22 in ${y} it is highest ${whereLegal(r.highest.future.hits)}, at ${a(r.highest.future.value)}${next ? `, ahead of ${andList(next.countries.map((c) => W(c.name)))} at ${a(next.value)}` : ''}.`,
+  });
+
+  const men = r.moves.men;
+  const women = r.moves.women;
+  const opening = {
+    all: 'Yes, in every country on this page.',
+    almost: 'For people starting work now, in almost every country.',
+    most: 'For people starting work now, in most countries.',
+    half: 'In half of the countries on this page.',
+    few: 'Not in most countries.',
+  }[verdict(men.up.length, r.of)];
+  const top = r.biggestStep;
+  const both = r.steps.some((step) => step.country === top.country && step.who !== top.who && step.step === top.step);
+  const down = r.countries.filter((c) => c.future.men < c.now.men || c.future.women < c.now.women);
+  const downText =
+    down.length === 0
+      ? ' In no country is it lower.'
+      : down.length === 1
+        ? ` Only in ${W(down[0].name)} is it lower: people starting work there get a full pension at ${pair(down[0].future)}, people who retired in ${y} at ${pair(down[0].now)}.`
+        : ` It is lower in ${andList(down.map((c) => W(c.name)))}.`;
+  out.push({
+    q: 'Is the retirement age going up in Europe?',
+    a: `${opening} Under the law of ${y}, someone who started work at 22 that year gets a full pension later than people who retired that year in ${men.up.length} of the ${r.of} countries for men and ${women.up.length} for women, according to the OECD. The biggest step is ${both ? '' : `for ${top.who} `}in ${W(top.country.name)}, from ${a(top.country.now[top.who])} to ${a(top.country.future[top.who])}.${downText} These future ages assume that the links to life expectancy written into the law are applied.`,
+  });
+
+  const earlier = r.womenEarlier;
+  if (earlier.now.length) {
+    const widest = earlier.now[0];
+    const later = r.womenLater.now.length + r.womenLater.future.length;
+    out.push({
+      q: 'Is the legal retirement age lower for women?',
+      a: `In ${earlier.now.length} of the ${r.of} countries, for people who retired in ${y}: ${andList(earlier.now.map((c) => W(c.name)))}. The widest gap is in ${W(widest.name)}: ${a(widest.now.women)} for women against ${a(widest.now.men)} for men. For people who started work in ${y} it is down to ${earlier.future.length}${earlier.future.length ? `: ${andList(earlier.future.map((c) => W(c.name)))}` : ''}.${later === 0 ? ' In no country is it higher for women.' : ''}`,
+    });
+  }
+  return out;
+}
+
 function pensionAge() {
   const { idx, h, g, fmt } = articleFacts('pension-age');
   const rows = currentCountries(idx);
   const low = end(rows, 'low');
   const high = end(rows, 'high');
-  const out = [];
+  const out = legalRetirement();
 
   if (h.eu) {
     out.push({
@@ -451,8 +530,8 @@ function pensionAge() {
     a: `${leaders(high, fmt)} (${h.year}).${nextUp(high, fmt)}${euEnd(high, fmt)}`,
   });
   out.push({
-    q: 'Is this the same as the official retirement age?',
-    a: 'No. The official, or statutory, age is the age at which the law lets a full pension start. This figure is the age at which people who now receive an old-age pension say it started, so early retirement, special schemes and the rules of the year they retired are all part of it.',
+    q: 'Is the age people start drawing a pension the same as the legal retirement age?',
+    a: "No. The legal, or statutory, age is the age at which the law lets a full pension start, and the OECD's figures for it have their own section on this page. The Eurostat figure is the age at which people who now receive an old-age pension say it started, so early retirement, special schemes and the rules of the year they retired are all part of it.",
   });
   if (g && h.eu?.women != null && h.eu?.men != null) {
     const earlier = h.eu.men - h.eu.women;
@@ -461,7 +540,7 @@ function pensionAge() {
         ? earlier < 1 ? 'Slightly, on the EU figure' : 'Yes, on the EU figure'
         : earlier < 0 ? 'No, on the EU figure' : 'Not on the EU figure';
     out.push({
-      q: 'Do women retire earlier than men in Europe?',
+      q: 'Do women start drawing a pension earlier than men?',
       a: `${opening}: ${fmt(h.eu.women)} for women against ${fmt(h.eu.men)} for men (${h.year}). Country by country it goes both ways. Women started drawing their pension earlier than men in ${g.womenLower} of the ${g.of} countries, and later in ${g.womenAbove.length}${g.tied ? `; in ${g.tied} the two are the same` : ''}.`,
     });
   }
