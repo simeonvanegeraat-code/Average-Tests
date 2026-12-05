@@ -34,6 +34,13 @@ import { DEFAULT_LOCALE } from './locales.js';
 import workingHoursData from '../../data/working-hours/index.json';
 import workingLifeData from '../../data/working-life/index.json';
 
+/**
+ * Onder dit aantal landen beschrijft deze module niets. Een artikel eist er zelf twintig
+ * (research/writing-rules.md, regel 20); dit is alleen de ondergrens waaronder de
+ * rekenkunde zelf geen betekenis meer heeft.
+ */
+const MINIMUM = 8;
+
 /** Pearson over punten { x, y }. Null bij minder dan drie punten of zonder spreiding. */
 export function pearson(points) {
   const n = points.length;
@@ -119,16 +126,21 @@ export function matched(xIndex, yIndex) {
 
   /** De uitsplitsing naar geslacht staat alleen bij het laatste jaar van elke dataset. */
   const sexesAvailable = xIndex.latestYear === year && yIndex.latestYear === year;
-  const bySex = sexesAvailable
-    ? Object.fromEntries(
-        ['men', 'women'].map((sex) => {
+  /**
+   * Een dataset zonder uitsplitsing naar geslacht (huishoudgrootte, woonoppervlak) geeft
+   * nul punten. Dan geen `bySex`, in plaats van een beschrijving van een lege wolk.
+   */
+  const sexes = sexesAvailable
+    ? ['men', 'women']
+        .map((sex) => {
           const pts = points
             .filter((p) => typeof p.xc[sex] === 'number' && typeof p.yc[sex] === 'number')
             .map((p) => ({ code: p.code, name: p.name, x: p.xc[sex], y: p.yc[sex], eu: p.eu }));
           return [sex, { year, points: pts, onlyX: [], euX: euAggregate(xIndex)?.[sex] ?? null, euY: euAggregate(yIndex)?.[sex] ?? null }];
-        }),
-      )
-    : null;
+        })
+        .filter(([, part]) => part.points.length >= MINIMUM)
+    : [];
+  const bySex = sexes.length === 2 ? Object.fromEntries(sexes) : null;
 
   return {
     year,
@@ -148,6 +160,7 @@ export function matched(xIndex, yIndex) {
 export function describe(pair) {
   const { points, euX, euY } = pair;
   const n = points.length;
+  if (n < MINIMUM) throw new Error(`describe(): ${n} landen is te weinig om een patroon te beschrijven (minimaal ${MINIMUM})`);
   const byX = [...points].sort((a, b) => a.x - b.x);
   const byY = [...points].sort((a, b) => a.y - b.y);
 
