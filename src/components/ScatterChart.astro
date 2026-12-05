@@ -46,9 +46,13 @@ interface Props {
   /** De kop van elke as, zoals de lezer hem leest. */
   xTitle: string;
   yTitle: string;
-  /** Achter een waarde in het kaartje en de tabel: "hours a week", "years". */
-  xUnit: string;
-  yUnit: string;
+  /**
+   * De regels in het kaartje, met {v} voor de waarde: "{v} hours a week", "Half left home
+   * by {v}". Een eenheid achter het getal paste niet bij elke metriek: "26.3 years old when
+   * half have left home" was te lang voor een telefoon.
+   */
+  xTip: string;
+  yTip: string;
   /** De kolomkoppen van de tabel. */
   xColumn: string;
   yColumn: string;
@@ -73,8 +77,8 @@ const {
   euY = null,
   xTitle,
   yTitle,
-  xUnit,
-  yUnit,
+  xTip,
+  yTip,
   xColumn,
   yColumn,
   labelled = [],
@@ -86,6 +90,7 @@ const {
 
 const locale = localeOf(Astro.url.pathname);
 const show = (value: number) => formatValue(value, { decimals, locale });
+const tip = (template: string, value: number) => template.replace('{v}', show(value));
 
 /**
  * Een as over hele stappen, met een achtste stap lucht aan beide kanten zodat geen stip
@@ -106,8 +111,10 @@ const ay = axis([...points.map((p) => p.y), ...(euY !== null ? [euY] : [])]);
 const pct = (v: number) => `${Math.round(v * 100) / 100}%`;
 
 /**
- * Waar het naampje van een land komt: rechts, links, boven of onder zijn stip, de plek
- * die de minste andere stippen en naampjes raakt. Gerekend op de smalste grafiek (een
+ * Waar het naampje van een land komt: rechts, links, boven, onder of schuin ernaast, de
+ * plek die de minste andere stippen en naampjes raakt. De schuine plekken kwamen erbij
+ * voor een land aan de rand met buren ernaast: Kroatië, rechts in de grafiek van het
+ * tweede artikel, kreeg links zijn naam over de stip van Griekenland heen. Gerekend op de smalste grafiek (een
  * telefoon), want daar zit alles het dichtst op elkaar; wat daar vrij is, is breder ook
  * vrij.
  */
@@ -129,6 +136,10 @@ function placeLabels(codes: string[]) {
       left: { l: c.x - 9 - w, r: c.x - 9, t: c.y - h / 2, b: c.y + h / 2 },
       above: { l: c.x - w / 2, r: c.x + w / 2, t: c.y - 9 - h, b: c.y - 9 },
       below: { l: c.x - w / 2, r: c.x + w / 2, t: c.y + 9, b: c.y + 9 + h },
+      'below-left': { l: c.x + 4 - w, r: c.x + 4, t: c.y + 7, b: c.y + 7 + h },
+      'above-left': { l: c.x + 4 - w, r: c.x + 4, t: c.y - 7 - h, b: c.y - 7 },
+      'below-right': { l: c.x - 4, r: c.x - 4 + w, t: c.y + 7, b: c.y + 7 + h },
+      'above-right': { l: c.x - 4, r: c.x - 4 + w, t: c.y - 7 - h, b: c.y - 7 },
     };
     let best = 'right';
     let bestScore = Infinity;
@@ -137,7 +148,7 @@ function placeLabels(codes: string[]) {
       const hitsDots = dots.filter((d) => d.code !== code && d.x + 6 > box.l && d.x - 6 < box.r && d.y + 6 > box.t && d.y - 6 < box.b).length;
       const hitsLabels = placed.filter((o) => o.l < box.r && o.r > box.l && o.t < box.b && o.b > box.t).length;
       // Rechts heeft de voorkeur: zo leest een naam het makkelijkst, van de stip af.
-      const score = (outside ? 100 : 0) + hitsDots * 3 + hitsLabels * 10 + (side === 'right' ? 0 : side === 'left' ? 0.5 : 1);
+      const score = (outside ? 100 : 0) + hitsDots * 3 + hitsLabels * 10 + ({ right: 0, left: 0.5, above: 1, below: 1 }[side] ?? 1.5);
       if (score < bestScore) {
         bestScore = score;
         best = side;
@@ -187,8 +198,8 @@ const rows = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
         <span class={`sc-pt ${side}`} style={`--x:${pct(x)};--y:${pct(y)}`} data-sc-pt>
           <span class="sc-tip">
             <b>{p.name}</b>
-            <span>{show(p.x)} {xUnit}</span>
-            <span>{show(p.y)} {yUnit}</span>
+            <span>{tip(xTip, p.x)}</span>
+            <span>{tip(yTip, p.y)}</span>
           </span>
         </span>
       );
@@ -364,6 +375,10 @@ const rows = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
   .sc-label--left { transform: translate(calc(-100% - 9px), 50%); }
   .sc-label--above { transform: translate(-50%, -9px); }
   .sc-label--below { transform: translate(-50%, calc(100% + 9px)); }
+  .sc-label--below-left { transform: translate(calc(-100% + 4px), calc(100% + 7px)); }
+  .sc-label--above-left { transform: translate(calc(-100% + 4px), -7px); }
+  .sc-label--below-right { transform: translate(-4px, calc(100% + 7px)); }
+  .sc-label--above-right { transform: translate(-4px, -7px); }
 
   .sc-table { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
   .sc-table summary { cursor: pointer; color: var(--text-2); font-size: 0.9rem; font-weight: 600; }

@@ -1,10 +1,12 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
 import ScatterChart from '../../components/ScatterChart.astro';
-import { claim, andList } from '../../lib/articles.js';
-import { hoursAndWorkingLife } from '../../lib/pairs.js';
+import { claim, andList, inWords as word, rankPrefix as nth } from '../../lib/articles.js';
+import { pairFacts } from '../../lib/pairs.js';
+import { notes } from '../../lib/notes.js';
 import { formatValue } from '../../lib/metric.js';
 import { withArticle } from '../../lib/grammar.js';
+import { linkTo } from '../../lib/locales.js';
 import { STAGES } from '../../lib/hue.js';
 
 /**
@@ -28,16 +30,12 @@ import { STAGES } from '../../lib/hue.js';
  * - Werkweek maal werkzaam leven is geen levenslang aantal uren: geen van beide datasets
  *   kent weken per jaar, en het werkzame leven telt werkzoekenden mee.
  */
-const f = hoursAndWorkingLife('en');
+const f = pairFacts('working-hours', 'working-life', 'en');
 const { year, n, euX, euY, quadrants: q, thirds: t, checks, bySex, bySexEu, euMembers: eu } = f;
 
 const fmt = (v: number) => formatValue(v, { decimals: 1, locale: 'en' });
 const W = (name: string) => withArticle(name);
 const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-const word = (k: number) => WORDS[k] ?? String(k);
-/** "the second-longest"; voor de eerste plek gewoon "the longest". */
-const nth = (k: number) => (k === 1 ? '' : `${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][k] ?? `${k}th`}-`);
 const byX = (rows: any[]) => [...rows].sort((a, b) => a.x - b.x);
 const names = (rows: any[]) => andList(byX(rows).map((p) => W(p.name)));
 
@@ -61,6 +59,9 @@ const women = bySex?.women;
 const men = bySex?.men;
 const womenByY = women ? [...women.points].sort((a: any, b: any) => a.y - b.y) : [];
 const womenShorterWeek = women ? women.points.filter((w: any) => w.x < (men.points.find((m: any) => m.code === w.code)?.x ?? -Infinity)).length : 0;
+
+/** Het tweede artikel over hetzelfde werkzame leven, voor de verwijzing onderaan. */
+const sibling = notes('en').find((note: any) => note.slug === 'leaving-home-early-longer-working-life');
 
 /** Welke landen een naam krijgen in de grafiek: de uitersten, de twee uitzonderingen, en een land dat in zijn vak alleen staat. */
 const labelled = [...new Set([f.lowX, f.highX, f.lowY, f.highY, top, bottom, ...(q.lowXlowY.length === 1 ? q.lowXlowY : [])].map((p: any) => p.code))];
@@ -123,8 +124,8 @@ const description =
     euY={euY}
     xTitle="Usual hours a week, people in work aged 20–64"
     yTitle="Expected years in the labour market, from age 15"
-    xUnit="hours a week"
-    yUnit="years of working life"
+    xTip="{v} hours a week"
+    yTip="{v} years of working life"
     xColumn="Hours a week"
     yColumn="Working life (years)"
     labelled={labelled}
@@ -243,5 +244,6 @@ const description =
   </p>
   <p>
     To see where your own country sits on each scale, both pages have every country on a map and in a table.
+    {sibling && <>{' '}The same working life, set against the age young people leave home: <a href={linkTo(sibling.path, 'en')}>{sibling.title}</a>.</>}
   </p>
 </ArticleShell>

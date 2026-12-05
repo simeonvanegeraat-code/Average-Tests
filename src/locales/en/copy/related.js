@@ -60,8 +60,8 @@ export default {
   'working-life': {
     'working-hours': ({ e, show, g }) =>
       `The longest career has the shortest week: ${g.withArticle(e.high.name)} expects ${show('working-life', e.high.from)} ` +
-      `years in work at ${show('working-hours', e.high.to)} hours, while ${g.withArticle(e.low.name)} expects ` +
-      `${show('working-life', e.low.from)} years at ${show('working-hours', e.low.to)}.`,
+      `years in the labour market and a ${show('working-hours', e.high.to)}-hour week, while ${g.withArticle(e.low.name)} expects ` +
+      `${show('working-life', e.low.from)} years and ${show('working-hours', e.low.to)} hours.`,
 
     'pension-age': ({ e, show, g }) =>
       `A long working life and a late pension go together: ${g.withArticle(e.high.name)} has ${show('working-life', e.high.from)} ` +
@@ -122,7 +122,7 @@ export default {
 
     'working-life': ({ e, show, g }) =>
       `The later the pension, the longer the working life behind it: ${g.withArticle(e.high.name)} starts at ` +
-      `${show('pension-age', e.high.from)} after ${show('working-life', e.high.to)} years in work.`,
+      `${show('pension-age', e.high.from)} after ${show('working-life', e.high.to)} years in the labour market.`,
   },
 
   'healthy-years': {

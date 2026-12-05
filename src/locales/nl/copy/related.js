@@ -53,8 +53,8 @@ export default {
   'working-life': {
     'working-hours': ({ e, show, g }) =>
       `De langste loopbaan heeft de kortste week: ${g.withArticle(e.high.name)} verwacht ${show('working-life', e.high.from)} ` +
-      `jaar werk bij ${show('working-hours', e.high.to)} uur, terwijl ${g.withArticle(e.low.name)} ` +
-      `${show('working-life', e.low.from)} jaar verwacht bij ${show('working-hours', e.low.to)}.`,
+      `jaar op de arbeidsmarkt bij een week van ${show('working-hours', e.high.to)} uur, terwijl ${g.withArticle(e.low.name)} ` +
+      `${show('working-life', e.low.from)} jaar verwacht bij ${show('working-hours', e.low.to)} uur.`,
 
     'pension-age': ({ e, show, g }) =>
       `Een lang werkzaam leven en een laat pensioen gaan samen: ${g.withArticle(e.high.name)} heeft ${show('working-life', e.high.from)} ` +
@@ -115,7 +115,7 @@ export default {
 
     'working-life': ({ e, show, g }) =>
       `Hoe later het pensioen, hoe langer het werkzame leven ervoor: ${g.withArticle(e.high.name)} begint op ` +
-      `${show('pension-age', e.high.from)} na ${show('working-life', e.high.to)} jaar werk.`,
+      `${show('pension-age', e.high.from)} na ${show('working-life', e.high.to)} jaar op de arbeidsmarkt.`,
   },
 
   'healthy-years': {
