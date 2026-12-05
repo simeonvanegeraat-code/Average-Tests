@@ -38,6 +38,7 @@ import { unemploymentByAgePage } from './pages/unemployment-by-age.js';
 import { localise } from './country-names.js';
 import { retirementAge, age as legalAge } from './retirement-age.js';
 import { fullTimeFacts } from './full-time.js';
+import { homeIncomeFacts } from './home-income.js';
 import rawRetirement from '../../data/retirement-age/index.json';
 
 /** "the Netherlands" midden in een zin, "The Netherlands" aan het begin. */
@@ -218,6 +219,21 @@ function dwellingSize() {
     q: 'Which European country has the smallest homes?',
     a: `${leaders(low, fmt, m2)} (${sqft(low.value)} sq ft) per home in ${h.year}.${nextUp(low, fmt, m2)}${euEnd(low, fmt, m2)}`,
   });
+
+  /**
+   * Inkomen (5 december 2026), uit src/lib/home-income.js: het armste en het rijkste vijfde,
+   * dezelfde dataset als de pagina. Alleen "ja" als het in elk land zo is; anders telt het
+   * antwoord de landen.
+   */
+  const hi = homeIncomeFacts('en');
+  const everywhere = hi.richerBigger.length === hi.n;
+  const narrow = hi.gap.low.lead[0];
+  const wide = hi.gap.high.lead[0];
+  out.push({
+    q: 'Do richer people in Europe have bigger homes?',
+    a: `${everywhere ? `Yes, in every one of the ${hi.n} countries Eurostat covers` : `In ${hi.richerBigger.length} of the ${hi.n} countries Eurostat covers, yes`}. In the European Union the richest fifth by income lived in homes of ${fmt(hi.eu.richest)} m² on average in ${hi.year}, the poorest fifth in ${fmt(hi.eu.poorest)}. The gap runs from ${fmt(narrow.gap)} m² in ${W(narrow.name)} to ${fmt(wide.gap)} in ${W(wide.name)}. Each fifth is a fifth of its own country, so the poorest fifth in one country can have bigger homes than the richest in another.`,
+  });
+
   if (space) {
     const same = space.mostSpace.code === space.biggest.code;
     out.push({
