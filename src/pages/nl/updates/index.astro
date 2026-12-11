@@ -1,0 +1,159 @@
+---
+import { ui } from '../../../lib/ui.js';
+import { localeOf } from '../../../lib/locales.js';
+import BaseV2 from '../../../layouts/BaseV2.astro';
+import { updatesPage } from '../../../lib/pages/updates.js';
+
+/**
+ * De Nederlandse /updates/.
+ *
+ * Waarom deze pagina bestaat: AdSense eist dat een site "doorlopend wordt beheerd en
+ * structureel onderhouden" (eis 2 in research/adsense-ready-plan.md). De git-historie
+ * bewijst dat al, maar een bezoeker ziet die niet.
+ *
+ * De cijfers komen uit src/lib/pages/updates.js; de woorden staan hier. Typ hier nooit een
+ * aantal of een datum in — dan staat er iets op de pagina dat de poort niet controleert.
+ */
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang).updates;
+const p = updatesPage();
+
+const kindLabel = {
+  data: t.kindData,
+  article: t.kindArticle,
+  page: t.kindPage,
+  correction: t.kindCorrection,
+};
+
+const ago = (days) => {
+  if (days === null) return '';
+  if (days === 0) return t.today;
+  return `${days} ${days === 1 ? t.dayAgo : t.daysAgo}`;
+};
+
+const longDate = (iso) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === 'nl' ? 'nl-NL' : 'en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  });
+
+const title = 'Wat er veranderde, en wanneer | HumanAverage';
+const description =
+  'Een gedateerd logboek van elke verandering op deze site die een bezoeker ziet: verse data, ' +
+  'nieuwe pagina\u2019s en artikelen, en correcties. Gegenereerd uit de openbare commitgeschiedenis.';
+---
+
+<BaseV2 title={title} description={description} canonical="/updates/">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow mono">{t.updates}</p>
+      <h1 data-reveal>{t.whatChanged}</h1>
+      <p class="lead">{t.lead}</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>{t.sourcesHeading}</h2>
+      <ul class="up-sources">
+        {p.sources.map((source) => (
+          <li>
+            <span class="up-source-name">{source.label}</span>
+            <time datetime={source.fetchedOn}>{longDate(source.fetchedOn)}</time>
+            <span class="up-ago mono">{ago(source.daysAgo)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>{t.logHeading}</h2>
+
+      <ol class="up-days">
+        {p.days.map((day) => (
+          <li class="up-day">
+            <h3 class="up-date">
+              <time datetime={day.date}>{longDate(day.date)}</time>
+            </h3>
+            <ul class="up-entries">
+              {day.entries.map((entry) => (
+                <li class="up-entry">
+                  <span class={`up-kind up-kind-${entry.kind}`}>{kindLabel[entry.kind]}</span>
+                  <span class="up-subject">{entry.subject}</span>
+                  <code class="up-sha mono">{entry.sha}</code>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap narrow-text">
+      <h2>{t.correctionsHeading}</h2>
+      <p>{t.correctionsBody}</p>
+
+      <h2>{t.howHeading}</h2>
+      <p>{t.howBody}</p>
+    </div>
+  </section>
+
+  <style>
+    /* Component-eigen namen met een up-voorvoegsel: ha.css heeft generieke namen en
+       Astro's scoping houdt die niet tegen. */
+    .up-sources { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+    .up-sources li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 0.5rem 1.25rem;
+      align-items: baseline;
+      padding: 0.85rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .up-source-name { font-weight: 650; }
+    .up-ago { color: var(--ink-soft); font-size: 0.85rem; white-space: nowrap; }
+
+    .up-days { list-style: none; margin: 0; padding: 0; }
+    .up-day { margin-top: 2rem; }
+    .up-date {
+      margin: 0 0 0.6rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+    .up-entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+    .up-entry {
+      display: grid;
+      grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+      gap: 0.35rem 1rem;
+      align-items: baseline;
+      padding: 0.7rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .up-kind {
+      font-size: 0.68rem;
+      font-weight: 750;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      justify-self: start;
+      white-space: nowrap;
+    }
+    .up-kind-data { background: var(--tint-1, #e4eef0); }
+    .up-kind-article { background: var(--tint-2, #efe7f0); }
+    .up-kind-page { background: var(--tint-3, #e8efe6); }
+    .up-kind-correction { background: var(--tint-4, #f5e9df); }
+    .up-sha { color: var(--ink-soft); font-size: 0.8rem; }
+
+    @media (max-width: 34rem) {
+      .up-entry { grid-template-columns: minmax(0, 1fr) auto; }
+      .up-kind { grid-column: 1 / -1; }
+      .up-sources li { grid-template-columns: minmax(0, 1fr) auto; }
+      .up-ago { grid-column: 2; }
+    }
+  </style>
+</BaseV2>

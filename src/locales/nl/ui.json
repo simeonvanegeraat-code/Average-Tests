@@ -25,7 +25,8 @@
     "allNotesCount": "Alle {count} artikelen",
     "sourcesAndBreaks": "Bronnen, en de breuken waar we niet over heen rekenen",
     "switchToDark": "Naar het donkere thema",
-    "switchToLight": "Naar het lichte thema"
+    "switchToLight": "Naar het lichte thema",
+    "updates": "Wijzigingen"
   },
   "notFound": {
     "title": "Deze pagina staat hier niet",
@@ -427,5 +428,24 @@
     "year": "jaar",
     "quarter": "kwartaal",
     "month": "maand"
+  },
+  "updates": {
+    "updates": "Wijzigingen",
+    "whatChanged": "Wat er veranderde, en wanneer",
+    "lead": "Elke regel hieronder is een commit in de openbare repository van deze site, met zijn eigen datum. Niets hiervan is met de hand geschreven: het logboek komt uit de historie, en een poort rekent elke regel daarnaar terug.",
+    "sourcesHeading": "Wanneer elke bron voor het laatst is opgehaald",
+    "logHeading": "Het logboek",
+    "kindData": "Data",
+    "kindArticle": "Artikel",
+    "kindPage": "Pagina",
+    "kindCorrection": "Correctie",
+    "daysAgo": "dagen geleden",
+    "dayAgo": "dag geleden",
+    "today": "vandaag",
+    "howHeading": "Hoe deze pagina gemaakt wordt",
+    "howBody": "De regels komen uit de commitgeschiedenis van de main-branch, gefilterd op veranderingen die een bezoeker ziet: nieuwe pagina’s en artikelen, verse data, en correcties op cijfers die gepubliceerd waren. Refactors en gereedschap blijven eruit. Een validatiescript leest elke regel terug uit git voordat de pagina mag bouwen, dus een regel die niet naar een echte commit herleidbaar is, breekt de build.",
+    "correctionsHeading": "Correcties horen in het verslag",
+    "correctionsBody": "Het logboek laat de fouten staan. Bleek een bewering niet door de data gedragen, dan blijft de regel die hem schrapte hier staan, met datum.",
+    "repoLink": "de openbare repository"
   }
 }
