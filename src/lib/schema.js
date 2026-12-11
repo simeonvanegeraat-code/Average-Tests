@@ -97,6 +97,67 @@ export function datasetNode({ path, lang, site, name, description, variable, ind
 
 const OECD = { '@type': 'Organization', name: 'OECD', url: 'https://www.oecd.org' };
 
+const ECB = {
+  '@type': 'Organization',
+  name: 'European Central Bank',
+  url: 'https://www.ecb.europa.eu',
+};
+
+/**
+ * De gebruiksvoorwaarden van het ESCB, gelezen bij de bron op 24 oktober 2026 en
+ * vastgelegd in data/sources.md: vrij hergebruik, uitdrukkelijk ook commercieel, mits de
+ * bron genoemd wordt en de statistieken niet gewijzigd worden.
+ *
+ * Dit is een adres, geen statistiek. Maar het is wél een bewering tegenover iedereen die
+ * de graaf leest, dus hij mag niet van Eurostat geleend worden — die heeft andere
+ * voorwaarden. Dat is precies waarom datasetNode() hieronder niet voor de ECB bruikbaar is.
+ */
+const ECB_LICENCE =
+  'https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html';
+
+/**
+ * De vermogensdata van de ECB als `Dataset`.
+ *
+ * Een eigen knoop en niet datasetNode(): die zet licentie, maker en bronvermelding hard op
+ * Eurostat, en dat zou hier een onjuiste licentieclaim in gestructureerde data zetten.
+ *
+ * `coverage` is het bereik dat de pagina zelf toont — voor een landpagina de reeks van dat
+ * land, voor de hub die van de eurozone. Niet het bereik van de download: wat niet op de
+ * pagina staat, beschrijft deze knoop niet.
+ */
+export function wealthDatasetNode({
+  path, lang, site, name, description, variable, coverage, dateModified, id = 'dataset',
+  /**
+   * De bronvermelding. Standaard de kwartaalrekening, want dat is wat het grootste deel
+   * van /wealth/ toont. `/wealth/by-age/` geeft hier zijn eigen door: dat is de enquête,
+   * een andere meting van dezelfde uitgever (CLAUDE.md les 5). Eén citatie voor allebei
+   * zou precies dat onderscheid wegpoetsen.
+   */
+  citation = 'European Central Bank, Distributional Wealth Accounts',
+}) {
+  const url = pageUrl(path, lang, site);
+  const identity = siteIdentity(lang, site);
+
+  return {
+    '@type': 'Dataset',
+    '@id': `${url}#${id}`,
+    name,
+    description,
+    url,
+    inLanguage: lang,
+    isAccessibleForFree: true,
+    license: ECB_LICENCE,
+    creator: ECB,
+    publisher: identity.ref('organisation'),
+    isPartOf: identity.ref('website'),
+    citation,
+    variableMeasured: variable,
+    temporalCoverage: coverage,
+    spatialCoverage: { '@type': 'Place', name: 'Europe' },
+    dateModified,
+  };
+}
+
 /**
  * De normale pensioenleeftijd van de OECD als tweede `Dataset` op /pension-age/.
  *

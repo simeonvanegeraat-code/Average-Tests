@@ -1,6 +1,8 @@
 ---
 import { localeOf, linkTo } from '../../lib/locales.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
+import WealthSchema from '../../components/WealthSchema.astro';
+import wealthIndexRaw from '../../../data/wealth/index.json';
 import Related from '../../components/Related.astro';
 import WealthCompare from '../../components/WealthCompare.astro';
 import { STAGES } from '../../lib/hue.js';
@@ -47,9 +49,21 @@ const title = 'Where Does Your Household Stand? — European Wealth';
 const description =
   'Enter what your household is worth, your age, and see where it sits among households in 21 ' +
   'European countries, from figures the European Central Bank publishes.';
+const wealthHistory = wealthIndexRaw.euroArea.medianHistory;
+const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + wealthHistory[wealthHistory.length - 1].period : wealthIndexRaw.latestPeriod;
 ---
 
 <BaseV2 title={title} description={description} canonical="/wealth/" hue={STAGES.money}>
+  <WealthSchema
+    slot="head"
+    path="/wealth/"
+    name="Household net wealth by country in Europe"
+    description="Median and average household net wealth, by wealth group, housing situation and employment status, for 21 European countries."
+    variable="Household net wealth"
+    coverage={wealthCoverage}
+    dateModified={wealthIndexRaw.generated}
+    trail={[{ name: "Wealth", path: '/wealth/' }]}
+  />
   <Fragment slot="head">
     <script type="application/json" id="wealth-index" set:html={JSON.stringify(index)} is:inline />
     {/* Een eigen blok, niet samengevoegd met het blok hierboven: de twee bronnen mogen

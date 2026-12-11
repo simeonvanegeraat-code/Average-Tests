@@ -1,6 +1,7 @@
 ---
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
+import WealthSchema from '../../../components/WealthSchema.astro';
 import rawIndex from '../../../../data/wealth/index.json';
 import { grammarOf } from '../../../lib/grammar.js';
 import { STAGES } from '../../../lib/hue.js';
@@ -78,6 +79,11 @@ const {
   period,
   fieldwork,
 } = wealthCountryPage(Astro.props.country, lang);
+
+/** De periode die déze pagina toont: de reeks van dit land, niet die van de download. */
+const countryCoverage = c.medianHistory?.length
+  ? `${c.medianHistory[0].period}/${c.medianHistory[c.medianHistory.length - 1].period}`
+  : c.period;
 
 const g = grammarOf(lang);
 const where = g.withArticle(c.name);
@@ -223,6 +229,19 @@ const signed = (v: number) => `${v >= 0 ? '+' : '−'}${pct(Math.abs(v) * 100)}%
   canonical={`/wealth/${c.area.toLowerCase()}/`}
   hue={STAGES.money}
 >
+  <WealthSchema
+    slot="head"
+    path={`/wealth/${c.area.toLowerCase()}/`}
+    name={`Vermogen van huishoudens in ${c.name}`}
+    description={description}
+    variable="Netto huishoudvermogen"
+    coverage={countryCoverage}
+    dateModified={rawIndex.generated}
+    trail={[
+      { name: 'Vermogen', path: '/wealth/' },
+      { name: c.name, path: `/wealth/${c.area.toLowerCase()}/` },
+    ]}
+  />
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap">
       <p class="eyebrow mono" data-reveal>

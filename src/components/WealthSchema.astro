@@ -1,0 +1,48 @@
+---
+/**
+ * Structured data van een vermogenspagina: `Dataset` en `BreadcrumbList` in één blok.
+ *
+ * Hoort in de head-slot van BaseV2, net als MetricSchema. Een eigen component en niet dat
+ * bestaat omdat de bron een andere is: MetricSchema bouwt op datasetNode(), en die zet
+ * licentie, maker en bronvermelding hard op Eurostat. Hier is de maker de ECB, met eigen
+ * gebruiksvoorwaarden.
+ *
+ * Het hele /wealth/-cluster stond tot 11 december 2026 zonder enige gestructureerde data,
+ * terwijl elke andere metriekpagina `Dataset` en `BreadcrumbList` droeg — 23 pagina's,
+ * waaronder de 21 landpagina's.
+ */
+import { localeOf } from '../lib/locales.js';
+import { wealthDatasetNode, breadcrumbNode } from '../lib/schema.js';
+
+interface Props {
+  /** Het pad zonder taalvoorvoegsel: "/wealth/" of "/wealth/nl/". */
+  path: string;
+  name: string;
+  description: string;
+  /** Wat er gemeten wordt, in een paar woorden. */
+  variable: string;
+  /** De periode die de pagina toont: "2023-Q1/2025-Q4" of één kwartaal. */
+  coverage: string;
+  /** De dag waarop de data gebouwd werd, uit het databestand. */
+  dateModified?: string;
+  /** De stappen na de voordeur, de pagina zelf als laatste. */
+  trail: { name: string; path: string }[];
+  /** Onderscheidt twee datasets op dezelfde URL; alleen nodig als die er zijn. */
+  id?: string;
+  /** Eigen bronvermelding, voor een andere meting van dezelfde uitgever. */
+  citation?: string;
+}
+
+const { path, name, description, variable, coverage, dateModified, trail, id, citation } = Astro.props;
+const lang = localeOf(Astro.url.pathname);
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    wealthDatasetNode({ path, lang, site: Astro.site, name, description, variable, coverage, dateModified, id, citation }),
+    breadcrumbNode(trail, lang, Astro.site),
+  ],
+};
+---
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(graph)} />
