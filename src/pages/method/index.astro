@@ -2,6 +2,7 @@
 import { ui } from '../../lib/ui.js';
 import { localeOf, linkTo } from '../../lib/locales.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
+import PageSchema from '../../components/PageSchema.astro';
 import { periodLabel } from '../../lib/period.js';
 import { count } from '../../lib/metric.js';
 import { methodPage } from '../../lib/pages/method.js';
@@ -41,6 +42,13 @@ const description =
 ---
 
 <BaseV2 title={title} description={description} canonical="/method/">
+  <PageSchema
+    slot="head"
+    path="/method/"
+    name={title}
+    description={description}
+    trail={[{ name: 'Method', path: '/method/' }]}
+  />
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow mono">{t.method}</p>
