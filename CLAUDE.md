@@ -118,12 +118,20 @@ breder geldig dan de bron waar ze vandaan komen:
 4. **Laat elk land zijn eigen jaar dragen.** Het VK stopt in 2019, Montenegro in 2020,
    Türkiye in 2024. Eén ranglijst over verschillende jaren is geen ranglijst.
 5. **Dezelfde uitgever is niet dezelfde meting.** De ECB publiceert huishoudvermogen
-   twee keer: in de kwartaalrekeningen (DWA, wat op `/wealth/` staat) mét
-   pensioenaanspraken, en in de enquête (HFCS, waar de leeftijdscijfers vandaan komen)
-   **zonder** publieke en bedrijfspensioenen. De medianen verschillen daardoor 1,62x
-   voor Nederland en 0,51x voor Kroatië — niet alleen in hoogte maar ook in richting,
-   dus er is geen correctiefactor. De site zet ze daarom in gescheiden panelen, elk met
-   zijn eigen bronregel, en geen enkele zin bevat een cijfer uit beide.
+   twee keer: in de kwartaalrekeningen (DWA, wat op `/wealth/` staat) en in de enquête
+   (HFCS, waar de leeftijdscijfers vandaan komen). De medianen verschillen 1,62x voor
+   Nederland en 0,51x voor Kroatië — niet alleen in hoogte maar ook in richting, dus er
+   is geen correctiefactor. De site zet ze daarom in gescheiden panelen, elk met zijn
+   eigen bronregel, en geen enkele zin bevat een cijfer uit beide.
+
+   *Gecorrigeerd 11 december 2026.* Hier stond dat DWA pensioenaanspraken bevat en de
+   HFCS niet, en dat dát het verschil verklaarde. Dat klopt niet: `F62` heet bij de ECB
+   "Life insurance and annuity entitlements", `F63` (pensioenaanspraken) zit niet in de
+   download, en de HFCS sluit publieke en bedrijfspensioenen in zijn eigen definitie uit.
+   Geen van beide telt ze dus mee. Het teken van het verschil wisselt bovendien per land,
+   wat een ontbrekende post sowieso uitsluit. **Waar het verschil wél vandaan komt is niet
+   nagerekend en wordt daarom niet beweerd.** De regel hierboven staat er los van en blijft
+   onverkort gelden. De site en `data/sources.md` zijn hierop al aangepast.
 
 ### De poort
 

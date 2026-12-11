@@ -218,8 +218,24 @@ komen als zip met één xlsx erin; `scripts/lib/xlsx.mjs` leest die met alleen
 
 ### De twee ECB-bronnen meten niet hetzelfde
 
-**Publieke en bedrijfspensioenen tellen in de HFCS niet mee, in DWA wel.** Dat is geen
-voetnoot maar het hele verschil:
+**Geen van beide telt publieke en bedrijfspensioenen mee.** Hier stond tot 11 december 2026
+het omgekeerde — dat DWA ze wél bevatte en dat dát het hele verschil was. Nagerekend bij de
+bron klopt dat niet:
+
+- De post die de site "Pensions and insurance" noemt is `F62`, en die heet bij de ECB
+  **"Life insurance and annuity entitlements of households"**. Dat staat in de kolom `TITLE`
+  van het opgehaalde bestand.
+- `F63`, pensioenaanspraken, heeft **geen enkele reeks** in de DWA-download.
+- De HFCS zegt het zelf in zijn eigen definitieveld: *"The current value of public and
+  occupational pension plans is not included."*
+
+De tabel hieronder weerlegt de oude verklaring trouwens op eigen kracht. Zat er in DWA een
+post die in de HFCS ontbreekt, dan zou DWA overal hóger uitkomen. Het verschil wisselt van
+teken, en daarmee valt die verklaring af.
+
+**Waar het verschil dan wél vandaan komt, staat hier niet.** De twee meten anders — een
+kwartaalrekening tegenover een enquête — maar welk deel daarvan het verschil maakt, is
+hier niet nagerekend en wordt dus niet beweerd. De regel eronder verandert er niet door:
 
 | | DWA (2026-Q1) | HFCS (golf 2023) | |
 |---|---|---|---|
