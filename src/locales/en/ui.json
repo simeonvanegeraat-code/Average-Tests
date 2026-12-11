@@ -446,6 +446,7 @@
     "howBody": "The entries come from the commit history on the main branch, filtered to changes a visitor can see: new pages and articles, refreshed data, and corrections to figures that were published. Refactors and tooling are left out. A validation script re-reads every line from git before the page is allowed to build, so a line that cannot be traced to a real commit stops the build.",
     "correctionsHeading": "Corrections are part of the record",
     "correctionsBody": "The log keeps the mistakes in. When a claim turned out not to be carried by the data, the line that removed it stays here with its date.",
-    "repoLink": "the public repository"
+    "repoLink": "the public repository",
+    "subjectsInEnglish": ""
   }
 }

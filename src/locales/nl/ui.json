@@ -446,6 +446,7 @@
     "howBody": "De regels komen uit de commitgeschiedenis van de main-branch, gefilterd op veranderingen die een bezoeker ziet: nieuwe pagina’s en artikelen, verse data, en correcties op cijfers die gepubliceerd waren. Refactors en gereedschap blijven eruit. Een validatiescript leest elke regel terug uit git voordat de pagina mag bouwen, dus een regel die niet naar een echte commit herleidbaar is, breekt de build.",
     "correctionsHeading": "Correcties horen in het verslag",
     "correctionsBody": "Het logboek laat de fouten staan. Bleek een bewering niet door de data gedragen, dan blijft de regel die hem schrapte hier staan, met datum.",
-    "repoLink": "de openbare repository"
+    "repoLink": "de openbare repository",
+    "subjectsInEnglish": "De regels zelf zijn de oorspronkelijke Engelse onderwerpsregels van de commits. Ze blijven onvertaald, want alleen letterlijk zijn ze na te rekenen tegen de repository."
   }
 }

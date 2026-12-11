@@ -72,6 +72,7 @@ const description =
   <section class="band">
     <div class="wrap">
       <h2>{t.logHeading}</h2>
+      {t.subjectsInEnglish && <p class="up-note">{t.subjectsInEnglish}</p>}
 
       <ol class="up-days">
         {p.days.map((day) => (
@@ -83,7 +84,7 @@ const description =
               {day.entries.map((entry) => (
                 <li class="up-entry">
                   <span class={`up-kind up-kind-${entry.kind}`}>{kindLabel[entry.kind]}</span>
-                  <span class="up-subject">{entry.subject}</span>
+                  <span class="up-subject" lang="en">{entry.subject}</span>
                   <code class="up-sha mono">{entry.sha}</code>
                 </li>
               ))}
@@ -151,6 +152,7 @@ const description =
     .up-kind-page { background: var(--tint-3, #e8efe6); }
     .up-kind-correction { background: var(--tint-4, #f5e9df); }
     .up-sha { color: var(--ink-soft); font-size: 0.8rem; }
+    .up-note { color: var(--ink-soft); font-size: 0.92rem; margin: 0 0 1rem; max-width: 60ch; }
     .up-coverage { color: var(--ink-soft); font-weight: 400; font-size: 0.82rem; }
 
     @media (max-width: 34rem) {

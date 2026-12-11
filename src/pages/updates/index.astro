@@ -83,7 +83,7 @@ const description =
               {day.entries.map((entry) => (
                 <li class="up-entry">
                   <span class={`up-kind up-kind-${entry.kind}`}>{kindLabel[entry.kind]}</span>
-                  <span class="up-subject">{entry.subject}</span>
+                  <span class="up-subject" lang="en">{entry.subject}</span>
                   <code class="up-sha mono">{entry.sha}</code>
                 </li>
               ))}
