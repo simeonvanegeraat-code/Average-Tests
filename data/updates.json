@@ -1,0 +1,239 @@
+{
+ "generated": "2026-12-11",
+ "since": "2026-10-01",
+ "entries": [
+  {
+   "sha": "07fc615",
+   "date": "2026-12-05",
+   "subject": "Add home size by income and rooms per person from Eurostat",
+   "kind": "data"
+  },
+  {
+   "sha": "71bd68c",
+   "date": "2026-12-05",
+   "subject": "Leave a break year out of year-on-year comparisons",
+   "kind": "correction"
+  },
+  {
+   "sha": "8f5ca17",
+   "date": "2026-12-05",
+   "subject": "Add full-time and part-time hours and the part-time share",
+   "kind": "data"
+  },
+  {
+   "sha": "cf3aaca",
+   "date": "2026-12-05",
+   "subject": "Publish the note on leaving home and working life",
+   "kind": "article"
+  },
+  {
+   "sha": "3651c12",
+   "date": "2026-12-05",
+   "subject": "Skip a sex split that one of the two datasets does not have",
+   "kind": "correction"
+  },
+  {
+   "sha": "f4f05cb",
+   "date": "2026-12-05",
+   "subject": "Publish the first note that combines two metrics",
+   "kind": "article"
+  },
+  {
+   "sha": "3c87d2d",
+   "date": "2026-12-05",
+   "subject": "Fetch, build and gate the OECD legal retirement age",
+   "kind": "data"
+  },
+  {
+   "sha": "9d45910",
+   "date": "2026-11-21",
+   "subject": "Publish ten notes, one per metric",
+   "kind": "article"
+  },
+  {
+   "sha": "6765b00",
+   "date": "2026-11-18",
+   "subject": "Remove two claims from the country pages that the data does not carry",
+   "kind": "correction"
+  },
+  {
+   "sha": "e26810e",
+   "date": "2026-11-18",
+   "subject": "Stop saying the ECB quarterly accounts include pensions",
+   "kind": "correction"
+  },
+  {
+   "sha": "b893f8b",
+   "date": "2026-11-15",
+   "subject": "Stop two pages sharing one stored age",
+   "kind": "correction"
+  },
+  {
+   "sha": "16c8a23",
+   "date": "2026-11-09",
+   "subject": "Write the Dutch wealth page as its own page",
+   "kind": "page"
+  },
+  {
+   "sha": "5bc4466",
+   "date": "2026-11-03",
+   "subject": "Write the Dutch leaving-home page as its own page",
+   "kind": "page"
+  },
+  {
+   "sha": "1d85935",
+   "date": "2026-11-01",
+   "subject": "Drop two superlatives the data does not carry",
+   "kind": "correction"
+  },
+  {
+   "sha": "9641105",
+   "date": "2026-11-01",
+   "subject": "Add /unemployment/by-age/, where the ranking changes order",
+   "kind": "page"
+  },
+  {
+   "sha": "5b78b55",
+   "date": "2026-10-31",
+   "subject": "Ask for an age before answering what a household is worth",
+   "kind": "page"
+  },
+  {
+   "sha": "d3278df",
+   "date": "2026-10-31",
+   "subject": "Read wealth by age from the ECB survey tables",
+   "kind": "data"
+  },
+  {
+   "sha": "07c2223",
+   "date": "2026-10-31",
+   "subject": "Add /unemployment/, the first metric that refreshes monthly",
+   "kind": "page"
+  },
+  {
+   "sha": "f27753f",
+   "date": "2026-10-25",
+   "subject": "Build the home size and pension age pages",
+   "kind": "page"
+  },
+  {
+   "sha": "1ca90d6",
+   "date": "2026-10-25",
+   "subject": "Add two Eurostat metrics: home size and pension age",
+   "kind": "data"
+  },
+  {
+   "sha": "5a8825e",
+   "date": "2026-10-25",
+   "subject": "Add an OECD pipeline for the effective labour market exit age",
+   "kind": "data"
+  },
+  {
+   "sha": "518f05d",
+   "date": "2026-10-25",
+   "subject": "Add the notes overview page",
+   "kind": "article"
+  },
+  {
+   "sha": "f8bd17c",
+   "date": "2026-10-25",
+   "subject": "Remove the Dutch cluster and the dead code around it",
+   "kind": "correction"
+  },
+  {
+   "sha": "61275da",
+   "date": "2026-10-25",
+   "subject": "Publish the first note: why 2021 breaks the series",
+   "kind": "article"
+  },
+  {
+   "sha": "b354519",
+   "date": "2026-10-24",
+   "subject": "Remove the pulsing dot from every eyebrow",
+   "kind": "correction"
+  },
+  {
+   "sha": "3de483a",
+   "date": "2026-10-24",
+   "subject": "Settle the licence question and drop the countries it excludes",
+   "kind": "data"
+  },
+  {
+   "sha": "10ac5a0",
+   "date": "2026-10-24",
+   "subject": "Add the four remaining metric pages",
+   "kind": "page"
+  },
+  {
+   "sha": "9b09ac9",
+   "date": "2026-10-24",
+   "subject": "Add the working-life page, the second metric on the site",
+   "kind": "page"
+  },
+  {
+   "sha": "2a3551d",
+   "date": "2026-10-24",
+   "subject": "Build every Eurostat metric from one pipeline",
+   "kind": "data"
+  },
+  {
+   "sha": "5a74052",
+   "date": "2026-10-24",
+   "subject": "Correct the claims that the removal made untrue",
+   "kind": "correction"
+  },
+  {
+   "sha": "5e5b9e9",
+   "date": "2026-10-24",
+   "subject": "Remove the US percentile pages and the NHANES pipeline",
+   "kind": "correction"
+  },
+  {
+   "sha": "6de943b",
+   "date": "2026-10-20",
+   "subject": "Add the leaving-home page",
+   "kind": "page"
+  },
+  {
+   "sha": "5f1281c",
+   "date": "2026-10-20",
+   "subject": "Add the leaving-home dataset, with a break-aware build and gate",
+   "kind": "data"
+  }
+ ],
+ "activeDays": 11,
+ "firstDay": "2026-10-20",
+ "lastDay": "2026-12-05",
+ "counts": {
+  "data": 9,
+  "correction": 10,
+  "article": 5,
+  "page": 9
+ },
+ "sources": [
+  {
+   "publisher": "OECD",
+   "datasets": 2,
+   "refreshed": "2026-12-05",
+   "coverage": "2024"
+  },
+  {
+   "publisher": "Eurostat",
+   "datasets": 19,
+   "refreshed": "2026-12-05",
+   "coverage": "2026-09"
+  },
+  {
+   "publisher": "European Central Bank",
+   "datasets": 1,
+   "refreshed": "2026-10-31",
+   "coverage": null
+  },
+  {
+   "publisher": "ECB Distributional Wealth Accounts",
+   "datasets": 1,
+   "refreshed": "2026-09-05",
+   "coverage": "2026-Q1"
+  }
+ ]
+}

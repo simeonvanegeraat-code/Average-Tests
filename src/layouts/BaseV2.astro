@@ -376,6 +376,7 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
               <a href={linkTo('/about/', lang)}>{t.aboutLink}</a>
               <a href={linkTo('/contact/', lang)}>{t.contact}</a>
               <a href={linkTo('/privacy/', lang)}>{t.privacy}</a>
+              <a href={linkTo('/updates/', lang)}>{t.updates}</a>
               {NOTES.slice(0, 3).map((note) => <a href={linkTo(note.path, lang)}>{note.title}</a>)}
               {NOTES.length > 3 && <a href={linkTo('/notes/', lang)}>{t.allNotes}</a>}
             </div>

@@ -25,7 +25,8 @@
     "allNotesCount": "All {count} notes",
     "sourcesAndBreaks": "Sources, and the breaks we refuse to cross",
     "switchToDark": "Switch to dark theme",
-    "switchToLight": "Switch to light theme"
+    "switchToLight": "Switch to light theme",
+    "updates": "Updates"
   },
   "notFound": {
     "title": "That page is not here",
@@ -427,5 +428,25 @@
     "year": "year",
     "quarter": "quarter",
     "month": "month"
+  },
+  "updates": {
+    "updates": "Updates",
+    "whatChanged": "What changed, and when",
+    "lead": "Every line below is a commit in this site’s public repository, with its own date. Nothing here is written by hand: the log is generated from the history and a gate checks each line back against it.",
+    "sourcesHeading": "When each source was last refreshed",
+    "logHeading": "The log",
+    "kindData": "Data",
+    "kindArticle": "Article",
+    "kindPage": "Page",
+    "kindCorrection": "Correction",
+    "daysAgo": "days ago",
+    "dayAgo": "day ago",
+    "today": "today",
+    "howHeading": "How this page is made",
+    "howBody": "The entries come from the commit history on the main branch, filtered to changes a visitor can see: new pages and articles, refreshed data, and corrections to figures that were published. Refactors and tooling are left out. A validation script re-reads every line from git before the page is allowed to build, so a line that cannot be traced to a real commit stops the build.",
+    "correctionsHeading": "Corrections are part of the record",
+    "correctionsBody": "The log keeps the mistakes in. When a claim turned out not to be carried by the data, the line that removed it stays here with its date.",
+    "repoLink": "the public repository",
+    "subjectsInEnglish": ""
   }
 }
