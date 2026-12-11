@@ -57,6 +57,16 @@ export const INSTRUMENTS = {
   NUN: { label: 'Housing wealth', short: 'housing', side: 'asset', order: 1 },
   NUB: { label: 'Business wealth', short: 'business', side: 'asset', order: 2 },
   F62: { label: 'Life insurance and annuities', short: 'life insurance', side: 'asset', order: 3 },
+  /**
+   * Toegevoegd 11 december 2026. De ECB publiceerde deze post nog niet bij de vorige
+   * download (5 september 2026); hij verscheen stil in het antwoord.
+   *
+   * De poort ving het: de balans sloot niet meer voor de onderste 50% in vijf landen, en
+   * het gat was tot op de euro gelijk aan F61 — in Finland 780 euro. Dat is de reden dat
+   * die controle de balans narekent in plaats van te kijken of de cijfers plausibel ogen:
+   * een nieuwe post bij de uitgever is op de pagina zelf volstrekt onzichtbaar.
+   */
+  F61: { label: 'Non-life insurance reserves', short: 'insurance', side: 'asset', order: 35 },
   F2M: { label: 'Cash and deposits', short: 'deposits', side: 'asset', order: 4 },
   F52: { label: 'Investment funds', short: 'funds', side: 'asset', order: 5 },
   F511: { label: 'Listed shares', short: 'listed shares', side: 'asset', order: 6 },

@@ -1,12 +1,12 @@
 {
-  "checkedOn": "2026-11-09",
-  "latestPeriod": "2026-Q1",
+  "checkedOn": "2026-12-11",
+  "latestPeriod": "2026-Q2",
   "countries": 21,
-  "quarters": 13,
+  "quarters": 14,
   "meanToMedianRange": [
-    "1.43",
-    "3.73"
+    "1.44",
+    "3.75"
   ],
-  "maxDeviation": 0.11,
-  "maxDeviationAt": "LT/B50"
+  "maxDeviation": 0.1,
+  "maxDeviationAt": "GR/B50"
 }
