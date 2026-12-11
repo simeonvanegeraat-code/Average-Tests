@@ -2,6 +2,7 @@
 import { ui } from '../../lib/ui.js';
 import { localeOf } from '../../lib/locales.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
+import PageSchema from '../../components/PageSchema.astro';
 import { updatesPage } from '../../lib/pages/updates.js';
 
 /**
@@ -43,6 +44,13 @@ const description =
 ---
 
 <BaseV2 title={title} description={description} canonical="/updates/">
+  <PageSchema
+    slot="head"
+    path="/updates/"
+    name={title}
+    description={description}
+    trail={[{ name: 'Updates', path: '/updates/' }]}
+  />
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow mono">{t.updates}</p>

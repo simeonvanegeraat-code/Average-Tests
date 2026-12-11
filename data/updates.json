@@ -3,6 +3,30 @@
  "since": "2026-10-01",
  "entries": [
   {
+   "sha": "975248e",
+   "date": "2026-12-11",
+   "subject": "Stop saying the quarterly accounts include pensions, in the docs too",
+   "kind": "correction"
+  },
+  {
+   "sha": "7ed033c",
+   "date": "2026-12-11",
+   "subject": "Refresh the ECB wealth data and read its new insurance component",
+   "kind": "data"
+  },
+  {
+   "sha": "bfda652",
+   "date": "2026-12-11",
+   "subject": "Add /updates/, a dated log generated from the commit history",
+   "kind": "page"
+  },
+  {
+   "sha": "ca6d749",
+   "date": "2026-12-05",
+   "subject": "Read combined Eurostat flags such as be and bp as series breaks",
+   "kind": "data"
+  },
+  {
    "sha": "07fc615",
    "date": "2026-12-05",
    "subject": "Add home size by income and rooms per person from Eurostat",
@@ -201,16 +225,22 @@
    "kind": "data"
   }
  ],
- "activeDays": 11,
+ "activeDays": 12,
  "firstDay": "2026-10-20",
- "lastDay": "2026-12-05",
+ "lastDay": "2026-12-11",
  "counts": {
-  "data": 9,
-  "correction": 10,
-  "article": 5,
-  "page": 9
+  "correction": 11,
+  "data": 11,
+  "page": 10,
+  "article": 5
  },
  "sources": [
+  {
+   "publisher": "ECB Distributional Wealth Accounts",
+   "datasets": 1,
+   "refreshed": "2026-12-11",
+   "coverage": "2026-Q2"
+  },
   {
    "publisher": "OECD",
    "datasets": 2,
@@ -228,12 +258,6 @@
    "datasets": 1,
    "refreshed": "2026-10-31",
    "coverage": null
-  },
-  {
-   "publisher": "ECB Distributional Wealth Accounts",
-   "datasets": 1,
-   "refreshed": "2026-09-05",
-   "coverage": "2026-Q1"
   }
  ]
 }
