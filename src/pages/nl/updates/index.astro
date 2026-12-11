@@ -57,8 +57,11 @@ const description =
       <ul class="up-sources">
         {p.sources.map((source) => (
           <li>
-            <span class="up-source-name">{source.label}</span>
-            <time datetime={source.fetchedOn}>{longDate(source.fetchedOn)}</time>
+            <span class="up-source-name">
+              {source.publisher}
+              {source.coverage && <span class="up-coverage mono"> · {source.coverage}</span>}
+            </span>
+            <time datetime={source.refreshed}>{longDate(source.refreshed)}</time>
             <span class="up-ago mono">{ago(source.daysAgo)}</span>
           </li>
         ))}
@@ -148,6 +151,7 @@ const description =
     .up-kind-page { background: var(--tint-3, #e8efe6); }
     .up-kind-correction { background: var(--tint-4, #f5e9df); }
     .up-sha { color: var(--ink-soft); font-size: 0.8rem; }
+    .up-coverage { color: var(--ink-soft); font-weight: 400; font-size: 0.82rem; }
 
     @media (max-width: 34rem) {
       .up-entry { grid-template-columns: minmax(0, 1fr) auto; }

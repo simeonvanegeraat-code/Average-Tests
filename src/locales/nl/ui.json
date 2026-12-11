@@ -433,7 +433,7 @@
     "updates": "Wijzigingen",
     "whatChanged": "Wat er veranderde, en wanneer",
     "lead": "Elke regel hieronder is een commit in de openbare repository van deze site, met zijn eigen datum. Niets hiervan is met de hand geschreven: het logboek komt uit de historie, en een poort rekent elke regel daarnaar terug.",
-    "sourcesHeading": "Wanneer elke bron voor het laatst is opgehaald",
+    "sourcesHeading": "Wanneer elke bron voor het laatst is ververst",
     "logHeading": "Het logboek",
     "kindData": "Data",
     "kindArticle": "Artikel",

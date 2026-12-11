@@ -8,14 +8,6 @@
  */
 import log from '../../../data/updates.json';
 
-/** De bronnen die een eigen fetch-log bijhouden, met hun code op de site. */
-const SOURCE_LABELS = {
-  eurostat: 'Eurostat',
-  dwa: 'ECB quarterly accounts',
-  hfcs: 'ECB household survey',
-  oecd: 'OECD',
-};
-
 /** Hoeveel dagen geleden is dit? Null als de datum onbruikbaar is. */
 function daysSince(date, today = new Date()) {
   const then = Date.parse(`${date}T00:00:00Z`);
@@ -33,12 +25,16 @@ export function updatesPage({ today = new Date() } = {}) {
   }
   const days = [...byDay.entries()].map(([date, entries]) => ({ date, entries }));
 
-  const sources = log.sources
-    .filter((s) => SOURCE_LABELS[s.key])
-    .map((s) => ({ ...s, label: SOURCE_LABELS[s.key], daysAgo: daysSince(s.fetchedOn, today) }));
+  // De ECB staat onder twee namen in de data, en dat blijft zo: CLAUDE.md les 5 zegt dat
+  // de kwartaalrekening en de enquête twee verschillende metingen zijn. Ze samenvoegen tot
+  // één regel zou precies het onderscheid wegpoetsen dat die les beschermt.
+  const sources = log.sources.map((s) => ({
+    ...s,
+    daysAgo: daysSince(s.refreshed, today),
+  }));
 
   const newest = sources.reduce(
-    (best, s) => (best === null || s.fetchedOn > best.fetchedOn ? s : best),
+    (best, s) => (best === null || s.refreshed > best.refreshed ? s : best),
     null,
   );
 

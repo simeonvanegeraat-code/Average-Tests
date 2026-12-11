@@ -212,16 +212,28 @@
  },
  "sources": [
   {
-   "key": "eurostat",
-   "fetchedOn": "2026-12-05"
+   "publisher": "OECD",
+   "datasets": 2,
+   "refreshed": "2026-12-05",
+   "coverage": "2024"
   },
   {
-   "key": "hfcs",
-   "fetchedOn": "2026-10-31"
+   "publisher": "Eurostat",
+   "datasets": 19,
+   "refreshed": "2026-12-05",
+   "coverage": "2026-09"
   },
   {
-   "key": "dwa",
-   "fetchedOn": "2026-09-05"
+   "publisher": "European Central Bank",
+   "datasets": 1,
+   "refreshed": "2026-10-31",
+   "coverage": null
+  },
+  {
+   "publisher": "ECB Distributional Wealth Accounts",
+   "datasets": 1,
+   "refreshed": "2026-09-05",
+   "coverage": "2026-Q1"
   }
  ]
 }

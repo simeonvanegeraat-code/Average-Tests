@@ -19,7 +19,6 @@ const check = (ok, label, detail) => {
 };
 
 const log = JSON.parse(await readFile(new URL('../data/updates.json', import.meta.url), 'utf8'));
-const RAW = new URL('../data/raw/', import.meta.url);
 
 console.log(`\nGecontroleerd: ${log.entries.length} regels, ${log.activeDays} dagen`);
 
@@ -76,23 +75,53 @@ const dates = log.entries.map((e) => e.date);
 const sorted = [...dates].sort().reverse();
 check(dates.every((d, i) => d === sorted[i]), 'nieuwste regel staat bovenaan');
 
-/* --- 4. de ophaaldatums per bron ------------------------------------------- */
-// Deze staan op de pagina als "voor het laatst opgehaald"; ze moeten uit de fetch-log
-// komen die de pipeline zelf schreef, niet uit dit bestand.
-console.log('\n4. Ophaaldatum per bron tegen de fetch-log');
-const mismatched = [];
-for (const source of log.sources) {
+/* --- 4. de verversdatum per uitgever --------------------------------------- */
+//
+// Deze stond eerst in data/raw/<bron>/fetch-log.json, en dat was fout: die map staat in
+// .gitignore, dus niemand anders kon de datum narekenen en hij liep stil achter zodra een
+// verversing landde. Nu komt hij uit git — de laatste commit die een dataset van die
+// uitgever raakte — en kan deze poort hem dus echt controleren.
+console.log('\n4. Verversdatum per uitgever tegen git');
+
+const DATA = new URL('../data/', import.meta.url);
+const actual = new Map();
+for (const dir of await readdir(DATA, { withFileTypes: true })) {
+  if (!dir.isDirectory() || dir.name === 'raw' || dir.name === 'geo') continue;
+  let index;
   try {
-    const raw = JSON.parse(await readFile(new URL(`${source.key}/fetch-log.json`, RAW), 'utf8'));
-    if (String(raw.fetchedOn).slice(0, 10) !== source.fetchedOn) {
-      mismatched.push(`${source.key}: ${source.fetchedOn} vs ${String(raw.fetchedOn).slice(0, 10)}`);
-    }
+    index = JSON.parse(await readFile(new URL(`${dir.name}/index.json`, DATA), 'utf8'));
   } catch {
-    mismatched.push(`${source.key}: geen fetch-log meer`);
+    continue;
+  }
+  const publisher = typeof index.source === 'string' ? index.source : index.source?.publisher;
+  if (!publisher) continue;
+
+  const date = execFileSync('git', [
+    'log', '-1', '--format=%ad', '--date=short', '--', `data/${dir.name}/`,
+  ], { encoding: 'utf8' }).trim();
+
+  const seen = actual.get(publisher) ?? { datasets: 0, refreshed: '' };
+  seen.datasets += 1;
+  if (date > seen.refreshed) seen.refreshed = date;
+  actual.set(publisher, seen);
+}
+
+const sourceProblems = [];
+for (const source of log.sources) {
+  const real = actual.get(source.publisher);
+  if (!real) { sourceProblems.push(`${source.publisher}: bestaat niet meer in data/`); continue; }
+  if (real.refreshed !== source.refreshed) {
+    sourceProblems.push(`${source.publisher}: ${source.refreshed} vs ${real.refreshed} in git`);
+  }
+  if (real.datasets !== source.datasets) {
+    sourceProblems.push(`${source.publisher}: ${source.datasets} datasets vs ${real.datasets}`);
   }
 }
-check(mismatched.length === 0, 'elke ophaaldatum komt uit de fetch-log',
-  mismatched.length ? mismatched.join(' · ') : `${log.sources.length} bronnen`);
+const unlisted = [...actual.keys()].filter((p) => !log.sources.some((s) => s.publisher === p));
+check(sourceProblems.length === 0 && unlisted.length === 0,
+  'elke uitgever klopt met git en met data/',
+  [...sourceProblems, ...unlisted.map((p) => `${p}: ontbreekt in het logboek`)].slice(0, 3).join(' · ')
+    || `${log.sources.length} uitgevers`);
 
 /* --- 5. het filter doet nog iets ------------------------------------------- */
 // Zakt dit onder de ondergrens, dan is het filter stuk of is er maanden niets gebeurd.

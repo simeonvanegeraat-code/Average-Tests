@@ -98,23 +98,51 @@ const entries = commits
 /* --- 2. hoe vers elke bron is ----------------------------------------------- */
 
 /**
- * De ophaaldatum per bron, uit de fetch-logs die elke pipeline zelf wegschrijft. Dit is
- * het cijfer dat een beoordelaar zoekt: niet "wij onderhouden dit", maar wanneer de data
- * voor het laatst bij de uitgever is opgehaald.
+ * Hoe vers elke uitgever is, uit de gecommitte data plus git.
+ *
+ * Eerst stond hier de ophaaldatum uit `data/raw/<bron>/fetch-log.json`. Dat was fout om
+ * een reden die pas opviel toen de vermogensdata ververst werd: `data/raw/` staat in
+ * .gitignore. Die datum kon dus nooit gecontroleerd worden door iemand anders, en hij
+ * loopt stil achter zodra een verversing landt zonder dat dit bestand opnieuw draait.
+ *
+ * Wat hier nu staat komt uit twee dingen die wél in de repo zitten: het gepubliceerde
+ * dekkingsveld in data/<set>/index.json, en de datum van de laatste commit die die map
+ * raakte. Allebei na te rekenen, door de poort en door een vreemde.
  */
 async function sources() {
-  const out = [];
-  for (const dir of await readdir(RAW, { withFileTypes: true })) {
-    if (!dir.isDirectory()) continue;
+  const DATA = new URL('../data/', import.meta.url);
+  const byPublisher = new Map();
+
+  for (const dir of await readdir(DATA, { withFileTypes: true })) {
+    if (!dir.isDirectory() || dir.name === 'raw' || dir.name === 'geo') continue;
+    let index;
     try {
-      const log = JSON.parse(await readFile(new URL(`${dir.name}/fetch-log.json`, RAW), 'utf8'));
-      if (!log.fetchedOn) continue;
-      out.push({ key: dir.name, fetchedOn: String(log.fetchedOn).slice(0, 10) });
+      index = JSON.parse(await readFile(new URL(`${dir.name}/index.json`, DATA), 'utf8'));
     } catch {
-      // Geen fetch-log: die bron schrijft er geen. Liever overslaan dan een datum verzinnen.
+      continue;                               // geen index.json: geen dataset
     }
+
+    const publisher = typeof index.source === 'string'
+      ? index.source
+      : index.source?.publisher ?? null;
+    if (!publisher) continue;
+
+    // De laatste commit die deze dataset raakte. Dit is de verversdatum, en anders dan
+    // een fetch-log staat hij in de historie van iedereen die de repo kloont.
+    const refreshed = execFileSync('git', [
+      'log', '-1', '--format=%ad', '--date=short', '--', `data/${dir.name}/`,
+    ], { encoding: 'utf8' }).trim();
+
+    const coverage = index.latestPeriod ?? (index.latestYear ? String(index.latestYear) : null);
+
+    const entry = byPublisher.get(publisher) ?? { publisher, datasets: 0, refreshed: '', coverage: null };
+    entry.datasets += 1;
+    if (refreshed > entry.refreshed) entry.refreshed = refreshed;
+    if (coverage && (!entry.coverage || coverage > entry.coverage)) entry.coverage = coverage;
+    byPublisher.set(publisher, entry);
   }
-  return out.sort((a, b) => (a.fetchedOn < b.fetchedOn ? 1 : -1));
+
+  return [...byPublisher.values()].sort((a, b) => (a.refreshed < b.refreshed ? 1 : -1));
 }
 
 /* --- 3. wegschrijven -------------------------------------------------------- */

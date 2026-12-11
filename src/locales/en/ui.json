@@ -433,7 +433,7 @@
     "updates": "Updates",
     "whatChanged": "What changed, and when",
     "lead": "Every line below is a commit in this site’s public repository, with its own date. Nothing here is written by hand: the log is generated from the history and a gate checks each line back against it.",
-    "sourcesHeading": "When each source was last fetched",
+    "sourcesHeading": "When each source was last refreshed",
     "logHeading": "The log",
     "kindData": "Data",
     "kindArticle": "Article",
