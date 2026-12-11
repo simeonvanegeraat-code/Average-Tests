@@ -1,0 +1,50 @@
+---
+/**
+ * Structured data voor een pagina die géén dataset is: `WebPage` en `BreadcrumbList`.
+ *
+ * MetricSchema en WealthSchema beschrijven allebei een dataset. `/method/`, `/notes/`,
+ * `/about/`, `/contact/`, `/privacy/` en `/updates/` zijn dat niet — die beschrijven de
+ * site zelf, of verwijzen naar datasets zonder er een te zijn. Ze een `Dataset`-knoop
+ * geven zou een onjuiste bewering zijn; helemaal niets geven liet ze als enige pagina's
+ * zonder kruimelpad achter.
+ *
+ * Hoort in de head-slot van BaseV2.
+ */
+import { localeOf } from '../lib/locales.js';
+import { breadcrumbNode, siteIdentity, pageUrl } from '../lib/schema.js';
+
+interface Props {
+  /** Het pad zonder taalvoorvoegsel: "/method/". */
+  path: string;
+  name: string;
+  description: string;
+  /** De stappen na de voordeur, de pagina zelf als laatste. */
+  trail: { name: string; path: string }[];
+  /** `CollectionPage` voor een overzicht dat naar andere pagina's wijst, anders `WebPage`. */
+  type?: 'WebPage' | 'CollectionPage';
+}
+
+const { path, name, description, trail, type = 'WebPage' } = Astro.props;
+const lang = localeOf(Astro.url.pathname);
+const url = pageUrl(path, lang, Astro.site);
+const identity = siteIdentity(lang, Astro.site);
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': type,
+      '@id': `${url}#page`,
+      url,
+      name,
+      description,
+      inLanguage: lang,
+      isPartOf: identity.ref('website'),
+      publisher: identity.ref('organisation'),
+    },
+    breadcrumbNode(trail, lang, Astro.site),
+  ],
+};
+---
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(graph)} />

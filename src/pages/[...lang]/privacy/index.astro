@@ -2,6 +2,7 @@
 import { ui } from '../../../lib/ui.js';
 import { localeOf, localePaths } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
+import PageSchema from '../../../components/PageSchema.astro';
 
 /** De taal van deze pagina, en de vaste tekst erin. Zie src/lib/ui.js. */
 const lang = localeOf(Astro.url.pathname);
@@ -26,6 +27,13 @@ export function getStaticPaths() {
 ---
 
 <BaseV2 title={title} description={description} canonical="/privacy/">
+  <PageSchema
+    slot="head"
+    path="/privacy/"
+    name={title}
+    description={description}
+    trail={[{ name: 'Privacy', path: '/privacy/' }]}
+  />
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow mono">{t.privacy}</p>

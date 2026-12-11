@@ -2,6 +2,7 @@
 import { ui, fill } from '../../../lib/ui.js';
 import { localeOf, localePaths, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
+import PageSchema from '../../../components/PageSchema.astro';
 import { STAGES } from '../../../lib/hue.js';
 import { notes, noteDate } from '../../../lib/notes.js';
 import { methodology } from '../../../lib/methodology.js';
@@ -47,6 +48,14 @@ export function getStaticPaths() {
 ---
 
 <BaseV2 title={title} description={description} canonical="/notes/" hue={STAGES.leave}>
+  <PageSchema
+    slot="head"
+    path="/notes/"
+    name={title}
+    description={description}
+    type="CollectionPage"
+    trail={[{ name: 'Notes', path: '/notes/' }]}
+  />
   <section class="hero hero--list" aria-labelledby="notes-title">
     <div class="wrap">
       <p class="eyebrow mono" data-reveal>{t.notes}</p>
