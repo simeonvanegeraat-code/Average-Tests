@@ -1,6 +1,8 @@
 ---
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
+import WealthSchema from '../../../components/WealthSchema.astro';
+import ageIndexRaw from '../../../../data/wealth-age/index.json';
 import AgeLensWiring from '../../../components/AgeLensWiring.astro';
 import { withArticle } from '../../../lib/wealth.js';
 import { STAGES } from '../../../lib/hue.js';
@@ -48,6 +50,20 @@ const description =
 ---
 
 <BaseV2 title={title} description={description} canonical="/wealth/by-age/" hue={STAGES.money}>
+  <WealthSchema
+    slot="head"
+    path="/wealth/by-age/"
+    name="Household net wealth by age group in Europe"
+    description={description}
+    variable="Household net wealth by age of the reference person"
+    coverage={String(ageIndexRaw.source.wave)}
+    dateModified={String(ageIndexRaw.source.fetchedOn).slice(0, 10)}
+    citation="European Central Bank, Household Finance and Consumption Survey, wave 2023"
+    trail={[
+      { name: 'Wealth', path: '/wealth/' },
+      { name: 'Wealth by age', path: '/wealth/by-age/' },
+    ]}
+  />
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow mono">
