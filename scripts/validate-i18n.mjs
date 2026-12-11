@@ -475,7 +475,6 @@ const ALLOWED = new Map([
   ['src/components/Globe.astro', 'oklch()-kleurwaarden; een komma breekt de CSS'],
   ['src/layouts/BaseV2.astro', 'CSS custom property --at'],
   ['src/pages/404.astro', 'CSS custom property --at'],
-  ['src/pages/[...lang]/index.astro', 'CSS custom property --at'],
   /**
    * Sinds 9 november 2026 staat de berekening van /wealth/ in een onderdeel, en de
    * SVG-coördinaten dus ook. De pagina's zelf maken geen getal meer zelf op.

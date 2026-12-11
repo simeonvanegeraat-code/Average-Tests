@@ -5,3 +5,6 @@ dist/
 data/raw/
 research/mockups/
 dist-shots/
+
+# Werkmappen van de editor; die horen niet in de repo.
+.claude/worktrees/
