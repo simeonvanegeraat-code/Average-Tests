@@ -65,6 +65,21 @@ const EXCLUDED = new Map([
  * won en de andere twee vonden geen enkel land meer — met een nette foutmelding, maar
  * pas in de bouwstap.
  */
+/**
+ * Is deze Eurostat-vlag een reeksbreuk? Niet alleen `b`: een breuk kan samen met een andere
+ * vlag komen, in één tekst. Tot 5 december 2026 stond hier `=== 'b'`, en dan glipten er
+ * breuken doorheen die de vergelijkingen raakten (les 2):
+ *
+ * - `be` (breuk, geschat): Roemenië 2024 bij de gezonde levensjaren, het laatste jaar;
+ * - `bd` (breuk, definitie wijkt af): Frankrijk 2021 en 2024 en Spanje 2021 bij de werkweek;
+ * - `bp`, `bu`, `bep`: Frankrijk, Portugal, Duitsland en de EU bij de gezonde levensjaren,
+ *   en de EU in 2014, 2018–2020, 2022 en 2023 bij de leeftijd bij het eerste kind.
+ *
+ * Eurostats andere vlaggen (c, d, e, f, n, p, r, s, u, z) bevatten geen b, dus deze test kan
+ * niets anders voor een breuk aanzien.
+ */
+export const isBreak = (flag) => typeof flag === 'string' && flag.includes('b');
+
 export async function readRaw(spec) {
   const json = JSON.parse(await readFile(new URL(`${spec.key}.json`, RAW_DIR), 'utf8'));
   const all = JSON.parse(await readFile(new URL('fetch-log.json', RAW_DIR), 'utf8'));
@@ -147,7 +162,7 @@ export async function buildMetric(spec) {
       // "verschil tussen mannen en vrouwen" van nul dat als bevinding leest.
       men: split ? (at(geo, year, 'men') ?? null) : null,
       women: split ? (at(geo, year, 'women') ?? null) : null,
-      breaks: years.filter((time) => flagAt(geo, time) === 'b'),
+      breaks: years.filter((time) => isBreak(flagAt(geo, time))),
       series,
     };
   }
@@ -346,7 +361,7 @@ export async function validateMetric(spec) {
     const fromRaw = data.at(selectionFor(area.code, area.year));
     check(fromRaw === area.total, `${area.code} ${area.year}: gebouwd ${area.total}, ruw ${fromRaw}.`);
 
-    const flags = index.years.filter((time) => data.statusAt(selectionFor(area.code, time)) === 'b');
+    const flags = index.years.filter((time) => isBreak(data.statusAt(selectionFor(area.code, time))));
     check(
       flags.join(',') === (area.breaks ?? []).join(','),
       `${area.code}: breuken gebouwd [${(area.breaks ?? []).join(',')}], ruw [${flags.join(',')}].`,

@@ -647,7 +647,7 @@ function firstChild() {
     }[v];
     out.push({
       q: 'Are first-time mothers getting older?',
-      a: `${opening}. From ${y.prev} to ${h.year} the age rose in ${y.up.length} of the ${y.rows.length} countries that can be compared, fell in ${y.down.length}${y.same.length ? ` and stayed the same in ${y.same.length}` : ''}. Countries whose ${h.year} figure carries a series break are left out.${y.euPrev !== null && h.eu ? ` The EU figure went from ${fmt(y.euPrev)} to ${fmt(h.eu.total)}.` : ''}`,
+      a: `${opening}. From ${y.prev} to ${h.year} the age rose in ${y.up.length} of the ${y.rows.length} countries that can be compared, fell in ${y.down.length}${y.same.length ? ` and stayed the same in ${y.same.length}` : ''}. Countries with a series break in ${y.prev} or ${h.year} are left out.${y.euPrev !== null && h.eu ? ` The EU figure went from ${fmt(y.euPrev)} to ${fmt(h.eu.total)}.` : ''}`,
     });
   }
   out.push({
