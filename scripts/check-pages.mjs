@@ -381,12 +381,27 @@ async function main() {
    * paneel ving ooit geen enkele klik, en de balk miste ooit de weg naar Notes.
    */
   console.log('  het menu, met een echte muisklik');
+  /*
+   * De labels en de paden hangen van de taal van de pagina af. Ze stonden hier in het
+   * Engels hard ingebakken, en daardoor faalde deze controle op elke /nl/-pagina op alle
+   * vijf de ingangen — niet omdat het menu stuk was, maar omdat de poort Nederlands niet
+   * kende. Een controle die altijd faalt, controleert niets.
+   *
+   * De labels komen nu uit dezelfde taalbestanden die de pagina's zelf gebruiken, dus
+   * verandert er een label, dan verandert deze controle mee.
+   */
+  const lang = /^\/nl\//.test(list[0]) ? 'nl' : 'en';
+  const prefix = lang === 'en' ? '' : '/nl';
+  const readJson = async (p) =>
+    JSON.parse(await readFile(new URL(`../${p}`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), 'utf8'));
+  const uiText = (await readJson(`src/locales/${lang}/ui.json`)).shell;
+  const metricText = await readJson(`src/locales/${lang}/metrics.json`);
   const targets = [
-    { label: 'Leaving home', panel: true },
-    { label: 'Pension age', panel: true },
-    { label: 'How we read it', panel: true },
-    { label: 'Notes', panel: false },
-    { label: 'Method', panel: false },
+    { label: metricText['leaving-home'].label, panel: true },
+    { label: metricText['pension-age'].label, panel: true },
+    { label: uiText.howWeReadIt, panel: true },
+    { label: uiText.notes, panel: false },
+    { label: uiText.method, panel: false },
   ];
   for (const view of views) {
     await send('Emulation.setDeviceMetricsOverride', {
@@ -401,7 +416,7 @@ async function main() {
     await send('Page.navigate', { url: `http://127.0.0.1:${PORT}${list[0]}` });
     await sleep(800);
     const reach = await evaluate(REACH);
-    for (const must of ['/', '/method/', '/notes/']) {
+    for (const must of [`${prefix}/`, `${prefix}/method/`, `${prefix}/notes/`]) {
       if (!reach.includes(must)) problems.push(`kop ${view.width}px: ${must} is nergens vanaf de kop te bereiken`);
     }
     checked += 1;
