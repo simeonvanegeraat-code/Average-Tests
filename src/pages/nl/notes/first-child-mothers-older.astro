@@ -1,0 +1,118 @@
+---
+import ArticleShell from '../../../components/ArticleShell.astro';
+import { claim, articleFacts, named, andList } from '../../../lib/articles.js';
+import { withArticle, count } from '../../../lib/grammar.js';
+import { STAGES } from '../../../lib/hue.js';
+
+/**
+ * Artikel: leeftijd van moeders bij het eerste kind, in het Nederlands.
+ *
+ * Eigen pagina, geen vertaling van de HTML: het rekenwerk komt uit articleFacts('first-child',
+ * 'nl'), de woorden staan hier. Elke hulpfunctie krijgt de taal mee, anders staat er een
+ * Engelse opsomming of een Engels lidwoord midden in een Nederlandse zin.
+ *
+ * TWEE DINGEN DIE HIER ANDERS LOPEN DAN IN HET ENGELS
+ *
+ *  - "first-time mothers" heeft geen Nederlandse tegenhanger van één woord. Er staat
+ *    "moeders bij hun eerste kind", want "eerstbarende" is medisch jargon.
+ *  - De Engelse kop "Up almost everywhere" is een voorzetselzin zonder werkwoord. Het
+ *    Nederlands heeft daar een werkwoord nodig: "Bijna overal omhoog" leest als een
+ *    telegramstijl, dus er staat "In bijna elk land omhoog".
+ *
+ * Geen enkel getal staat hier met de hand.
+ */
+const LANG = 'nl';
+const { idx, h, a, y, source, fmt } = articleFacts('first-child', LANG);
+const W = (name: string) => withArticle(name, { lang: LANG });
+const landen = (n: number) => count(n, 'land', 'landen', { lang: LANG });
+const moved = (rows: any[]) =>
+  andList(rows.map((r) => `${W(r.name)} (${r.change > 0 ? '+' : '−'}${fmt(Math.abs(r.change))})`), LANG);
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(y.up.length > y.rows.length / 2, 'Moeders kregen hun eerste kind later, in heel Europa');
+const biggestRise = y.rows.at(-1);
+const biggestFall = y.rows[0];
+const euBreaks = (idx.aggregates.find((a: any) => /^EU27/.test(a.code))?.breaks ?? []) as string[];
+
+const title = `Moeders kregen hun eerste kind later in ${y.up.length} van de ${y.rows.length} Europese landen`;
+const description =
+  `Vrouwen in de EU kregen hun eerste kind gemiddeld op ${fmt(h.eu.total)} jaar in ${h.year}. In ${y.up.length} van de ` +
+  `${y.rows.length} landen ging die leeftijd in één jaar omhoog; hij loopt van ${fmt(h.earliest.total)} in ${W(h.earliest.name)} tot ${fmt(h.latest.total)} in ${W(h.latest.name)}.`;
+---
+
+<ArticleShell
+  title={title}
+  description={description}
+  path="/notes/first-child-mothers-older/"
+  hue={STAGES.child}
+  published="2026-11-21"
+  metricPath="/first-child/"
+  metricLabel="Eerste kind"
+  cta="Bekijk de leeftijd bij het eerste kind in elk land"
+  source={source}
+>
+  <p slot="lead">
+    Vrouwen in de Europese Unie die in {h.year} hun eerste kind kregen, waren gemiddeld
+    <b>{fmt(h.eu.total)}</b> jaar oud, volgens Eurostat.{' '}
+    {y.euPrev !== null
+      ? `Een jaar eerder was dat ${fmt(y.euPrev)}. Die stijging bleef niet beperkt tot een paar landen: in ${y.up.length} van de ${y.rows.length} landen met een vergelijkbaar cijfer waren moeders bij hun eerste kind ouder dan het jaar ervoor.`
+      : `In ${y.up.length} van de ${y.rows.length} landen met een vergelijkbaar cijfer waren moeders bij hun eerste kind ouder dan het jaar ervoor.`}
+  </p>
+
+  <h2>{y.up.length >= y.rows.length * 0.75 ? 'In bijna elk land omhoog' : y.up.length > y.down.length ? 'In de meeste landen omhoog' : 'Geen gemeenschappelijke richting'}</h2>
+  <p>
+    De leeftijd daalde in {landen(y.down.length)}
+    {y.same.length > 0 && <> en bleef gelijk in {y.same.length}</>}. De grootste stijging stond in
+    {' '}{W(biggestRise.name)}, van {fmt(biggestRise.series[y.prev])} naar {fmt(biggestRise.total)}.
+    {biggestFall.change < 0 && <> De grootste daling stond in {W(biggestFall.name)}, van {fmt(biggestFall.series[y.prev])} naar {fmt(biggestFall.total)}.</>}
+  </p>
+
+  <h2>{fmt(h.gap)} jaar tussen de jongste en de oudste</h2>
+  <p>
+    De oudste moeders bij hun eerste kind wonen in {W(h.latest.name)}, op {fmt(h.latest.total)}. De jongste in
+    {' '}{W(h.earliest.name)}, op {fmt(h.earliest.total)}: {fmt(h.gap)} jaar eerder. Over de
+    {' '}{h.countries} landen met een cijfer voor {h.year} is dat de hele spanwijdte.
+  </p>
+
+  <h2>Waar moeders het oudst en het jongst zijn</h2>
+  <p>
+    Moeders zijn bij hun eerste kind het oudst in {named(a.high, fmt, '', LANG)}, en het jongst in
+    {' '}{named(a.low, fmt, '', LANG)}. Ze zijn ouder dan het EU-gemiddelde in {a.above} van de {a.of} landen
+    en jonger in {a.below}.
+  </p>
+  <p>
+    Na {W(y.rows.at(-1).name)} stonden de grootste stijgingen van het afgelopen jaar in {moved(y.rows.slice(-4, -1).reverse())}.
+    {y.down.length > 1 && <>{' '}De {y.down.length} landen waar de leeftijd daalde waren {moved(y.down)}.</>}
+  </p>
+
+  <h2>Waarom dit artikel één jaar vergelijkt en geen tien</h2>
+  <p>
+    Dit artikel zet één jaar naast het volgende en niet naast tien jaar geleden, en dat is een keuze. De
+    Europese reeks draagt breuken in
+    {' '}{andList(euBreaks, LANG)}: punten waarop de manier van samenstellen veranderde. Een stijging die
+    over zo'n punt heen gemeten wordt, mengt echte verandering met een verandering in methode, en er is
+    geen manier om te zeggen hoeveel van allebei. Van het ene jaar op het volgende, zonder breuk ertussen,
+    is een vergelijking die de data wél kan dragen.
+    {y.euBreak && <>{' '}Dat sluit het Europese cijfer zelf uit: die reeks breekt in {y.euBreak}, dus dit artikel zet {h.year} niet naast {y.prev}.</>}
+  </p>
+
+  <h2>Wat een gemiddelde leeftijd weglaat</h2>
+  <p>
+    Een gemiddelde leeftijd zegt wannéér vrouwen hun eerste kind krijgen. Het zegt niet hoeveel vrouwen
+    überhaupt kinderen krijgen, en ook niet hoeveel kinderen ze er daarna nog bij krijgen. Een land kan
+    oudere moeders hebben én grotere gezinnen, of jongere moeders en kleinere. Deze dataset laat dat niet
+    zien, dus dit artikel gokt er niet naar.
+  </p>
+  <p>
+    De pagina over het eerste kind zet elk land op een kaart en in één tabel, zodat je je eigen land kunt
+    kiezen en kunt zien waar het staat tussen de andere.
+  </p>
+
+  <h2>Wat deze cijfers niet zeggen</h2>
+  <p>
+    Dit is de gemiddelde leeftijd van moeders bij de geboorte van hun eerste kind. Eurostat publiceert
+    hetzelfde cijfer niet voor vaders, dus dit artikel zegt niets over hen. En de cijfers zeggen niet
+    waaróm vrouwen later kinderen krijgen: daarvoor zijn gegevens nodig over opleiding, werk en wonen die
+    niet in deze dataset zitten.
+  </p>
+</ArticleShell>

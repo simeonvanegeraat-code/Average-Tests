@@ -236,12 +236,19 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
 }
 
 /**
- * Een Engelse opsomming: "Malta", "Malta and Denmark", "Spain, Italy and Portugal".
- * Alleen voor de artikelen, die voorlopig alleen Engels zijn.
+ * Een opsomming: "Malta", "Malta and Denmark", "Spain, Italy and Portugal", of in het
+ * Nederlands "Spanje, Italië en Portugal".
+ *
+ * Alleen het voegwoord verschilt; de komma's staan in beide talen hetzelfde. Engels
+ * blijft de standaard, zodat de bestaande artikelen niet van vorm veranderen.
  */
-export function andList(items) {
+const CONJUNCTION = { en: 'and', nl: 'en' };
+
+export function andList(items, lang = DEFAULT_LOCALE) {
   if (items.length < 2) return items.join('');
-  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+  const word = CONJUNCTION[lang];
+  if (!word) throw new Error(`andList(): geen voegwoord voor ${lang}.`);
+  return `${items.slice(0, -1).join(', ')} ${word} ${items.at(-1)}`;
 }
 
 /**
@@ -259,21 +266,46 @@ export function claim(holds, sentence) {
  * Landen met hun waarde in een zin: "the Netherlands (33.0), Germany (34.1) and Austria
  * (34.7)". Met lidwoord waar het Engels er een wil.
  */
-export function named(rows, format, unit = '') {
-  return andList(rows.map((c) => `${withArticle(c.name)} (${format(c.total)}${unit})`));
+export function named(rows, format, unit = '', lang = DEFAULT_LOCALE) {
+  return andList(
+    rows.map((c) => `${withArticle(c.name, { lang })} (${format(c.total)}${unit})`),
+    lang,
+  );
 }
 
-/** Een klein aantal als woord: "ten countries", niet "10 countries". Vanaf dertien een cijfer. */
-export function inWords(n) {
-  return ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] ?? String(n);
+/**
+ * Een klein aantal als woord: "ten countries", niet "10 countries". Vanaf dertien een cijfer.
+ *
+ * Het Nederlands schrijft "één" met accenten waar het het telwoord is en niet het
+ * lidwoord — "in één van de 31 landen" tegenover "in een land". In deze lijst is het
+ * altijd het telwoord, dus altijd met accenten.
+ */
+const NUMBER_WORDS = {
+  en: ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'],
+  nl: ['geen', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf'],
+};
+
+export function inWords(n, lang = DEFAULT_LOCALE) {
+  const words = NUMBER_WORDS[lang];
+  if (!words) throw new Error(`inWords(): geen telwoorden voor ${lang}.`);
+  return words[n] ?? String(n);
 }
 
 /**
  * Het begin van "the second-longest": "second-". Voor de eerste plek leeg, want daar staat
  * gewoon "the longest". Na de tiende een cijfer ("14th-"), wat in een zin zelden voorkomt.
  */
-export function rankPrefix(k) {
+export function rankPrefix(k, lang = DEFAULT_LOCALE) {
   if (k === 1) return '';
+  if (lang === 'nl') {
+    /*
+     * Het Nederlands heeft hier geen voorvoegsel maar een omschrijving: niet "de
+     * tweede-langste" maar "de op één na langste". Dat is één na k, dus het telwoord
+     * voor k - 1. Vanaf dertien een cijfer, zoals inWords().
+     */
+    const word = NUMBER_WORDS.nl[k - 1] ?? String(k - 1);
+    return `op ${word} na `;
+  }
   const words = ['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
   return `${words[k] ?? `${k}th`}-`;
 }

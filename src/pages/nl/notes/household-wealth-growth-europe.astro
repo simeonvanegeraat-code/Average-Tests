@@ -1,0 +1,127 @@
+---
+import ArticleShell from '../../../components/ArticleShell.astro';
+import { claim, articleFacts, andList } from '../../../lib/articles.js';
+import { withArticle, count } from '../../../lib/grammar.js';
+import { euro } from '../../../lib/wealth.js';
+import { STAGES } from '../../../lib/hue.js';
+
+/**
+ * Artikel: huishoudvermogen, in het Nederlands. Het nieuws in de data: hoe het middelste
+ * huishouden er per land op vooruit of achteruit ging over het venster dat elk land heeft,
+ * in nominale euro's.
+ *
+ * LES 5 GELDT HIER HET HARDST: alleen de kwartaalrekeningen (DWA), niets uit de enquête
+ * (HFCS). Geen enkele zin hier bevat een cijfer uit beide bronnen.
+ *
+ * Over pensioenen staat hier de formulering uit data/sources.md zoals die op 11 december
+ * 2026 is gecorrigeerd: geen van beide bronnen telt publieke of bedrijfspensioenen mee.
+ * `F63` (pensioenaanspraken) heeft geen enkele reeks in de DWA-download; `F62`, dat de
+ * site "Pensions and insurance" noemt, heet bij de ECB "Life insurance and annuity
+ * entitlements" en zit er wél in. Het Engelse artikel zegt alleen "not pension
+ * entitlements", wat klopt maar dunner is dan de documentatie.
+ *
+ * Eigen pagina, geen vertaling van de HTML: het rekenwerk komt uit articleFacts('wealth',
+ * 'nl'), de woorden staan hier. Geen enkel getal staat hier met de hand.
+ */
+const LANG = 'nl';
+const { window, growth, euroAreaGrowth, median, euroArea, rose, fell, shares, euroMix, owners, euroOwner, euroRenter, source, pct, fmt } = articleFacts('wealth', LANG);
+const W = (name: string) => withArticle(name, { lang: LANG });
+const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const landen = (n: number) => count(n, 'land', 'landen', { lang: LANG });
+const shareList = (rows: any[]) => andList(rows.map((r) => `${W(r.name)} (${pct(r.share)}%)`), LANG);
+const q = (p: string) => p.split('-').reverse().join(' ');
+const top = growth[0];
+const bottom = growth.at(-1);
+const money = (v: number) => euro(v, { compact: true, locale: LANG });
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(euroMix.deposits > (euroMix.assets - euroMix.property) / 2, 'Geld en deposito\u2019s zijn het grootste deel van de rest');
+claim(euroMix.mortgage > euroMix.debt / 2, 'grotendeels een hypotheek');
+claim(median[0].name !== top.name, 'Het niveau is een ander verhaal: de snelste stijger is niet de rijkste');
+
+const title = `Sinds ${q(window.from)} werd het middelste huishouden het snelst rijker in ${W(top.name)}`;
+const description =
+  `Van ${q(window.from)} tot ${q(window.to)} steeg het vermogen van het middelste huishouden ${pct(top.change)}% in ${W(top.name)} en ` +
+  `${bottom.change < 0 ? `daalde het ${pct(bottom.change)}%` : `steeg het ${pct(bottom.change)}%`} in ${W(bottom.name)}. Eurozone: ${euroAreaGrowth >= 0 ? '+' : '−'}${pct(euroAreaGrowth)}%.`;
+---
+
+<ArticleShell
+  title={title}
+  description={description}
+  path="/notes/household-wealth-growth-europe/"
+  hue={STAGES.money}
+  published="2026-11-21"
+  metricPath="/wealth/"
+  metricLabel="Vermogen"
+  cta="Bekijk het middelste huishouden in elk land, en plaats je eigen vermogen"
+  source={source}
+>
+  <p slot="lead">
+    Het vermogen van het middelste huishouden in {W(top.name)} groeide met <b>{pct(top.change)}%</b> tussen {q(window.from)}
+    {' '}en {q(window.to)}, volgens de Europese Centrale Bank. Dat is het snelst van de {growth.length}
+    {' '}landen die de ECB meet. In de eurozone als geheel {euroAreaGrowth >= 0 ? 'groeide' : 'daalde'} het
+    vermogen van het middelste huishouden met {pct(euroAreaGrowth)}%.
+  </p>
+
+  <h2>{fell > 0 ? `Omhoog in ${rose} landen, omlaag in ${fell}` : `Omhoog in alle ${rose} landen`}</h2>
+  <p>
+    Het vermogen van het middelste huishouden ging over deze kwartalen omhoog in {rose} van de {growth.length} landen
+    {fell > 0 ? <> en omlaag in {fell}</> : null}. {bottom.change < 0
+      ? <>De grootste daling stond in {W(bottom.name)}: {pct(bottom.change)}%.</>
+      : <>De kleinste stijging stond in {W(bottom.name)}: {pct(bottom.change)}%.</>}
+  </p>
+  <p>
+    Dit zijn nominale euro's: bedragen zoals ze in elk kwartaal waren, niet gecorrigeerd voor stijgende
+    prijzen. Een deel van elke stijging is inflatie, en dit artikel scheidt die twee niet, omdat er in de
+    data van deze site geen prijsreeks zit. Voor een land buiten de euro bewegen de bedragen in euro's
+    bovendien mee met de wisselkoers.
+  </p>
+
+  <h2>Het niveau is een ander verhaal</h2>
+  <p>
+    Groei en niveau lopen niet gelijk op. Het rijkste middelste huishouden staat in {W(median[0].name)}, met
+    {' '}{money(median[0].median)}. Het armste in {W(median.at(-1).name)}, met {money(median.at(-1).median)}. In de
+    eurozone als geheel is het middelste huishouden {money(euroArea.median)} waard. Een snelle stijging vanaf
+    een laag niveau kan een land nog altijd ver achterlaten.
+  </p>
+
+  <h2>Wat het middelste huishouden bezit</h2>
+  <p>
+    De ECB laat ook zien wát huishoudens bezitten. Voor het middelste vijfde deel van de huishoudens in de
+    eurozone is vastgoed {pct(euroMix.share)}% van alles wat ze bezitten: gemiddeld {money(euroMix.property)}
+    {' '}van {money(euroMix.assets)}. Geld en deposito's zijn het grootste deel van de rest, met {money(euroMix.deposits)}.
+    Daar staat {money(euroMix.debt)} aan schuld tegenover, grotendeels een hypotheek.
+  </p>
+  <p>
+    Het aandeel vastgoed is het hoogst in {shareList(shares.slice(0, 3))}, en het laagst in
+    {' '}{shareList(shares.slice(-3).reverse())}. Een middelste huishouden waarvan het vermogen vooral de
+    eigen woning is, beweegt mee met de huizenprijzen; een huishouden met meer spaargeld beweegt daar
+    minder mee. De cijfers laten de samenstelling zien, niet welke kant de prijzen op gingen.
+  </p>
+
+  <h2>Eigenaren en huurders</h2>
+  <p>
+    De ECB splitst huishoudens ook naar het al dan niet bezitten van de eigen woning. In de eurozone zijn
+    huiseigenaren gemiddeld {money(euroOwner)} waard en huurders {money(euroRenter)}: {fmt(euroOwner / euroRenter)} keer
+    zoveel. Het verschil is het grootst in {W(owners[0].name)}, met {fmt(owners[0].ratio)} keer, en het kleinst in
+    {' '}{W(owners.at(-1).name)}, met {fmt(owners.at(-1).ratio)} keer.
+  </p>
+  <p>
+    Dit zijn gemiddelden per huishouden, dus een paar zeer vermogende eigenaren trekken ze omhoog. En ze
+    zeggen niet of een eigen woning mensen rijker maakte, of dat juist rijkere mensen degenen waren die
+    kochten.
+  </p>
+
+  <h2>Wat deze cijfers niet zeggen</h2>
+  <p>
+    De ECB publiceert deze cijfers als schattingen in zijn experimentele Distributional Wealth Accounts. Ze
+    tellen woningen, spaargeld, aandelen en ondernemingsvermogen, minus schuld, maar geen publieke of
+    bedrijfspensioenen. En ze zeggen niet waarom het vermogen steeg of daalde: huizenprijzen, spaargeld en
+    schuld bewegen het allemaal, en dit artikel kiest daar niet tussen.
+  </p>
+  <p>
+    De vergelijking loopt van {q(window.from)} tot {q(window.to)}, de kwartalen die elk van de {growth.length}
+    {' '}landen heeft. Een land met een later cijfer wordt over hetzelfde venster vergeleken, zodat geen land
+    over meer tijd gemeten wordt dan een ander.
+  </p>
+</ArticleShell>

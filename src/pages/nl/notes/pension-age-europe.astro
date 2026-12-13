@@ -1,0 +1,121 @@
+---
+import ArticleShell from '../../../components/ArticleShell.astro';
+import { articleFacts, named, claim } from '../../../lib/articles.js';
+import { withArticle, count } from '../../../lib/grammar.js';
+import { STAGES } from '../../../lib/hue.js';
+
+/**
+ * Artikel: de leeftijd waarop mensen een ouderdomspensioen kregen, in het Nederlands.
+ * De aanleiding: de discussie over de wettelijke pensioenleeftijd. Dit artikel zegt wat
+ * de gemeten leeftijd wél is.
+ *
+ * Net als het Engelse artikel noemt dit de wettelijke leeftijden uit de OECD-dataset nog
+ * niet. Komen ze erin, dan in een eigen alinea met de OECD als bron, en geen zin met een
+ * cijfer uit beide bronnen (les 5): de wet en de enquête meten iets anders.
+ *
+ * Eigen pagina, geen vertaling van de HTML: het rekenwerk komt uit
+ * articleFacts('pension-age', 'nl'), de woorden staan hier.
+ *
+ * TWEE DINGEN DIE HIER ANDERS LOPEN DAN IN HET ENGELS
+ *
+ *  - "start drawing a pension" is geen vaste Nederlandse wending. Er staat "een
+ *    ouderdomspensioen gaan ontvangen", want dat is wat Eurostat meet: niet het moment
+ *    van stoppen met werken, maar het moment waarop het pensioen begon.
+ *  - De Engelse kop zet de leeftijd als rangtelwoord neer. Met een decimaal getal kan
+ *    dat in het Nederlands niet ("op hun 61,3e"), dus staat er "op 61,3 jaar".
+ *
+ * Geen enkel getal staat hier met de hand.
+ */
+const LANG = 'nl';
+const { idx, h, a, g, exit, cite, source, fmt } = articleFacts('pension-age', LANG);
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(exit.eu.low.fell > 0 && exit.eu.low.risen > 0, 'Voor mannen in de EU daalde de uittreedleeftijd eerst en steeg daarna');
+claim(exit.eu.lowWomen.risen > 0, 'Voor vrouwen steeg hij vanaf een dieptepunt');
+const W = (name: string) => withArticle(name, { lang: LANG });
+const landen = (n: number) => count(n, 'land', 'landen', { lang: LANG });
+const womenLater = g.womenAbove.length;
+
+const title = `Europeanen gaan gemiddeld op ${fmt(h.eu.total)} jaar een ouderdomspensioen ontvangen`;
+const description =
+  `In de EU begonnen mensen gemiddeld op ${fmt(h.eu.total)} jaar een ouderdomspensioen te ontvangen (${h.year}): van ` +
+  `${fmt(h.earliest.total)} in ${W(h.earliest.name)} tot ${fmt(h.latest.total)} in ${W(h.latest.name)}. Niet de wettelijke leeftijd, maar de werkelijke.`;
+---
+
+<ArticleShell
+  title={title}
+  description={description}
+  path="/notes/pension-age-europe/"
+  hue={STAGES.pension}
+  published="2026-11-21"
+  metricPath="/pension-age/"
+  metricLabel="Pensioenleeftijd"
+  cta="Bekijk de pensioenleeftijd in elk land"
+  source={source}
+>
+  <p slot="lead">
+    Mensen in de Europese Unie begonnen gemiddeld op <b>{fmt(h.eu.total)}</b> jaar een ouderdomspensioen
+    te ontvangen, volgens een enquête van Eurostat over {h.year}. In {W(h.earliest.name)} was dat {fmt(h.earliest.total)};
+    in {W(h.latest.name)} {fmt(h.latest.total)}. Dat ligt {fmt(h.gap)} jaar uit elkaar.
+  </p>
+
+  <h2>Niet de leeftijd uit de wet</h2>
+  <p>
+    Discussies over pensioen gaan meestal over de wettelijke pensioenleeftijd: de leeftijd die de wet
+    noemt. Dit cijfer is iets anders. Het is de leeftijd waarop mensen die een ouderdomspensioen
+    ontvangen, zeggen dat ze dat gingen ontvangen. Vervroegd pensioen, bijzondere regelingen en de
+    regels die golden toen ze stopten, zitten er allemaal in.
+  </p>
+  <p>
+    Het beschrijft bovendien het verleden en niet de toekomst. Wie tien jaar geleden met pensioen ging,
+    deed dat onder de regels van tien jaar geleden.
+  </p>
+
+  <h2>{g.womenLower > womenLater ? 'Vrouwen beginnen in de meeste landen eerder' : g.womenLower < womenLater ? 'Mannen beginnen in de meeste landen eerder' : 'Mannen en vrouwen beginnen op vergelijkbare leeftijd'}</h2>
+  <p>
+    In {g.womenLower} van de {g.of} landen gingen vrouwen hun pensioen eerder ontvangen dan mannen; in
+    {' '}{womenLater} later. Gemiddeld is het verschil {fmt(Math.abs(g.mean))} jaar. Het grootste verschil
+    staat in {W(g.widest.name)}, waar vrouwen {fmt(g.widestGap)} jaar eerder begonnen.
+  </p>
+
+  <p>
+    Voor de EU als geheel gingen vrouwen op {fmt(a.euWomen)} jaar hun pensioen ontvangen en mannen op {fmt(a.euMen)}.
+  </p>
+
+  <h2>Het vroegst en het laatst</h2>
+  <p>
+    Mensen begonnen het vroegst met pensioen in {named(a.low, fmt, '', LANG)}, en het laatst in {named(a.high, fmt, '', LANG)}.
+    De leeftijd ligt boven het EU-cijfer in {a.above} van de {a.of} landen en eronder in {a.below}.
+  </p>
+
+  <p>
+    De pagina over de pensioenleeftijd zet elk land op een kaart en in één tabel, zodat je je eigen land
+    kunt kiezen en kunt zien waar het staat tussen de andere.
+  </p>
+
+  <h2>Eén enquête, één jaar</h2>
+  <p>
+    Deze cijfers komen uit een eenmalige module van de Europese arbeidskrachtenenquête, gehouden in {h.year}.
+    Er is geen eerder cijfer op dezelfde grondslag, dus dit artikel zegt niet of pensioenen vroeger of
+    later beginnen dan voorheen.
+  </p>
+
+  <h2>Een langere blik: wanneer mensen stoppen met werken</h2>
+  <p>
+    De OECD meet iets verwants over een veel langere periode: de gemiddelde leeftijd waarop mensen de
+    arbeidsmarkt verlaten. Die publiceert het cijfer apart voor mannen en vrouwen, zonder gecombineerd
+    getal. Voor mannen in de EU was het {fmt(exit.eu.low.start)} in {exit.eu.low.from}, daalde het naar
+    {' '}{fmt(exit.eu.low.lowValue)} in {exit.eu.low.low}, en stond het in {exit.year} weer op {fmt(exit.eu.men)}.
+    Voor vrouwen, van wie de reeks in {exit.eu.lowWomen.from} begint, steeg het van een dieptepunt van
+    {' '}{fmt(exit.eu.lowWomen.lowValue)} in {exit.eu.lowWomen.low} naar {fmt(exit.eu.women)}.
+  </p>
+  <p>
+    Van de {exit.full.of} landen in de OECD-reeks die teruggaan tot {exit.from}, is de uittreedleeftijd voor
+    mannen sinds het dieptepunt gestegen in {exit.full.risen}, gemiddeld met {fmt(exit.full.meanRise)} jaar. Dit
+    zijn cijfers van de OECD, niet van Eurostat, en ze meten iets anders — dus dit artikel trekt ze niet
+    van elkaar af.
+  </p>
+  <p class="art-cite">
+    {cite.before}<a href={cite.url} rel="noopener">{cite.url}</a>{cite.after}.
+  </p>
+</ArticleShell>

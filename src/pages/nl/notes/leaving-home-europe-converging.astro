@@ -1,0 +1,136 @@
+---
+import ArticleShell from '../../../components/ArticleShell.astro';
+import { claim, articleFacts, named, andList } from '../../../lib/articles.js';
+import { withArticle, count } from '../../../lib/grammar.js';
+import { STAGES } from '../../../lib/hue.js';
+
+/**
+ * Artikel: de leeftijd waarop jongeren het huis uit gaan, in het Nederlands. Het nieuws
+ * in de data: het Europese cijfer staat stil sinds de reeksbreuk, maar de landen kruipen
+ * naar elkaar toe.
+ *
+ * Eigen pagina, geen vertaling van de HTML: het rekenwerk komt uit
+ * articleFacts('leaving-home', 'nl'), de woorden staan hier. Schrijfregels in
+ * research/writing-rules.md.
+ *
+ * TWEE DINGEN DIE HIER ANDERS LOPEN DAN IN HET ENGELS
+ *
+ *  - De Engelse kop is een woordspeling op twee betekenissen van "flat": het cijfer staat
+ *    stil, de landen niet. Het Nederlands heeft dat ene woord niet, dus staat er
+ *    "Het Europese cijfer staat stil. De landen erachter niet."
+ *  - "leaving-home age" is geen Nederlands samenstel. Er staat "de leeftijd waarop
+ *    jongeren het huis uit gaan", of korter "het huis uit".
+ *
+ * Geen enkel getal staat hier met de hand.
+ */
+const LANG = 'nl';
+const { h, a, t, g, source, fmt } = articleFacts('leaving-home', LANG);
+const W = (name: string) => withArticle(name, { lang: LANG });
+const landen = (n: number) => count(n, 'land', 'landen', { lang: LANG });
+const first = t.moved[0];
+const last = t.moved.at(-1);
+const exceptions = g.exceptions.map((c: any) => c.name);
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(Math.abs(h.eu.total - t.euThen) < 0.5, 'Het Europese cijfer voor het huis uit gaan staat stil');
+claim(t.spreadNow < t.spreadThen, 'Het gat tussen de landen wordt kleiner');
+claim(g.exceptions.length <= g.of / 10, 'Jonge vrouwen gaan bijna overal als eerste');
+
+const title = 'Het Europese cijfer staat stil. De landen erachter niet';
+const description =
+  `De helft van de jongeren in de EU was op ${fmt(h.eu.total)} jaar het huis uit in ${h.year}, bijna hetzelfde als in ${t.since}. ` +
+  `Achter dat stilstaande cijfer kromp het gat tussen de landen van ${fmt(t.spreadThen)} naar ${fmt(t.spreadNow)} jaar.`;
+---
+
+<ArticleShell
+  title={title}
+  description={description}
+  path="/notes/leaving-home-europe-converging/"
+  hue={STAGES.leave}
+  published="2026-11-21"
+  metricPath="/leaving-home/"
+  metricLabel="Het huis uit"
+  cta="Bekijk de leeftijd in elk land, en waar je eigen leeftijd valt"
+  source={source}
+>
+  <p slot="lead">
+    De helft van de jongeren in de Europese Unie was op
+    {' '}<b>{fmt(h.eu.total)}</b>-jarige leeftijd uit het ouderlijk huis in {h.year}, volgens Eurostat. Dat is
+    bijna precies waar het in {t.since} stond ({fmt(t.euThen)}). De landen achter dat gemiddelde zijn veel
+    meer opgeschoven.
+  </p>
+
+  <h2>Het gat tussen de landen wordt kleiner</h2>
+  <p>
+    In {t.since} lagen het vroegste en het laatste land {fmt(t.spreadThen)} jaar uit elkaar. In {t.until}
+    was dat {fmt(t.spreadNow)} jaar. Over die jaren daalde de leeftijd met minstens een half jaar in
+    {' '}{t.earlier.length} van de {t.countries} landen en steeg hij evenveel in {t.later.length}. In de
+    andere {t.stable} bewoog hij nauwelijks.
+  </p>
+  <p>
+    De grootste daling stond in {W(first.name)}, van {fmt(first.series[t.since])} naar {fmt(first.total)}.
+    De grootste stijging stond in {W(last.name)}, van {fmt(last.series[t.since])} naar {fmt(last.total)}. Een
+    Europees cijfer dat stilstaat kan precies dit verbergen: landen waar jongeren laat vertrekken die een
+    beetje eerder vertrekken, en landen waar ze vroeg vertrekken die een beetje later vertrekken.
+  </p>
+
+  <h2>Nog altijd {fmt(h.gap)} jaar tussen het vroegste en het laatste land</h2>
+  <p>
+    De afstand is nog groot. In {W(h.earliest.name)} was de helft van de jongeren op
+    {' '}{fmt(h.earliest.total)} jaar het huis uit in {h.year}. In {W(h.latest.name)} kwam dat punt op {fmt(h.latest.total)}:
+    {' '}{fmt(h.gap)} jaar later, voor dezelfde stap in een leven.
+  </p>
+
+  <h2>Waar het Europese cijfer staat</h2>
+  <p>
+    Het EU-cijfer is een gemiddelde over landen die ver uit elkaar liggen. Jongeren vertrekken eerder
+    dan de {fmt(h.eu.total)} van de EU in {a.below} van de {a.of} landen, en later in {a.above}.
+  </p>
+  <p>
+    De vijf landen waar jongeren het vroegst vertrekken zijn {named(a.low, fmt, '', LANG)}. De vijf waar ze
+    het laatst vertrekken zijn {named(a.high, fmt, '', LANG)}.
+  </p>
+  <p>
+    Sinds {t.since} daalde de leeftijd met een half jaar of meer in {andList(t.earlier.map((c: any) => W(c.name)), LANG)}.
+    {t.later.length > 0 && <>{' '}Hij steeg evenveel in {andList(t.later.map((c: any) => W(c.name)), LANG)}.</>}
+  </p>
+
+  <h2>Jonge vrouwen gaan bijna overal als eerste</h2>
+  <p>
+    In {g.womenLower} van de {g.of} landen bereiken jonge vrouwen dat punt eerder dan jonge mannen, gemiddeld
+    {' '}{fmt(g.mean)} jaar eerder. Het grootste verschil staat in {W(g.widest.name)}, met {fmt(g.widestGap)}
+    {' '}jaar. {exceptions.length === 1 ? <>De enige uitzondering is {W(exceptions[0])}.</> : exceptions.length > 1 ? <>De uitzonderingen zijn {andList(exceptions.map(W), LANG)}.</> : null}
+  </p>
+
+  <p>
+    Voor de EU als geheel was de helft van de jonge vrouwen op {fmt(a.euWomen)} het huis uit. Voor jonge
+    mannen kwam dat punt op {fmt(a.euMen)}.
+  </p>
+
+  <h2>Waar je eigen leeftijd valt</h2>
+  <p>
+    Omdat het cijfer een middelpunt is, beantwoordt het één vraag goed: zijn op jouw leeftijd de meeste
+    jongeren in jouw land al het huis uit, of nog niet? Op de pagina over het huis uit gaan kies je een land
+    en vul je een leeftijd in, en de pagina zegt aan welke kant van het middelpunt je zit. Er staat geen
+    percentiel: Eurostat publiceert het middelpunt, niet de hele spreiding van leeftijden, en uit één punt
+    valt geen percentiel te berekenen.
+  </p>
+
+  <h2>Wat deze cijfers niet zeggen</h2>
+  <p>
+    Eurostat noemt dit cijfer een gemiddelde leeftijd, maar zijn eigen definitie beschrijft een middelpunt:
+    de leeftijd waarop de helft van de jongeren niet meer bij de ouders woont. Dat is niet hetzelfde, en het
+    maakt het meeste uit waar de spreiding scheef is.
+  </p>
+  <p>
+    De cijfers zeggen ook niet waarom mensen vertrekken wanneer ze vertrekken. Daarvoor zijn gegevens nodig
+    over wonen, studie en werk die niet in deze dataset zitten, dus dit artikel gokt er niet naar.
+  </p>
+  <div class="limits">
+    <p>
+      De vergelijking begint in {t.since} en niet eerder. Eurostat heeft de enquête achter deze cijfers in
+      2021 herbouwd, en vrijwel elk land draagt daar een breuk. Daar overheen vergelijken zou veranderingen
+      laten zien die de enquête overkwamen, niet de jongeren. <a href="/nl/notes/eurostat-2021-series-break/">Waarom die breuk meer is dan een voetnoot.</a>
+    </p>
+  </div>
+</ArticleShell>

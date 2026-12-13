@@ -1,0 +1,128 @@
+---
+import ArticleShell from '../../../components/ArticleShell.astro';
+import { claim, articleFacts, andList, named } from '../../../lib/articles.js';
+import { withArticle, count } from '../../../lib/grammar.js';
+import { STAGES } from '../../../lib/hue.js';
+
+/**
+ * Artikel: gezonde levensjaren, in het Nederlands. Het nieuws in de data: twintig jaar
+ * verschil tussen landen, en een sprong in het Europese cijfer waarvan de data niet zegt
+ * waar hij vandaan komt.
+ *
+ * Eigen pagina, geen vertaling van de HTML: het rekenwerk komt uit
+ * articleFacts('healthy-years', 'nl'), de woorden staan hier.
+ *
+ * "Healthy life years" is bij Eurostat in het Nederlands "gezonde levensjaren"; die term
+ * staat ook op de metriekpagina, dus hij blijft hier hetzelfde.
+ *
+ * Geen enkel getal staat hier met de hand.
+ */
+const LANG = 'nl';
+const { idx, h, a, g, y, lastStep, biggestBefore, flagged, first, source, fmt } = articleFacts('healthy-years', LANG);
+claim(a.above < a.below, 'Er staan minder landen boven het EU-cijfer dan eronder');
+const W = (name: string) => withArticle(name, { lang: LANG });
+const landen = (n: number) => count(n, 'land', 'landen', { lang: LANG });
+const biggestRise = y.rows.at(-1);
+const womenMore = g.womenAbove.length;
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+// De sprong staat er alleen als de laatste stap van de EU-reeks geen breukjaar raakt (les 2).
+if (!lastStep.broken) {
+  claim(lastStep.change > 0 && (!biggestBefore || lastStep.change > Math.abs(biggestBefore.change)), 'Een sprong in het Europese cijfer: de grootste stap van één jaar');
+}
+const why =
+  'Gezonde levensjaren komen uit een enquêtevraag waarin mensen zeggen of een gezondheidsprobleem hen beperkt, ' +
+  'dus een verandering kan uit de gezondheid komen, uit de manier waarop mensen antwoorden, of uit de enquête zelf.';
+
+const title = `Een pasgeborene in ${W(h.latest.name)} krijgt ${fmt(h.gap)} gezonde jaren meer dan in ${W(h.earliest.name)}`;
+const description =
+  `Gezonde levensjaren bij de geboorte lopen van ${fmt(h.earliest.total)} in ${W(h.earliest.name)} tot ${fmt(h.latest.total)} in ${W(h.latest.name)} (${h.year}). ` +
+  (lastStep.broken
+    ? `Het EU-cijfer was ${fmt(h.eu.total)}; Eurostat markeert een breuk in de Europese reeks in ${y.euBreak}.`
+    : `Het EU-cijfer sprong naar ${fmt(h.eu.total)}; de data zegt niet waarom.`);
+---
+
+<ArticleShell
+  title={title}
+  description={description}
+  path="/notes/healthy-life-years-europe-gap/"
+  hue={STAGES.healthy}
+  published="2026-11-21"
+  metricPath="/healthy-years/"
+  metricLabel="Gezonde jaren"
+  cta="Bekijk de gezonde levensjaren in elk land"
+  source={source}
+>
+  <p slot="lead">
+    Een kind dat in {h.year} in {W(h.latest.name)} geboren wordt, kan <b>{fmt(h.latest.total)}</b> jaar verwachten
+    zonder gezondheidsprobleem dat het dagelijks leven beperkt, volgens Eurostat. In {W(h.earliest.name)} is dat
+    {' '}<b>{fmt(h.earliest.total)}</b>. Dat is {fmt(h.gap)} jaar verschil binnen één werelddeel.
+  </p>
+
+  {lastStep.broken ? (
+    <>
+      <h2>Een breuk in het Europese cijfer</h2>
+      <p>
+        Voor de Europese Unie als geheel stond het cijfer in {h.year} op {fmt(h.eu.total)} jaar. Eurostat markeert
+        een breuk in de Europese reeks in {y.euBreak}: dat jaar veranderde de manier waarop het cijfer wordt
+        samengesteld. Een verandering die daar overheen gemeten wordt, mengt echte verandering met een
+        verandering in methode, dus dit artikel zet {h.year} niet naast {lastStep.from}.
+      </p>
+    </>
+  ) : (
+    <>
+      <h2>Een sprong in het Europese cijfer</h2>
+      <p>
+        Voor de Europese Unie als geheel stond het cijfer in {h.year} op {fmt(h.eu.total)} jaar, tegen {fmt(y.euPrev)} een
+        jaar eerder. Een stijging van {fmt(lastStep.change)} jaar in twaalf maanden is de grootste stap van één jaar
+        in de Europese reeks sinds die begon in {first}{biggestBefore && <>; de grootste daarvóór was {fmt(Math.abs(biggestBefore.change))} jaar, van {biggestBefore.from} naar {biggestBefore.to}</>}.
+      </p>
+    </>
+  )}
+  <p>
+    Het ging omhoog in {y.up.length} van de {y.rows.length} landen met een vergelijkbaar cijfer en omlaag in {y.down.length}.
+    De grootste stijging stond in {W(biggestRise.name)}: van {fmt(biggestRise.series[y.prev])} naar {fmt(biggestRise.total)}.
+    {y.down.length > 0 && <>{' '}De grootste daling stond in {W(y.rows[0].name)}: van {fmt(y.rows[0].series[y.prev])} naar {fmt(y.rows[0].total)}.</>}
+  </p>
+  <div class="limits">
+    <p>
+      {lastStep.broken ? why : `De data zegt niet waarom het Europese cijfer sprong. ${why}`}
+      {flagged.length > 0 && <> Eurostat markeert voor {h.year} een breuk bij {landen(flagged.length)} ({andList(flagged.map((c: any) => W(c.name)), LANG)}), die hierboven buiten de telling blijven.</>}
+      {' '}Eén jaar is geen trend, en dit artikel noemt het er ook geen.
+    </p>
+  </div>
+
+  <h2>{womenMore > g.womenLower ? 'In de meeste landen krijgen vrouwen meer gezonde jaren' : 'In de meeste landen krijgen mannen meer gezonde jaren'}</h2>
+  <p>
+    In {womenMore} van de {g.of} landen kunnen vrouwen meer gezonde jaren verwachten dan mannen. In {g.womenLower} is
+    het andersom; het grootste verschil in die richting staat in {W(g.widest.name)}, met {fmt(g.widestGap)} jaar.
+  </p>
+
+  <p>
+    Voor de EU als geheel is het cijfer {fmt(a.euWomen)} jaar voor vrouwen en {fmt(a.euMen)} voor mannen.
+  </p>
+
+  <h2>Hoogste en laagste</h2>
+  <p>
+    Een pasgeborene kan de meeste gezonde jaren verwachten in {named(a.high, fmt, '', LANG)}, en de minste in
+    {' '}{named(a.low, fmt, '', LANG)}. Er staan minder landen boven het EU-cijfer dan eronder: {a.above} van de
+    {' '}{a.of} erboven, {a.below} eronder.
+  </p>
+
+  <p>
+    De pagina over gezonde jaren zet elk land op een kaart en in één tabel, zodat je je eigen land kunt
+    kiezen en kunt zien waar het staat tussen de andere.
+  </p>
+
+  <h2>Wat dit cijfer is, en wat het niet is</h2>
+  <p>
+    Gezonde levensjaren zijn een verwachting voor een pasgeborene, berekend uit de gezondheid en de
+    sterftecijfers van vandaag op elke leeftijd. Het is niet de leeftijd waarop iemand die nu leeft ziek
+    zal worden. En het berust op wat mensen over zichzelf zeggen.
+  </p>
+  <p>
+    Omdat het cijfer leunt op hoe mensen hun eigen gezondheid beoordelen, kunnen twee landen met dezelfde
+    gezondheid er toch anders uit komen als mensen de vraag anders beantwoorden. Eurostat publiceert het
+    cijfer zoals het gemeten is, en deze site past het niet aan.
+  </p>
+</ArticleShell>

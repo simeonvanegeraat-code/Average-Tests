@@ -1,0 +1,230 @@
+---
+import ArticleShell from '../../../components/ArticleShell.astro';
+import DumbbellChart from '../../../components/DumbbellChart.astro';
+import { claim, articleFacts, andList, inWords as word } from '../../../lib/articles.js';
+import { homeIncomeFacts } from '../../../lib/home-income.js';
+import { EU_MEMBERS } from '../../../lib/eu.js';
+import { formatValue } from '../../../lib/metric.js';
+import { withArticle, count } from '../../../lib/grammar.js';
+import { STAGES } from '../../../lib/hue.js';
+
+/**
+ * Artikel: woninggrootte naar inkomen, in het Nederlands.
+ *
+ * Eigen pagina, geen vertaling van de HTML: het rekenwerk komt uit homeIncomeFacts('nl')
+ * en articleFacts('dwelling-size', 'nl'), de woorden staan hier.
+ *
+ * DRIE DINGEN DIE HIER ANDERS LOPEN DAN IN HET ENGELS
+ *
+ *  - De vierkante voet blijft erin, ook al rekent niemand in Nederland erin. De omrekening
+ *    is echt, de slug belooft hem, en wie naar een Amerikaanse advertentie kijkt zoekt hem
+ *    op. De vierkante meter staat wel overal voorop.
+ *  - "fifth" is in het Engels zowel het telwoord als het zelfstandig naamwoord. Het
+ *    Nederlands moet kiezen: er staat "het armste vijfde deel", en kort "het armste
+ *    vijfde".
+ *  - De grafieklabels staan hier in het Nederlands; DumbbellChart neemt ze als tekst aan,
+ *    dus de component hoefde niet aangepast.
+ *
+ * Les 5 geldt binnen dit artikel: kamers per persoon komt uit een andere tabel met een
+ * andere indeling (armoedegrens in plaats van vijfden), dus die cijfers staan in een eigen
+ * alinea en in geen enkele zin naast de vierkante meters.
+ *
+ * Geen enkel getal staat hier met de hand.
+ */
+const LANG = 'nl';
+const f = homeIncomeFacts(LANG);
+const { year, n, eu } = f;
+const { sqft, sqftPer } = articleFacts('dwelling-size', LANG);
+const R = f.rooms.survey;
+const L = f.rooms.latest;
+
+const fmt = (v: number) => formatValue(v, { decimals: 1, locale: LANG });
+const W = (name: string) => withArticle(name, { lang: LANG });
+const Cap = (name: string) => withArticle(name, { lang: LANG, capitalise: true });
+const names = (rows: any[]) => andList(rows.map((row) => W(row.name)), LANG);
+const landen = (x: number) => count(x, 'land', 'landen', { lang: LANG });
+const m2 = (v: number) => `${fmt(v)} m²`;
+const both = (v: number) => `${fmt(v)} m² (${sqft(v)} vierkante voet)`;
+const times = (v: number) => formatValue(v, { decimals: 2, locale: LANG });
+
+const pct = Math.round((eu.ratio - 1) * 100);
+const widest = f.gap.high.lead[0];
+const widestEu = f.gapMembers.high.lead[0];
+const narrowest = f.gap.low.lead[0];
+const proportion = f.ratio.high.lead[0];
+const smallest = f.totalRange.low.lead[0];
+const largest = f.totalRange.high.lead[0];
+const malta = f.poorestHigh.lead[0];
+const reverse = R.widestReverse.lead[0];
+const betweenCountries = largest.total - smallest.total;
+const missingEu = f.missingMembers;
+
+/** De grafiek: het grootste verschil bovenaan, de EU als eerste regel. */
+const chartRows = [...f.rows]
+  .sort((a: any, b: any) => b.gap - a.gap || b.richest - a.richest)
+  .map((row: any) => ({ code: row.code, name: row.name, a: row.poorest, b: row.richest, extra: [row.total, row.gap] }));
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(f.richerBigger.length === n, 'Het rijkste vijfde woont groter in elk van de … landen');
+claim(f.gap.high.lead.length === 1 && f.gap.low.lead.length === 1, 'Het verschil is het grootst in … / In … liggen ze … uit elkaar');
+claim(f.wide.length >= 2 && f.wide[0].code === widest.code, 'In … landen heeft het rijkste vijfde minstens 50 m² meer');
+claim(f.narrow.length >= 2 && f.narrow[0].code === narrowest.code, 'Aan de andere kant … bijna even groot');
+claim(f.ratio.high.lead.length === 1, 'Verhoudingsgewijs is het verschil het grootst in …');
+claim(f.poorestHigh.lead.length === 1 && f.smallerRichest.length > n / 2, 'het armste vijfde in … woont in …, meer dan het rijkste vijfde in … van de … landen');
+claim(betweenCountries > widest.gap, 'Het verschil tussen landen is groter dan het verschil binnen één land');
+claim(R.eu.poor < R.eu.rest && R.eu.rest - R.eu.poor <= 0.2, 'mensen onder de armoedegrens hadden … kamers elk, mensen erboven …');
+claim(R.poorMore.length > 0 && R.widestReverse.lead.length === 1 && R.widestReverse.value > 0, 'In … landen hadden mensen onder de grens méér kamers per persoon, niet minder');
+claim(f.euN + missingEu.length === EU_MEMBERS.length, 'Een land doet mee als het alle drie heeft, en … hebben dat. … heeft geen gepubliceerd cijfer');
+
+const title = `Het rijkste vijfde van de EU woont ${pct}% groter dan het armste`;
+const description =
+  `De gemiddelde EU-woning is ${m2(eu.total)} (${sqft(eu.total)} vierkante voet). Het rijkste vijfde woont in ${m2(eu.richest)}, het armste in ` +
+  `${fmt(eu.poorest)}, en het verschil loopt van ${m2(narrowest.gap)} in ${W(narrowest.name)} tot ${fmt(widest.gap)} in ${W(widest.name)} (${year}).`;
+/** "Ierland heeft geen gepubliceerd cijfer", of "Ierland en Malta hebben …". */
+const CapNames = (rows: any[]) => andList(rows.map((row, i) => (i === 0 ? Cap(row.name) : W(row.name))), LANG);
+---
+
+<ArticleShell
+  title={title}
+  description={description}
+  path="/notes/home-size-europe-square-feet/"
+  hue={STAGES.dwelling}
+  published="2026-11-21"
+  updated="2026-12-05"
+  metricPath="/dwelling-size/"
+  metricLabel="Woninggrootte"
+  cta="Bekijk de gemiddelde woninggrootte in elk land"
+  source={f.sources}
+>
+  <p slot="lead">
+    De gemiddelde woning in de Europese Unie had in {year} <b>{fmt(eu.total)} vierkante meter</b> vloeroppervlak,
+    volgens Eurostat: {sqft(eu.total)} vierkante voet. Voor het armste vijfde deel van de mensen naar inkomen was
+    dat {both(eu.poorest)}, voor het rijkste vijfde {both(eu.richest)}: {pct}% meer.
+  </p>
+
+  <p>
+    Het rijkste vijfde woont groter in elk van de {n} landen in de tabel van Eurostat. Wat verschilt is hoevéél
+    groter: van {m2(narrowest.gap)} in {W(narrowest.name)} tot {m2(widest.gap)} in {W(widest.name)}.
+  </p>
+
+  <h2>Van {fmt(smallest.total)} tot {fmt(largest.total)} vierkante meter</h2>
+  <p>
+    De kleinste woningen staan in {W(smallest.name)}, gemiddeld {both(smallest.total)}. De grootste in
+    {' '}{W(largest.name)}, met {both(largest.total)}: {fmt(largest.total / smallest.total)} keer zo groot.
+  </p>
+
+  <h2>Elke regel is een land</h2>
+  <p>
+    De grafiek zet de gemiddelde woning van het armste vijfde, de gevulde stip, tegenover die van het rijkste
+    vijfde, de ring, in elk van de {n} landen. Het grootste verschil staat bovenaan.
+  </p>
+
+  <DumbbellChart
+    rows={chartRows}
+    eu={{ name: 'Europese Unie', a: eu.poorest, b: eu.richest, extra: [eu.total, eu.gap] }}
+    aLabel="Armste vijfde"
+    bLabel="Rijkste vijfde"
+    aColumn="Armste vijfde (m²)"
+    bColumn="Rijkste vijfde (m²)"
+    extraColumns={['Alle huishoudens (m²)', 'Verschil (m²)']}
+    axisTitle={`Gemiddeld vloeroppervlak van de woning, vierkante meter, ${year}`}
+    step={20}
+    note="De tabel geeft daarnaast het gemiddelde voor alle huishoudens en het verschil tussen de twee vijfden."
+    label={`Grafiek van ${n} Europese landen in ${year}: voor elk land de gemiddelde woning van het armste en van het rijkste vijfde naar inkomen. Het rijkste vijfde woont groter in alle ${n}; het verschil loopt van ${m2(narrowest.gap)} in ${W(narrowest.name)} tot ${m2(widest.gap)} in ${W(widest.name)}.`}
+    spoken="{a} m² voor het armste vijfde, {b} voor het rijkste"
+    tableLabel={`Alle ${n} landen als tabel`}
+  />
+
+  <h2>Waar het verschil het grootst is</h2>
+  <p>
+    Het verschil is het grootst in {W(widest.name)}: het armste vijfde woont gemiddeld in {m2(widest.poorest)}, het
+    rijkste in {m2(widest.richest)}, {m2(widest.gap)} meer.
+    {!widest.eu && <>{' '}Binnen de EU staat {W(widestEu.name)} bovenaan, met {m2(widestEu.gap)}.</>}
+    {' '}In {word(f.wide.length, LANG)} landen heeft het rijkste vijfde minstens 50 m² meer: {names(f.wide)}.
+  </p>
+  {proportion.code !== widest.code && (
+    <p>
+      Verhoudingsgewijs is het verschil het grootst in {W(proportion.name)}, waar de woningen van het rijkste
+      vijfde {times(proportion.ratio)} keer zo groot zijn als die van het armste: {m2(proportion.richest)} tegen {fmt(proportion.poorest)}.
+    </p>
+  )}
+  <p>
+    Aan de andere kant wonen de twee vijfden in woningen die bijna even groot zijn. In {W(narrowest.name)} liggen
+    ze {m2(narrowest.gap)} uit elkaar, en in {andList(f.narrow.slice(1).map((row: any) => `${W(row.name)} ${fmt(row.gap)}`), LANG)}.
+  </p>
+
+  <h2>Een vijfde van één land, niet van Europa</h2>
+  <p>
+    Elk vijfde is een vijfde van de inkomens in het eigen land, dus het armste vijfde in het ene land kan er beter
+    aan toe zijn dan het rijkste in het andere. Het armste vijfde in {W(malta.name)} woont gemiddeld in {m2(malta.poorest)}:
+    meer dan het rijkste vijfde in {f.smallerRichest.length} van de {n} landen.
+  </p>
+  <p>
+    Het verschil tussen landen is groter dan het verschil binnen één land. De gemiddelde woning loopt van
+    {' '}{m2(smallest.total)} in {W(smallest.name)} tot {m2(largest.total)} in {W(largest.name)},
+    {' '}{m2(betweenCountries)} uit elkaar. Het grootste verschil tussen het armste en het rijkste vijfde binnen
+    één land is {m2(widest.gap)}, in {W(widest.name)}.
+  </p>
+
+  <h2>Een grotere woning, en ruimte per persoon</h2>
+  <p>
+    Een grotere woning is niet hetzelfde als meer ruimte voor ieder mens erin. Eurostat meet dat in een tweede
+    tabel uit dezelfde enquête, en die is anders gebouwd. Hij telt kamers, geen vierkante meters: in de definitie
+    van Eurostat is een kamer minstens 4 m², en een keuken telt alleen mee als die ook voor iets anders gebruikt
+    wordt. Die kamers worden gedeeld door iedereen in het huishouden. En hij splitst mensen op de armoedegrens,
+    60% van het mediane inkomen in hun land, in plaats van in vijfden. Zijn cijfers kunnen dus niet naast de
+    cijfers hierboven worden gezet, en daarom krijgen ze een eigen alinea.
+  </p>
+  <p>
+    In de EU hadden mensen onder de armoedegrens in {R.year} {fmt(R.eu.poor)} kamers elk, mensen erboven
+    {' '}{fmt(R.eu.rest)}. In {R.poorMore.length} van de {R.n} landen in de tabel hadden mensen onder de grens méér
+    kamers per persoon, niet minder, en in {word(R.same.length, LANG)} landen zijn de twee cijfers gelijk. Het
+    grootste verschil in die richting staat in {W(reverse.name)}: {fmt(reverse.poor)} kamers per persoon onder de
+    armoedegrens, {fmt(reverse.rest)} erboven.
+    {L && <>{' '}De cijfers worden op één decimaal gepubliceerd, dus een verschil van 0,1 kan afronding zijn. In {L.year}, het laatste jaar, hadden mensen onder de grens meer kamers per persoon in {L.poorMore.length} van {L.n} landen.</>}
+  </p>
+  <p>
+    De tabel zegt niet waarom, en laat niet zien wie in die kamers woont. Een gezin van vijf in een groot huis
+    kan minder kamers per persoon hebben dan één iemand in een klein appartement.
+  </p>
+
+  <h2>Van vierkante meter naar vierkante voet</h2>
+  <p>
+    Eurostat publiceert vloeroppervlak in vierkante meters. Eén vierkante meter is {formatValue(sqftPer, { decimals: 4, locale: LANG })} vierkante
+    voet, dus dit artikel vermenigvuldigt daarmee en rondt af op een hele vierkante voet. De omrekening verandert
+    de eenheid, niet de cijfers: de volgorde van de landen blijft precies gelijk.
+  </p>
+
+  <h2>Eén keer gemeten</h2>
+  <p>
+    Eurostat heeft het vloeroppervlak voor {year} gemeten, en alleen toen. Er is geen reeks op dezelfde grondslag,
+    dus dit artikel zegt niet of woningen groter worden, en ook niet of het verschil tussen het armste en het
+    rijkste vijfde groeit. Vergelijkingen met de Verenigde Staten, Canada of Australië zijn ook niet mogelijk:
+    Eurostat dekt die landen niet.
+  </p>
+
+  <h2>Wat deze cijfers niet zeggen</h2>
+  <p>
+    Een gemiddelde woning verbergt de mengeling van appartementen en huizen, stad en platteland, eigenaren en
+    huurders, en zegt niets over kwaliteit, ouderdom of prijs. De vijfden rangschikken mensen naar huishoudinkomen
+    na belastingen en uitkeringen, gecorrigeerd voor de grootte van het huishouden, binnen elk land.
+  </p>
+  <p>
+    De tabellen zeggen ook niet hoeveel mensen in de woningen van elk vijfde wonen. Vloeroppervlak per persoon naar
+    inkomen is daarom niet iets wat dit artikel kan geven.
+  </p>
+
+  <h2>Hoe de vergelijking is gemaakt</h2>
+  <p>
+    Het vloeroppervlak komt uit de Eurostat-tabel van gemiddelde woninggrootte naar inkomenskwintiel, voor {year}:
+    het cijfer voor alle huishoudens, voor het armste vijfde en voor het rijkste. Een land doet mee als het alle
+    drie heeft, en {n} hebben dat.
+    {missingEu.length > 0 && <>{' '}{CapNames(missingEu)}{' '}{missingEu.length === 1 ? 'is het enige EU-land' : 'zijn de EU-landen'} zonder die cijfers.</>}
+    {' '}Kamers per persoon komen uit een tweede Eurostat-tabel, voor alle soorten huishoudens, voor mensen onder en
+    boven de armoedegrens, in {R.year}{L && <> en {L.year}</>}. De EU-cijfers zijn die van Eurostat zelf.
+  </p>
+  <p>
+    Om te zien waar je eigen land staat: de pagina over woninggrootte heeft elk land op een kaart en in een tabel,
+    per woning en per persoon.
+  </p>
+</ArticleShell>

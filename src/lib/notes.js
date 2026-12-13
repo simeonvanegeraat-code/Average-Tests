@@ -41,12 +41,20 @@ const ENTRIES = [
     pair: ['leaving-home', 'working-life'],
     hue: 262,
     published: '2026-12-05',
-    langs: ['en'],
+    langs: ['en', 'nl'],
     text: {
       en: {
         title: 'Where young Europeans leave home earliest, working lives are longest',
         card: 'Leaving home and working life',
         teaser: 'Put the age young people leave home next to the length of the working life, and most countries line up the same way, inside the EU as well as outside it. Who fits the pattern, who breaks it, and what it cannot tell you.',
+      },
+      nl: {
+        title: 'Waar Europese jongeren het vroegst het huis uit gaan, duurt het werkzame leven het langst',
+        card: 'Het huis uit en het werkzame leven',
+        teaser:
+          'Zet de leeftijd waarop jongeren het huis uit gaan naast de duur van het werkzame ' +
+          'leven, en de meeste landen ordenen zich dezelfde kant op, binnen de EU en erbuiten. ' +
+          'Wie past, wie breekt, en wat het niet zegt.',
       },
     },
   },
@@ -56,12 +64,20 @@ const ENTRIES = [
     pair: ['working-hours', 'working-life'],
     hue: 310,
     published: '2026-12-05',
-    langs: ['en'],
+    langs: ['en', 'nl'],
     text: {
       en: {
         title: "Europe's shortest working weeks come with the longest working lives",
         card: 'Short weeks, long careers',
         teaser: 'Put the working week next to the working life and the countries line up the opposite way to what you might expect. Who fits the pattern, who breaks it, and what it cannot tell you.',
+      },
+      nl: {
+        title: 'De kortste werkweken van Europa gaan samen met het langste werkzame leven',
+        card: 'De werkweek en het werkzame leven',
+        teaser:
+          'Landen met korte werkweken werken niet minder over een hele loopbaan — ze brengen ' +
+          'juist meer jaren op de arbeidsmarkt door. Wie in het patroon past, wie niet, en ' +
+          'waarom de twee niet te vermenigvuldigen zijn.',
       },
     },
   },
@@ -77,13 +93,21 @@ const ENTRIES = [
     metric: 'leaving-home',
     hue: 262,
     published: '2026-11-21',
-    /** Alleen Engels, voorlopig. Zie availableIn() hieronder. */
-    langs: ['en'],
+    /** Engels en Nederlands; zie availableIn() hieronder. */
+    langs: ['en', 'nl'],
     text: {
       en: {
         title: "Europe's leaving-home age is flat. Its countries are not",
         card: "Leaving home: countries converge",
         teaser: "The European figure has barely moved since the survey was rebuilt, but the distance between the earliest and the latest country has shrunk. Who moved, and what the figures cannot tell you.",
+      },
+      nl: {
+        title: 'Het Europese cijfer staat stil. De landen erachter niet',
+        card: 'Landen kruipen naar elkaar toe',
+        teaser:
+          'Het Europese cijfer voor het huis uit gaan beweegt al jaren nauwelijks. Daarachter ' +
+          'komen de landen juist naar elkaar toe: wie laat vertrekt gaat eerder, wie vroeg ' +
+          'vertrekt gaat later.',
       },
     },
   },
@@ -94,13 +118,21 @@ const ENTRIES = [
     metric: 'household-size',
     hue: 25,
     published: '2026-11-21',
-    /** Alleen Engels, voorlopig. Zie availableIn() hieronder. */
-    langs: ['en'],
+    /** Engels en Nederlands; zie availableIn() hieronder. */
+    langs: ['en', 'nl'],
     text: {
       en: {
         title: "Europe's households, from the smallest to the largest",
         card: "How big is a household?",
         teaser: "Average household size in every European country, and what is left once you divide a home by the people living in it.",
+      },
+      nl: {
+        title: 'De huishoudens van Europa, en de ruimte die ieder mens overhoudt',
+        card: 'Hoe groot een huishouden is',
+        teaser:
+          'Het gemiddelde huishouden verschilt per land maar een fractie van een persoon, en ' +
+          'toch verandert dat alles: minder huishoudens voor dezelfde bevolking, en minder ' +
+          'vierkante meter per mens.',
       },
     },
   },
@@ -111,13 +143,21 @@ const ENTRIES = [
     metric: 'dwelling-size',
     hue: 350,
     published: '2026-11-21',
-    /** Alleen Engels, voorlopig. Zie availableIn() hieronder. */
-    langs: ['en'],
+    /** Engels en Nederlands; zie availableIn() hieronder. */
+    langs: ['en', 'nl'],
     text: {
       en: {
         title: "How much bigger the homes of Europe's richest fifth are",
         card: "Home size by income",
         teaser: "In every European country the richest fifth have the bigger homes, but by very different margins. In square metres and square feet, plus what a second Eurostat table says about room per person.",
+      },
+      nl: {
+        title: 'Het rijkste vijfde woont groter, in elk Europees land',
+        card: 'Woninggrootte en inkomen',
+        teaser:
+          'In elk land van de tabel woont het rijkste vijfde groter dan het armste. Wat ' +
+          'verschilt is hoevéél groter — en het verschil tussen landen is nog groter dan dat ' +
+          'binnen één land.',
       },
     },
   },
@@ -128,13 +168,21 @@ const ENTRIES = [
     metric: 'working-life',
     hue: 145,
     published: '2026-11-21',
-    /** Alleen Engels, voorlopig. Zie availableIn() hieronder. */
-    langs: ['en'],
+    /** Engels en Nederlands; zie availableIn() hieronder. */
+    langs: ['en', 'nl'],
     text: {
       en: {
         title: "Working lives are longer in almost every European country",
         card: "Working lives keep growing",
         teaser: "One of the few European series without a single break shows working life growing almost everywhere. Where it grew most, and where women work longer than men.",
+      },
+      nl: {
+        title: 'Het werkzame leven werd langer in bijna elk Europees land',
+        card: 'Het werkzame leven werd langer',
+        teaser:
+          'Weinig Europese cijfers bewegen zo eensgezind: een reeks zonder één enkele breuk, en ' +
+          'in vrijwel elk land dezelfde richting. Waar het het meest opschoof, en wat het ' +
+          'cijfer niet is.',
       },
     },
   },
@@ -145,13 +193,21 @@ const ENTRIES = [
     metric: 'working-hours',
     hue: 310,
     published: '2026-11-21',
-    /** Alleen Engels, voorlopig. Zie availableIn() hieronder. */
-    langs: ['en'],
+    /** Engels en Nederlands; zie availableIn() hieronder. */
+    langs: ['en', 'nl'],
     text: {
       en: {
         title: "Europe's full-time week varies far less than its average",
         card: 'The full-time week',
         teaser: "The shortest average working weeks in Europe are not short full-time weeks. What part-time work does to the averages, who works part-time, and how Eurostat counts it.",
+      },
+      nl: {
+        title: 'De voltijdweek verschilt nauwelijks; deeltijdwerk maakt het gat',
+        card: 'Voltijd, deeltijd en de werkweek',
+        teaser:
+          'Binnen de EU scheelt een voltijdweek maar een paar uur. Het gemiddelde over iedereen ' +
+          'die werkt verschilt meer dan twee keer zoveel, en dat verschil is deeltijdwerk. ' +
+          'Plus: gebruikelijke tegen werkelijke uren.',
       },
     },
   },
@@ -162,13 +218,21 @@ const ENTRIES = [
     metric: 'unemployment',
     hue: 175,
     published: '2026-11-21',
-    /** Alleen Engels, voorlopig. Zie availableIn() hieronder. */
-    langs: ['en'],
+    /** Engels en Nederlands; zie availableIn() hieronder. */
+    langs: ['en', 'nl'],
     text: {
       en: {
         title: "Which European country has the highest unemployment now",
         card: "Who has the highest jobless rate",
         teaser: "The country at the top of Europe's unemployment table is not the one that used to be there. How the order changed, month by month.",
+      },
+      nl: {
+        title: 'Waar de werkloosheid in Europa het hoogst is',
+        card: 'De hoogste werkloosheid',
+        teaser:
+          'Het land met de hoogste werkloosheid van Europa is niet meer het land dat je zou ' +
+          'verwachten. Wie er nu bovenaan staat, waar het het hardst daalde, en waarom een ' +
+          'jeugdcijfer iets anders meet.',
       },
     },
   },
@@ -179,13 +243,21 @@ const ENTRIES = [
     metric: 'pension-age',
     hue: 280,
     published: '2026-11-21',
-    /** Alleen Engels, voorlopig. Zie availableIn() hieronder. */
-    langs: ['en'],
+    /** Engels en Nederlands; zie availableIn() hieronder. */
+    langs: ['en', 'nl'],
     text: {
       en: {
         title: "The age Europeans actually start drawing a pension",
         card: "The real pension age",
         teaser: "Not the age in the law, but the age people say they started receiving an old-age pension, in every country, and what that figure can and cannot tell you.",
+      },
+      nl: {
+        title: 'Wanneer Europeanen werkelijk een pensioen gingen ontvangen',
+        card: 'Niet de wettelijke pensioenleeftijd',
+        teaser:
+          'Discussies gaan over de leeftijd die de wet noemt. Dit cijfer is iets anders: de ' +
+          'leeftijd waarop mensen hun ouderdomspensioen daadwerkelijk gingen ontvangen, met ' +
+          'vervroegd pensioen erin.',
       },
     },
   },
@@ -196,13 +268,21 @@ const ENTRIES = [
     metric: 'healthy-years',
     hue: 205,
     published: '2026-11-21',
-    /** Alleen Engels, voorlopig. Zie availableIn() hieronder. */
-    langs: ['en'],
+    /** Engels en Nederlands; zie availableIn() hieronder. */
+    langs: ['en', 'nl'],
     text: {
       en: {
         title: "Healthy life years: the gap between European countries",
         card: "The gap in healthy years",
         teaser: "How many years without a limiting health problem a newborn can expect, country by country, and where that figure moved over the last year.",
+      },
+      nl: {
+        title: 'Het gat in gezonde levensjaren binnen Europa',
+        card: 'Het gat in gezonde jaren',
+        teaser:
+          'Tussen het hoogste en het laagste land in Europa zit meer verschil in gezonde ' +
+          'levensjaren dan in levensverwachting. Wat er in het Europese cijfer gebeurde, en ' +
+          'waarom de data niet zegt waarom.',
       },
     },
   },
@@ -213,13 +293,21 @@ const ENTRIES = [
     metric: 'first-child',
     hue: 50,
     published: '2026-11-21',
-    /** Alleen Engels, voorlopig. Zie availableIn() hieronder. */
-    langs: ['en'],
+    /** Engels en Nederlands; zie availableIn() hieronder. */
+    langs: ['en', 'nl'],
     text: {
       en: {
         title: "First-time mothers got older across Europe",
         card: "Mothers are older at their first child",
         teaser: "The average age of mothers at their first child rose in almost every country in a single year. Where it rose most, and why this note compares one year rather than ten.",
+      },
+      nl: {
+        title: 'Moeders kregen hun eerste kind later, in heel Europa',
+        card: 'Moeders zijn ouder bij hun eerste kind',
+        teaser:
+          'De leeftijd van moeders bij hun eerste kind ging in bijna elk land omhoog, in één ' +
+          'jaar. Waar hij het hardst steeg, en waarom dit artikel één jaar vergelijkt en geen ' +
+          'tien.',
       },
     },
   },
@@ -230,13 +318,21 @@ const ENTRIES = [
     metric: 'wealth',
     hue: 110,
     published: '2026-11-21',
-    /** Alleen Engels, voorlopig. Zie availableIn() hieronder. */
-    langs: ['en'],
+    /** Engels en Nederlands; zie availableIn() hieronder. */
+    langs: ['en', 'nl'],
     text: {
       en: {
         title: "Where the middle household got richer fastest",
         card: "Wealth: who got richer",
         teaser: "How the wealth of the middle household changed in each country the ECB covers, over the same quarters, in nominal euros, and why growth and level tell different stories.",
+      },
+      nl: {
+        title: 'Waar het middelste huishouden het snelst rijker werd',
+        card: 'Groei van het huishoudvermogen',
+        teaser:
+          'Het vermogen van het middelste huishouden ging in de meeste landen omhoog, maar niet ' +
+          'overal even hard. Groei en niveau lopen bovendien niet gelijk op, en in nominale ' +
+          'euro’s zit ook inflatie.',
       },
     },
   },

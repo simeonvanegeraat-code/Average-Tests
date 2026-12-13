@@ -485,5 +485,19 @@
       "firstChild": "In welk land zijn moeders het oudst bij hun eerste kind?",
       "wealth": "In welk land is het middelste huishouden het meest waard?"
     }
+  },
+  "article": {
+    "note": "Artikel",
+    "by": "Door",
+    "updated": "bijgewerkt",
+    "openPage": "Open de pagina",
+    "figures": "Cijfers",
+    "publisherUpdated": "laatst bijgewerkt door de uitgever op {date}",
+    "pageName": "pagina {label}",
+    "fromSame": "Elk cijfer in dit artikel wordt bij het bouwen van de site berekend uit dezelfde data als de {page}, dus het schuift mee zodra de bron opnieuw publiceert.",
+    "fromTwo": "Elk cijfer in dit artikel wordt bij het bouwen van de site berekend uit dezelfde data als de {a} en de {b}, dus het schuift mee zodra de bronnen opnieuw publiceren.",
+    "fromDatasets": "Elk cijfer in dit artikel wordt bij het bouwen van de site uit deze datasets berekend, dus het schuift mee zodra de bronnen opnieuw publiceren.",
+    "howWeWork": "Hoe we werken",
+    "pairName": "pagina {label}"
   }
 }

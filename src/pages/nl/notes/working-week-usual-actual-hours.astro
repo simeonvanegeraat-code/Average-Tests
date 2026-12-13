@@ -1,0 +1,238 @@
+---
+import ArticleShell from '../../../components/ArticleShell.astro';
+import DumbbellChart from '../../../components/DumbbellChart.astro';
+import { claim, andList, inWords as word } from '../../../lib/articles.js';
+import { fullTimeFacts, PART_TIME_RULE } from '../../../lib/full-time.js';
+import { EU_MEMBERS } from '../../../lib/eu.js';
+import { formatValue } from '../../../lib/metric.js';
+import { withArticle, count } from '../../../lib/grammar.js';
+import { STAGES } from '../../../lib/hue.js';
+
+/**
+ * Artikel: de werkweek, in het Nederlands, opgebouwd rond de voltijdweek. De uitleg over
+ * werkelijke tegenover gebruikelijke uren staat onderaan; de slug komt daarvandaan.
+ *
+ * Eigen pagina, geen vertaling van de HTML: het rekenwerk komt uit fullTimeFacts('nl'),
+ * de woorden staan hier.
+ *
+ * DRIE DINGEN DIE HIER ANDERS LOPEN DAN IN HET ENGELS
+ *
+ *  - "part-time" en "full-time" zijn in het Nederlands "deeltijd" en "voltijd", zonder
+ *    streepje, en als bijvoeglijk naamwoord aan het woord vast: "deeltijdbaan",
+ *    "voltijdweek". Dat is geen stijlkeuze maar spelling.
+ *  - "usual hours" tegenover "actual hours" is hier "gebruikelijke uren" tegenover
+ *    "werkelijke uren". Die twee termen moeten consequent blijven, want het hele laatste
+ *    deel van het artikel gaat over het verschil.
+ *  - Nederland is hier zelf een geval dat de tekst noemt: het telt deeltijd met een grens
+ *    van 35 uur in plaats van met het antwoord van de werkende. Dat staat in de tekst en
+ *    niet in een voetnoot, want het raakt precies het land met de kortste week.
+ *
+ * Geen enkel getal staat hier met de hand.
+ */
+const LANG = 'nl';
+const f = fullTimeFacts(LANG);
+const { year, n, eu, thirds: t } = f;
+const as = f.allSpread;
+const fs = f.fullSpread;
+
+const fmt = (v: number) => formatValue(v, { decimals: 1, locale: LANG });
+const W = (name: string) => withArticle(name, { lang: LANG });
+const Cap = (name: string) => withArticle(name, { lang: LANG, capitalise: true });
+/** "Bulgarije en Roemenië", met lidwoord waar het hoort. */
+const names = (rows: any[]) => andList(rows.map((row) => W(row.name)), LANG);
+const CapNames = (rows: any[]) => andList(rows.map((row, i) => (i === 0 ? Cap(row.name) : W(row.name))), LANG);
+const landen = (x: number) => count(x, 'land', 'landen', { lang: LANG });
+const pct = (v: number) => `${fmt(v)}%`;
+const nameOf = (code: string) => f.rows.find((row: any) => row.code === code)?.name;
+
+/** Het land met de kortste werkweek, in de EU en in heel Europa. */
+const shortest = as.low.lead[0];
+const longestEurope = f.allSpreadEurope.high.lead[0];
+const longestFullEurope = f.fullSpreadEurope.high.lead[0];
+const outsideLongest = !longestEurope.eu && f.allSpreadEurope.high.lead.length === 1 && f.fullSpreadEurope.high.lead.length === 1 && longestEurope.code === longestFullEurope.code;
+const below = (eu.full - shortest.full);
+const tight = f.gap.low.lead;
+const both = f.longFullShortAll;
+const womenExceptions = f.rows.filter((row: any) => !(row.shareWomen > row.shareMen));
+const mostWomen = f.women.mostOften.lead;
+const ruleNames = PART_TIME_RULE.threshold.countries.map(nameOf);
+const askedNames = PART_TIME_RULE.asked.countries.map(nameOf);
+const selfNames = PART_TIME_RULE.selfEmployedLimit.map(nameOf);
+const shortestCounted = PART_TIME_RULE.threshold.countries.includes(shortest.code);
+
+/** De grafiek: kortste werkweek bovenaan, de EU als eerste regel. */
+const chartRows = [...f.rows]
+  .sort((a: any, b: any) => a.all - b.all || a.full - b.full)
+  .map((row: any) => ({ code: row.code, name: row.name, a: row.all, b: row.full, extra: [row.part, row.share] }));
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(f.euN === EU_MEMBERS.length, `Een voltijdweek is … uur in elk EU-land (${f.euN} van de ${EU_MEMBERS.length} lidstaten hebben de cijfers)`);
+claim(as.range > 2 * fs.range, 'De gemiddelde week over iedereen die werkt verschilt meer dan twee keer zoveel');
+claim(as.low.lead.length === 1 && f.allSpreadEurope.low.lead.length === 1 && f.allSpreadEurope.low.lead[0].code === shortest.code, 'Ranglijsten van de kortste werkweek van Europa zetten … bovenaan');
+claim(below > 0 && below < 2, 'wie daar voltijd werkt maakt doorgaans …, maar … minder dan de EU');
+claim(f.share.members.high.lead.length === 1 && f.share.members.high.lead[0].code === shortest.code, '… van de werkenden …, het hoogste aandeel van de EU');
+claim(f.checks.members.r >= 0.8 && f.checks.members.rho >= 0.8 && f.checks.europe.r >= 0.8, 'Hetzelfde geldt over de hele EU');
+claim(t.highGap > 2 * t.lowGap, 'waar deeltijdwerk het meest voorkomt … waar het het minst voorkomt');
+claim(both.every((row: any) => row.share > eu.share), 'De reden is dezelfde: … van de werkenden daar werkt in deeltijd, tegen … in de EU');
+claim(f.women.moreOften.length > n / 2, 'Vrouwen doen dat vaker dan mannen in … landen');
+claim(eu.fullWomen < eu.fullMen && f.women.fullShorter.length > n / 2, 'Ook voltijd is de gebruikelijke week van vrouwen korter');
+claim([...ruleNames, ...askedNames, ...selfNames].every(Boolean), 'De landen uit PART_TIME_RULE staan in de data');
+
+const title = `Een voltijdweek is ${fmt(fs.low.value)} tot ${fmt(fs.high.value)} uur in elk EU-land`;
+const description =
+  `De gemiddelde werkweek loopt van ${fmt(as.low.value)} uur in ${names(as.low.lead)} tot ${fmt(as.high.value)} in ` +
+  `${names(as.high.lead)} (${year}). Voltijdweken verschillen veel minder; deeltijdwerk maakt het gat.`;
+---
+
+<ArticleShell
+  title={title}
+  description={description}
+  path="/notes/working-week-usual-actual-hours/"
+  hue={STAGES.hours}
+  published="2026-11-21"
+  updated="2026-12-05"
+  metricPath="/working-hours/"
+  metricLabel="Werkuren"
+  cta="Bekijk de gebruikelijke werkweek in elk land"
+  source={f.sources}
+>
+  <p slot="lead">
+    Wie in de Europese Unie voltijd werkt, maakt doorgaans tussen <b>{fmt(fs.low.value)} uur</b> per week, in
+    {' '}{names(fs.low.lead)}, en <b>{fmt(fs.high.value)}</b>, in {names(fs.high.lead)}, volgens de cijfers van
+    Eurostat over {year}. De gemiddelde week over iedereen die werkt verschilt meer dan twee keer zoveel: van
+    {' '}{fmt(as.low.value)} uur in {names(as.low.lead)} tot {fmt(as.high.value)} in {names(as.high.lead)}.
+  </p>
+
+  <p>
+    Ranglijsten van de kortste werkweek van Europa zetten {W(shortest.name)} bovenaan, en voor het gemiddelde is
+    dat juist. Maar wie daar voltijd werkt maakt doorgaans {fmt(shortest.full)} uur, maar {fmt(below)} minder dan
+    de {fmt(eu.full)} van de EU. Wat het gemiddelde kort maakt, is hoeveel mensen in deeltijd werken:
+    {' '}{pct(shortest.share)} van de werkenden tussen 20 en 64 jaar, het hoogste aandeel van de EU.
+  </p>
+
+  <h2>Elke regel is een land</h2>
+  <p>
+    De grafiek zet de twee weken naast elkaar voor de {n} landen die elk cijfer voor {year} hebben. De gevulde
+    stip is de gebruikelijke week van iedereen die werkt, de ring die van alleen de voltijdwerkenden. Het land
+    met de kortste gemiddelde week staat bovenaan.
+  </p>
+
+  <DumbbellChart
+    rows={chartRows}
+    eu={{ name: 'Europese Unie', a: eu.all, b: eu.full, extra: [eu.part, eu.share] }}
+    aLabel="Iedereen die werkt"
+    bLabel="Voltijdwerkenden"
+    aColumn="Iedereen die werkt (uur)"
+    bColumn="Voltijd (uur)"
+    extraColumns={['Deeltijd (uur)', 'Aandeel deeltijd (%)']}
+    axisTitle={`Gebruikelijke uren per week in de hoofdbaan, 20 tot 64 jaar, ${year}`}
+    note={`Binnen de EU lopen de ringen van ${fmt(fs.low.value)} tot ${fmt(fs.high.value)} uur en de stippen van ${fmt(as.low.value)} tot ${fmt(as.high.value)}. De tabel geeft daarnaast de deeltijdweek en het aandeel mensen dat in deeltijd werkt.`}
+    label={`Grafiek van ${n} Europese landen in ${year}: voor elk land de gebruikelijke werkweek van iedereen die werkt en van de voltijdwerkenden. Binnen de EU lopen voltijdweken van ${fmt(fs.low.value)} tot ${fmt(fs.high.value)} uur, het gemiddelde over iedereen van ${fmt(as.low.value)} tot ${fmt(as.high.value)}.`}
+    spoken="{a} uur voor iedereen die werkt, {b} voor voltijdwerkenden"
+    tableLabel={`Alle ${n} landen als tabel`}
+  />
+
+  <p>
+    Binnen de EU blijven de ringen dicht bij elkaar, tussen {fmt(fs.low.value)} en {fmt(fs.high.value)} uur. De
+    stippen lopen uiteen, van {fmt(as.low.value)} tot {fmt(as.high.value)}.
+    {outsideLongest && <>{' '}Buiten de EU heeft {W(longestEurope.name)} op beide maten de langste weken: {fmt(longestEurope.full)} uur voltijd en {fmt(longestEurope.all)} gemiddeld.</>}
+  </p>
+
+  <h2>Het verschil is deeltijdwerk</h2>
+  <p>
+    De afstand tussen een stip en zijn ring zijn de deeltijdwerkenden in het gemiddelde. Waar weinig mensen in
+    deeltijd werken, raken de twee elkaar bijna: in {names(tight)}, waar {andList(tight.map((row: any) => pct(row.share)), LANG)} van
+    de werkenden een deeltijdbaan heeft, ligt het gemiddelde {fmt(f.gap.low.value)} uur onder de voltijdweek. In
+    {' '}{names(f.gap.high.lead)} is die afstand {fmt(f.gap.high.value)} uur.
+  </p>
+  <p>
+    Hetzelfde geldt over de hele EU. In de {word(t.size, LANG)} lidstaten waar deeltijdwerk het meest voorkomt,
+    ligt de gemiddelde week {fmt(t.highGap)} uur onder de voltijdweek. In de {word(t.size, LANG)} waar het het
+    minst voorkomt, is dat verschil {fmt(t.lowGap)} uur. Deeltijdwerkenden zelf maken in de EU doorgaans
+    {' '}{fmt(eu.part)} uur per week.
+  </p>
+
+  {both.length > 0 && (
+    <>
+      <h2>Lange voltijdweken, korte gemiddelden</h2>
+      <p>
+        In {names(both)} is de voltijdweek langer dan de {fmt(eu.full)} uur van de EU, namelijk
+        {' '}{andList(both.map((row: any) => fmt(row.full)), LANG)}, en tóch is de gemiddelde week korter dan de
+        {' '}{fmt(eu.all)} van de EU, namelijk {andList(both.map((row: any) => fmt(row.all)), LANG)}. {both.length === 1 ? 'Het is het enige land' : `Het zijn de enige ${word(both.length, LANG)} landen`} van
+        de {n} waar beide waar zijn. De reden is dezelfde als in {W(shortest.name)}:
+        {' '}{andList(both.map((row: any) => pct(row.share)), LANG)} van de werkenden daar heeft een deeltijdbaan, tegen
+        {' '}{pct(eu.share)} in de EU als geheel.
+      </p>
+    </>
+  )}
+
+  <h2>Vrouwen werken veel vaker in deeltijd</h2>
+  <p>
+    In de EU werkt {pct(eu.shareWomen)} van de werkende vrouwen tussen 20 en 64 jaar in deeltijd, tegen
+    {' '}{pct(eu.shareMen)} van de mannen. Vrouwen doen dat vaker dan mannen in {f.women.moreOften.length} van de {n}
+    landen{womenExceptions.length > 0 && <>; de {womenExceptions.length === 1 ? 'uitzondering is' : 'uitzonderingen zijn'}{' '}{names(womenExceptions)}</>}.
+    Het hoogste aandeel staat in {names(mostWomen)}, waar {pct(f.women.mostOften.value)} van de werkende vrouwen
+    een deeltijdbaan heeft{!mostWomen.some((row: any) => row.code === shortest.code) && <>; in {W(shortest.name)} is dat {pct(shortest.shareWomen)}</>}.
+  </p>
+  <p>
+    Ook voltijd is de gebruikelijke week van vrouwen korter: {fmt(eu.fullWomen)} uur in de EU, tegen
+    {' '}{fmt(eu.fullMen)} voor mannen, en korter dan die van mannen {f.women.fullShorter.length === n ? `in elk van de ${n} landen` : `in ${f.women.fullShorter.length} van de ${n} landen`}.
+    Deze cijfers tellen alleen betaald werk in de hoofdbaan.
+  </p>
+
+  <h2>Hoe deeltijd geteld wordt</h2>
+  <p>
+    In de meeste landen zeggen mensen zelf of hun baan voltijd of deeltijd is. Eurostat noemt de uitzonderingen
+    (<a href={PART_TIME_RULE.source} rel="noopener">Eurostat, Actual and usual hours of work</a>).
+    In {andList(ruleNames.map((name: any) => W(name)), LANG)} beslist een grens van {PART_TIME_RULE.threshold.hours} uur
+    per week. In {andList(askedNames.map((name: any) => W(name)), LANG)} wordt aan wie {PART_TIME_RULE.asked.from} tot
+    {' '}{PART_TIME_RULE.asked.to} uur werkt gevraagd welk van de twee het is, en in
+    {' '}{andList(selfNames.map((name: any) => W(name)), LANG)} geldt een grens voor zelfstandigen.
+  </p>
+  {shortestCounted && (
+    <p>
+      Dat maakt het meeste uit voor {W(shortest.name)}. Een baan van net onder {PART_TIME_RULE.threshold.hours} uur
+      geldt daar als deeltijd, wat de werkende er zelf ook van vindt, dus het voltijdcijfer van {fmt(shortest.full)} uur
+      laat die banen buiten beschouwing. Elders hangt het van het antwoord af. Het aandeel in {W(shortest.name)} is
+      dus niet helemaal op dezelfde manier geteld als dat van de andere landen, al publiceert Eurostat ze naast
+      elkaar.
+    </p>
+  )}
+
+  <h2>Gebruikelijke uren, geen werkelijke uren</h2>
+  <p>
+    Dit zijn allemaal gebruikelijke uren: wat iemand normaal gesproken in een gewone week werkt, in de
+    hoofdbaan. Eurostat vraagt ook naar werkelijke uren, wat mensen in één bepaalde week hebben gewerkt,
+    inclusief weken met vakantie, ziektedagen of een feestdag erin. Over een jaar komen werkelijke uren lager uit.
+  </p>
+  <p>
+    In mei 2026 meldde het nieuwsbericht van Eurostat over de werkweek werkelijke uren
+    (<a href="https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260527-1" rel="noopener">Eurostat, 27 mei 2026</a>).
+    Zag je daar een lager cijfer dan op deze site, dan is geen van beide verkeerd: ze meten twee verschillende
+    weken. Deze site laat gebruikelijke uren zien, omdat die beschrijven hoe een gewone werkweek eruitziet.
+  </p>
+
+  <h2>Wat deze cijfers niet zeggen</h2>
+  <p>
+    Ze zeggen niet of mensen in deeltijd werken omdat ze dat willen, en ze meten niet wat mensen in die uren
+    maken of verdienen. Ze tellen betaald werk in de hoofdbaan: een tweede baan, huishoudelijk werk en
+    zorgtaken zitten er niet in.
+  </p>
+  <p>
+    Dit artikel zegt ook niet of de Europese werkweek korter wordt. Eurostat markeert in deze reeksen een breuk
+    tot nog in {f.lastBreak}, dus er is geen rij vergelijkbare jaren om dat over te meten.
+  </p>
+
+  <h2>Hoe de vergelijking is gemaakt</h2>
+  <p>
+    Alle cijfers zijn van Eurostat, over {year}, voor werkenden tussen 20 en 64 jaar. Een land doet alleen mee als
+    het alle vier de cijfers voor dat jaar heeft (de gebruikelijke week van iedereen die werkt, van voltijd- en van
+    deeltijdwerkenden, en het aandeel dat in deeltijd werkt), en {n} hebben dat.
+    {f.behind.length > 0 && <>{' '}{CapNames(f.behind)}{' '}{f.behind.length === 1 ? 'heeft' : 'hebben'} oudere cijfers ({andList(f.behind.map((row: any) => row.year), LANG)}), dus {f.behind.length === 1 ? 'dat land blijft' : 'die landen blijven'} buiten beschouwing.</>}
+    {' '}De EU-cijfers zijn die van Eurostat zelf. De gemiddelden voor groepen landen in dit artikel zijn
+    eenvoudige gemiddelden, waarin elk land één keer meetelt.
+  </p>
+  <p>
+    Om te zien waar je eigen land staat: de pagina over werkuren heeft elk land op een kaart en in een tabel.
+  </p>
+</ArticleShell>
