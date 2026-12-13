@@ -1,0 +1,222 @@
+---
+/**
+ * Het quizbord: de tien vragen, de knoppen en de score.
+ *
+ * Staat in een component omdat de Engelse en de Nederlandse pagina exact dezelfde
+ * opbouw hebben en alle woorden uit ui(lang) komen. Twee kopieen van 250 regels die
+ * langzaam uit elkaar lopen is precies het soort fout dat niemand ziet.
+ *
+ * De vragen komen uit src/lib/quiz.js, die dezelfde ranglijst gebruikt als de
+ * metriekpaginas zelf. Typ hier nooit een land of een cijfer in.
+ */
+import { ui } from "../lib/ui.js";
+import { localeOf, linkTo } from "../lib/locales.js";
+import { quiz } from "../lib/quiz.js";
+
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang).quiz;
+const questions = quiz(lang);
+---
+
+<section class="block" aria-label={t.title}>
+  <div class="wrap">
+    <div class="qz" id="qz" data-total={questions.length}>
+      <p class="qz-progress mono" id="qz-progress" hidden></p>
+
+      {questions.map((q, i) => (
+        <article class="qz-q" data-index={i} data-answer={q.answer} style={`--qz-hue:${q.hue}`}>
+          <h2 class="qz-prompt">{q.prompt}</h2>
+          <ul class="qz-options">
+            {q.options.map((o) => (
+              <li>
+                <button type="button" class="qz-option" data-code={o.code}>{o.name}</button>
+              </li>
+            ))}
+          </ul>
+          <div class="qz-reveal">
+            <p class="qz-verdict" data-correct={t.correct} data-wrong={t.wrong}></p>
+            <p class="qz-fact">
+              {t.answerIs.replace('{country}', q.answerName).replace('{value}', q.value)}
+            </p>
+            <p class="qz-more">
+              <a href={linkTo(q.path, lang)}>
+                {t.seeTable.replace('{countries}', String(q.countries))} &rarr;
+              </a>
+            </p>
+            <button type="button" class="qz-next">{i === questions.length - 1 ? t.finish : t.next}</button>
+          </div>
+        </article>
+      ))}
+
+      <div class="qz-score" id="qz-score" hidden>
+        <h2 class="qz-score-title" id="qz-score-title"></h2>
+        <p class="qz-score-band" id="qz-score-band"></p>
+        <p class="qz-score-actions">
+          <button type="button" class="qz-again" id="qz-again">{t.scoreAgain}</button>
+          <button type="button" class="qz-share" id="qz-share">{t.scoreShare}</button>
+        </p>
+        <p class="qz-note">{t.scoreNote}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ strings: { of: t.of, correct: t.correct, wrong: t.wrong, scoreTitle: t.scoreTitle, bands: t.bands, copied: t.scoreCopied, share: t.scoreShare } }}>
+  (() => {
+    const root = document.getElementById('qz');
+    if (!root) return;
+    const questions = [...root.querySelectorAll('.qz-q')];
+    const total = questions.length;
+    const progress = document.getElementById('qz-progress');
+    const score = document.getElementById('qz-score');
+
+    /**
+     * Meteen, vóór de eerste schildering: zonder deze klasse staan alle tien vragen
+     * open. Dat is precies wat iemand zonder JavaScript hoort te zien, dus het is
+     * de uitgangstoestand — en hier zetten we hem om naar één vraag tegelijk.
+     */
+    root.classList.add('qz-live');
+
+    let at = 0;
+    let right = 0;
+
+    const show = (i) => {
+      questions.forEach((q, n) => q.classList.toggle('qz-current', n === i));
+      progress.hidden = false;
+      progress.textContent = strings.of.replace('{n}', String(i + 1)).replace('{total}', String(total));
+      /**
+       * Meescrollen, maar niet bij de eerste vraag: dan zou de pagina bij het laden
+       * meteen langs de kop springen. Zonder dit blijft de weergave op een telefoon
+       * hangen waar de vorige vraag eindigde, en lijkt het alsof de knop niets deed.
+       */
+      if (i > 0) root.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    const finish = () => {
+      questions.forEach((q) => q.classList.remove('qz-current'));
+      progress.hidden = true;
+      score.hidden = false;
+      document.getElementById('qz-score-title').textContent =
+        strings.scoreTitle.replace('{score}', String(right)).replace('{total}', String(total));
+      const share = right === total ? strings.bands.perfect
+        : right >= total * 0.7 ? strings.bands.high
+        : right >= total * 0.4 ? strings.bands.mid
+        : strings.bands.low;
+      document.getElementById('qz-score-band').textContent = share;
+      score.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    questions.forEach((q, i) => {
+      const answer = q.dataset.answer;
+      const verdict = q.querySelector('.qz-verdict');
+
+      q.querySelectorAll('.qz-option').forEach((button) => {
+        button.addEventListener('click', () => {
+          if (q.classList.contains('qz-done')) return;
+          q.classList.add('qz-done');
+          const ok = button.dataset.code === answer;
+          if (ok) right++;
+          button.classList.add(ok ? 'qz-picked-right' : 'qz-picked-wrong');
+          q.querySelectorAll('.qz-option').forEach((other) => {
+            other.disabled = true;
+            if (other.dataset.code === answer) other.classList.add('qz-is-answer');
+          });
+          verdict.textContent = ok ? strings.correct : strings.wrong;
+          verdict.classList.add(ok ? 'qz-right' : 'qz-wrong');
+        });
+      });
+
+      q.querySelector('.qz-next').addEventListener('click', () => {
+        at = i + 1;
+        if (at >= total) finish();
+        else show(at);
+      });
+    });
+
+    document.getElementById('qz-again').addEventListener('click', () => {
+      right = 0;
+      at = 0;
+      score.hidden = true;
+      questions.forEach((q) => {
+        q.classList.remove('qz-done');
+        const v = q.querySelector('.qz-verdict');
+        v.textContent = '';
+        v.classList.remove('qz-right', 'qz-wrong');
+        q.querySelectorAll('.qz-option').forEach((b) => {
+          b.disabled = false;
+          b.classList.remove('qz-picked-right', 'qz-picked-wrong', 'qz-is-answer');
+        });
+      });
+      show(0);
+      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    const shareButton = document.getElementById('qz-share');
+    shareButton.addEventListener('click', async () => {
+      const url = window.location.origin + window.location.pathname;
+      try {
+        await navigator.clipboard.writeText(url);
+        shareButton.textContent = strings.copied;
+        setTimeout(() => { shareButton.textContent = strings.share; }, 2000);
+        document.dispatchEvent(new CustomEvent('ha:track', { detail: { name: 'result_shared' } }));
+      } catch {
+        /** Geen klembord (oudere browser, geen https): dan laat de knop zich gewoon niet gebruiken. */
+      }
+    });
+
+    show(0);
+  })();
+</script>
+
+<style>
+  /**
+   * Alle klassen beginnen met qz-. ha.css heeft generieke namen en de scoping van
+   * Astro houdt die niet buiten de deur; een kale .option of .score zou hier botsen.
+   */
+  .qz { margin-top: 1.5rem; }
+  .qz-progress { color: var(--muted); margin: 0 0 1rem; font-size: 0.85rem; letter-spacing: 0.04em; }
+
+  .qz-q { padding: 0 0 2.5rem; border-bottom: 1px solid var(--line); margin-bottom: 2.5rem; }
+  .qz-q:last-of-type { border-bottom: 0; }
+  .qz-live .qz-q { display: none; }
+  .qz-live .qz-q.qz-current { display: block; }
+  .qz-live .qz-q { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+
+  .qz-prompt { font-size: clamp(1.3rem, 3.4vw, 1.9rem); line-height: 1.25; margin: 0 0 1.5rem; max-width: 24ch; }
+
+  .qz-options { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; max-width: 30rem; }
+  .qz-option {
+    width: 100%; text-align: left; padding: 0.85rem 1.1rem; border-radius: 0.7rem;
+    border: 1px solid var(--line); background: var(--card); color: inherit;
+    font: inherit; font-size: 1rem; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+  }
+  .qz-option:hover:not(:disabled) { border-color: oklch(0.6 0.15 var(--qz-hue)); }
+  .qz-option:disabled { cursor: default; }
+  .qz-is-answer { border-color: oklch(0.6 0.15 145); background: oklch(0.95 0.04 145); font-weight: 600; }
+  .qz-picked-wrong { border-color: oklch(0.6 0.16 25); background: oklch(0.96 0.03 25); }
+
+  .qz-reveal { display: none; margin-top: 1.5rem; }
+  .qz-q.qz-done .qz-reveal { display: block; }
+  .qz-verdict { font-weight: 700; margin: 0 0 0.35rem; }
+  .qz-right { color: oklch(0.48 0.13 145); }
+  .qz-wrong { color: oklch(0.52 0.15 25); }
+  .qz-fact { margin: 0 0 0.6rem; font-size: 1.05rem; }
+  .qz-more { margin: 0 0 1.4rem; }
+  .qz-more a { color: oklch(0.5 0.14 var(--qz-hue)); }
+
+  .qz-next, .qz-again, .qz-share {
+    padding: 0.7rem 1.3rem; border-radius: 0.6rem; border: 1px solid var(--ink);
+    background: var(--ink); color: var(--bg); font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .qz-share { background: transparent; color: inherit; }
+
+  .qz-score-title { font-size: clamp(1.6rem, 5vw, 2.6rem); margin: 0 0 0.5rem; }
+  .qz-score-band { font-size: 1.15rem; color: var(--muted); margin: 0 0 1.6rem; }
+  .qz-score-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; margin: 0 0 1.2rem; }
+  .qz-note { color: var(--muted); font-size: 0.9rem; margin: 0; }
+
+  @media (prefers-color-scheme: dark) {
+    .qz-is-answer { background: oklch(0.3 0.06 145); }
+    .qz-picked-wrong { background: oklch(0.3 0.06 25); }
+  }
+</style>

@@ -1,0 +1,48 @@
+---
+import { ui } from '../../lib/ui.js';
+import { localeOf } from '../../lib/locales.js';
+import BaseV2 from '../../layouts/BaseV2.astro';
+import PageSchema from '../../components/PageSchema.astro';
+import QuizBoard from '../../components/QuizBoard.astro';
+
+/**
+ * De Engelse /quiz/.
+ *
+ * Waarom deze pagina bestaat: de site wordt nog nauwelijks gevonden, en de audit van
+ * 26 oktober wees uit dat de rem geen inhoud is maar het ontbreken van externe links.
+ * Een quiz is het soort pagina dat mensen uit zichzelf delen, en hij verbindt in één
+ * keer alle tien metriekpagina's met elkaar — het gat dat punt 4 van diezelfde audit
+ * beschrijft.
+ *
+ * Het bord staat in QuizBoard.astro, gedeeld met de Nederlandse pagina. Hier staan
+ * alleen de woorden die in Google terechtkomen.
+ */
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang).quiz;
+
+const title = 'How Well Do You Know Europe? A 10-Question Quiz | HumanAverage';
+const description =
+  'Ten questions about how life differs across Europe: when young people leave home, ' +
+  'where households are largest, who works longest and where the middle household owns ' +
+  'the most. Every answer is an official figure, with a link to the full table.';
+---
+
+<BaseV2 title={title} description={description} canonical="/quiz/" hue={310}>
+  <PageSchema
+    slot="head"
+    path="/quiz/"
+    name={title}
+    description={description}
+    trail={[{ name: 'Quiz', path: '/quiz/' }]}
+  />
+
+  <section class="hero" aria-labelledby="quiz-title">
+    <div class="wrap">
+      <p class="eyebrow mono" data-reveal>{t.eyebrow}</p>
+      <h1 id="quiz-title" data-reveal>{t.title}</h1>
+      <p class="lead" data-reveal>{t.intro}</p>
+    </div>
+  </section>
+
+  <QuizBoard />
+</BaseV2>

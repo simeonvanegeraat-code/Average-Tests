@@ -26,7 +26,8 @@
     "sourcesAndBreaks": "Bronnen, en de breuken waar we niet over heen rekenen",
     "switchToDark": "Naar het donkere thema",
     "switchToLight": "Naar het lichte thema",
-    "updates": "Wijzigingen"
+    "updates": "Wijzigingen",
+    "quiz": "Quiz"
   },
   "notFound": {
     "title": "Deze pagina staat hier niet",
@@ -448,5 +449,41 @@
     "correctionsBody": "Het logboek laat de fouten staan. Bleek een bewering niet door de data gedragen, dan blijft de regel die hem schrapte hier staan, met datum.",
     "repoLink": "de openbare repository",
     "subjectsInEnglish": "De regels zelf zijn de oorspronkelijke Engelse onderwerpsregels van de commits. Ze blijven onvertaald, want alleen letterlijk zijn ze na te rekenen tegen de repository."
+  },
+  "quiz": {
+    "eyebrow": "Tien vragen",
+    "title": "Hoe goed ken jij Europa?",
+    "intro": "Tien vragen, één voor elk onderwerp dat deze site meet. Elk antwoord is een gepubliceerd cijfer, en elk antwoord verwijst naar de tabel waar het vandaan komt.",
+    "start": "Begin de quiz",
+    "of": "Vraag {n} van {total}",
+    "correct": "Goed",
+    "wrong": "Net niet",
+    "answerIs": "Het antwoord is {country}, met {value}.",
+    "seeTable": "Bekijk alle {countries} landen",
+    "next": "Volgende vraag",
+    "finish": "Toon mijn score",
+    "scoreTitle": "Je had er {score} van de {total} goed",
+    "scoreAgain": "Nog een keer",
+    "scoreShare": "Kopieer een link naar de quiz",
+    "scoreCopied": "Link gekopieerd",
+    "scoreNote": "Niets van wat je antwoordt verlaat je browser.",
+    "bands": {
+      "low": "Europa heeft nog een paar verrassingen voor je.",
+      "mid": "Keurig gedaan — de meeste mensen missen er meer.",
+      "high": "Je kent dit werelddeel beter dan de meesten.",
+      "perfect": "Alle tien. Hier valt niets meer te leren."
+    },
+    "questions": {
+      "leavingHome": "In welk land gaan jongeren het laatst het huis uit?",
+      "householdSize": "Welk land heeft de grootste huishoudens?",
+      "dwellingSize": "Welk land heeft de grootste woningen?",
+      "workingHours": "In welk land werken mensen de meeste uren per week?",
+      "workingLife": "In welk land brengen mensen naar verwachting de meeste jaren werkend door?",
+      "unemployment": "Welk land heeft het hoogste aandeel werklozen?",
+      "pensionAge": "In welk land begonnen mensen het vroegst een ouderdomspensioen te ontvangen?",
+      "healthyYears": "In welk land verwachten mensen de meeste jaren zonder beperkende gezondheidsklachten?",
+      "firstChild": "In welk land zijn moeders het oudst bij hun eerste kind?",
+      "wealth": "In welk land is het middelste huishouden het meest waard?"
+    }
   }
 }

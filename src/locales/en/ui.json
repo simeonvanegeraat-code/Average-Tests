@@ -26,7 +26,8 @@
     "sourcesAndBreaks": "Sources, and the breaks we refuse to cross",
     "switchToDark": "Switch to dark theme",
     "switchToLight": "Switch to light theme",
-    "updates": "Updates"
+    "updates": "Updates",
+    "quiz": "Quiz"
   },
   "notFound": {
     "title": "That page is not here",
@@ -448,5 +449,41 @@
     "correctionsBody": "The log keeps the mistakes in. When a claim turned out not to be carried by the data, the line that removed it stays here with its date.",
     "repoLink": "the public repository",
     "subjectsInEnglish": ""
+  },
+  "quiz": {
+    "eyebrow": "Ten questions",
+    "title": "How well do you know Europe?",
+    "intro": "Ten questions, one for each thing this site measures. Every answer is a published figure, and every answer links to the table it comes from.",
+    "start": "Start the quiz",
+    "of": "Question {n} of {total}",
+    "correct": "Correct",
+    "wrong": "Not quite",
+    "answerIs": "The answer is {country}, at {value}.",
+    "seeTable": "See all {countries} countries",
+    "next": "Next question",
+    "finish": "See my score",
+    "scoreTitle": "You scored {score} out of {total}",
+    "scoreAgain": "Play again",
+    "scoreShare": "Copy a link to the quiz",
+    "scoreCopied": "Link copied",
+    "scoreNote": "Nothing you answer leaves your browser.",
+    "bands": {
+      "low": "Europe still has some surprises for you.",
+      "mid": "A solid showing — most people miss more than this.",
+      "high": "You know this continent better than most.",
+      "perfect": "Every single one. Nothing left to teach you here."
+    },
+    "questions": {
+      "leavingHome": "In which country do young people leave home latest?",
+      "householdSize": "Which country has the largest households?",
+      "dwellingSize": "Which country has the largest homes?",
+      "workingHours": "In which country do people work the most hours in a week?",
+      "workingLife": "In which country are people expected to spend the most years in work?",
+      "unemployment": "Which country has the highest share of people out of work?",
+      "pensionAge": "In which country did people start drawing a pension earliest?",
+      "healthyYears": "In which country do people expect the most years without a limiting health problem?",
+      "firstChild": "In which country are mothers oldest at their first child?",
+      "wealth": "In which country is the middle household worth the most?"
+    }
   }
 }

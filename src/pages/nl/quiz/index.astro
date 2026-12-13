@@ -1,0 +1,43 @@
+---
+import { ui } from '../../../lib/ui.js';
+import { localeOf } from '../../../lib/locales.js';
+import BaseV2 from '../../../layouts/BaseV2.astro';
+import PageSchema from '../../../components/PageSchema.astro';
+import QuizBoard from '../../../components/QuizBoard.astro';
+
+/**
+ * De Nederlandse /nl/quiz/. Zie de Engelse pagina voor waarom hij bestaat.
+ *
+ * Het bord komt uit hetzelfde component; alleen de woorden die in Google komen staan
+ * hier. De vragen zelf staan in src/locales/nl/ui.json.
+ */
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang).quiz;
+
+const title = 'Hoe Goed Ken Jij Europa? Een Quiz van 10 Vragen | HumanAverage';
+const description =
+  'Tien vragen over hoe het leven in Europa verschilt: wanneer jongeren het huis uit ' +
+  'gaan, waar de huishoudens het grootst zijn, wie het langst werkt en waar het ' +
+  'middelste huishouden het meest bezit. Elk antwoord is een officieel cijfer, met een ' +
+  'verwijzing naar de volledige tabel.';
+---
+
+<BaseV2 title={title} description={description} canonical="/quiz/" hue={310}>
+  <PageSchema
+    slot="head"
+    path="/quiz/"
+    name={title}
+    description={description}
+    trail={[{ name: 'Quiz', path: '/quiz/' }]}
+  />
+
+  <section class="hero" aria-labelledby="quiz-title">
+    <div class="wrap">
+      <p class="eyebrow mono" data-reveal>{t.eyebrow}</p>
+      <h1 id="quiz-title" data-reveal>{t.title}</h1>
+      <p class="lead" data-reveal>{t.intro}</p>
+    </div>
+  </section>
+
+  <QuizBoard />
+</BaseV2>

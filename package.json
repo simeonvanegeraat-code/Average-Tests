@@ -28,7 +28,8 @@
     "oecd:fetch": "node scripts/fetch-oecd.mjs",
     "oecd:build": "node scripts/build-oecd.mjs",
     "oecd:validate": "node scripts/validate-oecd.mjs && node scripts/validate-retirement.mjs",
-    "oecd": "npm run oecd:fetch && npm run oecd:build && npm run oecd:validate"
+    "oecd": "npm run oecd:fetch && npm run oecd:build && npm run oecd:validate",
+    "og": "node scripts/build-og.mjs"
   },
   "devDependencies": {
     "astro": "^5.14.1"
