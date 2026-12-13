@@ -1,0 +1,113 @@
+---
+import ArticleShell from '../../../components/ArticleShell.astro';
+import { articleFacts, named, claim } from '../../../lib/articles.js';
+import { withArticle, ordinal, count } from '../../../lib/grammar.js';
+import { STAGES } from '../../../lib/hue.js';
+
+/**
+ * Artikel: huishoudgrootte, in het Nederlands. Wat dit toevoegt aan de metriekpagina:
+ * de koppeling met woninggrootte, zodat zichtbaar wordt hoeveel ruimte er per persoon
+ * overblijft.
+ *
+ * Eigen pagina, geen vertaling van de HTML: het rekenwerk komt uit
+ * articleFacts('household-size', 'nl'), de woorden staan hier.
+ *
+ * De Engelse kop gebruikt een genitief ("Europe's households") die het Nederlands niet
+ * heeft zonder stijfheid. Er staat een voorzetselzin: "De huishoudens van Europa".
+ *
+ * Geen enkel getal staat hier met de hand.
+ */
+const LANG = 'nl';
+const { idx, h, a, space, source, fmt } = articleFacts('household-size', LANG);
+const level = a.of - a.above - a.below;
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(!space || space.ratioPerson > space.ratioArea, 'Per persoon gemeten is het verschil tussen landen groter dan per woning');
+const W = (name: string) => withArticle(name, { lang: LANG });
+const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const landen = (n: number) => count(n, 'land', 'landen', { lang: LANG });
+
+const title = `De huishoudens van Europa: van ${fmt(h.earliest.total)} personen in ${W(h.earliest.name)} tot ${fmt(h.latest.total)} in ${W(h.latest.name)}`;
+const description =
+  `Het gemiddelde huishouden in de EU telde ${fmt(h.eu.total)} personen in ${h.year}, van ${fmt(h.earliest.total)} in ${W(h.earliest.name)} ` +
+  `tot ${fmt(h.latest.total)} in ${W(h.latest.name)}. En hoeveel vloeroppervlak ieder mens overhoudt.`;
+---
+
+<ArticleShell
+  title={title}
+  description={description}
+  path="/notes/household-size-europe/"
+  hue={STAGES.household}
+  published="2026-11-21"
+  metricPath="/household-size/"
+  metricLabel="Huishoudgrootte"
+  cta="Bekijk het gemiddelde huishouden in elk land"
+  source={source}
+>
+  <p slot="lead">
+    Het gemiddelde huishouden in de Europese Unie telde <b>{fmt(h.eu.total)} personen</b> in {h.year}, volgens
+    Eurostat. De kleinste huishoudens staan in {W(h.earliest.name)}, met {fmt(h.earliest.total)} personen. De grootste
+    in {W(h.latest.name)}, met {fmt(h.latest.total)}.
+  </p>
+
+  <h2>Kleine verschillen, grote gevolgen</h2>
+  <p>
+    Een verschil van {fmt(h.gap)} personen per huishouden klinkt klein. Dat is het niet: in {W(h.latest.name)} is het
+    gemiddelde huishouden {fmt(h.latest.total / h.earliest.total)} keer zo groot als in {W(h.earliest.name)}. Meer mensen per
+    huishouden betekent minder huishoudens voor dezelfde bevolking, en elk huishouden heeft een woning nodig.
+  </p>
+
+  {space && (
+    <>
+      <h2>Hoeveel ruimte ieder mens krijgt</h2>
+      <p>
+        Zet huishoudgrootte naast de grootte van woningen en je krijgt het vloeroppervlak per persoon. Voor {space.year},
+        het laatste jaar waarin Eurostat woninggrootte mat, is dat {fmt(space.eu?.per)} m² per persoon in de hele EU.
+      </p>
+      <p>
+        {Cap(W(space.mostSpace.name))} geeft ieder mens de meeste ruimte, met {fmt(space.mostSpace.per)} m²: een woning van
+        {' '}{fmt(space.mostSpace.m2)} m², gemiddeld gedeeld door {fmt(space.mostSpace.people)} personen. {Cap(W(space.leastSpace.name))}
+        {' '}geeft de minste, met {fmt(space.leastSpace.per)} m²: {fmt(space.leastSpace.m2)} m² voor {fmt(space.leastSpace.people)} personen.
+        Het land met de grootste woningen, {W(space.biggest.name)}, staat op de {space.biggest.personRank === 1 ? 'eerste' : ordinal(space.biggest.personRank, { lang: LANG })} plaats van {space.of} op ruimte per persoon.
+      </p>
+      <p>
+        Per persoon gemeten is het verschil tussen landen groter dan per woning gemeten. Het land met de meeste
+        ruimte per persoon heeft er {fmt(space.ratioPerson)} keer zoveel als het land met de minste,
+        tegenover {fmt(space.ratioArea)} keer voor de grootte van de woning zelf. {space.moved} van de {space.of}
+        {' '}landen wisselen van plaats zodra je deelt door het aantal mensen.
+      </p>
+    </>
+  )}
+
+  <h2>De kleinste en de grootste huishoudens</h2>
+  <p>
+    Huishoudens zijn het kleinst in {named(a.low, fmt, '', LANG)}. Ze zijn het grootst in {named(a.high, fmt, '', LANG)}.
+  </p>
+  <p>
+    {landen(a.below)} zitten onder het EU-cijfer van {fmt(h.eu.total)} personen en {a.above} erboven.
+    {level > 0 && <>{' '}In de andere {level} rondt het gemiddelde af op hetzelfde cijfer als dat van de EU.</>}
+    {' '}Omdat de cijfers op één decimaal zijn afgerond, kunnen landen met hetzelfde getal toch bijna een
+    tiende persoon uit elkaar liggen.
+  </p>
+
+  <p>
+    De pagina over huishoudgrootte zet elk land op een kaart en in één tabel, zodat je je eigen land kunt
+    kiezen en kunt zien waar het staat tussen de andere.
+  </p>
+
+  <h2>Waarom dit artikel geen jaren vergelijkt</h2>
+  <p>
+    Eurostat publiceert huishoudgrootte al sinds {idx.years[0]}, maar de reeks van de meeste landen breekt
+    sindsdien minstens één keer: de enquête achter het cijfer veranderde. Een trend die over die breuken
+    heen gemeten wordt, mengt echte verandering met een verandering in methode, dus dit artikel houdt het
+    bij {h.year}.
+  </p>
+
+  <h2>Wat deze cijfers niet zeggen</h2>
+  <p>
+    Het gemiddelde huishouden is niet het meest voorkomende huishouden. Een land met veel alleenwonenden
+    én veel grote gezinnen kan hetzelfde gemiddelde hebben als een land waar bijna elk huishouden uit twee
+    of drie personen bestaat. De cijfers laten die samenstelling niet zien, en ze zeggen ook niet waaróm
+    huishoudens de omvang hebben die ze hebben.
+  </p>
+</ArticleShell>

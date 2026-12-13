@@ -1,0 +1,123 @@
+---
+import ArticleShell from '../../../components/ArticleShell.astro';
+import { claim, articleFacts, named, andList } from '../../../lib/articles.js';
+import { withArticle, count } from '../../../lib/grammar.js';
+import { STAGES } from '../../../lib/hue.js';
+
+/**
+ * Artikel: duur van het werkzame leven, in het Nederlands. Het nieuws in de data: een
+ * reeks zonder breuk sinds 2000, en het werkzame leven is in vrijwel elk land langer
+ * geworden.
+ *
+ * Eigen pagina, geen vertaling van de HTML: het rekenwerk komt uit
+ * articleFacts('working-life', 'nl'), de woorden staan hier.
+ *
+ * De Engelse tussenkop gebruikt een genitief ("Women's working lives"). Het Nederlands
+ * zet er een bezittelijke constructie neer die stijf wordt; er staat "Vrouwen werken
+ * korter", met het onderwerp vooraan.
+ *
+ * Geen enkel getal staat hier met de hand.
+ */
+const LANG = 'nl';
+const { h, a, u, g, y, source, fmt } = articleFacts('working-life', LANG);
+const yearTop = y?.rows.at(-1);
+const W = (name: string) => withArticle(name, { lang: LANG });
+const landen = (n: number) => count(n, 'land', 'landen', { lang: LANG });
+const jaar = (n: number) => count(n, 'jaar', 'jaar', { lang: LANG });
+const top = u.rose[0];
+const fell = u.fell;
+const womenLonger = g.womenAbove.map((c: any) => W(c.name));
+const euChange = y && y.euPrev !== null ? h.eu.total - y.euPrev : null;
+/** De tussenkop noemt de Baltische staten alleen als de data precies die drie aanwijst. */
+const baltic = g.womenAbove.map((c: any) => c.code).sort().join() === 'EE,LT,LV';
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(u.rose.length >= u.countries * 0.9, 'Bijna elk land ging dezelfde kant op');
+
+const title = `Het werkzame leven duurt langer in ${u.rose.length} van de ${u.countries} Europese landen dan in ${u.from}`;
+const description =
+  `Wie in de EU begint, kan nu ${fmt(h.eu.total)} jaar werkzaam leven verwachten (${h.year}). ` +
+  `Sinds ${u.from} werd dat langer in ${u.rose.length} van de ${u.countries} landen, het meest in ${W(top.name)}.`;
+---
+
+<ArticleShell
+  title={title}
+  description={description}
+  path="/notes/working-life-longer-europe/"
+  hue={STAGES.retire}
+  published="2026-11-21"
+  metricPath="/working-life/"
+  metricLabel="Werkzaam leven"
+  cta="Bekijk het verwachte werkzame leven in elk land"
+  source={source}
+>
+  <p slot="lead">
+    Een vijftienjarige in de Europese Unie kan nu <b>{fmt(h.eu.total)} jaar</b> op de arbeidsmarkt
+    verwachten, volgens de cijfers van Eurostat over {h.year}.
+    {euChange !== null && <> Dat is {fmt(Math.abs(euChange))} jaar {euChange >= 0 ? 'meer' : 'minder'} dan een jaar eerder.</>}
+    {' '}En in {u.rose.length} van de {u.countries} landen met een ononderbroken reeks duurt het werkzame
+    leven langer dan in {u.from}.
+  </p>
+
+  <h2>Bijna elk land ging dezelfde kant op</h2>
+  <p>
+    Weinig Europese cijfers bewegen zo eensgezind. Eurostat meet de verwachte duur van het werkzame leven
+    sinds {u.from} zonder één enkele reeksbreuk. Over die periode groeide hij in {landen(u.rose.length)}
+    {fell.length === 0 ? <> en daalde hij nergens.</> : fell.length === 1 ? <> en daalde hij in één: {W(fell[0].name)}, met {fmt(Math.abs(fell[0].change))} jaar.</> : <> en daalde hij in {fell.length}.</>}
+  </p>
+  <p>
+    De grootste verandering stond in {W(top.name)}, waar hij van {fmt(top.began)} naar {fmt(top.total)} jaar ging: een
+    stijging van {fmt(top.change)} jaar.
+    {y && <> Alleen al over het afgelopen jaar steeg hij in {y.up.length} van de {y.rows.length} landen en daalde hij in {y.down.length}.</>}
+  </p>
+
+  <h2>Van {fmt(h.earliest.total)} tot {fmt(h.latest.total)} jaar</h2>
+  <p>
+    Het langste verwachte werkzame leven staat in {W(h.latest.name)}, met {fmt(h.latest.total)} jaar. Het kortste
+    in {W(h.earliest.name)}, met {fmt(h.earliest.total)}. Dat is een verschil van {fmt(h.gap)} jaar binnen
+    hetzelfde werelddeel.
+  </p>
+
+  <h2>Het langste en het kortste werkzame leven</h2>
+  <p>
+    Een vijftienjarige kan het langste werkzame leven verwachten in {named(a.high, fmt, '', LANG)}, en het kortste in
+    {' '}{named(a.low, fmt, '', LANG)}. Het werkzame leven duurt langer dan het EU-cijfer in {a.above} van de {a.of}
+    landen en korter in {a.below}.
+  </p>
+  {yearTop && yearTop.change > 0 && (
+    <p>
+      Over het afgelopen jaar stond de grootste stijging in {W(yearTop.name)}: van {fmt(yearTop.series[y.prev])} naar
+      {' '}{fmt(yearTop.total)} jaar.
+    </p>
+  )}
+
+  <h2>{baltic ? 'Vrouwen werken korter, behalve in de Baltische staten' : 'Vrouwen werken in de meeste landen korter'}</h2>
+  <p>
+    In {g.womenLower} van de {g.of} landen kunnen vrouwen een korter werkzaam leven verwachten dan mannen, gemiddeld
+    {' '}{fmt(g.mean)} jaar korter. Het grootste verschil staat in {W(g.widest.name)}: {fmt(g.widestGap)} jaar.
+    {womenLonger.length > 0 && <> Vrouwen kunnen langer werken dan mannen in {andList(womenLonger, LANG)}.</>}
+  </p>
+
+  <p>
+    Voor de EU als geheel kunnen vrouwen {fmt(a.euWomen)} jaar op de arbeidsmarkt verwachten en mannen
+    {' '}{fmt(a.euMen)}, een verschil van {fmt(Math.abs(a.euMen - a.euWomen))} jaar.
+  </p>
+
+  <p>
+    De pagina over het werkzame leven zet elk land op een kaart en in één tabel, zodat je je eigen land
+    kunt kiezen en kunt zien waar het staat tussen de andere.
+  </p>
+
+  <h2>Wat dit cijfer is, en wat het niet is</h2>
+  <p>
+    Dit is een verwachting, geen telling van afgeronde loopbanen. Eurostat berekent hoeveel jaar een
+    vijftienjarige op de arbeidsmarkt zou doorbrengen als het huidige patroon van werken op elke leeftijd
+    gelijk bleef — zoals ook de levensverwachting wordt berekend. Het telt jaren waarin iemand werkt of
+    werk zoekt, geen uren, en het zegt niets over de leeftijd waarop mensen met pensioen gaan.
+  </p>
+  <p>
+    De cijfers zeggen ook niet waaróm het werkzame leven langer werd. Daarvoor zijn gegevens nodig over
+    pensioenen, opleiding en werkgelegenheid die niet in deze dataset zitten, dus dit artikel gokt er
+    niet naar.
+  </p>
+</ArticleShell>

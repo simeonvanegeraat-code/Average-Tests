@@ -1,0 +1,241 @@
+---
+import ArticleShell from '../../../components/ArticleShell.astro';
+import ScatterChart from '../../../components/ScatterChart.astro';
+import { claim, andList, inWords as word, rankPrefix as nth } from '../../../lib/articles.js';
+import { pairFacts } from '../../../lib/pairs.js';
+import { notes } from '../../../lib/notes.js';
+import { formatValue } from '../../../lib/metric.js';
+import { withArticle, count } from '../../../lib/grammar.js';
+import { linkTo } from '../../../lib/locales.js';
+import { STAGES } from '../../../lib/hue.js';
+
+/**
+ * Artikel over twee metrieken, in het Nederlands: de leeftijd waarop jongeren het huis uit
+ * gaan, tegen het werkzame leven. De regels staan in research/writing-rules.md (19 tot 26),
+ * de cijfers komen uit src/lib/pairs.js.
+ *
+ * Eigen pagina, geen vertaling van de HTML: het rekenwerk komt uit pairFacts(..., 'nl'),
+ * de woorden staan hier.
+ *
+ * Les 1 geldt dubbel: Eurostat noemt het cijfer "estimated average age", maar de eigen
+ * definitie is de leeftijd waarop de helft niet meer bij de ouders woont. Het artikel
+ * zegt altijd "de leeftijd waarop de helft het huis uit is", nooit "de gemiddelde
+ * leeftijd".
+ *
+ * DRIE DINGEN DIE HIER ANDERS LOPEN DAN IN HET ENGELS
+ *
+ *  - rankPrefix() geeft in het Nederlands "op één na " in plaats van "second-". De zin
+ *    wordt daarmee "het op één na langste werkzame leven", wat de natuurlijke vorm is.
+ *  - "leave home" heeft geen kort Nederlands equivalent dat ook als bijvoeglijke bepaling
+ *    werkt. Er staat "het huis uit gaan", en in een samenstelling "het vertrek uit huis".
+ *  - De grafieklabels staan hier in het Nederlands; ScatterChart neemt ze als tekst aan.
+ *
+ * Geen enkel getal staat hier met de hand.
+ */
+const LANG = 'nl';
+const f = pairFacts('leaving-home', 'working-life', LANG);
+const { year, n, euX, euY, quadrants: q, thirds: t, checks, bySex, bySexEu, euMembers: eu } = f;
+
+const fmt = (v: number) => formatValue(v, { decimals: 1, locale: LANG });
+const W = (name: string) => withArticle(name, { lang: LANG });
+const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const landen = (x: number) => count(x, 'land', 'landen', { lang: LANG });
+const byX = (rows: any[]) => [...rows].sort((a, b) => a.x - b.x);
+const names = (rows: any[]) => andList(byX(rows).map((p) => W(p.name)), LANG);
+
+const lateShort = byX(q.highXlowY);
+const above = f.exceptions.above[0];
+const below = f.exceptions.below[0];
+const rankFromTop = (p: any) => [...f.points].sort((a, b) => b.y - a.y).findIndex((r) => r.code === p.code) + 1;
+const rankFromBottom = (p: any) => [...f.points].sort((a, b) => a.y - b.y).findIndex((r) => r.code === p.code) + 1;
+/**
+ * Waar een land staat tegenover het EU-cijfer. "Net" onder het halve jaar: België zat er
+ * 0,1 jaar onder, en "eerder dan de EU" zonder meer verkocht dat als een tegenvoorbeeld
+ * aan beide kanten, terwijl het verschil vrijwel alleen in het werkzame leven zit.
+ */
+const leaveVsEu = (x: number) => {
+  const just = Math.abs(x - euX) < 0.5 ? 'net ' : '';
+  return x > euX ? `${just}later dan de ${fmt(euX)} van de EU` : x < euX ? `${just}eerder dan de ${fmt(euX)} van de EU` : 'precies het EU-cijfer';
+};
+const dropped = checks.withoutEnds.dropped.map((code: string) => f.points.find((p: any) => p.code === code));
+const gap = (d: any) => d.thirds.lowMeanY - d.thirds.highMeanY;
+const women = bySex?.women;
+const men = bySex?.men;
+/** Wie er buiten valt, per kant gegroepeerd: "Türkiye en Zwitserland hebben …". */
+const missing = [
+  { rows: f.onlyX, has: 'wel een cijfer voor het huis uit gaan, maar geen cijfer voor het werkzame leven' },
+  { rows: f.onlyY, has: 'wel een cijfer voor het werkzame leven, maar geen cijfer voor het huis uit gaan' },
+].filter((group) => group.rows.length > 0);
+
+/** Het eerste artikel van deze soort, voor de verwijzing onderaan. */
+const sibling = notes(LANG).find((note: any) => note.slug === 'shorter-working-week-longer-working-life');
+
+const labelled = [...new Set([f.lowX, f.highX, f.lowY, f.highY, above, below].filter(Boolean).map((p: any) => p.code))];
+
+// Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
+claim(n >= 20, 'Een vergelijking van twee metrieken over minstens twintig landen (research/writing-rules.md, regel 20)');
+claim(checks.r <= -0.5 && checks.rho <= -0.5, 'Waar Europese jongeren het vroegst het huis uit gaan, duurt het werkzame leven het langst');
+claim(gap(f) >= 2, 'de landen waar jongeren het vroegst vertrekken kunnen het langste werkzame leven verwachten');
+claim(f.fits.length > 2 * f.against.length, `${f.fits.length} van ${f.fits.length + f.against.length} landen passen in het patroon`);
+claim(checks.withoutEnds.r <= -0.5 && checks.leaveOneOut.weakest <= -0.5, 'Het patroon leunt niet op één land');
+claim(eu.checks.r <= -0.5 && gap(eu) >= 2, 'Het houdt stand binnen de EU alleen');
+claim(above !== undefined && below !== undefined, 'De grootste uitzonderingen');
+if (bySex) {
+  claim(men.checks.r <= -0.5 && women.checks.r <= -0.5 && men.checks.rho <= -0.5 && women.checks.rho <= -0.5, 'het patroon houdt stand voor beide');
+}
+
+const title = 'Waar Europese jongeren het vroegst het huis uit gaan, duurt het werkzame leven het langst';
+const description =
+  `In ${year} kwamen de ${word(t.size, LANG)} Europese landen waar jongeren het vroegst het huis uit gaan gemiddeld op ${fmt(t.lowMeanY)} ` +
+  `jaar werkzaam leven; de ${word(t.size, LANG)} waar ze het laatst vertrekken op ${fmt(t.highMeanY)}.`;
+---
+
+<ArticleShell
+  title={title}
+  description={description}
+  path="/notes/leaving-home-early-longer-working-life/"
+  hue={STAGES.leave}
+  published="2026-12-05"
+  metricPath="/leaving-home/"
+  metricLabel="Het huis uit"
+  cta="Bekijk de leeftijd in elk land"
+  also={{ path: '/working-life/', label: 'Werkzaam leven', cta: 'Bekijk het verwachte werkzame leven in elk land', hue: STAGES.retire }}
+  source={f.sources}
+>
+  <p slot="lead">
+    In de Europese landen waar jongeren het vroegst uit het ouderlijk huis vertrekken, duurt het werkzame
+    leven het langst, volgens de cijfers van Eurostat over {year}. In de {word(t.size, LANG)} landen waar de
+    helft van de jongeren op de jongste leeftijd het huis uit is, kan een vijftienjarige <b>{fmt(t.lowMeanY)} jaar</b> op
+    de arbeidsmarkt verwachten, gemiddeld over die {word(t.size, LANG)}. In de {word(t.size, LANG)} waar ze het
+    laatst vertrekken is dat <b>{fmt(t.highMeanY)} jaar</b>.
+  </p>
+
+  <p>
+    Laat het huis uit gaan wordt vaak besproken als een kwestie van woonlasten of familiegewoonten. Naast het
+    werkzame leven gezet valt het ook samen met iets anders: in de meeste landen waar jongeren langer bij hun
+    ouders blijven, is het werkzame leven korter. Dit artikel zet de twee naast elkaar voor de {n} landen die
+    beide cijfers hebben, laat zien wie in het patroon past en wie het breekt, en zegt wat de cijfers je niet
+    kunnen vertellen.
+  </p>
+
+  <h2>Elke stip is een land</h2>
+  <p>
+    De grafiek zet elk land in één vlak: de leeftijd waarop de helft van de jongeren het huis uit is van links
+    naar rechts, het verwachte werkzame leven van onder naar boven. De stippellijnen zijn de eigen cijfers van
+    de Europese Unie over {year}: de helft is het huis uit op {fmt(euX)}, en het werkzame leven duurt {fmt(euY)} jaar.
+  </p>
+
+  <ScatterChart
+    points={f.points}
+    euX={euX}
+    euY={euY}
+    xTitle="Leeftijd waarop de helft van de jongeren het huis uit is"
+    yTitle="Verwachte jaren op de arbeidsmarkt, vanaf 15 jaar"
+    xTip="Helft het huis uit op {v}"
+    yTip="{v} jaar werkzaam leven"
+    xColumn="Helft het huis uit op"
+    yColumn="Werkzaam leven (jaar)"
+    labelled={labelled}
+    note={`Stippellijnen: de EU-cijfers, ${fmt(euX)} en ${fmt(euY)} jaar. Linksboven: jongeren vertrekken eerder en het werkzame leven duurt langer dan in de EU als geheel.`}
+    label={`Spreidingsdiagram van ${n} Europese landen in ${year}, de leeftijd waarop de helft van de jongeren het huis uit is tegen het verwachte werkzame leven. Landen waar jongeren eerder vertrekken hebben doorgaans een langer werkzaam leven. Alle cijfers staan in de tabel onder de grafiek.`}
+    tableLabel={`Alle ${n} landen als tabel`}
+  />
+
+  <p>
+    De helft van de jongeren is het huis uit op {fmt(f.lowX.x)} in {W(f.lowX.name)}, het vroegst van de {n}
+    landen, en pas op {fmt(f.highX.x)} in {W(f.highX.name)}, het laatst. Het langste werkzame leven staat in
+    {' '}{W(f.highY.name)}, {fmt(f.highY.y)} jaar, en het kortste in {W(f.lowY.name)}, {fmt(f.lowY.y)}.
+  </p>
+
+  <h2>{f.fits.length} van {f.fits.length + f.against.length} landen passen in het patroon</h2>
+  <p>
+    Gemeten tegen de twee EU-cijfers combineren {word(q.lowXhighY.length, LANG)} landen een eerder vertrek met
+    een langer werkzaam leven: {names(q.lowXhighY)}. Nog {word(q.highXlowY.length, LANG)} combineren een later
+    vertrek met een korter werkzaam leven, van {W(lateShort[0].name)} tot {W(lateShort.at(-1).name)}.
+    {q.onALine.length > 0 && <>{' '}{names(q.onALine)}{' '}{q.onALine.length === 1 ? 'valt' : 'vallen'} precies op een van de EU-cijfers, dus {q.onALine.length === 1 ? 'dat land telt' : 'die landen tellen'} aan geen van beide kanten mee.</>}
+  </p>
+  <p>
+    Dan blijven er {word(f.against.length, LANG)} over die ertegen ingaan.
+    {q.lowXlowY.length === 1
+      ? <> {Cap(W(q.lowXlowY[0].name))} is het enige land waar jongeren eerder vertrekken dan in de EU als geheel en het werkzame leven toch korter is.</>
+      : <> In {word(q.lowXlowY.length, LANG)} vertrekken jongeren eerder en is het werkzame leven toch korter.</>}
+    {' '}In {word(q.highXhighY.length, LANG)}, {names(q.highXhighY)}, vertrekken jongeren later en duurt het werkzame leven langer.
+  </p>
+
+  <h2>De grootste uitzonderingen: {W(above.name)} en {W(below.name)}</h2>
+  <p>
+    Van de landen die tegen het patroon ingaan, liggen er twee het verst van de lijn die het best bij de
+    stippen past. In {W(above.name)} is de helft van de jongeren pas op {fmt(above.x)} het huis uit,
+    {' '}{leaveVsEu(above.x)}, en toch kan een vijftienjarige daar {fmt(above.y)} jaar op de arbeidsmarkt
+    verwachten: het {nth(rankFromTop(above), LANG)}langste werkzame leven van de {n}. {Cap(W(below.name))} is
+    het omgekeerde geval. De helft is het huis uit op {fmt(below.x)}, {leaveVsEu(below.x)}, en het werkzame
+    leven duurt {fmt(below.y)} jaar, het {nth(rankFromBottom(below), LANG)}kortste.
+  </p>
+
+  <h2>Het patroon leunt niet op één land</h2>
+  <p>
+    Eén extreem land kan een patroon sterker laten lijken dan het is, dus dit artikel controleert dat. Laat
+    {' '}{andList(dropped.map((p: any) => W(p.name)), LANG)} weg, de landen aan de uiteinden van beide schalen, en
+    de landen waar jongeren eerder vertrekken hebben nog altijd een langer werkzaam leven. Laat elk ander
+    afzonderlijk land weg en hetzelfde geldt.
+  </p>
+  <p>
+    Het houdt ook stand binnen de {eu.n} EU-lidstaten alleen. De {word(eu.thirds.size, LANG)} EU-landen waar
+    jongeren het vroegst het huis uit gaan komen gemiddeld op {fmt(eu.thirds.lowMeanY)} jaar werkzaam leven, de
+    {' '}{word(eu.thirds.size, LANG)} waar ze het laatst vertrekken op {fmt(eu.thirds.highMeanY)}. Dit is dus geen
+    patroon dat pas verschijnt als de landen buiten de EU erbij komen.
+  </p>
+
+  {bySex && (
+    <>
+      <h2>Voor vrouwen en voor mannen</h2>
+      <p>
+        Eurostat publiceert beide cijfers apart voor vrouwen en mannen, en het patroon houdt stand voor beide.
+        Bij vrouwen komen de {word(women.thirds.size, LANG)} landen waar jonge vrouwen het vroegst het huis uit
+        gaan gemiddeld op {fmt(women.thirds.lowMeanY)} jaar werkzaam leven, tegen {fmt(women.thirds.highMeanY)} in
+        de {word(women.thirds.size, LANG)} waar ze het laatst vertrekken: een verschil van {fmt(gap(women))} jaar.
+        Bij mannen is het {fmt(men.thirds.lowMeanY)} tegen {fmt(men.thirds.highMeanY)}, een verschil van {fmt(gap(men))} jaar.
+      </p>
+      <p>
+        In de EU als geheel is de helft van de jonge vrouwen het huis uit op {fmt(women.euX)} en de helft van de
+        jonge mannen op {fmt(men.euX)}. Het werkzame leven duurt {fmt(women.euY)} jaar voor vrouwen en {fmt(men.euY)} voor mannen.
+      </p>
+    </>
+  )}
+
+  <h2>Wat de cijfers je niet kunnen vertellen</h2>
+  <p>
+    Dit is een patroon tussen landen, niet tussen mensen. Het laat niet zien dat een jongere die vroeg het
+    huis uit gaat langer zal werken, en het laat niet zien dat jongeren helpen eerder te verhuizen het
+    werkzame leven langer zou maken. Het cijfer van elk land vat miljoenen verschillende levens samen.
+  </p>
+  <p>
+    De twee cijfers meten verschillende dingen, al komen ze beide uit de Europese arbeidskrachtenenquête. Het
+    cijfer voor het huis uit gaan is de leeftijd waarop de helft van de jongeren niet meer in het huishouden
+    van de ouders woont. Eurostat noemt het een geschatte gemiddelde leeftijd, maar de eigen definitie maakt
+    er een middelpunt van. Het werkzame leven is het aantal jaren dat een vijftienjarige op de arbeidsmarkt
+    kan verwachten door te brengen, werkend of werk zoekend, als de huidige cijfers op elke leeftijd gelijk
+    bleven.
+  </p>
+  <p>
+    De cijfers zeggen ook niet waarom de landen zich zo ordenen. Woonlasten, de duur van opleidingen, hoe
+    makkelijk een eerste baan te vinden is en familiegewoonten kunnen allemaal meespelen, maar om er één van
+    te toetsen is data nodig die niet in deze twee datasets zit, dus dit artikel kiest er niet tussen.
+  </p>
+
+  <h2>Hoe de vergelijking is gemaakt</h2>
+  <p>
+    Beide cijfers gaan over hetzelfde jaar, {year}. Een land doet alleen mee als het beide heeft, en {n} hebben dat.
+    {missing.map((group: any) => <>{' '}{Cap(andList(group.rows.map((p: any) => W(p.name)), LANG))}{' '}{group.rows.length === 1 ? 'heeft' : 'hebben'}{' '}{group.has} voor {year}.</>)}
+    {f.breaks.x.year && f.breaks.x.year <= year && (
+      <>{' '}De reeks voor het huis uit gaan breekt in {f.breaks.x.year} in {f.breaks.x.flagged === n ? <>alle {n} van deze landen</> : <>{f.breaks.x.flagged} van deze {n} landen</>}, toen de enquête
+      herbouwd werd; een vergelijking binnen één jaar gaat niet over die breuk heen.</>
+    )}
+    {' '}De EU-cijfers zijn die van Eurostat zelf, en de gemiddelden voor groepen landen in dit artikel zijn
+    eenvoudige gemiddelden, waarin elk land één keer meetelt.
+  </p>
+  <p>
+    Om te zien waar je eigen land op elke schaal staat: beide pagina's hebben elk land op een kaart en in een tabel.
+    {sibling && <>{' '}Hetzelfde werkzame leven, gezet tegen de werkweek: <a href={linkTo(sibling.path, LANG)}>{sibling.title}</a>.</>}
+  </p>
+</ArticleShell>
