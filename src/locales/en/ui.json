@@ -485,5 +485,19 @@
       "firstChild": "In which country are mothers oldest at their first child?",
       "wealth": "In which country is the middle household worth the most?"
     }
+  },
+  "article": {
+    "note": "Note",
+    "by": "By",
+    "updated": "updated",
+    "openPage": "Open the page",
+    "figures": "Figures",
+    "publisherUpdated": "last updated by the publisher on {date}",
+    "pageName": "{label} page",
+    "fromSame": "Every number in this note is calculated from the same data as the {page}, when the site is built, so it moves when the source publishes again.",
+    "fromTwo": "Every number in this note is calculated from the same data as the {a} and {b} pages, when the site is built, so it moves when the sources publish again.",
+    "fromDatasets": "Every number in this note is calculated from these datasets when the site is built, so it moves when the sources publish again.",
+    "howWeWork": "How we work",
+    "pairName": "{label}"
   }
 }
