@@ -67,7 +67,20 @@ const allAlternates = alternatesOf(canonical).filter(({ lang: alt }) => !languag
 /** Eén taal is geen keuze: dan geen hreflang en geen kiezer. */
 const alternates = allAlternates.length > 1 ? allAlternates : [];
 
-const ogImageUrl = ogImage ? new URL(ogImage, Astro.site).href : null;
+/**
+ * De deelafbeelding, afgeleid uit het canonieke pad: "/wealth/nl/" wordt
+ * "/og/wealth-nl.png". De bestanden worden gemaakt door scripts/build-og.mjs en staan
+ * in de repo, want Vercel heeft geen Chrome om ze te maken.
+ *
+ * Afleiden in plaats van elke pagina een naam laten doorgeven: zo kan een nieuwe pagina
+ * de afbeelding niet vergeten, en wijst elke pagina naar het bestand dat het script
+ * voor datzelfde pad schrijft. Het script en deze regel moeten dus dezelfde naam maken
+ * — vandaar dat de regel hieronder letterlijk gelijk is aan `slug()` daar.
+ *
+ * Een pagina mag hem nog steeds zelf opgeven met `ogImage`.
+ */
+const ogSlug = canonical === '/' ? 'home' : canonical.replace(/^\/|\/$/g, '').replace(/\//g, '-');
+const ogImageUrl = new URL(ogImage ?? `/og/${ogSlug}.jpg`, Astro.site).href;
 
 /**
  * Zonder taalvoorvoegsel, want de navigatie vergelijkt dit met paden als "/wealth/"
@@ -377,6 +390,7 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
               <a href={linkTo('/contact/', lang)}>{t.contact}</a>
               <a href={linkTo('/privacy/', lang)}>{t.privacy}</a>
               <a href={linkTo('/updates/', lang)}>{t.updates}</a>
+              <a href={linkTo('/quiz/', lang)}>{t.quiz}</a>
               {NOTES.slice(0, 3).map((note) => <a href={linkTo(note.path, lang)}>{note.title}</a>)}
               {NOTES.length > 3 && <a href={linkTo('/notes/', lang)}>{t.allNotes}</a>}
             </div>

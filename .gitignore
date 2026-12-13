@@ -8,3 +8,4 @@ dist-shots/
 
 # Werkmappen van de editor; die horen niet in de repo.
 .claude/worktrees/
+.og-profile-*/
