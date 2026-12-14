@@ -499,5 +499,9 @@
     "fromDatasets": "Every number in this note is calculated from these datasets when the site is built, so it moves when the sources publish again.",
     "howWeWork": "How we work",
     "pairName": "{label}"
+  },
+  "wealthCard": {
+    "label": "Wealth",
+    "unit": "median"
   }
 }

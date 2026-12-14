@@ -89,6 +89,7 @@ if (bySex) {
 }
 
 const title = 'De kortste werkweken van Europa gaan samen met het langste werkzame leven';
+const titleTag = 'Waar de werkweek kort is, duurt het werk langer';
 const description =
   `In ${year} kwamen de ${word(t.size, LANG)} Europese landen met de kortste werkweek gemiddeld op ${fmt(t.lowMeanY)} jaar ` +
   `werkzaam leven, de ${word(t.size, LANG)} met de langste op ${fmt(t.highMeanY)}. Wie past, en wie niet.`;
@@ -96,6 +97,7 @@ const description =
 
 <ArticleShell
   title={title}
+  titleTag={titleTag}
   description={description}
   path="/notes/shorter-working-week-longer-working-life/"
   hue={STAGES.hours}

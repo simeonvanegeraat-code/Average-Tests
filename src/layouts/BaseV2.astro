@@ -130,13 +130,22 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
       <link rel="alternate" hreflang="x-default" href={new URL(canonical, Astro.site).href} />
     )}
     {/*
-      Elke pagina buiten de standaardtaal staat op noindex, en dat is een besluit en
-      geen veiligheidsmaatregel: Simeon leest het Nederlands eerst zelf na. Zolang de
-      metriekpagina's nog halve Engelse zinnen dragen, is dit precies de "content van
-      weinig waarde" waarop AdSense deze site op 25 oktober afwees. follow blijft staan,
-      dus de links worden wel gevolgd.
+      Het Nederlands mag geindexeerd worden sinds 14 december 2026. Tot die dag stond
+      elke pagina buiten de standaardtaal op noindex, omdat Simeon het Nederlands eerst
+      zelf wilde nalezen en de metriekpagina's nog halve Engelse zinnen droegen — precies
+      de "content van weinig waarde" waarop AdSense deze site op 25 oktober afwees.
+
+      Wat er sindsdien veranderde: de dertien artikelen zijn vertaald, de i18n-poort is
+      groen, en van de zichtbare tekst op de 54 Nederlandse pagina's is alleen nog Engels
+      wat Engels hoort te zijn — datasetnamen van Eurostat en een geciteerde datasettitel.
+
+      `noindex` als prop blijft bestaan voor pagina's die zichzelf uitsluiten
+      (resultaat- en deelpagina's, zie CLAUDE.md). Alleen de taalregel is weg.
+
+      scripts/build-sitemap.mjs leest het `robots`-blok uit de gebouwde HTML, dus de 54
+      Nederlandse URL's komen hiermee vanzelf in de sitemap. Dat hoeft nergens anders.
     */}
-    {(noindex || lang !== DEFAULT_LOCALE) && <meta name="robots" content="noindex, follow" />}
+    {noindex && <meta name="robots" content="noindex, follow" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />

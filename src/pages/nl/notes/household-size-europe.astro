@@ -28,6 +28,7 @@ const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const landen = (n: number) => count(n, 'land', 'landen', { lang: LANG });
 
 const title = `De huishoudens van Europa: van ${fmt(h.earliest.total)} personen in ${W(h.earliest.name)} tot ${fmt(h.latest.total)} in ${W(h.latest.name)}`;
+const titleTag = `Huishoudens in Europa: van ${fmt(h.earliest.total)} tot ${fmt(h.latest.total)} personen`;
 const description =
   `Het gemiddelde huishouden in de EU telde ${fmt(h.eu.total)} personen in ${h.year}, van ${fmt(h.earliest.total)} in ${W(h.earliest.name)} ` +
   `tot ${fmt(h.latest.total)} in ${W(h.latest.name)}. En hoeveel vloeroppervlak ieder mens overhoudt.`;
@@ -35,6 +36,7 @@ const description =
 
 <ArticleShell
   title={title}
+  titleTag={titleTag}
   description={description}
   path="/notes/household-size-europe/"
   hue={STAGES.household}
