@@ -1,5 +1,6 @@
 ---
-import { ui } from '../../../lib/ui.js';
+import { ui, fill } from '../../../lib/ui.js';
+import { noteDate } from '../../../lib/notes.js';
 import { localeOf, localePaths } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import PageSchema from '../../../components/PageSchema.astro';
@@ -9,16 +10,27 @@ const lang = localeOf(Astro.url.pathname);
 const t = ui(lang).privacy;
 
 /**
- * Dit beleid moet beschrijven wat de site fetitelijk doet, niet wat we van plan
- * zijn. Verandert er iets aan de verwerking — analytics, advertenties — dan gaat
- * deze pagina eerst om, en pas daarna de code.
+ * Dit beleid moet beschrijven wat de site feitelijk doet, niet wat we van plan zijn.
+ * Verandert er iets aan de verwerking, dan gaat deze pagina eerst om en pas daarna
+ * de code. Op 14 december 2026 is dat gebeurd: het AdSense-script staat sinds die
+ * dag weer in de kop, en de vorige tekst — "geen advertentiecode, dus niets om mee
+ * in te stemmen" — was vanaf dat moment onwaar.
+ *
+ * De datum stond hier als Engelse tekst, óók op /nl/privacy/, waar de pagina dus
+ * "Last updated: 15 November 2026" zei. Nu een ISO-datum die per taal wordt
+ * opgemaakt; noteDate() geeft Nederlandse maandnamen.
  */
-const updated = '15 November 2026';
+const updated = '2026-12-14';
 
-const title = 'Privacy — HumanAverage';
-const description =
-  'What HumanAverage does and does not collect. No accounts, no analytics, no advertising ' +
-  'code, and what you enter never leaves your browser.';
+/*
+ * Titel en omschrijving stonden hier als Engelse letterlijke tekst, ook op de
+ * Nederlandse pagina. Dat viel niet op zolang /nl/ op noindex stond; sinds die er
+ * gisteren af ging staat er een Engelse titel in de Nederlandse zoekresultaten.
+ * De omschrijving beloofde bovendien "no advertising code", wat vanaf vandaag
+ * niet meer klopt.
+ */
+const title = t.privacyTitle;
+const description = t.privacyDescription;
 /** Eén pad per taal. Zolang LOCALES alleen Engels bevat is dat precies dit pad. */
 export function getStaticPaths() {
   return localePaths();
@@ -46,7 +58,7 @@ export function getStaticPaths() {
 
   <section class="block">
     <div class="wrap prose">
-      <p class="field-hint">Last updated: {updated}</p>
+      <p class="field-hint">{fill(t.lastUpdated, { date: noteDate(updated, { locale: lang }) })}</p>
 
       <h2>{t.theValuesYouEnter}</h2>
       <p>
@@ -65,10 +77,12 @@ export function getStaticPaths() {
 
       <h2>{t.analyticsAndCookies}</h2>
       <p>
-        {t.thisSiteSetsNo}
+        {t.adsThroughAdSense}
+      </p>
+      <p>{' '}{t.googleAsItsOwn}{' '}<a href="https://policies.google.com/technologies/ads" rel="noopener">Google</a>.
       </p>
       <p>
-        {t.thatMayChangeIf}
+        {t.nothingElseChanged}
       </p>
 
       <h2>{t.technicallyNecessaryData}</h2>
