@@ -72,6 +72,16 @@ const BROAD = [
   { width: 390, height: 780, dark: true },
 ];
 const DEEP = [
+  /*
+   * 1536 staat hier sinds 14 december 2026. Deze lijst stopte bij 1280 en daardoor
+   * bleef de quizpagina goedgekeurd terwijl vraag 1 op een gewoon laptopscherm 400px
+   * onder de vouw stond. Simeon zag het meteen, de poort nooit: 1280 is smal genoeg
+   * dat de lege ruimte er nog acceptabel uitzag.
+   *
+   * 1536 is het venster van een scherm van 1920 op 125% systeemschaling — de meest
+   * alledaagse Windows-opstelling die er is, en breder dan alles wat we testten.
+   */
+  { width: 1536, height: 864, dark: false },
   { width: 1280, height: 900, dark: false },
   { width: 1280, height: 900, dark: true },
   { width: 820, height: 900, dark: false },
