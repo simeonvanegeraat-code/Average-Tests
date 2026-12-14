@@ -189,6 +189,28 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
       })();
     </script>
     <link rel="stylesheet" href="/css/ha.css" />
+
+    {/*
+      Google AdSense. Dit script stond tot 27 juli 2026 in de kop en verdween bij de
+      rebuild; op 14 december 2026 staat het er weer, met hetzelfde publisher-ID dat
+      ook in ads.txt staat.
+
+      Het doet hier twee dingen, en het tweede is de reden dat het terugkomt: het
+      levert de cookiebanner. Die banner zit niet in deze repo en heeft er nooit in
+      gezeten — hij komt uit Privacy & messaging in het AdSense-account, waar het
+      bericht voor humanaverage.com sinds 22 oktober 2025 gepubliceerd staat. Script
+      weg betekende banner weg, en dat is bijna vijf maanden zo geweest.
+
+      Er is geen advertentieblok op de site: dit script toont uit zichzelf niets. De
+      site stond op 14 december nog op "niet klaar voor advertentieweergave" wegens
+      een openstaande beoordeling, dus advertenties komen er voorlopig ook niet uit.
+
+      /privacy/ en /nl/privacy/ zijn in dezelfde commit herschreven. Dat is geen
+      nette bijkomstigheid maar de voorwaarde: die pagina beloofde letterlijk dat ze
+      zou worden bijgewerkt vóórdat er advertentiecode live ging.
+    */}
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9252617114074571" crossorigin="anonymous"></script>
+
     <slot name="head" />
   </head>
 

@@ -214,9 +214,7 @@
     "thePagesAskFor": "The pages ask for a country and one number — the age you left home, the hours you work, what your household is worth. They are used to look up a position in a table that was downloaded with the page. Nothing is transmitted to us, and no account is created.",
     "whatYourBrowserRemembers": "What your browser remembers",
     "soThatYouDo": "So that you do not have to enter them again, this browser keeps three things in its local storage, under a single key: the country you pick; the number you enter on a comparison page, such as the age you left home or, on the wealth page, your own age; and the light or dark theme you choose. The one value that is never kept is the amount you enter on the wealth page: it stays in the memory of the open page and is gone when you reload or close it. That storage sits on your own device: it is never sent to us, there is no server behind it, and no profile of you exists anywhere else. Clearing site data for this domain removes it, and a private window keeps nothing at all.",
-    "analyticsAndCookies": "Analytics and cookies",
-    "thisSiteSetsNo": "This site sets no cookies, runs no analytics, and contains no advertising code. There is nothing to consent to, so we do not ask.",
-    "thatMayChangeIf": "That may change. If analytics or advertising is ever added, this page will be updated before the code goes live, and where consent is legally required it will be requested through an appropriate consent platform — with no non-essential cookies set before you have chosen.",
+    "analyticsAndCookies": "Advertising and cookies",
     "technicallyNecessaryData": "Technically necessary data",
     "weDoAlsoUse": "We do also use Google Search Console, which reports how the site performs in Google Search. It shows aggregated figures — how often pages appeared and were clicked — and does not identify individual visitors to us.",
     "externalLinks": "External links",
@@ -228,7 +226,13 @@
     "asWithVirtually": "As with virtually any website, the hosting provider processes technical request data: an IP address, the time, the page requested, browser information and errors. This is necessary to deliver the site securely. HumanAverage is hosted by",
     "ifYouEmail": "If you email",
     "weReceiveYour": "we receive your address, your message and anything else you choose to include, and use it only to handle your question. Email is processed through Gmail, so Google's privacy policy also applies. Please do not send passwords, financial documents or other sensitive information.",
-    "becauseWeNever": "Because we never receive the values you enter, we cannot show you, correct or delete them — there is nothing on our side to act on. For questions about other data, about deleting an email you sent us, or about this policy, write to"
+    "becauseWeNever": "Because we never receive the values you enter, we cannot show you, correct or delete them — there is nothing on our side to act on. For questions about other data, about deleting an email you sent us, or about this policy, write to",
+    "adsThroughAdSense": "This site carries advertising through Google AdSense. Before a non-essential cookie is placed, Google’s consent message asks what you allow — a platform certified under the IAB Transparency and Consent Framework. Your answer is remembered, and the ad code honours it.",
+    "googleAsItsOwn": "Google is a separate party here, not someone acting on our behalf: it decides for itself what it does with what those cookies collect, and its own privacy policy covers that. What reaches us is aggregated — how often an advert appeared and was clicked — and never says who you are.",
+    "nothingElseChanged": "Nothing else changed. We run no analytics of our own, we set no cookie ourselves, and the country, age and theme you pick stay in your browser under a single key.",
+    "lastUpdated": "Last updated: {date}",
+    "privacyTitle": "Privacy — HumanAverage",
+    "privacyDescription": "What HumanAverage does and does not collect. No accounts, no database, and nothing you type leaves your browser."
   },
   "contact": {
     "contact": "Contact",

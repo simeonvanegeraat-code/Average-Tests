@@ -214,9 +214,7 @@
     "thePagesAskFor": "De pagina's vragen om een land en één getal — de leeftijd waarop je het huis uit ging, de uren die je werkt, wat je huishouden waard is. Ze worden gebruikt om een plek op te zoeken in een tabel die met de pagina is meegekomen. Er wordt niets naar ons verstuurd, en er wordt geen account aangemaakt.",
     "whatYourBrowserRemembers": "Wat je browser onthoudt",
     "soThatYouDo": "Zodat je ze niet opnieuw hoeft in te vullen, bewaart deze browser drie dingen in zijn local storage, onder één sleutel: het land dat je kiest; het getal dat je op een vergelijkingspagina invult, zoals de leeftijd waarop je het huis uit ging of, op de vermogenspagina, je eigen leeftijd; en het lichte of donkere thema dat je kiest. De ene waarde die nooit bewaard wordt is het bedrag dat je op de vermogenspagina invult: dat blijft in het geheugen van de geopende pagina en is weg zodra je herlaadt of sluit. Die opslag staat op je eigen apparaat: hij wordt nooit naar ons verstuurd, er zit geen server achter, en er bestaat nergens anders een profiel van je. Site-data wissen voor dit domein haalt het weg, en een privévenster bewaart helemaal niets.",
-    "analyticsAndCookies": "Statistieken en cookies",
-    "thisSiteSetsNo": "Deze site plaatst geen cookies, draait geen statistiekensoftware, en bevat geen advertentiecode. Er is niets om mee in te stemmen, dus vragen we er ook niet om.",
-    "thatMayChangeIf": "Dat kan veranderen. Als er ooit statistieken of advertenties bij komen, wordt deze pagina bijgewerkt voordat die code live gaat, en waar instemming wettelijk vereist is wordt die gevraagd via een passend instemmingsplatform — zonder dat er niet-noodzakelijke cookies worden geplaatst voordat jij gekozen hebt.",
+    "analyticsAndCookies": "Advertenties en cookies",
     "technicallyNecessaryData": "Technisch noodzakelijke gegevens",
     "weDoAlsoUse": "We gebruiken daarnaast Google Search Console, dat rapporteert hoe de site het doet in Google Search. Het toont geaggregeerde cijfers — hoe vaak pagina's verschenen en werden aangeklikt — en identificeert voor ons geen individuele bezoekers.",
     "externalLinks": "Externe links",
@@ -228,7 +226,13 @@
     "asWithVirtually": "Zoals bij vrijwel elke website verwerkt de hostingpartij technische gegevens van een verzoek: een IP-adres, het tijdstip, de opgevraagde pagina, browserinformatie en fouten. Dat is nodig om de site veilig te kunnen leveren. HumanAverage wordt gehost door",
     "ifYouEmail": "Mail je naar",
     "weReceiveYour": "dan ontvangen we je adres, je bericht en alles wat je er verder bij zet, en gebruiken we dat alleen om je vraag te behandelen. E-mail loopt via Gmail, dus het privacybeleid van Google geldt daar ook. Stuur geen wachtwoorden, financiële documenten of andere gevoelige informatie.",
-    "becauseWeNever": "Omdat we de waarden die je invult nooit ontvangen, kunnen we ze niet laten zien, verbeteren of verwijderen — er staat aan onze kant niets om iets mee te doen. Voor vragen over andere gegevens, over het verwijderen van een mail die je ons stuurde, of over dit beleid: schrijf naar"
+    "becauseWeNever": "Omdat we de waarden die je invult nooit ontvangen, kunnen we ze niet laten zien, verbeteren of verwijderen — er staat aan onze kant niets om iets mee te doen. Voor vragen over andere gegevens, over het verwijderen van een mail die je ons stuurde, of over dit beleid: schrijf naar",
+    "adsThroughAdSense": "Deze site toont advertenties via Google AdSense. Voordat er een niet-noodzakelijke cookie wordt geplaatst, vraagt het instemmingsvenster van Google wat je toestaat — een platform dat gecertificeerd is onder het IAB Transparency and Consent Framework. Je antwoord wordt onthouden en de advertentiecode houdt zich eraan.",
+    "googleAsItsOwn": "Google is hier een zelfstandige partij, niet iemand die namens ons handelt: het bepaalt zelf wat het doet met wat die cookies verzamelen, en het eigen privacybeleid van Google gaat daarover. Wat ons bereikt is geaggregeerd — hoe vaak een advertentie verscheen en werd aangeklikt — en zegt nooit wie jij bent.",
+    "nothingElseChanged": "Verder is er niets veranderd. We draaien geen eigen statistieken, we plaatsen zelf geen cookie, en het land, de leeftijd en het thema die je kiest blijven in je browser onder één sleutel.",
+    "lastUpdated": "Laatst bijgewerkt: {date}",
+    "privacyTitle": "Privacy — HumanAverage",
+    "privacyDescription": "Wat HumanAverage wel en niet verzamelt. Geen accounts, geen database, en niets van wat je intypt verlaat je browser."
   },
   "contact": {
     "contact": "Contact",
