@@ -556,6 +556,25 @@
 
   /* ---------- feiten (bento), tabel, methode ---------- */
   .block { padding: clamp(64px, 9vw, 120px) 0 0; }
+
+  /*
+   * Een korte kop, voor een pagina waar het ding zelf meteen moet beginnen.
+   *
+   * De gewone .hero heeft onderaan tot 168px lucht en het blok eronder nog eens 120px.
+   * Op een artikel of een metriekpagina is dat rust; op /quiz/ was het 288px wit tussen
+   * de inleiding en vraag 1, waardoor je op een scherm van 1536 landde op een kop, een
+   * alinea en verder niets. Simeon stuurde er op 14 december 2026 een schermafdruk van:
+   * je moet scrollen om te ontdekken dat er een quiz is.
+   */
+  .hero--tight { padding: clamp(20px, 3vw, 40px) 0 clamp(24px, 3vw, 44px); }
+  .hero--tight + .block { padding-top: clamp(20px, 2.5vw, 36px); }
+  /*
+   * En een kleinere titel. Op een quiz is de vráág het grootste wat er staat, niet de
+   * naam van de pagina; met de gewone 4,4rem duwde de kop het spel onder de vouw en
+   * las de pagina als een artikel over een quiz in plaats van als een quiz.
+   */
+  .hero--tight h1 { margin-top: 14px; font-size: clamp(1.9rem, 1.2rem + 2.2vw, 2.9rem); max-width: 16ch; }
+  .hero--tight .lead { margin-top: 16px; font-size: clamp(1rem, .95rem + .35vw, 1.15rem); }
   .block .sec-head { margin-bottom: clamp(22px, 3vw, 34px); }
   .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
   .tile { grid-column: span 2; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; min-height: 230px; padding: 26px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
