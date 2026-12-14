@@ -204,6 +204,11 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
       })();
     </script>
     <link rel="stylesheet" href="/css/ha.css" />
+    <style>
+      /* Een knop die eruitziet als de links ernaast: zelfde kleur, zelfde maat, geen rand. */
+      .consent-link { display: block; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; text-decoration: none; }
+      .consent-link:hover { text-decoration: underline; }
+    </style>
 
     {/*
       Google AdSense. Dit script stond tot 27 juli 2026 in de kop en verdween bij de
@@ -467,6 +472,21 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
               <a href={linkTo('/about/', lang)}>{t.aboutLink}</a>
               <a href={linkTo('/contact/', lang)}>{t.contact}</a>
               <a href={linkTo('/privacy/', lang)}>{t.privacy}</a>
+
+              {/*
+                De weg terug uit je eigen toestemming.
+
+                Het instemmingsvenster van Google zegt letterlijk: "Zoek onderaan deze
+                pagina of in het sitemenu naar een link om uw toestemming te beheren of
+                in te trekken." Op 14 december 2026 bestond die link niet — Google
+                verwees naar iets wat wij nooit hadden gebouwd. De AVG wil dat
+                intrekken net zo makkelijk is als geven, dus dit is geen extraatje.
+
+                Hij staat standaard op hidden en gaat alleen aan als googlefc er is.
+                Buiten de EER toont Google geen venster, en dan zou dit een knop zijn
+                die niets doet.
+              */}
+              <button type="button" class="consent-link" id="consent-link" hidden>{t.consentSettings}</button>
               <a href={linkTo('/updates/', lang)}>{t.updates}</a>
               <a href={linkTo('/quiz/', lang)}>{t.quiz}</a>
               {NOTES.slice(0, 3).map((note) => <a href={linkTo(note.path, lang)}>{note.title}</a>)}
@@ -676,6 +696,38 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
           });
         }
       }
+    </script>
+
+    <script is:inline>
+      /**
+       * De knop "Privacy- en cookie-instellingen" in de voettekst.
+       *
+       * Google's instemmingsvenster verwijst er zelf naar ("zoek onderaan deze pagina
+       * naar een link om uw toestemming te beheren of in te trekken"), dus hij hoort
+       * te bestaan. Intrekken moet net zo makkelijk zijn als geven.
+       *
+       * Hij staat op hidden tot googlefc er daadwerkelijk is. Buiten de EER toont
+       * Google geen venster en bestaat showRevocationMessage niet; dan blijft de knop
+       * weg in plaats van een knop te zijn die niets doet.
+       */
+      (function () {
+        var link = document.getElementById('consent-link');
+        if (!link) return;
+        function ready() {
+          return window.googlefc && typeof window.googlefc.showRevocationMessage === 'function';
+        }
+        function arm() { if (ready()) { link.hidden = false; return true; } return false; }
+        if (!arm()) {
+          window.googlefc = window.googlefc || {};
+          window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+          window.googlefc.callbackQueue.push({ CONSENT_DATA_READY: arm });
+          /* Een vangnet: het script laadt asynchroon en die callback komt niet overal. */
+          setTimeout(arm, 4000);
+        }
+        link.addEventListener('click', function () {
+          if (ready()) window.googlefc.showRevocationMessage();
+        });
+      })();
     </script>
   </body>
 </html>
