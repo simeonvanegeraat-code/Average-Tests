@@ -85,6 +85,7 @@ if (bySex) {
 }
 
 const title = 'Waar Europese jongeren het vroegst het huis uit gaan, duurt het werkzame leven het langst';
+const titleTag = 'Waar jongeren vroeg vertrekken, werken ze langer';
 const description =
   `In ${year} kwamen de ${word(t.size, LANG)} Europese landen waar jongeren het vroegst het huis uit gaan gemiddeld op ${fmt(t.lowMeanY)} ` +
   `jaar werkzaam leven; de ${word(t.size, LANG)} waar ze het laatst vertrekken op ${fmt(t.highMeanY)}.`;
@@ -92,6 +93,7 @@ const description =
 
 <ArticleShell
   title={title}
+  titleTag={titleTag}
   description={description}
   path="/notes/leaving-home-early-longer-working-life/"
   hue={STAGES.leave}

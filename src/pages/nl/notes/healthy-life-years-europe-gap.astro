@@ -35,6 +35,7 @@ const why =
   'dus een verandering kan uit de gezondheid komen, uit de manier waarop mensen antwoorden, of uit de enquête zelf.';
 
 const title = `Een pasgeborene in ${W(h.latest.name)} krijgt ${fmt(h.gap)} gezonde jaren meer dan in ${W(h.earliest.name)}`;
+const titleTag = `${fmt(h.gap)} gezonde jaren verschil binnen Europa`;
 const description =
   `Gezonde levensjaren bij de geboorte lopen van ${fmt(h.earliest.total)} in ${W(h.earliest.name)} tot ${fmt(h.latest.total)} in ${W(h.latest.name)} (${h.year}). ` +
   (lastStep.broken
@@ -44,6 +45,7 @@ const description =
 
 <ArticleShell
   title={title}
+  titleTag={titleTag}
   description={description}
   path="/notes/healthy-life-years-europe-gap/"
   hue={STAGES.healthy}

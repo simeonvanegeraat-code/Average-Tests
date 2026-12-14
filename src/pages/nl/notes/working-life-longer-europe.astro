@@ -35,6 +35,7 @@ const baltic = g.womenAbove.map((c: any) => c.code).sort().join() === 'EE,LT,LV'
 claim(u.rose.length >= u.countries * 0.9, 'Bijna elk land ging dezelfde kant op');
 
 const title = `Het werkzame leven duurt langer in ${u.rose.length} van de ${u.countries} Europese landen dan in ${u.from}`;
+const titleTag = `Het werkzame leven werd langer in ${u.rose.length} van de ${u.countries} landen`;
 const description =
   `Wie in de EU begint, kan nu ${fmt(h.eu.total)} jaar werkzaam leven verwachten (${h.year}). ` +
   `Sinds ${u.from} werd dat langer in ${u.rose.length} van de ${u.countries} landen, het meest in ${W(top.name)}.`;
@@ -42,6 +43,7 @@ const description =
 
 <ArticleShell
   title={title}
+  titleTag={titleTag}
   description={description}
   path="/notes/working-life-longer-europe/"
   hue={STAGES.retire}

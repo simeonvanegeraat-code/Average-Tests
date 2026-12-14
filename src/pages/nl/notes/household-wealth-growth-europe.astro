@@ -40,6 +40,7 @@ claim(euroMix.mortgage > euroMix.debt / 2, 'grotendeels een hypotheek');
 claim(median[0].name !== top.name, 'Het niveau is een ander verhaal: de snelste stijger is niet de rijkste');
 
 const title = `Sinds ${q(window.from)} werd het middelste huishouden het snelst rijker in ${W(top.name)}`;
+const titleTag = `Het middelste huishouden: het snelst rijker in ${W(top.name)}`;
 const description =
   `Van ${q(window.from)} tot ${q(window.to)} steeg het vermogen van het middelste huishouden ${pct(top.change)}% in ${W(top.name)} en ` +
   `${bottom.change < 0 ? `daalde het ${pct(bottom.change)}%` : `steeg het ${pct(bottom.change)}%`} in ${W(bottom.name)}. Eurozone: ${euroAreaGrowth >= 0 ? '+' : '−'}${pct(euroAreaGrowth)}%.`;
@@ -47,6 +48,7 @@ const description =
 
 <ArticleShell
   title={title}
+  titleTag={titleTag}
   description={description}
   path="/notes/household-wealth-growth-europe/"
   hue={STAGES.money}

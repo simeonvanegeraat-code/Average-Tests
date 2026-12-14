@@ -20,6 +20,7 @@ import { STAGES } from './hue.js';
 import { DEFAULT_LOCALE } from './locales.js';
 import { localise } from './country-names.js';
 import { localiseMetric } from './metric-names.js';
+import { ui } from './ui.js';
 
 import leavingHome from './metrics/leaving-home.js';
 import workingLife from './metrics/working-life.js';
@@ -84,9 +85,16 @@ function entry(rawMetric, index, lang) {
  * Vermogen komt van de ECB en heeft geen beschrijving in src/lib/metrics: de
  * landenrijen hebben `median` in plaats van `total`. De vorm van de kaart is verder
  * gelijk, dus dezelfde rekensom staat hier één keer uitgeschreven.
+ *
+ * Het label en de eenheid stonden hier tot 14 december 2026 als Engelse letterlijke
+ * tekst, terwijl de functie wél een taal kreeg en die voor de bedragen gebruikte. Het
+ * megamenu zei daardoor op elk van de 54 Nederlandse pagina's "Wealth €167k median".
+ * Dat viel pas op toen /nl/ van noindex af ging; zolang niemand die pagina's zag, zag
+ * ook niemand dit. Ze komen nu uit metrics.json, net als elke andere metriek.
  */
 function wealthEntry(lang) {
   const named = localise(wealthData, lang);
+  const words = ui(lang).wealthCard;
   const withMedian = named.countries.filter((country) => typeof country.median === 'number');
   const sorted = [...withMedian].sort((a, b) => a.median - b.median);
   const low = sorted[0];
@@ -97,10 +105,10 @@ function wealthEntry(lang) {
   return {
     key: 'wealth',
     path: '/wealth/',
-    label: 'Wealth',
+    label: words.label,
     hue: STAGES.money,
     value: euro(middle, { compact: true, locale: lang }),
-    unit: 'median',
+    unit: words.unit,
     low: low ? `${low.name} ${euro(low.median, { compact: true, locale: lang })}` : null,
     high: high ? `${high.name} ${euro(high.median, { compact: true, locale: lang })}` : null,
     at: distance > 0 ? ((middle - low.median) / distance) * 100 : null,

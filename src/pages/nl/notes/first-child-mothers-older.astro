@@ -35,6 +35,7 @@ const biggestFall = y.rows[0];
 const euBreaks = (idx.aggregates.find((a: any) => /^EU27/.test(a.code))?.breaks ?? []) as string[];
 
 const title = `Moeders kregen hun eerste kind later in ${y.up.length} van de ${y.rows.length} Europese landen`;
+const titleTag = `Moeders kregen hun eerste kind later in ${y.up.length} van de ${y.rows.length} landen`;
 const description =
   `Vrouwen in de EU kregen hun eerste kind gemiddeld op ${fmt(h.eu.total)} jaar in ${h.year}. In ${y.up.length} van de ` +
   `${y.rows.length} landen ging die leeftijd in één jaar omhoog; hij loopt van ${fmt(h.earliest.total)} in ${W(h.earliest.name)} tot ${fmt(h.latest.total)} in ${W(h.latest.name)}.`;
@@ -42,6 +43,7 @@ const description =
 
 <ArticleShell
   title={title}
+  titleTag={titleTag}
   description={description}
   path="/notes/first-child-mothers-older/"
   hue={STAGES.child}

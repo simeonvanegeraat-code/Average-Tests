@@ -48,6 +48,17 @@ interface Props {
   /** De tweede metriek van een artikel over twee metrieken. */
   also?: { path: string; label: string; cta: string; hue: number };
   /**
+   * Een kortere titel voor het <title>-element en og:title, als de kop zelf te lang is
+   * voor een zoekresultaat. Google kapt rond de 60 tekens af en herschrijft wat eroverheen
+   * gaat. De Nederlandse koppen zijn structureel langer dan de Engelse — "Waar Europese
+   * jongeren het vroegst het huis uit gaan, duurt het werkzame leven het langst" is 89
+   * tekens — en dat is geen slechte kop, het is een lange taal.
+   *
+   * De <h1> blijft hiermee staan zoals hij is. Simeon heeft de Nederlandse tekst
+   * nagelezen en goedgekeurd; een kop inkorten is redactie, een <title> inkorten niet.
+   */
+  titleTag?: string;
+  /**
    * Alleen om de registry te overrulen; normaal leeg. In welke talen een artikel bestaat
    * staat in `langs` in src/lib/notes.js, want dezelfde lijst bepaalt of het artikel op
    * /notes/ en in het menu van die taal verschijnt.
@@ -61,7 +72,7 @@ interface Source {
   updated?: string;
 }
 
-const { title, description, path, hue, published, updated, metricPath, metricLabel, cta, source, also, languages } = Astro.props;
+const { title, titleTag, description, path, hue, published, updated, metricPath, metricLabel, cta, source, also, languages } = Astro.props;
 const lang = localeOf(Astro.url.pathname);
 /*
  * In welke talen dit artikel bestaat, uit de registry in notes.js — daar staat per
@@ -107,7 +118,7 @@ const sourceText = (s: Source) =>
   `${s.publisher}, ${s.dataset}${s.updated ? `, ${t.publisherUpdated.replace('{date}', noteDate(s.updated, { locale: lang }))}` : ''}`;
 ---
 
-<BaseV2 title={title} description={description} canonical={path} hue={hue} languages={langsOf}>
+<BaseV2 title={titleTag ?? title} description={description} canonical={path} hue={hue} languages={langsOf}>
   <Fragment slot="head">
     <script
       type="application/ld+json"

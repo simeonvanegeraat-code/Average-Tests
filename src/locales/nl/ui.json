@@ -499,5 +499,9 @@
     "fromDatasets": "Elk cijfer in dit artikel wordt bij het bouwen van de site uit deze datasets berekend, dus het schuift mee zodra de bronnen opnieuw publiceren.",
     "howWeWork": "Hoe we werken",
     "pairName": "pagina {label}"
+  },
+  "wealthCard": {
+    "label": "Vermogen",
+    "unit": "mediaan"
   }
 }

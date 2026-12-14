@@ -37,6 +37,7 @@ const landen = (n: number) => count(n, 'land', 'landen', { lang: LANG });
 const womenLater = g.womenAbove.length;
 
 const title = `Europeanen gaan gemiddeld op ${fmt(h.eu.total)} jaar een ouderdomspensioen ontvangen`;
+const titleTag = `Europeanen krijgen gemiddeld op ${fmt(h.eu.total)} jaar pensioen`;
 const description =
   `In de EU begonnen mensen gemiddeld op ${fmt(h.eu.total)} jaar een ouderdomspensioen te ontvangen (${h.year}): van ` +
   `${fmt(h.earliest.total)} in ${W(h.earliest.name)} tot ${fmt(h.latest.total)} in ${W(h.latest.name)}. Niet de wettelijke leeftijd, maar de werkelijke.`;
@@ -44,6 +45,7 @@ const description =
 
 <ArticleShell
   title={title}
+  titleTag={titleTag}
   description={description}
   path="/notes/pension-age-europe/"
   hue={STAGES.pension}
