@@ -32,18 +32,20 @@ const questions = quiz(lang);
         staat dit blok rechts naast de vraag en blijft het staan; dat is meteen het
         antwoord op de lege rechterhelft van het scherm.
       */}
-      <aside class="qz-status" id="qz-status" hidden>
-        <p class="qz-progress mono" id="qz-progress"></p>
+      <header class="qz-status" id="qz-status" hidden>
+        <div class="qz-status-row">
+          <p class="qz-progress mono" id="qz-progress"></p>
+          <p class="qz-tally">
+            <span class="qz-tally-n" id="qz-tally-n">0</span>
+            <span class="qz-tally-label">{t.scoreSoFar}</span>
+          </p>
+        </div>
         <ol class="qz-track" id="qz-track" aria-hidden="true">
           {questions.map((q) => (
             <li class="qz-tick" style={`--qz-hue:${q.hue}`}></li>
           ))}
         </ol>
-        <p class="qz-tally">
-          <span class="qz-tally-n" id="qz-tally-n">0</span>
-          <span class="qz-tally-label">{t.scoreSoFar}</span>
-        </p>
-      </aside>
+      </header>
 
       {questions.map((q, i) => (
         <article class="qz-q" data-index={i} data-answer={q.answer} style={`--qz-hue:${q.hue}`}>
@@ -228,18 +230,31 @@ const questions = quiz(lang);
    * open onder elkaar — dat is wat iemand zonder JavaScript ziet, en dan is een
    * kolommenraster juist verkeerd. Vandaar dat het raster aan qz-live hangt.
    */
-  @media (min-width: 900px) {
-    .qz-live { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 3rem; align-items: start; }
-    .qz-live .qz-q.qz-current, .qz-live .qz-score { grid-column: 1; grid-row: 1; }
-    .qz-live .qz-status { grid-column: 2; grid-row: 1; position: sticky; top: 6rem; }
+  /**
+   * Het bord is een kaart, geen losse tekst.
+   *
+   * Eerst stond de status als kolom rechts naast de vraag. Op een scherm van 1536 hing
+   * dat blok 500px van de vraag af in een leeg wit vlak, en de quiz zag eruit als twee
+   * dingen die niets met elkaar te maken hadden. Simeon zei het zo: als je dit als
+   * webdesigner ziet word je niet vrolijk. Hij had gelijk.
+   *
+   * Nu één omlijnd vlak met de voortgang als kop erboven. De vraag, de antwoorden en de
+   * stand horen zichtbaar bij elkaar, en de kaart geeft de pagina iets om op te staan.
+   * Zonder qz-live — dus zonder JavaScript — blijft het een gewone lijst van tien
+   * vragen en is een kaart juist misleidend, vandaar dat alles aan die klasse hangt.
+   */
+  .qz-live {
+    border: 1px solid var(--line); border-radius: var(--radius-lg);
+    background: var(--surface); padding: clamp(1.5rem, 3vw, 2.75rem);
   }
 
-  .qz-status { margin: 0 0 1.75rem; }
-  .qz-progress { color: var(--text-2); margin: 0 0 0.6rem; font-size: 0.85rem; letter-spacing: 0.04em; }
+  .qz-status { margin: 0 0 clamp(1.5rem, 3vw, 2.25rem); padding-bottom: clamp(1.1rem, 2vw, 1.6rem); border-bottom: 1px solid var(--line); }
+  .qz-status-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.8rem; }
+  .qz-progress { color: var(--text-2); margin: 0; font-size: 0.85rem; letter-spacing: 0.04em; }
 
-  .qz-track { list-style: none; display: flex; gap: 0.25rem; padding: 0; margin: 0 0 0.9rem; }
+  .qz-track { list-style: none; display: flex; gap: 0.3rem; padding: 0; margin: 0; }
   .qz-tick {
-    flex: 1; height: 0.3rem; border-radius: 999px;
+    flex: 1; height: 0.35rem; border-radius: 999px;
     background: color-mix(in oklab, var(--text) 12%, transparent);
     transition: background-color 0.35s var(--ease, ease);
   }
@@ -248,7 +263,7 @@ const questions = quiz(lang);
   .qz-tick.qz-at { background: oklch(0.6 0.15 var(--qz-hue)); }
 
   .qz-tally { display: flex; align-items: baseline; gap: 0.45rem; margin: 0; }
-  .qz-tally-n { font-size: 1.9rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .qz-tally-n { font-size: 1.6rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
   .qz-tally-label { color: var(--text-2); font-size: 0.85rem; }
 
   .qz-q { padding: 0 0 2.5rem; border-bottom: 1px solid var(--line); margin-bottom: 2.5rem; }
@@ -258,7 +273,7 @@ const questions = quiz(lang);
   .qz-live .qz-q { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
 
   .qz-prompt {
-    font-size: clamp(1.5rem, 4vw, 2.3rem); line-height: 1.18; margin: 0 0 1.6rem; max-width: 20ch;
+    font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.18; margin: 0 0 1.6rem; max-width: 22ch;
     text-wrap: balance;
   }
   /* De tint van de metriek, als streep boven de vraag: elke vraag ziet er anders uit. */
