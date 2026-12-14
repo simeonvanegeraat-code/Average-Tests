@@ -27,7 +27,8 @@
     "switchToDark": "Switch to dark theme",
     "switchToLight": "Switch to light theme",
     "updates": "Updates",
-    "quiz": "Quiz"
+    "quiz": "Quiz",
+    "consentSettings": "Privacy and cookie settings"
   },
   "notFound": {
     "title": "That page is not here",
