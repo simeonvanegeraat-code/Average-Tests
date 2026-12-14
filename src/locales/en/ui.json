@@ -488,7 +488,9 @@
       "healthyYears": "In which country do people expect the most years without a limiting health problem?",
       "firstChild": "In which country are mothers oldest at their first child?",
       "wealth": "In which country is the middle household worth the most?"
-    }
+    },
+    "scoreSoFar": "Right so far",
+    "quizProgress": "Progress"
   },
   "article": {
     "note": "Note",

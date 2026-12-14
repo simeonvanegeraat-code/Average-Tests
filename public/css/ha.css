@@ -681,7 +681,14 @@
   ::view-transition-old(root) { z-index: 1; }
   ::view-transition-new(root) { z-index: 2; }
 
-  .js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0ms); }
+  /* 0,45s en 10px, was 0,8s en 18px. Bij acht blokken onder elkaar met een eigen
+     vertraging duurde het scrollen langs een pagina langer dan het lezen ervan, en
+     een opname van 14 december 2026 liet zien hoe dat eruitziet: een vrijwel lege
+     pagina met grijze koppen die nog aan het verschijnen waren. */
+  .js [data-reveal] { opacity: 0; transform: translateY(10px); transition: opacity .45s var(--ease), transform .45s var(--ease); transition-delay: var(--d, 0ms); }
+  /* De noodrem. Zie de kop van BaseV2: als het script onderaan de pagina nooit draait,
+     blijft hier anders alles op opacity 0 staan en is de pagina leeg. */
+  .js.no-reveal [data-reveal] { opacity: 1; transform: none; transition: none; }
   .js [data-reveal].in { opacity: 1; transform: none; }
   .swapin { animation: swapin .5s var(--ease); }
   @keyframes swapin { from { opacity: 0; transform: translateY(8px); } }

@@ -488,7 +488,9 @@
       "healthyYears": "In welk land verwachten mensen de meeste jaren zonder beperkende gezondheidsklachten?",
       "firstChild": "In welk land zijn moeders het oudst bij hun eerste kind?",
       "wealth": "In welk land is het middelste huishouden het meest waard?"
-    }
+    },
+    "scoreSoFar": "Goed tot nu toe",
+    "quizProgress": "Voortgang"
   },
   "article": {
     "note": "Artikel",

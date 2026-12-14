@@ -21,7 +21,29 @@ const questions = quiz(lang);
 <section class="block" aria-label={t.title}>
   <div class="wrap">
     <div class="qz" id="qz" data-total={questions.length}>
-      <p class="qz-progress mono" id="qz-progress" hidden></p>
+      {/*
+        De statusbalk. Hij stond er als één grijze regel mono-tekst ("QUESTION 2 OF 10")
+        en verder niets: geen voortgang om te zien, geen score om voor te spelen. Op een
+        opname van 14 december 2026 was dat het enige wat de pagina onderscheidde van een
+        artikel, en het voelde er ook naar.
+
+        Nu tien segmenten die zich vullen in de tint van de vraag die je beantwoordde —
+        groen als het goed was, rood als het mis was — plus de stand. Op een breed scherm
+        staat dit blok rechts naast de vraag en blijft het staan; dat is meteen het
+        antwoord op de lege rechterhelft van het scherm.
+      */}
+      <aside class="qz-status" id="qz-status" hidden>
+        <p class="qz-progress mono" id="qz-progress"></p>
+        <ol class="qz-track" id="qz-track" aria-hidden="true">
+          {questions.map((q) => (
+            <li class="qz-tick" style={`--qz-hue:${q.hue}`}></li>
+          ))}
+        </ol>
+        <p class="qz-tally">
+          <span class="qz-tally-n" id="qz-tally-n">0</span>
+          <span class="qz-tally-label">{t.scoreSoFar}</span>
+        </p>
+      </aside>
 
       {questions.map((q, i) => (
         <article class="qz-q" data-index={i} data-answer={q.answer} style={`--qz-hue:${q.hue}`}>
@@ -69,6 +91,9 @@ const questions = quiz(lang);
     const total = questions.length;
     const progress = document.getElementById('qz-progress');
     const score = document.getElementById('qz-score');
+    const status = document.getElementById('qz-status');
+    const ticks = [...document.querySelectorAll('.qz-tick')];
+    const tally = document.getElementById('qz-tally-n');
 
     /**
      * Meteen, vóór de eerste schildering: zonder deze klasse staan alle tien vragen
@@ -82,8 +107,11 @@ const questions = quiz(lang);
 
     const show = (i) => {
       questions.forEach((q, n) => q.classList.toggle('qz-current', n === i));
+      status.hidden = false;
       progress.hidden = false;
       progress.textContent = strings.of.replace('{n}', String(i + 1)).replace('{total}', String(total));
+      // Alleen het segment van de vraag waar je nu staat licht op in haar eigen tint.
+      ticks.forEach((tick, n) => tick.classList.toggle('qz-at', n === i));
       /**
        * Meescrollen, maar niet bij de eerste vraag: dan zou de pagina bij het laden
        * meteen langs de kop springen. Zonder dit blijft de weergave op een telefoon
@@ -94,7 +122,9 @@ const questions = quiz(lang);
 
     const finish = () => {
       questions.forEach((q) => q.classList.remove('qz-current'));
+      // De regel "vraag 10 van 10" gaat weg, de balk en de stand blijven staan.
       progress.hidden = true;
+      ticks.forEach((tick) => tick.classList.remove('qz-at'));
       score.hidden = false;
       document.getElementById('qz-score-title').textContent =
         strings.scoreTitle.replace('{score}', String(right)).replace('{total}', String(total));
@@ -116,6 +146,9 @@ const questions = quiz(lang);
           q.classList.add('qz-done');
           const ok = button.dataset.code === answer;
           if (ok) right++;
+          ticks[i].classList.remove('qz-at');
+          ticks[i].classList.add(ok ? 'qz-hit' : 'qz-miss');
+          tally.textContent = String(right);
           button.classList.add(ok ? 'qz-picked-right' : 'qz-picked-wrong');
           q.querySelectorAll('.qz-option').forEach((other) => {
             other.disabled = true;
@@ -137,6 +170,8 @@ const questions = quiz(lang);
       right = 0;
       at = 0;
       score.hidden = true;
+      tally.textContent = '0';
+      ticks.forEach((tick) => tick.classList.remove('qz-hit', 'qz-miss', 'qz-at'));
       questions.forEach((q) => {
         q.classList.remove('qz-done');
         const v = q.querySelector('.qz-verdict');
@@ -172,9 +207,49 @@ const questions = quiz(lang);
   /**
    * Alle klassen beginnen met qz-. ha.css heeft generieke namen en de scoping van
    * Astro houdt die niet buiten de deur; een kale .option of .score zou hier botsen.
+   *
+   * Herzien op 14 december 2026, na een schermopname. Twee dingen waren stuk en geen
+   * van beide was zichtbaar in de code zelf:
+   *
+   * 1. var(--card) en var(--muted) bestaan niet in ha.css. Een antwoordknop vroeg dus
+   *    om een achtergrond die er niet was en kreeg niets: tien lege omlijningen op een
+   *    wit vlak. Dat is letterlijk wat de opname toont. Nu --surface en --text-2.
+   * 2. De donkere varianten stonden in @media (prefers-color-scheme: dark), maar deze
+   *    site schakelt met :root[data-theme="dark"]. Ze sloegen dus aan op de stand van
+   *    het besturingssysteem in plaats van op de knop in de balk — precies verkeerd om.
+   *
+   * En één ding dat niet stuk was maar wel saai: de vraag stond in een kolom van 30rem
+   * op een scherm van 1280, met de rest leeg. De status staat daar nu naast.
    */
   .qz { margin-top: 1.5rem; }
-  .qz-progress { color: var(--muted); margin: 0 0 1rem; font-size: 0.85rem; letter-spacing: 0.04em; }
+
+  /**
+   * Eén vraag tegelijk, met de status ernaast. Zonder qz-live staan alle tien vragen
+   * open onder elkaar — dat is wat iemand zonder JavaScript ziet, en dan is een
+   * kolommenraster juist verkeerd. Vandaar dat het raster aan qz-live hangt.
+   */
+  @media (min-width: 900px) {
+    .qz-live { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 3rem; align-items: start; }
+    .qz-live .qz-q.qz-current, .qz-live .qz-score { grid-column: 1; grid-row: 1; }
+    .qz-live .qz-status { grid-column: 2; grid-row: 1; position: sticky; top: 6rem; }
+  }
+
+  .qz-status { margin: 0 0 1.75rem; }
+  .qz-progress { color: var(--text-2); margin: 0 0 0.6rem; font-size: 0.85rem; letter-spacing: 0.04em; }
+
+  .qz-track { list-style: none; display: flex; gap: 0.25rem; padding: 0; margin: 0 0 0.9rem; }
+  .qz-tick {
+    flex: 1; height: 0.3rem; border-radius: 999px;
+    background: color-mix(in oklab, var(--text) 12%, transparent);
+    transition: background-color 0.35s var(--ease, ease);
+  }
+  .qz-tick.qz-hit { background: oklch(0.62 0.15 145); }
+  .qz-tick.qz-miss { background: oklch(0.62 0.16 25); }
+  .qz-tick.qz-at { background: oklch(0.6 0.15 var(--qz-hue)); }
+
+  .qz-tally { display: flex; align-items: baseline; gap: 0.45rem; margin: 0; }
+  .qz-tally-n { font-size: 1.9rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .qz-tally-label { color: var(--text-2); font-size: 0.85rem; }
 
   .qz-q { padding: 0 0 2.5rem; border-bottom: 1px solid var(--line); margin-bottom: 2.5rem; }
   .qz-q:last-of-type { border-bottom: 0; }
@@ -182,22 +257,36 @@ const questions = quiz(lang);
   .qz-live .qz-q.qz-current { display: block; }
   .qz-live .qz-q { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
 
-  .qz-prompt { font-size: clamp(1.3rem, 3.4vw, 1.9rem); line-height: 1.25; margin: 0 0 1.5rem; max-width: 24ch; }
-
-  .qz-options { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; max-width: 30rem; }
-  .qz-option {
-    width: 100%; text-align: left; padding: 0.85rem 1.1rem; border-radius: 0.7rem;
-    border: 1px solid var(--line); background: var(--card); color: inherit;
-    font: inherit; font-size: 1rem; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+  .qz-prompt {
+    font-size: clamp(1.5rem, 4vw, 2.3rem); line-height: 1.18; margin: 0 0 1.6rem; max-width: 20ch;
+    text-wrap: balance;
   }
-  .qz-option:hover:not(:disabled) { border-color: oklch(0.6 0.15 var(--qz-hue)); }
+  /* De tint van de metriek, als streep boven de vraag: elke vraag ziet er anders uit. */
+  .qz-prompt::before {
+    content: ''; display: block; width: 2.5rem; height: 0.3rem; border-radius: 999px;
+    background: oklch(0.6 0.15 var(--qz-hue)); margin-bottom: 1rem;
+  }
+
+  .qz-options { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+  @media (min-width: 560px) { .qz-options { grid-template-columns: 1fr 1fr; } }
+  .qz-option {
+    width: 100%; height: 100%; text-align: left; padding: 1rem 1.15rem; border-radius: 0.8rem;
+    border: 1px solid var(--line); background: var(--surface); color: inherit;
+    font: inherit; font-size: 1.02rem; font-weight: 500; cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+  }
+  .qz-option:hover:not(:disabled) {
+    border-color: oklch(0.6 0.15 var(--qz-hue)); transform: translateY(-2px);
+    background: color-mix(in oklab, oklch(0.6 0.15 var(--qz-hue)) 7%, var(--surface));
+  }
   .qz-option:disabled { cursor: default; }
-  .qz-is-answer { border-color: oklch(0.6 0.15 145); background: oklch(0.95 0.04 145); font-weight: 600; }
+  .qz-is-answer { border-color: oklch(0.6 0.15 145); background: oklch(0.95 0.04 145); font-weight: 650; }
   .qz-picked-wrong { border-color: oklch(0.6 0.16 25); background: oklch(0.96 0.03 25); }
 
-  .qz-reveal { display: none; margin-top: 1.5rem; }
-  .qz-q.qz-done .qz-reveal { display: block; }
-  .qz-verdict { font-weight: 700; margin: 0 0 0.35rem; }
+  .qz-reveal { display: none; margin-top: 1.75rem; }
+  .qz-q.qz-done .qz-reveal { display: block; animation: qz-in 0.3s var(--ease, ease); }
+  @keyframes qz-in { from { opacity: 0; transform: translateY(6px); } }
+  .qz-verdict { font-weight: 700; margin: 0 0 0.35rem; font-size: 1.1rem; }
   .qz-right { color: oklch(0.48 0.13 145); }
   .qz-wrong { color: oklch(0.52 0.15 25); }
   .qz-fact { margin: 0 0 0.6rem; font-size: 1.05rem; }
@@ -205,18 +294,25 @@ const questions = quiz(lang);
   .qz-more a { color: oklch(0.5 0.14 var(--qz-hue)); }
 
   .qz-next, .qz-again, .qz-share {
-    padding: 0.7rem 1.3rem; border-radius: 0.6rem; border: 1px solid var(--ink);
+    padding: 0.8rem 1.5rem; border-radius: 999px; border: 1px solid var(--ink);
     background: var(--ink); color: var(--bg); font: inherit; font-weight: 600; cursor: pointer;
+    transition: transform 0.15s;
   }
+  .qz-next:hover, .qz-again:hover, .qz-share:hover { transform: translateY(-2px); }
   .qz-share { background: transparent; color: inherit; }
 
-  .qz-score-title { font-size: clamp(1.6rem, 5vw, 2.6rem); margin: 0 0 0.5rem; }
-  .qz-score-band { font-size: 1.15rem; color: var(--muted); margin: 0 0 1.6rem; }
+  .qz-score-title { font-size: clamp(1.8rem, 5vw, 2.8rem); margin: 0 0 0.5rem; text-wrap: balance; }
+  .qz-score-band { font-size: 1.15rem; color: var(--text-2); margin: 0 0 1.6rem; }
   .qz-score-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; margin: 0 0 1.2rem; }
-  .qz-note { color: var(--muted); font-size: 0.9rem; margin: 0; }
+  .qz-note { color: var(--text-2); font-size: 0.9rem; margin: 0; }
 
-  @media (prefers-color-scheme: dark) {
-    .qz-is-answer { background: oklch(0.3 0.06 145); }
-    .qz-picked-wrong { background: oklch(0.3 0.06 25); }
-  }
+  /*
+   * Deze site schakelt met data-theme op <html>, en ha.css zet dezelfde omslag ook
+   * binnen .stage-sec en .panel. Een media query op het besturingssysteem keek naar
+   * de verkeerde knop.
+   */
+  :root[data-theme="dark"] .qz-is-answer { background: oklch(0.3 0.06 145); }
+  :root[data-theme="dark"] .qz-picked-wrong { background: oklch(0.3 0.06 25); }
+  :root[data-theme="dark"] .qz-right { color: oklch(0.78 0.14 145); }
+  :root[data-theme="dark"] .qz-wrong { color: oklch(0.75 0.15 25); }
 </style>

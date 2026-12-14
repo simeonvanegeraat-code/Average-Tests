@@ -176,6 +176,21 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
       (function () {
         var root = document.documentElement;
         root.classList.add('js');
+
+        /**
+         * De noodrem onder de onthulling.
+         *
+         * Vanaf deze regel staat elk blok met data-reveal op opacity 0, en pas het
+         * script onderaan de pagina zet de waarnemer aan die ze weer zichtbaar maakt.
+         * Draait dat script niet — een fout, een trage verbinding, een blokkade — dan
+         * blijft de hele pagina leeg. Wit, zonder tekst, zonder dat er iets faalt dat
+         * je kunt zien.
+         *
+         * Deze timer maakt van die stille mislukking een zichtbare pagina: na 1,2
+         * seconde zonder waarnemer gaat alles gewoon aan, zonder animatie. Het script
+         * onderaan zet hem af zodra de waarnemer er wel is.
+         */
+        window.__haReveal = setTimeout(function () { root.classList.add('no-reveal'); }, 1200);
         try {
           var profile = JSON.parse(localStorage.getItem('humanaverage:profile') || 'null');
           if (profile && (profile.theme === 'light' || profile.theme === 'dark')) {
@@ -603,8 +618,10 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
           { threshold: 0, rootMargin: '0px 0px -12% 0px' },
         );
         for (const element of reveals) observer.observe(element);
+        clearTimeout(window.__haReveal);
       } else {
         for (const element of reveals) element.classList.add('in');
+        clearTimeout(window.__haReveal);
       }
 
       for (const node of document.querySelectorAll('[data-current-year]')) {
