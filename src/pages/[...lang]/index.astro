@@ -32,6 +32,7 @@ import { notes, NOTES_LINK, noteDate } from '../../lib/notes.js';
 
 const lang = localeOf(Astro.url.pathname);
 const NOTES = notes(lang);
+const QUIZ = ui(lang).quiz;
 const site = siteIdentity(lang, Astro.site);
 const t = ui(lang).home;
 const door = frontDoor(lang);
@@ -227,6 +228,29 @@ export function getStaticPaths() {
       </section>
     )
   }
+
+  {/*
+    De quiz op de voordeur. Hij stond tot 14 december 2026 alleen in de voettekst en
+    was daardoor onvindbaar — Simeon vroeg zelf waar hij was.
+
+    Hij staat hier ná de artikelen en vóór "een gemiddelde is geen persoon": wie tot
+    hier leest heeft de cijfers gezien, en de quiz vraagt precies daarnaar. Boven de
+    artikelen zou hij de voordeur van de site een spel maken, en dat is hij niet.
+
+    Alle tekst komt uit ui.json, dezelfde sleutels als de quizpagina zelf. Geen nieuw
+    label, dus ook geen tweede formulering van hetzelfde die uit de pas kan gaan lopen.
+  */}
+  <section class="block" aria-labelledby="quiz-title">
+    <div class="wrap">
+      <header class="sec-head" data-reveal>
+        <p class="eyebrow mono">{QUIZ.eyebrow}</p>
+        <h2 id="quiz-title">{QUIZ.title}</h2>
+        <p>{QUIZ.intro}</p>
+      </header>
+
+      <p class="more" data-reveal><a href={linkTo('/quiz/', lang)}>{QUIZ.start}{' '}<span aria-hidden="true">&#8594;</span></a></p>
+    </div>
+  </section>
 
   <section class="block" aria-labelledby="honest-title">
     <div class="wrap">

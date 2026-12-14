@@ -59,6 +59,7 @@ const canonicalUrl = new URL(`${prefixOf(lang)}${canonical}`, Astro.site).href;
  * een constante kan geen taal kennen: zie de kop van catalogue().
  */
 const CATALOGUE = catalogue(lang);
+const QUIZ = ui(lang).quiz;
 /** De artikelen in de taal van deze pagina. Zie src/lib/notes.js. */
 const NOTES = notes(lang);
 
@@ -222,7 +223,18 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
 
         <a class="nav-method" href={linkTo(NOTES_LINK, lang)} aria-current={here.startsWith('/notes/') ? 'page' : undefined}>{t.notes}</a>
 
-        <a class="nav-method" href={linkTo('/method/', lang)} aria-current={isCurrent('/method/') ? 'page' : undefined}>{t.method}</a>{
+        <a class="nav-method" href={linkTo('/method/', lang)} aria-current={isCurrent('/method/') ? 'page' : undefined}>{t.method}</a>
+
+        {/*
+          * De quiz stond tot 14 december 2026 alleen in de voettekst, als vijfde klein
+          * linkje. Simeon kon hem zelf niet vinden en vroeg waar hij was — dat is het
+          * bewijs dat die plek niet werkt. Hij staat nu in de balk en in het paneel.
+          *
+          * Let op: onder 560px verbergt de balk elke .nav-method, dus de balk alleen is
+          * niet genoeg. Hetzelfde gat waar /notes/ eerder in viel. Daarom óók een kaart
+          * in het paneel hieronder.
+          */}
+        <a class="nav-method" href={linkTo('/quiz/', lang)} aria-current={isCurrent('/quiz/') ? 'page' : undefined}>{t.quiz}</a>{
           /*
            * De taalkiezer. Leeg zolang LOCALES één taal bevat, want alternatesOf()
            * geeft dan een lege lijst — dus deze fase verandert de HTML niet.
@@ -327,6 +339,26 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
           <a class="cat-card cat-method" href={linkTo('/method/', lang)} style={`--i:${CATALOGUE.length}`} data-method-card>
             <span class="cue">{t.howWeReadIt}</span>
             <span class="name">{t.sourcesAndBreaks}</span>
+            <span class="go" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h13M12 5l7 7-7 7"></path>
+              </svg>
+            </span>
+          </a>
+
+          {/*
+            Dezelfde streepjesrand als de methodekaart: allebei geen metriek, dus
+            allebei anders dan de tien kaarten erboven. Geen eigen CSS, want ha.css
+            heeft generieke klassenamen en een nieuwe lekt zo een component in.
+
+            Bewust géén data-method-card: dat attribuut stuurt methodology_opened,
+            en een klik op de quiz is geen klik op de methode. De vier eventnamen
+            liggen vast in CLAUDE.md, dus hier komt er geen vijfde bij zonder dat
+            te vragen — liever niet gemeten dan verkeerd gemeten.
+          */}
+          <a class="cat-card cat-method" href={linkTo('/quiz/', lang)} style={`--i:${CATALOGUE.length + 1}`} aria-current={isCurrent('/quiz/') ? 'page' : undefined}>
+            <span class="cue">{QUIZ.eyebrow}</span>
+            <span class="name">{QUIZ.title}</span>
             <span class="go" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M5 12h13M12 5l7 7-7 7"></path>

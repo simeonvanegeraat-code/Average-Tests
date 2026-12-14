@@ -295,6 +295,27 @@ const REACH = `(() => {
  * De klik waar het menu een dag lang op stukging: niet of het element er staat,
  * maar of een muisklik op dat punt het ook werkelijk raakt.
  */
+/**
+ * Wachten tot iets waar is, in plaats van een vast aantal milliseconden.
+ *
+ * Deze poort sliep overal 800 ms. Dat werkte zolang de machine snel was en viel om
+ * zodra hij dat niet was: op 14 december 2026 ging een build van 4,5 naar 12,8
+ * seconden en toen faalde de controle op /method/ — de zwaarste pagina van de site —
+ * met "klikken bracht ons op /". De klik was aangekomen, de navigatie was alleen nog
+ * niet klaar. Dezelfde trage middag gaf ook "geen ingang voor Notes" op onveranderde
+ * code, want de pagina stond er nog niet toen we gingen zoeken.
+ *
+ * Allebei dezelfde fout in de poort: een vaste pauze meet de machine, niet de site.
+ * Een valse alarmbel is duur, want hij leert je de poort te wantrouwen.
+ */
+const until = async (evaluate, expression, { tries = 40, every = 150 } = {}) => {
+  for (let i = 0; i < tries; i += 1) {
+    if (await evaluate(expression)) return true;
+    await sleep(every);
+  }
+  return false;
+};
+
 const AIM = (label, { panel }) => `(() => {
   ${panel ? "document.querySelector('.cat-btn')?.click();" : ''}
   const scope = ${panel ? "document.querySelector('#metrics-menu')" : "document.querySelector('.nav')"};
@@ -356,7 +377,22 @@ async function main() {
       await sleep(400);
       await evaluate('window.scrollTo(0, 0)');
 
-      const seen = await evaluate(MEASURE);
+      /**
+       * Nog één keer kijken zolang er iets onzichtbaar is.
+       *
+       * De onthulling is een CSS-overgang die een IntersectionObserver aanzet, en die
+       * is op een trage machine later klaar dan de meting. Op 14 december 2026 meldde
+       * deze controle blokken als onzichtbaar op /leaving-home/ — een pagina waar die
+       * dag niets aan veranderd was. Een vaste pauze meet de machine, niet de site.
+       *
+       * Een blok dat écht nooit verschijnt, zakt nog steeds door de poort: na deze
+       * seconden staat het er nog net zo onzichtbaar bij.
+       */
+      let seen = await evaluate(MEASURE);
+      for (let i = 0; i < 12 && seen.hidden.length; i += 1) {
+        await sleep(150);
+        seen = await evaluate(MEASURE);
+      }
       checked += 1;
       process.stdout.write(`  ${where}\n`);
 
@@ -402,6 +438,7 @@ async function main() {
     { label: uiText.howWeReadIt, panel: true },
     { label: uiText.notes, panel: false },
     { label: uiText.method, panel: false },
+    { label: uiText.quiz, panel: false },
   ];
   for (const view of views) {
     await send('Emulation.setDeviceMetricsOverride', {
@@ -412,11 +449,16 @@ async function main() {
      * Wat is er vanaf de kop bereikbaar op deze breedte? Smal verdwijnen er links
      * uit de balk, en dan moet het paneel ze dragen. Dat ging al een keer mis: de
      * weg naar de artikelen stond in de balk en die balk is op een telefoon weg.
+     *
+     * /quiz/ staat hier sinds 14 december 2026 om precies die reden: hij hing alleen
+     * in de voettekst en was daardoor onvindbaar. Een link in de balk alleen lost dat
+     * niet op, want onder 560px verbergt de balk zijn losse links — dus deze controle
+     * eist dat hij op élke breedte vanaf de kop te bereiken is, via balk of paneel.
      */
     await send('Page.navigate', { url: `http://127.0.0.1:${PORT}${list[0]}` });
-    await sleep(800);
+    await until(evaluate, `document.readyState === 'complete' && !!document.querySelector('.nav')`);
     const reach = await evaluate(REACH);
-    for (const must of [`${prefix}/`, `${prefix}/method/`, `${prefix}/notes/`]) {
+    for (const must of [`${prefix}/`, `${prefix}/method/`, `${prefix}/notes/`, `${prefix}/quiz/`]) {
       if (!reach.includes(must)) problems.push(`kop ${view.width}px: ${must} is nergens vanaf de kop te bereiken`);
     }
     checked += 1;
@@ -425,7 +467,7 @@ async function main() {
       // Links die de balk op deze breedte opbergt, test je in het paneel.
       if (!panel && view.width < 768) continue;
       await send('Page.navigate', { url: `http://127.0.0.1:${PORT}${list[0]}` });
-      await sleep(800);
+      await until(evaluate, `document.readyState === 'complete' && !!document.querySelector('.nav')`);
       const where = panel ? 'paneel' : 'balk';
       const aim = await evaluate(AIM(label, { panel }));
       if (!aim) { problems.push(`${where} ${view.width}px: geen ingang voor "${label}"`); continue; }
@@ -436,7 +478,7 @@ async function main() {
           type, x: aim.x, y: aim.y, button: 'left', clickCount: 1, buttons: type === 'mousePressed' ? 1 : 0,
         });
       }
-      await sleep(800);
+      await until(evaluate, `location.pathname === ${JSON.stringify(aim.href)}`);
       const landed = await evaluate('location.pathname');
       if (landed !== aim.href) problems.push(`${where} ${view.width}px: "${label}" wijst naar ${aim.href} maar klikken bracht ons op ${landed}`);
       checked += 1;
