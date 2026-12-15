@@ -59,6 +59,37 @@ const ENTRIES = [
     },
   },
   {
+    /*
+     * Het tweede artikel over twee metrieken (15 december 2026). Over alle paren die
+     * pairFacts aankan is dit het sterkste verband, en het enige dat elke controle van
+     * regel 22 doorstaat. De y-as is niet de wettelijke pensioenleeftijd maar de
+     * leeftijd waarop mensen zeggen een pensioen te zijn gaan ontvangen; dat staat in
+     * de tekst, want het is precies wat een lezer verkeerd leest.
+     */
+    slug: 'pension-later-working-life-longer',
+    path: '/notes/pension-later-working-life-longer/',
+    pair: ['working-life', 'pension-age'],
+    hue: 28,
+    published: '2026-12-15',
+    langs: ['en', 'nl'],
+    text: {
+      en: {
+        title: 'Where working lives are longest, pensions start latest',
+        card: 'Long careers, late pensions',
+        teaser:
+          'The ten countries with the shortest working lives began drawing a pension more than three years earlier than the ten with the longest. Seven countries break the pattern, and they are what shows the two figures are not one thing.',
+      },
+      nl: {
+        title: 'Waar het werkzame leven het langst is, begint het pensioen het laatst',
+        card: 'Lange loopbanen, late pensioenen',
+        teaser:
+          'De tien landen met het kortste werkzame leven gingen ruim drie jaar eerder een ' +
+          'pensioen ontvangen dan de tien met het langste. Zeven landen breken het patroon, ' +
+          'en juist die laten zien dat de twee cijfers niet één ding zijn.',
+      },
+    },
+  },
+  {
     slug: 'shorter-working-week-longer-working-life',
     path: '/notes/shorter-working-week-longer-working-life/',
     pair: ['working-hours', 'working-life'],

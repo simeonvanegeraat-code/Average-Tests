@@ -40,10 +40,13 @@ import leavingHomeData from '../../data/leaving-home/index.json';
  * metriek: hier een regel. Bewust geen glob over data/: elke dataset hier wordt in de
  * build meegenomen, en een artikel hoort te weten waar zijn cijfers vandaan komen.
  */
+import pensionAgeData from '../../data/pension-age/index.json';
+
 const DATA = {
   'working-hours': workingHoursData,
   'working-life': workingLifeData,
   'leaving-home': leavingHomeData,
+  'pension-age': pensionAgeData,
 };
 
 /**
