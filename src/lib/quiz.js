@@ -92,13 +92,24 @@ function seeded(key) {
  * maakt de vraag moeilijk maar eerlijk: wie de volgorde kent wint, wie gokt niet.
  * Een afleider uit de andere kant van de ranglijst zou de vraag weggeven.
  */
-function optionsFor(rankedList, answer, key) {
-  const rest = rankedList.filter((c) => c.code !== answer.code).slice(0, 8);
+function optionsFor(rankedList, answer, key, id = (c) => c.code) {
+  const rest = rankedList.filter((c) => id(c) !== id(answer)).slice(0, 8);
   const random = seeded(key);
   const picked = [];
   const pool = [...rest];
   while (picked.length < 3 && pool.length) {
     picked.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
+  }
+
+  /*
+   * Een vraag met minder dan vier antwoorden is kapot, en ze ging stil de deur uit:
+   * de vermogensrijen heten `area` en niet `code`, dus het filter hierboven vergeleek
+   * undefined met undefined, hield niets over, en vraag 10 toonde alleen Luxemburg.
+   * Simeon vond het door de quiz uit te spelen; geen enkele controle zag het. Vandaar
+   * dat dit nu de bouw breekt in plaats van een vraag met één knop op te leveren.
+   */
+  if (picked.length < 3) {
+    throw new Error(`quiz: ${key} levert ${picked.length} afleiders in plaats van 3 — klopt de sleutel waarop gefilterd wordt?`);
   }
 
   const all = [answer, ...picked];
@@ -155,7 +166,7 @@ function wealthQuestion(lang) {
     path: '/wealth/',
     hue: STAGES.money,
     prompt: ui(lang).quiz.questions.wealth,
-    options: optionsFor(list, answer, 'wealth' + answer.area).map((c) => ({
+    options: optionsFor(list, answer, 'wealth' + answer.area, (c) => c.area).map((c) => ({
       code: c.area,
       name: c.name,
     })),
