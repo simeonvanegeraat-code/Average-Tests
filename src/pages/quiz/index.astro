@@ -4,6 +4,7 @@ import { localeOf } from '../../lib/locales.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
 import PageSchema from '../../components/PageSchema.astro';
 import QuizBoard from '../../components/QuizBoard.astro';
+import QuizDemo from '../../components/QuizDemo.astro';
 
 /**
  * De Engelse /quiz/.
@@ -37,10 +38,13 @@ const description =
   />
 
   <section class="hero hero--tight" aria-labelledby="quiz-title">
-    <div class="wrap">
-      <p class="eyebrow mono" data-reveal>{t.eyebrow}</p>
-      <h1 id="quiz-title" data-reveal>{t.title}</h1>
-      <p class="lead" data-reveal>{t.intro}</p>
+    <div class="wrap quiz-head">
+      <div>
+        <p class="eyebrow mono" data-reveal>{t.eyebrow}</p>
+        <h1 id="quiz-title" data-reveal>{t.title}</h1>
+        <p class="lead" data-reveal>{t.intro}</p>
+      </div>
+      <QuizDemo />
     </div>
   </section>
 

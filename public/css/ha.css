@@ -574,6 +574,10 @@
    * las de pagina als een artikel over een quiz in plaats van als een quiz.
    */
   .hero--tight h1 { margin-top: 14px; font-size: clamp(1.9rem, 1.2rem + 2.2vw, 2.9rem); max-width: 16ch; }
+  /* Tekst links, de animatie rechts. Onder 900px valt de animatie zelf weg (zie QuizDemo)
+     en is dit gewoon één kolom. */
+  .quiz-head { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 900px) { .quiz-head { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: 4rem; } }
   .hero--tight .lead { margin-top: 16px; font-size: clamp(1rem, .95rem + .35vw, 1.15rem); }
   .block .sec-head { margin-bottom: clamp(22px, 3vw, 34px); }
   .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
