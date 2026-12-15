@@ -243,9 +243,18 @@ const questions = quiz(lang);
    * Zonder qz-live — dus zonder JavaScript — blijft het een gewone lijst van tien
    * vragen en is een kaart juist misleidend, vandaar dat alles aan die klasse hangt.
    */
+  /*
+   * De rand alleen was niet genoeg (Simeon, 15 december 2026: "in lichte modus zie je
+   * het vak niet"). De kaart is oklch(1) op een pagina van oklch(0.985) — 1,5% verschil,
+   * dus in licht scheidde alleen --line van 0.915 ze, en dat verdwijnt over een vlak van
+   * deze omvang. In donker is het verschil 5 punten (0.19 tegen 0.14) en viel het niet op
+   * dat de rand het werk deed. Vandaar een stevigere rand én een schaduw: de schaduw doet
+   * in licht het meeste werk en is in donker vanzelf onzichtbaar.
+   */
   .qz-live {
-    border: 1px solid var(--line); border-radius: var(--radius-lg);
+    border: 1px solid var(--line-strong); border-radius: var(--radius-lg);
     background: var(--surface); padding: clamp(1.5rem, 3vw, 2.75rem);
+    box-shadow: 0 32px 64px -44px color-mix(in oklab, var(--ink) 60%, transparent);
   }
 
   .qz-status { margin: 0 0 clamp(1.5rem, 3vw, 2.25rem); padding-bottom: clamp(1.1rem, 2vw, 1.6rem); border-bottom: 1px solid var(--line); }
@@ -286,13 +295,15 @@ const questions = quiz(lang);
   @media (min-width: 560px) { .qz-options { grid-template-columns: 1fr 1fr; } }
   .qz-option {
     width: 100%; height: 100%; text-align: left; padding: 1rem 1.15rem; border-radius: 0.8rem;
-    border: 1px solid var(--line); background: var(--surface); color: inherit;
+    /* Verzonken in plaats van wit-op-wit, anders is een antwoordvak op een witte kaart
+       alleen een rand. --bg-sunk doet dat in allebei de thema's de goede kant op. */
+    border: 1px solid var(--line); background: var(--bg-sunk); color: inherit;
     font: inherit; font-size: 1.02rem; font-weight: 500; cursor: pointer;
     transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
   }
   .qz-option:hover:not(:disabled) {
     border-color: oklch(0.6 0.15 var(--qz-hue)); transform: translateY(-2px);
-    background: color-mix(in oklab, oklch(0.6 0.15 var(--qz-hue)) 7%, var(--surface));
+    background: color-mix(in oklab, oklch(0.6 0.15 var(--qz-hue)) 9%, var(--surface));
   }
   .qz-option:disabled { cursor: default; }
   .qz-is-answer { border-color: oklch(0.6 0.15 145); background: oklch(0.95 0.04 145); font-weight: 650; }
