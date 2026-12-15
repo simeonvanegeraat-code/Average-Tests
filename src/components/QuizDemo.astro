@@ -1,0 +1,143 @@
+---
+/**
+ * De animatie naast de kop van /quiz/: een miniatuur van de quiz die zichzelf speelt.
+ *
+ * Simeon omcirkelde op 15 december 2026 de lege rechterhelft van de quizkop en vroeg
+ * of daar een animatie kon. Dit is wat er kwam, en waarom juist dit:
+ *
+ * - **Geen kaart van Europa.** Dat lag voor de hand, maar `data/geo/europe.json` is
+ *   54 kB aan paden en die zou de quizpagina van 40 kB naar bijna 100 kB tillen. Dit
+ *   project haalt om precies die reden de bol op de voordeur op in plaats van hem mee
+ *   te sturen; voor versiering is inline het verkeerde antwoord. Bovendien: een kaart
+ *   die landen oplicht verklapt antwoorden, en de quiz gaat over landen.
+ * - **Geen tekst in de vakjes.** Wat hier beweegt mag niets betekenen. Zodra er een
+ *   landnaam in staat is het een bewering, en dan hoort hij uit de data te komen.
+ * - **Alleen CSS.** Geen script, geen fetch, geen afbeelding: ongeveer een kilobyte.
+ *   Hij draait dus ook als het script onderaan de pagina nooit laadt.
+ *
+ * Wat je ziet is de echte vorm van het bord eronder — een voortgangsbalk en vier
+ * antwoorden — waarbij het licht langs de vier vakjes loopt en er één groen wordt.
+ * Versiering, dus aria-hidden: alles wat het zegt staat even verderop echt op de pagina.
+ */
+---
+
+<div class="qd" aria-hidden="true">
+  <div class="qd-card">
+    <span class="qd-bar"><i></i></span>
+    <ul class="qd-opts">
+      {[0, 1, 2, 3].map((i) => (
+        <li class={`qd-opt${i === 2 ? ' qd-win' : ''}`} style={`--i:${i}`}>
+          <span class="qd-line"></span>
+          {i === 2 && (
+            <span class="qd-tick">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 13l4 4L19 7"></path>
+              </svg>
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<style>
+  /* Alle klassen beginnen met qd-; ha.css heeft korte generieke namen die anders lekken. */
+  .qd { display: none; }
+
+  /*
+   * Alleen op een breed scherm. Op een telefoon staat de echte quiz al vlak onder de
+   * kop, en dan is een nagemaakte quiz ernaast alleen maar verwarrend.
+   */
+  @media (min-width: 900px) {
+    .qd { display: grid; place-items: center; }
+  }
+
+  .qd-card {
+    /* De kleur van "goed" als variabele, zodat één set keyframes beide thema's bedient. */
+    --qd-ok-bg: oklch(0.95 0.045 145);
+    --qd-ok-line: oklch(0.52 0.13 145);
+    position: relative; width: min(100%, 24rem); display: grid; gap: 1.1rem;
+    padding: 1.6rem; border: 1px solid var(--line); border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: 0 30px 60px -40px color-mix(in oklab, var(--ink) 55%, transparent);
+  }
+
+  .qd-bar { display: block; height: 0.35rem; border-radius: 999px; background: color-mix(in oklab, var(--text) 12%, transparent); overflow: hidden; }
+  .qd-bar i { display: block; height: 100%; border-radius: 999px; background: var(--sp2); width: 10%; }
+
+  .qd-opts { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; padding: 0; margin: 0; }
+  .qd-opt {
+    position: relative; height: 2.6rem; border-radius: 0.7rem; border: 1px solid var(--line);
+    display: grid; align-items: center; padding: 0 0.85rem; background: var(--bg);
+  }
+  /* Een streepje in plaats van een woord: er mag hier niets staan dat iets beweert. */
+  .qd-line { position: relative; z-index: 1; display: block; height: 0.5rem; width: 62%; border-radius: 999px; background: color-mix(in oklab, var(--text) 14%, transparent); }
+
+  /* In het goede vakje zelf, want in de hoek van de kaart wees het naar het verkeerde. */
+  .qd-tick {
+    position: absolute; z-index: 2; right: 0.6rem; top: 50%;
+    width: 1.5rem; height: 1.5rem; display: grid; place-items: center;
+    border-radius: 50%; background: oklch(0.62 0.15 145); color: #fff;
+    opacity: 0; transform: translateY(-50%) scale(0.5);
+  }
+
+  /*
+   * Eén lus van 7,2 seconden: het licht loopt langs de vier vakjes, het derde wordt
+   * groen, het vinkje springt op, en dan begint het opnieuw. De percentages hieronder
+   * zijn die lus; 0,8s per vakje is 11,1%.
+   */
+  .qd-opt { animation: qd-hop 7.2s linear infinite; animation-delay: calc(var(--i) * 0.8s); }
+  @keyframes qd-hop {
+    0%, 9% { border-color: var(--sp2); background: color-mix(in oklab, var(--sp2) 10%, var(--bg)); }
+    11%, 100% { border-color: var(--line); background: var(--bg); }
+  }
+
+  /*
+   * Het goede antwoord als eigen laag erboven, niet als tweede animatie op hetzelfde
+   * vakje. Dat was de eerste poging, en daar sloeg het licht dit vakje over: twee
+   * animaties die allebei border-color en background zetten, waarvan de laatste altijd
+   * wint — ook tijdens de 650 milliseconden dat het licht erlangs hoorde te lopen.
+   */
+  .qd-win::after {
+    content: ''; position: absolute; inset: -1px; z-index: 0; border-radius: inherit;
+    border: 1px solid oklch(0.62 0.15 145); background: var(--qd-ok-bg);
+    opacity: 0; animation: qd-right 7.2s linear infinite;
+  }
+  @keyframes qd-right {
+    0%, 44% { opacity: 0; }
+    47%, 86% { opacity: 1; }
+    90%, 100% { opacity: 0; }
+  }
+  .qd-win .qd-line { animation: qd-rightline 7.2s linear infinite; }
+  @keyframes qd-rightline {
+    0%, 44% { background: color-mix(in oklab, var(--text) 14%, transparent); }
+    47%, 86% { background: var(--qd-ok-line); }
+    90%, 100% { background: color-mix(in oklab, var(--text) 14%, transparent); }
+  }
+
+  .qd-bar i { animation: qd-fill 7.2s linear infinite; }
+  @keyframes qd-fill {
+    0% { width: 10%; }
+    44% { width: 10%; }
+    58%, 86% { width: 20%; }
+    90%, 100% { width: 10%; }
+  }
+
+  .qd-tick { animation: qd-pop 7.2s linear infinite; }
+  @keyframes qd-pop {
+    0%, 45% { opacity: 0; transform: translateY(-50%) scale(0.5); }
+    50%, 84% { opacity: 1; transform: translateY(-50%) scale(1); }
+    88%, 100% { opacity: 0; transform: translateY(-50%) scale(0.5); }
+  }
+
+  :root[data-theme="dark"] .qd-card { --qd-ok-bg: oklch(0.3 0.06 145); --qd-ok-line: oklch(0.78 0.14 145); }
+
+  /* Wie minder beweging wil, krijgt het eindbeeld: één vakje goed, vinkje erbij. */
+  @media (prefers-reduced-motion: reduce) {
+    .qd-opt, .qd-win::after, .qd-win .qd-line, .qd-bar i, .qd-tick { animation: none; }
+    .qd-win::after { opacity: 1; }
+    .qd-win .qd-line { background: var(--qd-ok-line); }
+    .qd-tick { opacity: 1; transform: translateY(-50%); }
+  }
+</style>
