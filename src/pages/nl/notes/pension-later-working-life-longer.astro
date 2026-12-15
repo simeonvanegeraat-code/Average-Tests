@@ -1,0 +1,211 @@
+---
+import ArticleShell from '../../../components/ArticleShell.astro';
+import ScatterChart from '../../../components/ScatterChart.astro';
+import { claim, andList, inWords as word } from '../../../lib/articles.js';
+import { pairFacts } from '../../../lib/pairs.js';
+import { formatValue } from '../../../lib/metric.js';
+import { withArticle } from '../../../lib/grammar.js';
+import { STAGES } from '../../../lib/hue.js';
+
+/**
+ * De Nederlandse tweeling van /notes/pension-later-working-life-longer/.
+ *
+ * Dezelfde cijfers uit dezelfde pairFacts, met LANG op 'nl' zodat landnamen, getallen en
+ * opsommingen in het Nederlands komen. Geen enkel getal staat hier met de hand.
+ *
+ * Drie dingen die het Nederlands anders doet dan het Engels:
+ *
+ *  - "pension age" is hier niet "pensioenleeftijd" zonder meer, want dat lezen mensen als
+ *    de wettelijke leeftijd. Er staat "de leeftijd waarop mensen een pensioen gingen
+ *    ontvangen", en de alinea die het uitlegt zegt het nog een keer met zoveel woorden.
+ *  - "working life expectancy" wordt "het werkzame leven", net als op /working-life/.
+ *  - Het Engels kan "the ten with the longest"; het Nederlands wil er een zelfstandig
+ *    naamwoord bij, dus "de tien landen met het langste werkzame leven".
+ */
+const LANG = 'nl';
+const f = pairFacts('working-life', 'pension-age', LANG);
+const { year, n, euX, euY, quadrants: q, thirds: t, checks, euMembers: eu } = f;
+
+const fmt = (v: number) => formatValue(v, { decimals: 1, locale: LANG });
+const W = (name: string) => withArticle(name, { lang: LANG });
+const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const byX = (rows: any[]) => [...rows].sort((a, b) => a.x - b.x);
+const namen = (rows: any[]) => andList(byX(rows).map((p) => W(p.name)), LANG);
+
+/* Zie de Engelse tweeling: fits/against/exceptions komen uit pairs.js, dat op het teken
+   van r kijkt en de vakken omkeert bij een stijgend paar. */
+const fits = f.fits.length;
+const against = f.against.length;
+const kortLaat = byX(q.lowXhighY);
+const langVroeg = byX(q.highXlowY);
+const top = f.exceptions.above[0];
+const bottom = f.exceptions.below[0];
+const beideUitersten = f.highX.code === f.highY.code;
+const weggelaten = checks.withoutEnds.dropped.map((code: string) => f.points.find((p: any) => p.code === code));
+const labelled = [...new Set([f.lowX, f.highX, f.lowY, f.highY, top, bottom].map((p: any) => p.code))];
+
+claim(n >= 20, 'Een vergelijking van twee metrieken over minstens twintig landen (research/writing-rules.md, regel 20)');
+claim(checks.r >= 0.5 && checks.rho >= 0.5, 'Waar het werkzame leven het langst is, begint het pensioen het laatst');
+claim(t.highMeanY - t.lowMeanY >= 2, 'De tien met het langste werkzame leven gingen later een pensioen ontvangen');
+claim(fits > against, `${fits} van de ${fits + against} landen passen in het patroon`);
+claim(checks.euOnly.r >= 0.5, 'Binnen de EU alleen blijft het patroon staan');
+claim(checks.withoutEnds.r >= 0.5, 'Het blijft staan zonder de landen aan de uiteinden');
+claim(Math.min(checks.leaveOneOut.weakest, checks.leaveOneOut.strongest) >= 0.5, 'Geen enkel land draagt het in zijn eentje');
+claim(against >= 3, 'De landen die het patroon breken');
+
+const title = 'Waar het werkzame leven het langst is, begint het pensioen het laatst';
+const description =
+  `In ${year} gingen de ${word(t.size, LANG)} Europese landen met het kortste werkzame leven gemiddeld op ` +
+  `${fmt(t.lowMeanY)} jaar een pensioen ontvangen, de ${word(t.size, LANG)} met het langste op ${fmt(t.highMeanY)}. ` +
+  `Wie past in het patroon en wie niet.`;
+---
+
+<ArticleShell
+  title={title}
+  description={description}
+  path="/notes/pension-later-working-life-longer/"
+  hue={STAGES.pension}
+  published="2026-12-15"
+  metricPath="/pension-age/"
+  metricLabel="Pensioenleeftijd"
+  cta="Bekijk in elk land op welke leeftijd mensen een pensioen gingen ontvangen"
+  also={{ path: '/working-life/', label: 'Werkzaam leven', cta: 'Bekijk het verwachte werkzame leven in elk land', hue: STAGES.retire }}
+  source={f.sources}
+>
+  <p slot="lead">
+    De Europese landen waar mensen de meeste jaren op de arbeidsmarkt doorbrengen, zijn ook de landen waar
+    een pensioen het laatst begint — volgens twee tabellen van Eurostat over {year}. In de
+    {' '}{word(t.size, LANG)} landen met het kortste werkzame leven gingen mensen gemiddeld op
+    {' '}<b>{fmt(t.lowMeanY)} jaar</b> een ouderdomspensioen ontvangen. In de {word(t.size, LANG)} met het
+    langste was dat <b>{fmt(t.highMeanY)} jaar</b>.
+  </p>
+
+  <p>
+    Dat is een verschil van {fmt(t.highMeanY - t.lowMeanY)} jaar in wanneer een pensioen begint, tussen twee
+    groepen van {word(t.size, LANG)} landen op hetzelfde continent. Dit artikel legt beide cijfers naast
+    elkaar voor de {n} landen die ze allebei hebben, noemt de {word(against, LANG)} die het patroon breken,
+    en stelt de vraag die een lezer hoort te stellen: meten deze twee getallen niet gewoon één ding, twee
+    keer?
+  </p>
+
+  <h2>Wat elk cijfer is, en wat niet</h2>
+  <p>
+    Het werkzame leven is de schatting van Eurostat van hoeveel jaar een vijftienjarige op de arbeidsmarkt
+    zal doorbrengen — werkend of werkzoekend — over een heel leven. In de Europese Unie was dat
+    {' '}{fmt(euX)} jaar in {year}.
+  </p>
+  <p>
+    Het tweede cijfer is <b>niet de wettelijke pensioenleeftijd</b>. Het is de leeftijd waarop mensen zeggen
+    dat ze een ouderdomspensioen zijn gaan ontvangen, uit een eenmalige enquête die Eurostat in 2023 naast
+    de arbeidskrachtenenquête hield. Het legt vast wat er gebeurd is, niet wat de wet voorschrijft. Het
+    EU-cijfer was {fmt(euY)}. Wie op "pensioenleeftijd" zoekt bedoelt meestal het eerste en vindt het
+    tweede, dus het is de moeite waard om te zeggen welke van de twee hier staat.
+  </p>
+
+  <h2>Elke stip is een land</h2>
+  <p>
+    De grafiek zet elk land op één vlak: het werkzame leven van links naar rechts, de leeftijd waarop een
+    pensioen begon van onder naar boven. De stippellijnen zijn de cijfers van de Europese Unie zelf
+    over {year}.
+  </p>
+
+  <ScatterChart
+    points={f.points}
+    euX={euX}
+    euY={euY}
+    xTitle="Verwachte jaren op de arbeidsmarkt, vanaf 15 jaar"
+    yTitle="Leeftijd waarop een ouderdomspensioen begon"
+    xTip="{v} jaar werkzaam leven"
+    yTip="pensioen begon op {v}"
+    xColumn="Werkzaam leven (jaar)"
+    yColumn="Pensioen begon (leeftijd)"
+    labelled={labelled}
+    note={`Stippellijnen: de EU-cijfers, ${fmt(euX)} jaar en ${fmt(euY)} jaar. Rechtsboven: een langer werkzaam leven en een later pensioen dan de EU.`}
+    label={`Spreidingsgrafiek van ${n} Europese landen in ${year}, het werkzame leven tegen de leeftijd waarop mensen een ouderdomspensioen gingen ontvangen. Landen met een langer werkzaam leven hebben meestal een later pensioen. Alle cijfers staan in de tabel onder de grafiek.`}
+    tableLabel={`Alle ${n} landen in een tabel`}
+  />
+
+  {beideUitersten ? (
+    <p>
+      {Cap(W(f.highX.name))} staat in de uiterste hoek op allebei: het langste werkzame leven van de {n}
+      {' '}landen, {fmt(f.highX.x)} jaar, en het laatste pensioen, op {fmt(f.highX.y)}. Het kortste werkzame
+      leven heeft {W(f.lowX.name)}, met {fmt(f.lowX.x)} jaar, en het vroegste pensioen {W(f.lowY.name)}, op
+      {' '}{fmt(f.lowY.y)}.
+    </p>
+  ) : (
+    <p>
+      Het langste werkzame leven heeft {W(f.highX.name)}, met {fmt(f.highX.x)} jaar, en het laatste pensioen
+      {' '}{W(f.highY.name)}, op {fmt(f.highY.y)}. Het kortste werkzame leven heeft {W(f.lowX.name)}
+      {' '}({fmt(f.lowX.x)} jaar) en het vroegste pensioen {W(f.lowY.name)} ({fmt(f.lowY.y)}).
+    </p>
+  )}
+
+  <h2>{fits} van de {n} landen staan waar het patroon zegt</h2>
+  <p>
+    Afgezet tegen de twee cijfers van de EU zelf staan {word(q.highXhighY.length, LANG)} landen boven
+    allebei — een langer werkzaam leven én een later pensioen: {namen(q.highXhighY)}. Nog eens
+    {' '}{word(q.lowXlowY.length, LANG)} staan onder allebei: {namen(q.lowXlowY)}.
+  </p>
+  <p>
+    Dan blijven er {word(against, LANG)} landen over in de twee hoeken die het patroon niet voorspelt{q.onALine.length > 0 && <>, en {word(q.onALine.length, LANG)} dat precies op een van de EU-lijnen staat ({namen(q.onALine)})</>}.
+  </p>
+
+  <h2>De landen die het patroon breken</h2>
+  <p>
+    {Cap(namen(kortLaat))} hebben een korter werkzaam leven dan de EU, maar een later pensioen.
+    {' '}{Cap(W(top.name))} ligt het verst van wat de rest van Europa zou doen vermoeden: een werkzaam leven
+    van {fmt(top.x)} jaar, en een pensioen dat begint op {fmt(top.y)}.
+  </p>
+  <p>
+    De andere kant op staan {namen(langVroeg)}: meer jaren op de arbeidsmarkt dan het EU-gemiddelde, en een
+    pensioen dat eerder begint. {Cap(W(bottom.name))} is het duidelijkste geval, met {fmt(bottom.x)} jaar
+    werkzaam leven en een pensioen op {fmt(bottom.y)}.
+  </p>
+
+  <h2>Meten deze twee getallen hetzelfde?</h2>
+  <p>
+    Het is de voor de hand liggende tegenwerping, en die verdient een recht antwoord: een langer werkzaam
+    leven en een later pensioen klinken als één feit in twee vormen. Dat zijn ze niet, en de
+    {' '}{word(against, LANG)} landen hierboven laten zien waarom. Een werkzaam leven telt vanaf 15 jaar en
+    telt elk jaar mee dat iemand werkt of werk zoekt. Wanneer dat begint, hoeveel ervan werkloos wordt
+    doorgebracht, en of mensen in hun twintiger- en dertigerjaren überhaupt op de arbeidsmarkt staan,
+    veranderen het allemaal — en geen daarvan gaat over pensioen.
+  </p>
+  <p>
+    {Cap(W(kortLaat[0].name))} laat het verschil zien. Het werkzame leven is er {fmt(kortLaat[0].x)} jaar,
+    een van de kortste van de {n} landen, terwijl het pensioen er begint op {fmt(kortLaat[0].y)} — later dan
+    de {fmt(euY)} van de EU. Een land kan laat beginnen en laat stoppen, of vroeg beginnen en vroeg stoppen.
+    De twee cijfers wijzen in het grootste deel van Europa dezelfde kant op, niet in heel Europa.
+  </p>
+
+  <h2>Wat overeind blijft als je het probeert kapot te maken</h2>
+  <p>
+    Een patroon tussen landen is zo gebouwd uit een handvol uitschieters, dus het hoort erbij te zeggen wat
+    er gebeurt als je die weghaalt. Met alleen de {eu.n} lidstaten van de Europese Unie blijft het staan.
+    Zonder de {word(weggelaten.length, LANG)} landen aan de uiteinden van beide assen — {namen(weggelaten)}
+    {' '}— blijft het staan. En als je elk land om de beurt weglaat, blijft het elke keer staan.
+  </p>
+
+  <h2>Wat deze cijfers niet zeggen</h2>
+  <p>
+    Dit is een patroon tussen landen, geen bevinding over mensen. Er staat niet dat wie meer jaren werkt
+    later een pensioen krijgt, en niets hier laat zien waaróm een van beide cijfers is wat het is.
+    Pensioenregels, de leeftijd waarop mensen de arbeidsmarkt op gaan, gezondheid, werkloosheid en de
+    manier waarop elk land telt zitten allemaal achter deze twee getallen, en geen ervan staat in deze data.
+  </p>
+  <p>
+    Het pensioencijfer komt bovendien uit één jaar. Eurostat hield die module één keer, in 2023, dus er zit
+    geen reeks achter en er valt geen trend uit te lezen. Daarom vergelijkt dit artikel landen en geen jaren.
+  </p>
+
+  {f.onlyX.length > 0 && (
+    <div class="limits">
+      <p>
+        {Cap(andList(f.onlyX.map((c: any) => W(c.name)), LANG))} {f.onlyX.length === 1 ? 'valt' : 'vallen'}
+        {' '}weg: {f.onlyX.length === 1 ? 'dat land heeft' : 'die landen hebben'} wel een cijfer voor het
+        werkzame leven over {year}, maar geen antwoord in de pensioenmodule, en een vergelijking heeft er
+        twee nodig.
+      </p>
+    </div>
+  )}
+</ArticleShell>
