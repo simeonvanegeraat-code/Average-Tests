@@ -30,6 +30,36 @@ import { DEFAULT_LOCALE } from './locales.js';
  * stelt die de lezer zelf heeft.
  */
 const ENTRIES = [
+  {
+    /*
+     * Het derde artikel over twee metrieken (15 december 2026). Van alle paren met
+     * minstens twintig landen heeft dit de hoogste r (0,79), en het is een van de vijf die
+     * elke controle van regel 22 met minstens 0,5 doorstaan. De y-as is niet de wettelijke
+     * pensioenleeftijd maar de leeftijd waarop mensen zeggen een pensioen te zijn gaan
+     * ontvangen; dat staat in de tekst, want het is precies wat een lezer verkeerd leest.
+     */
+    slug: 'pension-later-working-life-longer',
+    path: '/notes/pension-later-working-life-longer/',
+    pair: ['working-life', 'pension-age'],
+    hue: 280,
+    published: '2026-12-15',
+    langs: ['en', 'nl'],
+    text: {
+      en: {
+        title: 'Where working lives are longest, pensions start latest',
+        card: 'Long careers, late pensions',
+        teaser: 'Put the length of the working life next to the age people began drawing a pension, and most countries line up the same way. Which ones really break the pattern, which only just do, and why the two figures are not one thing.',
+      },
+      nl: {
+        title: 'Waar het werkzame leven het langst is, begint het pensioen het laatst',
+        card: 'Lange loopbanen, late pensioenen',
+        teaser:
+          'Zet de duur van het werkzame leven naast de leeftijd waarop mensen een pensioen ' +
+          'gingen ontvangen, en de meeste landen ordenen zich dezelfde kant op. Welke landen ' +
+          'het patroon echt breken, welke maar net, en waarom de twee cijfers niet één ding zijn.',
+      },
+    },
+  },
   /*
    * Het eerste artikel over twee metrieken, 5 december 2026. Geen `metric` maar `pair`:
    * beide metriekpagina's tonen er een kaartje naar (pairNotesFor hieronder), en
@@ -55,37 +85,6 @@ const ENTRIES = [
           'Zet de leeftijd waarop jongeren het huis uit gaan naast de duur van het werkzame ' +
           'leven, en de meeste landen ordenen zich dezelfde kant op, binnen de EU en erbuiten. ' +
           'Wie past, wie breekt, en wat het niet zegt.',
-      },
-    },
-  },
-  {
-    /*
-     * Het tweede artikel over twee metrieken (15 december 2026). Over alle paren die
-     * pairFacts aankan is dit het sterkste verband, en het enige dat elke controle van
-     * regel 22 doorstaat. De y-as is niet de wettelijke pensioenleeftijd maar de
-     * leeftijd waarop mensen zeggen een pensioen te zijn gaan ontvangen; dat staat in
-     * de tekst, want het is precies wat een lezer verkeerd leest.
-     */
-    slug: 'pension-later-working-life-longer',
-    path: '/notes/pension-later-working-life-longer/',
-    pair: ['working-life', 'pension-age'],
-    hue: 28,
-    published: '2026-12-15',
-    langs: ['en', 'nl'],
-    text: {
-      en: {
-        title: 'Where working lives are longest, pensions start latest',
-        card: 'Long careers, late pensions',
-        teaser:
-          'The ten countries with the shortest working lives began drawing a pension more than three years earlier than the ten with the longest. Seven countries break the pattern, and they are what shows the two figures are not one thing.',
-      },
-      nl: {
-        title: 'Waar het werkzame leven het langst is, begint het pensioen het laatst',
-        card: 'Lange loopbanen, late pensioenen',
-        teaser:
-          'De tien landen met het kortste werkzame leven gingen ruim drie jaar eerder een ' +
-          'pensioen ontvangen dan de tien met het langste. Zeven landen breken het patroon, ' +
-          'en juist die laten zien dat de twee cijfers niet één ding zijn.',
       },
     },
   },
