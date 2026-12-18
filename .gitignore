@@ -9,3 +9,7 @@ dist-shots/
 # Werkmappen van de editor; die horen niet in de repo.
 .claude/worktrees/
 .og-profile-*/
+
+# Een tijdelijk eindpunt om met de echte libs te rekenen heet src/pages/tmp-<naam>.json.js.
+# Op 15 december 2026 ging er een zonder die naam mee in een PR en stond hij vier dagen live.
+src/pages/tmp-*
