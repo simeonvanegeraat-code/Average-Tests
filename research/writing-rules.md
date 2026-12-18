@@ -3,8 +3,12 @@
 *21 november 2026. Simeon vroeg om artikelen per metriek "met regels voor het schrijven van
 goede artikelen, zoals bijvoorbeeld bnr.nl". Dit zijn de regels van nieuwsschrijven die een
 nieuwsredactie als BNR hanteert (omgekeerde piramide, het nieuws in de eerste zin, korte
-zinnen, bron in de tekst), aangevuld met de dataregels van deze site. Het zijn niet BNR's
-eigen interne regels; die zijn niet nagelezen.*
+zinnen, bron in de tekst), aangevuld met de dataregels van deze site.*
+
+*Op 18 december 2026 is dat voor het eerst nagemeten aan echte BNR-artikelen, omdat Simeon
+vroeg of we niet eerst onderzoek moesten doen. Dat was een terechte vraag: tot dan stond
+hier dat deze regels niet BNR's eigen regels waren en niet nagelezen. Wat de meting opleverde
+staat onderaan, onder "Wat BNR werkelijk doet". Eén regel bleek er niet mee te kloppen.*
 
 ## De kop
 
@@ -160,3 +164,61 @@ not split them"); het nieuwe begint daar.*
     andere maat is (les 5): hier kamers per persoon onder en boven de armoedegrens. Kan geen
     tabel haar beantwoorden, zeg dan precies dat ("Floor space per person by income is
     therefore not something this note can give").
+
+
+## Wat BNR werkelijk doet (18 december 2026)
+
+*Gemeten aan vier artikelen van de economieredactie van bnr.nl, opgehaald op 18 december
+2026. Vier is weinig — dit zegt iets over hun huisstijl, niet over elk artikel dat ze ooit
+schreven. Het is wel het eerste in dit bestand dat op waarneming staat in plaats van op
+aanname.*
+
+| | kop | woorden | alinea's | gem. zin | langste zin | zinnen/alinea | tussenkoppen |
+|---|---|---|---|---|---|---|---|
+| Landbouwinkomen −32,7% | 74 tekens | 468 | 10 | 15,1 | 26 | 3,1 | 2 |
+| Franse economie | 79 | 295 | 5 | 24,6 | 59 | 2,4 | 2 |
+| Duitse recordschuld | 71 | 250 | 5 | 19,2 | 38 | 2,6 | 1 |
+| Bank of Japan | 53 | 346 | 5 | 18,2 | 31 | 3,8 | 1 |
+| **gemiddeld** | **69** | **340** | **6,3** | **19,3** | — | **2,9** | **1,5** |
+
+### Wat klopte
+
+- **Het nieuws staat in de eerste zin** (regel 5). Alle vier. Bij het landbouwartikel
+  draagt die eerste zin het cijfer uit de kop meteen opnieuw, met het jaar erbij.
+- **Een cijfer in de kop als het verhaal een cijfer ís** (regel 2). "Met daling van 32,7
+  procent …" zet het getal vooraan; de drie artikelen die niet over één cijfer gaan, hebben
+  geen cijfer in de kop.
+- **Korte alinea's** (regel 9). 2,4 tot 3,8 zinnen, gemiddeld 2,9. Onze regel zegt drie tot
+  vier; BNR zit daar net onder.
+- **De bron in de tekst** (regel 12), met "volgens" en "aldus" in de lopende zin.
+- **Gemiddeld onder de twintig woorden per zin** (regel 10): 19,3.
+
+### Wat niet klopte: de tussenkoppen
+
+Regel 13 zegt "tussenkoppen die zelf iets zeggen". **BNR doet het omgekeerde.** Hun
+tussenkoppen zijn etiketten van één tot vier woorden — "Aanbodschok", "Defensie",
+"Hervormingen", "Inflatie in maart" — die aangeven waar een stuk over gaat zonder er iets
+over te beweren.
+
+Wij houden onze volzinnen, en nu met een reden in plaats van uit gewoonte: een BNR-artikel
+van 340 woorden leest iemand uit, en dan is een etiket genoeg om de plaats te markeren. Onze
+artikelen zijn drie keer zo lang en worden gescand, niet gelezen; daar moet een tussenkop de
+lezer die niet verder leest tóch iets meegeven. Het verschil is dus geen fout van een van
+beide, maar volgt uit de lengte.
+
+### Wat we bewust anders doen
+
+**De lengte.** BNR schrijft 250 tot 470 woorden; wij schrijven er 900 tot 1400. Dat is geen
+afwijking die weggewerkt moet worden. Een BNR-artikel meldt wat er vandaag gebeurd is bij
+een lezer die de context al heeft; onze artikelen hebben geen nieuwsaanleiding en moeten
+hun eigen reden om te bestaan meebrengen — twee definities, wie in een patroon past, wat de
+controles zeggen en wat de cijfers niet zeggen. Dat past niet in 340 woorden, en een
+samenvatting van een metriekpagina in 340 woorden is precies waar AdSense op afwees.
+
+**De lengte van de kop.** Regel 4 houdt 70 tekens aan zodat Google niet afkapt. BNR zit daar
+gemiddeld net onder (69) maar gaat tot 79 als het feit dat nodig heeft. Wij houden 70 aan,
+want onze artikelen moeten het van zoekverkeer hebben en die van BNR niet.
+
+**De zinslengte.** BNR haalt het gemiddelde van 19,3, maar met uitschieters tot 59 woorden.
+Ze sturen op het gemiddelde, niet op een maximum. Regel 10 blijft dus een gemiddelde en wordt
+geen plafond per zin.
