@@ -28,6 +28,7 @@
  */
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { readFile, readdir, mkdir, writeFile, rm } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 
@@ -282,6 +283,7 @@ const MEASURE = `(() => {
     rot: [...new Set(rot)].slice(0, 8),
     title: document.title,
     h1: document.querySelector('h1')?.textContent.trim() ?? null,
+    og: document.querySelector('meta[property="og:image"]')?.content ?? null,
   };
 })()`;
 
@@ -411,6 +413,14 @@ async function main() {
       if (seen.scrolls) problems.push(`${where}: de pagina zelf schuift horizontaal (${seen.scrollWidth} in een venster van ${seen.clientWidth})${seen.widest ? ` — breedste: ${seen.widest.naam} tot ${seen.widest.right}` : ''}`);
       if (seen.rot.length) problems.push(`${where}: rommel in de tekst — ${seen.rot.join(', ')}`);
       if (!seen.h1) problems.push(`${where}: geen h1`);
+      /**
+       * Een deelplaatje dat niet bestaat ziet niemand op de pagina zelf; de link
+       * verschijnt dan kaal op WhatsApp en Reddit. Het artikel van 15 december 2026 stond
+       * er zo vier dagen bij, want `npm run og` is een losse stap die je kunt vergeten.
+       */
+      if (!seen.og || !existsSync(join(DIST, new URL(seen.og).pathname))) {
+        problems.push(`${where}: deelplaatje ontbreekt — ${seen.og ?? 'geen og:image'} (npm run og)`);
+      }
       for (const line of noise) problems.push(`${where}: console — ${line}`);
 
       if (shots) {
