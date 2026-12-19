@@ -279,6 +279,47 @@ export function describe(pair) {
   };
 }
 
+/** Op één decimaal, zoals Eurostat publiceert: 61,8 − 61,3 is anders 0,4999… */
+const tenth = (value) => Math.round(value * 10) / 10;
+
+/**
+ * Passers en uitzonderingen, gesplitst in duidelijk en op het randje: `near` ligt minder dan
+ * `within` van een van de twee EU-cijfers.
+ *
+ * Op 19 december 2026 bleken vier van de zeven "uitzonderingen" bij werkzaam leven tegen
+ * pensioen binnen twee tiende jaar van een EU-lijn te liggen. Het artikel noemde ze even
+ * zwaar als België, en verkocht daarmee een afronding als een bevinding.
+ *
+ * Alleen zinnig als beide assen dezelfde eenheid hebben, zoals jaren en jaren: een half uur
+ * werkweek en een half jaar werkzaam leven zijn niet even veel.
+ */
+export function nearLines(facts, within) {
+  const margin = (p) => tenth(Math.min(Math.abs(p.x - facts.euX), Math.abs(p.y - facts.euY)));
+  const split = (rows) => ({
+    clear: rows.filter((p) => margin(p) >= within),
+    near: rows.filter((p) => margin(p) < within),
+  });
+  return { fits: split(facts.fits), against: split(facts.against) };
+}
+
+/**
+ * De twee landen met (bijna) dezelfde y en het grootste verschil in x, of null.
+ *
+ * Het antwoord op de tegenwerping dat twee metrieken eigenlijk één ding zijn (regel 33): was
+ * dat zo, dan kon dit paar niet bestaan.
+ */
+export function sameYFarX(facts, within) {
+  let widest = null;
+  for (const low of facts.points) {
+    for (const high of facts.points) {
+      const gap = tenth(high.x - low.x);
+      if (gap <= 0 || tenth(Math.abs(high.y - low.y)) > within) continue;
+      if (!widest || gap > widest.gap) widest = { low, high, gap };
+    }
+  }
+  return widest;
+}
+
 /**
  * Twee metrieken uit DATA tegen elkaar, `xKey` op de x-as, met namen in de taal van de
  * pagina. De bronregels gaan mee zodat het artikel onderaan beide datasets kan noemen.

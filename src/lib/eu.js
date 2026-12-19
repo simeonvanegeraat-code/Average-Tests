@@ -15,6 +15,9 @@ export const EU_MEMBERS = Object.freeze([
   'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
 ]);
 
+/** De vijf Noordse landen, ook een feit en geen statistiek. Niet allemaal EU-lid. */
+export const NORDIC = Object.freeze(['DK', 'FI', 'IS', 'NO', 'SE']);
+
 const SET = new Set(EU_MEMBERS);
 
 export function isEuMember(code) {
