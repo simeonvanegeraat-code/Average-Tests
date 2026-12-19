@@ -32,6 +32,9 @@ export const METRICS = [
     code: 'lfsi_dwl_a',
     params: {},
     split: SEX,
+    // Het artikel over werkzaam leven en pensioen vergelijkt 2023, het enige jaar van
+    // `lfso_23pens03`. `men` en `women` gelden voor het laatste jaar, dus dit jaar erbij.
+    sexYears: ['2023'],
     expect: 'Duration of working life',
     plausible: { min: 20, max: 50 },
   },
@@ -275,10 +278,12 @@ export const METRICS = [
     key: 'pension-age',
     code: 'lfso_23pens03',
     // De leeftijd waarop mensen daadwerkelijk een ouderdomspensioen gingen ontvangen,
-    // niet de wettelijke leeftijd. Y_GE15, Y50-74 en Y_GE50 geven per land identieke
-    // waarden, dus de breedste band; statinfo=AVG want MED is de mediaan.
-    params: { statinfo: 'AVG', age: 'Y_GE15', unit: 'YR' },
-    fixed: { statinfo: 'AVG', age: 'Y_GE15', unit: 'YR' },
+    // niet de wettelijke leeftijd. Y50-74 is de hele groep die de vraag kreeg. Tot
+    // 10 december 2026 stond hier Y_GE15, dat per land dezelfde waarden gaf; Eurostat
+    // publiceert nu alleen nog Y50-69 en Y50-74, en op Y_GE15 komt een leeg antwoord.
+    // statinfo=AVG want MED is de mediaan.
+    params: { statinfo: 'AVG', age: 'Y50-74', unit: 'YR' },
+    fixed: { statinfo: 'AVG', age: 'Y50-74', unit: 'YR' },
     split: SEX,
     expect: 'Age at which the person started receiving an old-age pension',
     plausible: { min: 45, max: 75 },

@@ -21,8 +21,9 @@
  *    twee uitersten en het patroon zonder elk land afzonderlijk. De lezer krijgt landen
  *    met naam, tellingen en de grafiek.
  * 4. **Mannen en vrouwen apart alleen als het kan.** De datasets dragen de uitsplitsing
- *    naar geslacht alleen voor hun laatste jaar. Valt het gedeelde jaar eerder, dan is
- *    `bySex` null en laat het artikel die alinea weg.
+ *    naar geslacht voor hun laatste jaar, en voor een ouder jaar alleen als `sexYears` in
+ *    scripts/metrics.mjs erom vraagt. Ontbreekt het gedeelde jaar, dan is `bySex` null en
+ *    laat het artikel die alinea weg.
  *
  * Alleen op de server: dit leest twee databestanden.
  */
@@ -141,22 +142,21 @@ export function matched(xIndex, yIndex) {
   const euX = euAggregate(xIndex)?.series?.[year] ?? null;
   const euY = euAggregate(yIndex)?.series?.[year] ?? null;
 
-  /** De uitsplitsing naar geslacht staat alleen bij het laatste jaar van elke dataset. */
-  const sexesAvailable = xIndex.latestYear === year && yIndex.latestYear === year;
+  /** `men` en `women` gelden voor het laatste jaar van een dataset; ouder staat in `sexSeries`. */
+  const sexAt = (index, area, sex) => (index.latestYear === year ? area?.[sex] : area?.sexSeries?.[sex]?.[year]) ?? null;
   /**
-   * Een dataset zonder uitsplitsing naar geslacht (huishoudgrootte, woonoppervlak) geeft
-   * nul punten. Dan geen `bySex`, in plaats van een beschrijving van een lege wolk.
+   * Een dataset zonder uitsplitsing naar geslacht (huishoudgrootte, woonoppervlak), of
+   * zonder die van het gedeelde jaar, geeft nul punten. Dan geen `bySex`, in plaats van een
+   * beschrijving van een lege wolk.
    */
-  const sexes = sexesAvailable
-    ? ['men', 'women']
-        .map((sex) => {
-          const pts = points
-            .filter((p) => typeof p.xc[sex] === 'number' && typeof p.yc[sex] === 'number')
-            .map((p) => ({ code: p.code, name: p.name, x: p.xc[sex], y: p.yc[sex], eu: p.eu }));
-          return [sex, { year, points: pts, onlyX: [], onlyY: [], euX: euAggregate(xIndex)?.[sex] ?? null, euY: euAggregate(yIndex)?.[sex] ?? null }];
-        })
-        .filter(([, part]) => part.points.length >= MINIMUM)
-    : [];
+  const sexes = ['men', 'women']
+    .map((sex) => {
+      const pts = points
+        .map((p) => ({ code: p.code, name: p.name, x: sexAt(xIndex, p.xc, sex), y: sexAt(yIndex, p.yc, sex), eu: p.eu }))
+        .filter((p) => p.x !== null && p.y !== null);
+      return [sex, { year, points: pts, onlyX: [], onlyY: [], euX: sexAt(xIndex, euAggregate(xIndex), sex), euY: sexAt(yIndex, euAggregate(yIndex), sex) }];
+    })
+    .filter(([, part]) => part.points.length >= MINIMUM);
   const bySex = sexes.length === 2 ? Object.fromEntries(sexes) : null;
 
   /**
@@ -277,6 +277,47 @@ export function describe(pair) {
       ? Object.fromEntries(Object.entries(pair.bySex).map(([sex, part]) => [sex, describe({ ...part, bySex: null })]))
       : null,
   };
+}
+
+/** Op één decimaal, zoals Eurostat publiceert: 61,8 − 61,3 is anders 0,4999… */
+const tenth = (value) => Math.round(value * 10) / 10;
+
+/**
+ * Passers en uitzonderingen, gesplitst in duidelijk en op het randje: `near` ligt minder dan
+ * `within` van een van de twee EU-cijfers.
+ *
+ * Op 19 december 2026 bleken vier van de zeven "uitzonderingen" bij werkzaam leven tegen
+ * pensioen binnen twee tiende jaar van een EU-lijn te liggen. Het artikel noemde ze even
+ * zwaar als België, en verkocht daarmee een afronding als een bevinding.
+ *
+ * Alleen zinnig als beide assen dezelfde eenheid hebben, zoals jaren en jaren: een half uur
+ * werkweek en een half jaar werkzaam leven zijn niet even veel.
+ */
+export function nearLines(facts, within) {
+  const margin = (p) => tenth(Math.min(Math.abs(p.x - facts.euX), Math.abs(p.y - facts.euY)));
+  const split = (rows) => ({
+    clear: rows.filter((p) => margin(p) >= within),
+    near: rows.filter((p) => margin(p) < within),
+  });
+  return { fits: split(facts.fits), against: split(facts.against) };
+}
+
+/**
+ * De twee landen met (bijna) dezelfde y en het grootste verschil in x, of null.
+ *
+ * Het antwoord op de tegenwerping dat twee metrieken eigenlijk één ding zijn (regel 33): was
+ * dat zo, dan kon dit paar niet bestaan.
+ */
+export function sameYFarX(facts, within) {
+  let widest = null;
+  for (const low of facts.points) {
+    for (const high of facts.points) {
+      const gap = tenth(high.x - low.x);
+      if (gap <= 0 || tenth(Math.abs(high.y - low.y)) > within) continue;
+      if (!widest || gap > widest.gap) widest = { low, high, gap };
+    }
+  }
+  return widest;
 }
 
 /**

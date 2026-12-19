@@ -151,7 +151,7 @@ const sourceText = (s: Source) =>
         <div class="lead art-lead" data-reveal><slot name="lead" /></div>
         <p class="art-byline" data-reveal>
           {t.by} <a href={linkTo('/about/', lang)} rel="author">Simeon</a>
-          {updated && <>{' '}· {t.updated} {noteDate(updated, { locale: lang })}</>}
+          {updated && <>{' '}· {t.updated}{' '}{noteDate(updated, { locale: lang })}</>}
         </p>
       </div>
     </section>

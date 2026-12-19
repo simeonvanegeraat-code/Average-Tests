@@ -2,37 +2,43 @@
 import ArticleShell from '../../components/ArticleShell.astro';
 import ScatterChart from '../../components/ScatterChart.astro';
 import { claim, andList, inWords as word } from '../../lib/articles.js';
-import { pairFacts } from '../../lib/pairs.js';
+import { pairFacts, nearLines, sameYFarX } from '../../lib/pairs.js';
+import { NORDIC } from '../../lib/eu.js';
 import { formatValue } from '../../lib/metric.js';
 import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
 
 /**
  * Artikel over twee metrieken: het werkzame leven tegen de leeftijd waarop mensen een
- * pensioen gingen ontvangen (15 december 2026).
+ * pensioen gingen ontvangen (15 december 2026, herschreven op 19 december).
  *
- * Waarom juist dit paar. Over alle paren die `pairFacts` aankan is dit het sterkste
- * verband tussen landen, en het enige dat elke controle van regel 22 doorstaat: binnen
- * de EU alleen blijft het staan, zonder de drie landen aan de uiteinden blijft het
- * staan, en geen enkel land kan het in zijn eentje omgooien. Ter vergelijking: het paar
- * eronder (uit huis gaan tegen huishoudgrootte) is bijna even sterk, maar daar zijn de
- * twee cijfers deels hetzelfde ding — wie nog thuis woont, zit in het huishouden van
- * zijn ouders.
+ * Waarom dit paar. Van alle paren met minstens twintig landen heeft het de hoogste r, en
+ * het is een van de vijf die elke controle van regel 22 met minstens 0,5 doorstaan. Het
+ * huis uit gaan tegen huishoudgrootte is naar rangorde net iets sterker, maar daar zijn de
+ * twee cijfers deels hetzelfde ding: wie nog thuis woont, zit in het huishouden van zijn
+ * ouders.
  *
- * **Wat de y-as niet is.** `lfso_23pens03` is niet de wettelijke pensioenleeftijd maar
- * de leeftijd waarop iemand zegt een ouderdomspensioen te zijn gaan ontvangen, uit de
- * ad-hocmodule van 2023. Dat verschil staat in de tekst, want wie "retirement age"
- * zoekt bedoelt meestal het eerste.
+ * Wat er op 19 december mis bleek met de eerste versie:
  *
- * De voor de hand liggende tegenwerping (regel 33) is hier dat de twee hetzelfde meten:
- * langer werken ís later stoppen. Die krijgt een eigen kop, met de zeven landen die hem
- * weerleggen — als het één ding was, kon Italië niet de op een na kortste loopbaan van
- * Europa hebben én een pensioen boven het EU-cijfer.
+ * 1. **"Eurostat ran that module once."** Het is een achtjaarlijkse module, en in 2012 was
+ *    er ook een, over een kleinere groep. Bron: de toelichtingen bij lfso_23 en lfso_12,
+ *    zie data/sources.md.
+ * 2. **Werkloosheid zou het werkzame leven korter maken.** Dat kan niet: Eurostat telt
+ *    werkzoekenden juist mee.
+ * 3. **Vier van de zeven uitzonderingen lagen binnen twee tiende jaar van een EU-lijn.**
+ *    Italië was het hoofdvoorbeeld, met een pensioen dat een tiende jaar later begon dan in
+ *    de EU. Nu telt een land pas als uitzondering vanaf een half jaar (`nearLines`).
+ * 4. **Mannen en vrouwen apart ontbrak** (regel 22), omdat de data dat alleen voor het laatste
+ *    jaar droeg. Met `sexYears` in scripts/metrics.mjs is 2023 er nu wel, en het leverde het
+ *    beste antwoord op de tegenwerping dat dit twee keer hetzelfde is.
+ *
+ * **Wat de y-as niet is.** Niet de wettelijke pensioenleeftijd maar wat mensen antwoorden.
+ * Dat staat in de tweede alinea, want het is precies wat een lezer verkeerd leest.
  *
  * De r staat niet in de tekst (regel 23); hij stuurt de claim()-controles hieronder.
  */
 const f = pairFacts('working-life', 'pension-age', 'en');
-const { year, n, euX, euY, quadrants: q, thirds: t, checks, euMembers: eu } = f;
+const { year, n, euX, euY, quadrants: q, thirds: t, checks, bySex, euMembers: eu } = f;
 
 const fmt = (v: number) => formatValue(v, { decimals: 1, locale: 'en' });
 const W = (name: string) => withArticle(name);
@@ -40,31 +46,42 @@ const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const byX = (rows: any[]) => [...rows].sort((a, b) => a.x - b.x);
 const names = (rows: any[]) => andList(byX(rows).map((p) => W(p.name)));
 
-/*
- * fits/against/exceptions komen uit pairs.js en niet uit de vakken hier: die module kijkt
- * naar het teken van r en keert de twee vakken om bij een stijgend paar. Zelf afleiden ging
- * in de eerste versie mis — toen stond Denemarken als uitzondering in de alinea over de
- * uitzonderingen, terwijl het juist precies in het patroon past.
- */
-const fits = f.fits.length;
-const against = f.against.length;
-const shortLate = byX(q.lowXhighY);
-const longEarly = byX(q.highXlowY);
-const top = f.exceptions.above[0];
-const bottom = f.exceptions.below[0];
-const bothEnds = f.highX.code === f.highY.code;
+/** Een half jaar, en zo staat het ook in de tekst. Verander je dit, verander dan de zinnen. */
+const { fits, against } = nearLines(f, 0.5);
+const shortLate = against.clear.filter((p: any) => p.x < euX);
+const longEarly = against.clear.filter((p: any) => p.x > euX);
+/** Binnen elke groep het land dat het verst van de lijn door alle landen ligt. */
+const late = f.exceptions.above.find((p: any) => shortLate.some((s: any) => s.code === p.code));
+const early = f.exceptions.below.find((p: any) => longEarly.some((s: any) => s.code === p.code));
+
+const { women, men } = bySex ?? {};
+const same = sameYFarX(f, 0.2);
+const others = byX(q.highXhighY.filter((p: any) => !NORDIC.includes(p.code))).reverse().slice(0, 3);
+const shortest = byX(q.lowXlowY).slice(0, 3);
 const dropped = checks.withoutEnds.dropped.map((code: string) => f.points.find((p: any) => p.code === code));
-const labelled = [...new Set([f.lowX, f.highX, f.lowY, f.highY, top, bottom].map((p: any) => p.code))];
+const gap = (part: any) => part.thirds.highMeanY - part.thirds.lowMeanY;
+/** Wie er buiten valt, en waarom: elk land mist een van de twee cijfers. */
+const absent = [
+  { rows: f.onlyX, lacks: 'pension figure' },
+  { rows: f.onlyY, lacks: `working life figure for ${year}` },
+]
+  .filter(({ rows }) => rows.length > 0)
+  .map(({ rows, lacks }) => `${andList(rows.map((c: any) => W(c.name)))} ${rows.length === 1 ? 'has' : 'have'} no ${lacks}`);
+const labelled = [...new Set([f.lowX, f.highX, f.lowY, f.highY, late, early, same.low, same.high].map((p: any) => p.code))];
 
 // Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
 claim(n >= 20, 'Een vergelijking van twee metrieken over minstens twintig landen (research/writing-rules.md, regel 20)');
 claim(checks.r >= 0.5 && checks.rho >= 0.5, 'Where working lives are longest, pensions start latest');
-claim(t.highMeanY - t.lowMeanY >= 2, 'The ten with the longest working lives started drawing a pension later');
-claim(fits > against, `${fits} of ${fits + against} countries fit the pattern`);
-claim(checks.euOnly.r >= 0.5, 'The pattern holds inside the EU on its own');
-claim(checks.withoutEnds.r >= 0.5, 'It holds without the countries at either end');
-claim(Math.min(checks.leaveOneOut.weakest, checks.leaveOneOut.strongest) >= 0.5, 'No single country carries it');
-claim(against >= 3, 'The countries that break the pattern');
+claim(gap(f) >= 2, 'In the ten with the longest working lives a pension began later');
+claim(f.fits.length > 2 * f.against.length, `${f.fits.length} of the ${n} countries fit the pattern`);
+claim(NORDIC.every((code) => q.highXhighY.some((p: any) => p.code === code)), 'All five Nordic countries are among them');
+claim(shortLate.length >= 1 && longEarly.length >= 1 && against.near.length >= 1, 'Real exceptions in both directions, and some close calls');
+claim(same && same.gap >= 4, 'Two countries with the same pension age and very different working lives');
+claim(bySex && men.euX - women.euX >= 2 && men.euY - women.euY > 0 && men.euY - women.euY < 1, "Women's working lives are years shorter, their pensions began only a little earlier");
+claim(bySex && [women, men].every((part: any) => part.checks.r >= 0.5 && part.checks.rho >= 0.5), 'It holds for women and for men apart');
+claim(checks.withoutEnds.r >= 0.5 && checks.leaveOneOut.weakest >= 0.5 && checks.leaveOneOut.strongest >= 0.5, 'It holds without the outliers, whichever country is left out');
+claim(checks.euOnly.r >= 0.5 && checks.euOnly.r < checks.r && gap(eu) < gap(f), 'Within the EU alone it is a little weaker');
+claim(f.highX.code === f.highY.code, 'One country is in the far corner on both counts');
 
 const title = 'Where working lives are longest, pensions start latest';
 const description =
@@ -78,6 +95,7 @@ const description =
   path="/notes/pension-later-working-life-longer/"
   hue={STAGES.pension}
   published="2026-12-15"
+  updated="2026-12-19"
   metricPath="/pension-age/"
   metricLabel="Pension age"
   cta="See the age people started drawing a pension in every country"
@@ -85,37 +103,29 @@ const description =
   source={f.sources}
 >
   <p slot="lead">
-    The European countries where people spend the most years in the labour market are also the ones where
-    a pension starts latest, according to two of Eurostat's tables for {year}. In the {word(t.size)} countries
-    with the shortest working lives, people began drawing an old-age pension at <b>{fmt(t.lowMeanY)}</b> on
-    average. In the {word(t.size)} with the longest, it was <b>{fmt(t.highMeanY)}</b>.
+    In the European countries where people spend the most years working or looking for work, pensions also
+    start latest. Two of Eurostat's tables for {year} show it. In the {word(t.size)} countries with the shortest
+    working lives, an old-age pension began at <b>{fmt(t.lowMeanY)}</b> on average. In the {word(t.size)} with the
+    longest, it began at <b>{fmt(t.highMeanY)}</b>.
   </p>
 
   <p>
-    That is a gap of {fmt(t.highMeanY - t.lowMeanY)} years in when a pension begins, between two groups of
-    {' '}{word(t.size)} countries on the same continent. This note puts both figures side by side for the {n}
-    countries that have them, names the {word(against)} that break the pattern, and asks the question a reader
-    should ask: whether these two numbers are really measuring one thing twice.
+    That is a gap of {fmt(gap(f))} years. The pension age here is the age at which people say their pension
+    began, not the one set by law. Most countries follow the pattern: {f.fits.length} of the {n}.
+    {' '}{Cap(word(f.against.length))} go against it, but only {word(against.clear.length)} of them by half a year
+    or more.
+  </p>
+  <p>
+    One of the two figures is an estimate, the other an answer. Working life is how long a 15-year-old would
+    spend in the labour market if people of every age kept taking part as they did that year. The pension
+    figure comes from the EU's labour force survey, which asked people aged 50 to 74 with an old-age pension
+    at what age it began. The ages in the law are on
+    {' '}<a href="/pension-age/#statutory">the pension age page</a>.
   </p>
 
-  <h2>What each figure is, and is not</h2>
   <p>
-    Working life expectancy is Eurostat's estimate of how many years a 15-year-old can expect to spend in the
-    labour market — working or looking for work — over a whole life. Across the European Union it was
-    {' '}{fmt(euX)} years in {year}.
-  </p>
-  <p>
-    The second figure is <b>not the statutory pension age</b>. It is the age at which people say they began
-    receiving an old-age pension, from a one-off survey Eurostat ran alongside the Labour Force Survey in
-    2023. It records what happened, not what the law prescribes. The EU figure was {fmt(euY)}. Anyone
-    searching for "retirement age" usually means the first and finds the second, so it is worth saying
-    plainly which one this is.
-  </p>
-
-  <h2>Each dot is a country</h2>
-  <p>
-    The chart puts every country on one plane: the expected working life from left to right, the age a
-    pension began from bottom to top. The dashed lines are the European Union's own figures for {year}.
+    Further right on the chart means a longer working life, higher up a later pension. The dashed lines are
+    the European Union's own figures: {fmt(euX)} years of working life and a pension at {fmt(euY)}.
   </p>
 
   <ScatterChart
@@ -134,85 +144,90 @@ const description =
     tableLabel={`All ${n} countries as a table`}
   />
 
-  {bothEnds ? (
+  <p>
+    {Cap(W(f.highX.name))} is in the far corner on both counts, with {fmt(f.highX.x)} years of working life and
+    a pension that began at {fmt(f.highX.y)}. The shortest working life is in {W(f.lowX.name)},
+    at {fmt(f.lowX.x)} years. Pensions began earliest in {W(f.lowY.name)}, at {fmt(f.lowY.y)}.
+  </p>
+
+  <h2>{f.fits.length} of {n} countries fit</h2>
+  <p>
+    Of those, {word(q.highXhighY.length)} are above the EU on both counts: a longer working life and a later
+    pension. All {word(NORDIC.length)} Nordic countries are among them, and so are {names(others)}. The
+    other {word(q.lowXlowY.length)} are below the EU on both, with the shortest working lives in
+    {' '}{names(shortest)}.
+  </p>
+  {q.onALine.length > 0 && (
     <p>
-      {Cap(W(f.highX.name))} sits in the far corner on both counts: the longest working life of the {n}
-      {' '}countries, {fmt(f.highX.x)} years, and the latest pension, at {fmt(f.highX.y)}. The shortest working
-      life is in {W(f.lowX.name)}, at {fmt(f.lowX.x)} years, and the earliest pension in {W(f.lowY.name)},
-      at {fmt(f.lowY.y)}.
-    </p>
-  ) : (
-    <p>
-      The longest working life is in {W(f.highX.name)}, at {fmt(f.highX.x)} years, and the latest pension in
-      {' '}{W(f.highY.name)}, at {fmt(f.highY.y)}. The shortest working life is in {W(f.lowX.name)}
-      {' '}({fmt(f.lowX.x)} years) and the earliest pension in {W(f.lowY.name)} ({fmt(f.lowY.y)}).
+      {Cap(names(q.onALine))} {q.onALine.length === 1 ? 'is' : 'are'} exactly on one of the EU's figures, so
+      {' '}{q.onALine.length === 1 ? 'it counts' : 'they count'} on neither side.
     </p>
   )}
 
-  <h2>{fits} of the {n} countries sit where the pattern says</h2>
+  <h2>{Cap(word(against.clear.length))} real exceptions</h2>
   <p>
-    Measured against the EU's own two figures, {word(q.highXhighY.length)} countries are above both — a longer
-    working life and a later pension: {names(q.highXhighY)}. Another {word(q.lowXlowY.length)} are below both:
-    {' '}{names(q.lowXlowY)}.
+    {Cap(names(shortLate))} {shortLate.length === 1 ? 'has a shorter working life' : 'have shorter working lives'} than
+    the EU, yet pensions began later there. In {W(late.name)} a working life lasts {fmt(late.x)} years and a
+    pension began at {fmt(late.y)}. {Cap(names(longEarly))} {longEarly.length === 1 ? 'is' : 'are'} the reverse: a
+    longer working life, but an earlier pension. In {W(early.name)} it began at {fmt(early.y)}, which is
+    {' '}{fmt(euY - early.y)} years before the EU average.
   </p>
   <p>
-    That leaves {word(against)} countries in the two corners the pattern does not predict{q.onALine.length > 0 && <>, and {word(q.onALine.length)} sitting exactly on one of the EU lines ({names(q.onALine)})</>}.
-  </p>
-
-  <h2>The countries that break the pattern</h2>
-  <p>
-    {Cap(names(shortLate))} have shorter working lives than the EU but a later pension.
-    {' '}{Cap(W(top.name))} is the furthest from what the rest of Europe would suggest: a working life of
-    {' '}{fmt(top.x)} years, and a pension beginning at {fmt(top.y)}.
-  </p>
-  <p>
-    The other direction holds {names(longEarly)}: more years in the labour market than the EU average, and a
-    pension that starts earlier. {Cap(W(bottom.name))} is the clearest case, with {fmt(bottom.x)} years of
-    working life and a pension at {fmt(bottom.y)}.
+    The other {word(against.near.length)}, {names(against.near)}, are less than half a year from one of the EU's
+    figures. Leave out every country that close, and {word(fits.clear.length)} fit
+    while {word(against.clear.length)} do not.
   </p>
 
-  <h2>Are these two numbers the same thing twice?</h2>
+  <h2>Not one fact measured twice</h2>
   <p>
-    It is the obvious objection, and it deserves a straight answer: a longer working life and a later
-    pension sound like one fact in two shapes. They are not, and the {word(against)} countries above are why. A
-    working life is counted from age 15 and includes every year spent working or looking for work. When it
-    begins, how much of it is spent unemployed, and whether people are in the labour market at all in their
-    twenties and thirties all change it — none of which is about pensions.
+    A longer working life and a later pension sound like the same thing. Women and men show that they are not.
+    In the EU the working life of women is {fmt(men.euX - women.euX)} years shorter than that of men, yet their
+    pensions began only {fmt(men.euY - women.euY)} years earlier.
   </p>
   <p>
-    {Cap(W(shortLate[0].name))} shows the gap between the two. Its working life is {fmt(shortLate[0].x)}
-    {' '}years, one of the shortest of the {n} countries, while its pension begins at {fmt(shortLate[0].y)},
-    later than the EU's {fmt(euY)}. A country can start late and stop late, or start early and stop early.
-    The two figures agree in most of Europe, not in all of it.
+    Countries show it too. In {W(same.low.name)} and {W(same.high.name)} pensions began at almost the same age,
+    {' '}{fmt(same.low.y)} and {fmt(same.high.y)}. The working life is {fmt(same.gap)} years longer
+    in {W(same.high.name)}.
   </p>
-
-  <h2>What survives if you try to break it</h2>
   <p>
-    Patterns across countries are easy to build out of a handful of outliers, so it is worth saying what
-    happens when they are removed. Taking only the {eu.n} European Union members, the pattern stays. Taking
-    out the {word(dropped.length)} countries at the ends of both axes — {names(dropped)} — it stays. Leaving
-    out each country in turn, one at a time, it stays every time.
+    The two count different things. A working life begins at 15. It grows when people start earlier, and when
+    more of them keep working or looking for work in the decades that follow. The age a pension begins measures
+    neither.
   </p>
 
-  <h2>What these figures do not say</h2>
+  <h2>It holds without the outliers</h2>
   <p>
-    This is a pattern between countries, not a finding about people. It does not say that someone who works
-    more years draws a pension later, and nothing here shows why either figure is what it is. Pension rules,
-    the age people enter the labour market, health, unemployment and how each country's survey counts all
-    sit behind these two numbers, and none of them is in this data.
+    A pattern between countries can rest on a handful of outliers. This one does not. Without {names(dropped)}, the
+    countries at the edges of the chart, it stays. Leave out any single country and it stays too.
   </p>
   <p>
-    The pension figure also comes from a single year. Eurostat ran that module once, in 2023, so there is no
-    series behind it and no trend to read — which is why this note compares countries and not years.
+    It also holds for women and for men apart. Rank the countries by the working life of women: in the
+    top {word(women.thirds.size)}, women's pensions began {fmt(gap(women))} years later than in the
+    bottom {word(women.thirds.size)}. Among men the gap is {fmt(gap(men))} years.
+  </p>
+  <p>
+    Within the EU alone it is a little weaker. Between the {word(eu.thirds.size)} members with the shortest working
+    lives and the {word(eu.thirds.size)} with the longest, the gap is {fmt(gap(eu))} years instead of {fmt(gap(f))}.
   </p>
 
-  {f.onlyX.length > 0 && (
-    <div class="limits">
-      <p>
-        {Cap(andList(f.onlyX.map((c: any) => W(c.name))))} {f.onlyX.length === 1 ? 'is' : 'are'} left out:
-        {' '}{f.onlyX.length === 1 ? 'it has' : 'they have'} a working life figure for {year} but no answer in
-        the pension module, and a comparison needs both.
-      </p>
-    </div>
-  )}
+  <h2>What the figures do not say</h2>
+  <p>
+    This is a pattern between countries, not between people. It does not show that someone who works longer
+    draws a pension later. Nor does it say why. Pension rules, the age people start work and their health may
+    all play a part, and none of that is in these tables.
+  </p>
+  <p>
+    There is no trend to read either. The survey now asks these pension questions once every eight years. An
+    earlier round, in 2012, covered a smaller group: people aged 50 to 69 who were working or had worked after
+    turning 50.
+  </p>
+
+  <div class="limits">
+    {absent.length > 0 && (
+      <p>{Cap(absent.join(', and '))}. A comparison needs both, so they are left out.</p>
+    )}
+    <p>
+      The averages for groups of countries are simple ones: every country counts once, whatever its size.
+    </p>
+  </div>
 </ArticleShell>

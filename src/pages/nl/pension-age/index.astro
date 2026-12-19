@@ -316,8 +316,10 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
             <div>
               <h3>Eén jaar, geen trend</h3>
               <p>
-                Dit komt uit een eenmalige module van de arbeidskrachtenenquête, uitgevoerd in {h.year}. Er
-                is geen eerder jaar om mee te vergelijken, dus deze pagina laat er geen zien.
+                Dit komt uit een module van de arbeidskrachtenenquête die nu eens in de acht jaar wordt
+                gehouden. Die van {h.year} ging over mensen van 50 tot en met 74 jaar. Een eerdere, in 2012,
+                ging over een kleinere groep. De twee zijn niet te vergelijken, dus deze pagina laat geen
+                historie zien.
               </p>
             </div>
             <span class="meta mono">waarom deze pagina geen historie heeft</span>
@@ -504,7 +506,7 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
       </header>
       <div data-reveal>
         <dl>
-          <div><dt>Wat het cijfer bovenaan is</dt><dd>De gemiddelde leeftijd waarop iemand een ouderdomspensioen is gaan ontvangen, uit een eenmalige module van de Europese arbeidskrachtenenquête uit {h.year}. Het wordt gerapporteerd door de mensen die het pensioen ontvangen, en daarom beschrijft het het verleden en niet de huidige wet. Eurostat publiceert ook een mediaan; deze pagina gebruikt het gemiddelde.</dd></div>
+          <div><dt>Wat het cijfer bovenaan is</dt><dd>De gemiddelde leeftijd waarop iemand een ouderdomspensioen is gaan ontvangen, uit de pensioenmodule van de Europese arbeidskrachtenenquête, in {h.year} gehouden onder mensen van 50 tot en met 74 jaar. Het wordt gerapporteerd door de mensen die het pensioen ontvangen, en daarom beschrijft het het verleden en niet de huidige wet. Eurostat publiceert ook een mediaan; deze pagina gebruikt het gemiddelde.</dd></div>
           <div><dt>{shared.whatItIsNot}</dt><dd>Niet de wettelijke pensioenleeftijd, want die staat als <a href="#statutory">de wettelijke leeftijd van de OECD</a> bovenaan deze pagina; niet de vroegste leeftijd waarop een pensioen aangevraagd kan worden; en niet de leeftijd waarop mensen stoppen met werken, want dat is <a href="#exit-age">de uittredingsleeftijd van de OECD</a> verderop. Het is ook geen verdeling: één getal per land, dus er valt geen percentiel te halen, alleen aan welke kant van het gemiddelde je zit.</dd></div>
           <div><dt>Wat de wettelijke leeftijd is</dt><dd>De normale pensioenleeftijd van de OECD, uit de database {retIndex.source.name}. In de woorden van de OECD zelf is het <span lang="en">"the eligibility age to pensions without penalty in all schemes combined after a full career from age 22"</span>: de leeftijd waarop je na een volledige loopbaan vanaf je 22e in alle regelingen samen zonder korting met pensioen kunt. Hij wordt twee keer gemeten: voor wie in {ret.year} met pensioen ging (<code>{retIndex.source.measures.now}</code>) en voor wie dat jaar op zijn 22e begon te werken (<code>{retIndex.source.measures.future}</code>). De tweede rekent de wet van {ret.year} door en gaat ervan uit dat de koppelingen aan de levensverwachting die erin staan, ook worden toegepast. Mannen en vrouwen apart, nooit samen.</dd></div>
           <div><dt>Wat de uittredingsleeftijd van de OECD is</dt><dd>De effectieve uittredingsleeftijd van de arbeidsmarkt, uit dezelfde database van de OECD. De OECD leidt het af uit het aandeel van elke leeftijdsgroep dat werkt, dus het beschrijft de arbeidsmarkt van dit jaar en niet individuele geschiedenissen, en het bestaat alleen voor mannen en voor vrouwen — nooit voor beide samen.</dd></div>

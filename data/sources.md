@@ -394,7 +394,7 @@ jaar meedraagt, en dat het vergelijkbare venster werkelijk breukvrij is.
 **Licentie** zie de Eurostat-sectie hierboven; dezelfde voorwaarden, inclusief de
 uitsluiting van landen buiten EU, EFTA en de kandidaat-landen
 **Opgehaald** 2026-10-25 (alle acht datasets opnieuw, bij het toevoegen van de laatste twee);
-`une_rt_m` op 2026-10-27
+`une_rt_m` op 2026-10-27; `lfso_23pens03` op 2026-12-19
 **Gebruikt voor** de metriekpagina's buiten `/leaving-home/`
 
 Alle acht komen door dezelfde pipeline: `npm run metrics` haalt op, bouwt en
@@ -409,7 +409,7 @@ landenlijst, elk land draagt zijn eigen jaar, en nooit rekenen over een reeksbre
 | `ilc_lvho32` | /dwelling-size/ | 2023 | 2023 | 33 | 0 | **één jaar** | nee |
 | `hlth_hlye` | /healthy-years/ | 2004–2024 | 2024 | 28 | 16 | **geen** | ja |
 | `lfsa_ewhuis` | /working-hours/ | 1983–2025 | 2025 | 34 | 27 | **geen** | ja |
-| `lfso_23pens03` | /pension-age/ | 2023 | 2023 | 30 | 0 | **één jaar** | ja |
+| `lfso_23pens03` | /pension-age/ | 2023 | 2023 | 31 | 0 | **één jaar** | ja |
 | `demo_find` | /first-child/ | 1960–2024 | 2024 | 37 | 13 | **geen** | nee |
 | `une_rt_m` | /unemployment/ | 2021-10–2026-09 | 2026-09 | 31 | 2 | 2025-02–2026-09 | ja |
 | `une_rt_m` (`Y_LT25`) | /unemployment/by-age/ | 2021-10–2026-09 | 2026-09 | 30 | 3 | 2025-02–2026-09 | ja |
@@ -591,12 +591,27 @@ woninggrootte hebben er geen (een huishouden en een woning hebben geen geslacht)
 vrouwen zijn leeg in plaats van een kopie van het totaal; de kaart heeft daar één lens in
 plaats van drie.
 
-**`lfso_23pens03` is geen gewone jaarreeks.** Het komt uit de ad-hocmodule van de
-arbeidskrachtenenquête van 2023 en komt dus niet volgend jaar opnieuw. De pagina zegt
-bovendien wat er het makkelijkst mis te lezen is: dit is de leeftijd waarop mensen
-feitelijk een ouderdomspensioen zijn gaan ontvangen, **niet de wettelijke
-pensioenleeftijd**. De 24 leeftijdsbanden in de dataset bleken geen keuze: `Y_GE15`,
-`Y50-74` en `Y_GE50` geven per land identieke waarden, dus de breedste.
+**`lfso_23pens03` is geen gewone jaarreeks.** Het komt uit de module "Pensions and labour
+market participation" van de arbeidskrachtenenquête van 2023. Die is achtjaarlijks en komt dus
+niet volgend jaar opnieuw. De pagina zegt bovendien wat er het makkelijkst mis te lezen is: dit
+is de leeftijd waarop mensen feitelijk een ouderdomspensioen zijn gaan ontvangen, **niet de
+wettelijke pensioenleeftijd**.
+
+Gecorrigeerd op 19 december 2026, na het lezen van Eurostats eigen toelichtingen
+([2023](https://ec.europa.eu/eurostat/cache/metadata/en/lfso_23_esms.htm),
+[2012](https://ec.europa.eu/eurostat/cache/metadata/en/lfso_12_esms.htm)):
+
+- **De site noemde de module "eenmalig" en zei dat er geen eerder cijfer was.** Dat klopt niet.
+  Hij heet "eight-yearly", en in 2012 was er een voorganger met een eigen tabel
+  (`lfso_12agepens`). Wat wel blijft staan: de twee zijn niet te vergelijken. In 2023 ging het om
+  iedereen van 50 tot en met 74 jaar, in 2012 alleen om mensen van 50 tot en met 69 die werkten
+  of na hun vijftigste hadden gewerkt. De vergelijkbaarheid door de tijd is volgens Eurostat
+  "not applicable".
+- **De leeftijdsband is nu `Y50-74`.** Wij vroegen `Y_GE15`, de breedste van 24 banden met per
+  land dezelfde waarden. Sinds de heruitgave van 10 december 2026 publiceert Eurostat alleen nog
+  `Y50-69` en `Y50-74`, en gaf onze vraag een leeg antwoord. De 128 cijfers die er stonden zijn
+  onder de nieuwe band exact gelijk.
+- **Montenegro kwam erbij** in diezelfde heruitgave: 31 landen in plaats van 30.
 
 ### Twee fouten die de poort ving
 

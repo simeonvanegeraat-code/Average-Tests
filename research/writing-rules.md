@@ -5,10 +5,11 @@ goede artikelen, zoals bijvoorbeeld bnr.nl". Dit zijn de regels van nieuwsschrij
 nieuwsredactie als BNR hanteert (omgekeerde piramide, het nieuws in de eerste zin, korte
 zinnen, bron in de tekst), aangevuld met de dataregels van deze site.*
 
-*Op 18 december 2026 is dat voor het eerst nagemeten aan echte BNR-artikelen, omdat Simeon
-vroeg of we niet eerst onderzoek moesten doen. Dat was een terechte vraag: tot dan stond
-hier dat deze regels niet BNR's eigen regels waren en niet nagelezen. Wat de meting opleverde
-staat onderaan, onder "Wat BNR werkelijk doet". Eén regel bleek er niet mee te kloppen.*
+*Op 19 december 2026 zijn ze nagemeten aan 43 echte BNR-artikelen, omdat Simeon vroeg of we
+niet eerst onderzoek moesten doen. Dat was een terechte vraag: tot dan waren ze nooit naast
+BNR gelegd. De regels 5, 8, 10, 11 en 13 zijn erop aangepast en 34 tot en met 39 zijn nieuw;
+de meting zelf staat onderaan, onder "Wat BNR werkelijk doet". Hoe een artikel ervoor staat,
+zegt `npm run notes:measure`.*
 
 ## De kop
 
@@ -21,8 +22,9 @@ staat onderaan, onder "Wat BNR werkelijk doet". Eén regel bleek er niet mee te 
 
 ## De opening
 
-5. **Het nieuws staat in de eerste zin:** wat, waar, wanneer, volgens wie. Wie na één alinea
-   stopt met lezen, weet het belangrijkste.
+5. **Het nieuws staat in de eerste zin:** wat, waar, wanneer. De bron staat daar ook in, of
+   in de zin erna; alles in één zin persen maakt hem te lang. Wie na één alinea stopt met
+   lezen, weet het belangrijkste.
 6. **De tweede alinea zegt waarom het ertoe doet.** Wat betekent het voor iemand in dat land,
    of voor iemand die het cijfer in het nieuws ziet?
 
@@ -31,16 +33,22 @@ staat onderaan, onder "Wat BNR werkelijk doet". Eén regel bleek er niet mee te 
 7. **Elk getal komt uit de data, op bouwtijd uitgerekend.** Geen getal met de hand, geen
    "ongeveer", geen cijfer uit een persbericht dat niet in de repo staat (CLAUDE.md, regel 1
    en 5). Een nieuwsbericht mag de aanleiding zijn en een link krijgen; zijn getallen niet.
-8. **Bij elk getal het jaar.** "26,3 in 2025", niet "26,3".
+8. **Bij elk getal is duidelijk over welk jaar het gaat.** Noem het jaar bij het eerste getal
+   en daarna alleen als het verandert. "Een jaar eerder" zegt hetzelfde als een jaartal en
+   leest sneller. (Tot 19 december 2026 stond hier "bij elk getal het jaar". Dat is een van de
+   redenen dat onze korte artikelen zo vol getallen staan.)
 9. **Omgekeerde piramide:** van belangrijk naar minder belangrijk. Elke alinea één gedachte,
    drie tot vier zinnen.
-10. **Korte zinnen, actieve vorm.** Gemiddeld onder de 20 woorden. "Eurostat telt", niet "er
-    wordt geteld door Eurostat".
-11. **Vaktaal uitleggen of weglaten.** "Middelpunt", "reeksbreuk", "nominaal" krijgen bij de
-    eerste keer een halve zin uitleg.
+10. **Korte zinnen, actieve vorm.** Gemiddeld hoogstens 17 woorden, en hoogstens één op de
+    tien zinnen langer dan 25. "Eurostat telt", niet "er wordt geteld door Eurostat".
+11. **Vaktaal uitleggen in dezelfde zin, of weglaten.** "Het middelpunt, de leeftijd waarop de
+    helft het huis uit is": tussen twee komma's, bij de eerste keer. Een langere uitleg mag,
+    maar lager in het stuk (regel 9), niet als drempel vóór het nieuws.
 12. **De bron in de tekst, niet alleen onderaan:** "volgens Eurostat", "de Europese Centrale
     Bank meet".
-13. **Tussenkoppen die zelf iets zeggen**, elke 150 tot 250 woorden.
+13. **Korte tussenkoppen die liefst zelf iets zeggen**, hoogstens één per 110 woorden. Twee
+    tot zes woorden is genoeg. Een vraag mag alleen als het antwoord in de eerste zin eronder
+    staat.
 
 ## Wat de data niet zegt
 
@@ -75,10 +83,11 @@ staat onderaan, onder "Wat BNR werkelijk doet". Eén regel bleek er niet mee te 
 ### Lengte
 
 - **Een artikel over één metriek** volgt "Lengte en vorm" hierboven.
-- **Een artikel over twee metrieken: 900 tot 1.400 woorden.** Het heeft meer te doen: beide
-  definities uitleggen, laten zien wie in het patroon past en wie niet, de controles
-  noemen, en zeggen wat een verband tussen landen niet bewijst. Korter wordt het een
-  bewering zonder onderbouwing.
+- **Een artikel over twee metrieken heeft meer te doen:** beide definities uitleggen, laten
+  zien wie in het patroon past en wie niet, de controles noemen, en zeggen wat een verband
+  tussen landen niet bewijst. Die lijst is de eis, niet het aantal woorden. Tot 19 december
+  2026 stond hier 900 tot 1.400; het pensioenartikel doet alles uit de lijst in ongeveer 750,
+  omdat de zinnen korter zijn geworden en niet omdat er iets af is.
 
 ### Twee metrieken naast elkaar
 
@@ -165,60 +174,95 @@ not split them"); het nieuwe begint daar.*
     tabel haar beantwoorden, zeg dan precies dat ("Floor space per person by income is
     therefore not something this note can give").
 
+## Uit de meting van BNR (19 december 2026)
 
-## Wat BNR werkelijk doet (18 december 2026)
+34. **Elk getal krijgt een ijkpunt.** Een jaar eerder, het hoogste sinds, een ander land, het
+    EU-cijfer, een doel. Alle zestien cijferberichten die zijn nagelezen geven er een in de
+    inleiding of de alinea erna. Een getal waar geen ijkpunt bij te geven is, hoort in de
+    tabel en niet in de zin.
+35. **Hoogstens vijf getallen per honderd woorden.** De grafiek en de tabel dragen de rest.
+    Dit is het grootste verschil met BNR: zij zitten op 3,7, onze acht korte artikelen op 7,5
+    tot bijna 12. Een zin met drie landen, drie waarden en een jaartal is een tabelrij.
+36. **Een artikel praat niet over zichzelf.** Geen "this note puts both figures side by side",
+    geen "it is worth saying". Zeg het in plaats van het aan te kondigen. Moet er een grens
+    worden getrokken, trek hem dan bij de cijfers: "Er is maar één jaar gemeten, dus een trend
+    valt er niet uit te lezen."
+37. **Afronden in woorden mag, maar de code doet het.** BNR noemt het precieze getal één keer en
+    schrijft daarna "bijna driekwart" of "vier op de tien". Dat leest beter, maar zo'n woord is
+    hier óók een getal: met de hand getypt blijft het staan als de data verandert.
+38. **Geen citaat dat er niet is.** In zes van de zestien berichten komt iemand letterlijk aan
+    het woord. Wij interviewen niemand. Wat wel kan is de uitgever zelf letterlijk aanhalen, zoals
+    /method/ doet.
 
-*Gemeten aan vier artikelen van de economieredactie van bnr.nl, opgehaald op 18 december
-2026. Vier is weinig — dit zegt iets over hun huisstijl, niet over elk artikel dat ze ooit
-schreven. Het is wel het eerste in dit bestand dat op waarneming staat in plaats van op
-aanname.*
+## De Nederlandse versie
 
-| | kop | woorden | alinea's | gem. zin | langste zin | zinnen/alinea | tussenkoppen |
-|---|---|---|---|---|---|---|---|
-| Landbouwinkomen −32,7% | 74 tekens | 468 | 10 | 15,1 | 26 | 3,1 | 2 |
-| Franse economie | 79 | 295 | 5 | 24,6 | 59 | 2,4 | 2 |
-| Duitse recordschuld | 71 | 250 | 5 | 19,2 | 38 | 2,6 | 1 |
-| Bank of Japan | 53 | 346 | 5 | 18,2 | 31 | 3,8 | 1 |
-| **gemiddeld** | **69** | **340** | **6,3** | **19,3** | — | **2,9** | **1,5** |
+39. **Zeg waar Nederland staat.** De Nederlandse versie is gemaakt voor lezers in Nederland,
+    en die hoeven hun eigen land niet in de tabel te zoeken. Eén korte alinea, hoog in het
+    stuk, uit dezelfde data. Verder zeggen de twee versies hetzelfde.
 
-### Wat klopte
+## Wat BNR werkelijk doet
 
-- **Het nieuws staat in de eerste zin** (regel 5). Alle vier. Bij het landbouwartikel
-  draagt die eerste zin het cijfer uit de kop meteen opnieuw, met het jaar erbij.
-- **Een cijfer in de kop als het verhaal een cijfer ís** (regel 2). "Met daling van 32,7
-  procent …" zet het getal vooraan; de drie artikelen die niet over één cijfer gaan, hebben
-  geen cijfer in de kop.
-- **Korte alinea's** (regel 9). 2,4 tot 3,8 zinnen, gemiddeld 2,9. Onze regel zegt drie tot
-  vier; BNR zit daar net onder.
-- **De bron in de tekst** (regel 12), met "volgens" en "aldus" in de lopende zin.
-- **Gemiddeld onder de twintig woorden per zin** (regel 10): 19,3.
+*Gemeten op 19 december 2026 aan 43 artikelen van bnr.nl, gepubliceerd tussen 17 september en
+18 december 2026. De steekproef: alles wat op die dag op /nieuws/economie stond (20, waarvan
+één zonder tekst) en de nieuwste treffers op de zoekwoorden CBS en Eurostat, zonder columns
+(24). Zestien daarvan noemen het CBS of Eurostat in de inleiding. Dat zijn de
+**cijferberichten**, ons genre, en die zijn ook helemaal gelezen. De tekst komt uit de
+structuur van de pagina zelf, waarin alinea's, tussenkoppen en reclame al gescheiden zijn. De
+definities zijn die van `scripts/measure-notes.mjs`.*
 
-### Wat niet klopte: de tussenkoppen
+Mediaan per artikel:
 
-Regel 13 zegt "tussenkoppen die zelf iets zeggen". **BNR doet het omgekeerde.** Hun
-tussenkoppen zijn etiketten van één tot vier woorden — "Aanbodschok", "Defensie",
-"Hervormingen", "Inflatie in maart" — die aangeven waar een stuk over gaat zonder er iets
-over te beweren.
+| | BNR, cijferberichten (16) | BNR, alles (43) | Wij, Nederlands (14) | Richtwaarde |
+|---|---|---|---|---|
+| Tekens in de kop | 67,5 | 68 | 70 | hoogstens 70 |
+| Woorden | 288 | 368 | 504 | zie onder |
+| Woorden per zin | 15,4 | 16,7 | 17,3 | hoogstens 17 |
+| Zinnen langer dan 25 woorden | 7% | 11% | 12% | hoogstens 10% |
+| Woorden per alinea | 49 | 54 | 45 | hoogstens 60 |
+| Woorden per tussenkop | 143 | 144 | 80 | minstens 110 |
+| **Getallen per 100 woorden** | **3,7** | 3,2 | **7,7** | hoogstens 5 |
+| Artikelen die over zichzelf praten | 0 | 2 | 12 | geen |
 
-Wij houden onze volzinnen, en nu met een reden in plaats van uit gewoonte: een BNR-artikel
-van 340 woorden leest iemand uit, en dan is een etiket genoeg om de plaats te markeren. Onze
-artikelen zijn drie keer zo lang en worden gescand, niet gelezen; daar moet een tussenkop de
-lezer die niet verder leest tóch iets meegeven. Het verschil is dus geen fout van een van
-beide, maar volgt uit de lengte.
+Onze cijfers zijn die van vóór de herschrijving die op deze meting volgde.
 
-### Wat we bewust anders doen
+### Het recept van een cijferbericht
 
-**De lengte.** BNR schrijft 250 tot 470 woorden; wij schrijven er 900 tot 1400. Dat is geen
-afwijking die weggewerkt moet worden. Een BNR-artikel meldt wat er vandaag gebeurd is bij
-een lezer die de context al heeft; onze artikelen hebben geen nieuwsaanleiding en moeten
-hun eigen reden om te bestaan meebrengen — twee definities, wie in een patroon past, wat de
-controles zeggen en wat de cijfers niet zeggen. Dat past niet in 340 woorden, en een
-samenvatting van een metriekpagina in 340 woorden is precies waar AdSense op afwees.
+De zestien lijken sterk op elkaar:
 
-**De lengte van de kop.** Regel 4 houdt 70 tekens aan zodat Google niet afkapt. BNR zit daar
-gemiddeld net onder (69) maar gaat tot 79 als het feit dat nodig heeft. Wij houden 70 aan,
-want onze artikelen moeten het van zoekverkeer hebben en die van BNR niet.
+- **Eerste zin: het nieuws.** Wat, hoeveel, wanneer, in een zin van mediaan 18,5 woorden. In
+  dertien van de zestien staat het getal er meteen in. Wie het gemeten heeft, staat in twaalf
+  van de zestien in de eerste of de tweede zin.
+- **Dan het ijkpunt**: hoe bijzonder is dit getal? (regel 34)
+- **Dan pas de uitsplitsing**, met wat tegen de richting in gaat als eigen alinea. Vier
+  berichten kondigen dat aan met "opvallend".
+- **Uitleg van een begrip staat in de zin zelf**, niet in een aparte sectie (regel 11).
+- **Geen slot.** Niet één bericht eindigt met een samenvatting; het houdt op bij het laatste
+  feit of bij wat er straks komt.
 
-**De zinslengte.** BNR haalt het gemiddelde van 19,3, maar met uitschieters tot 59 woorden.
-Ze sturen op het gemiddelde, niet op een maximum. Regel 10 blijft dus een gemiddelde en wordt
-geen plafond per zin.
+### Wat we niet overnemen
+
+- **De lengte.** Een bericht van 288 woorden meldt wat er vandaag is uitgekomen. Wij leggen er
+  een tweede dataset, een grafiek, de uitzonderingen en de beperkingen naast. Dat langer ook
+  *beter* is blijkt niet uit deze meting; het is de keuze uit `research/adsense-ready-plan.md`.
+- **De oorzaken.** BNR schrijft waardoor iets komt, meestal op gezag van het CBS of een
+  econoom. Regel 14 blijft: zonder zo'n bron schrijven wij het niet op.
+
+### Wat hier op 18 december stond en niet klopte
+
+Een eerste versie van dit hoofdstuk rustte op vier artikelen. Vier beweringen daaruit zijn fout
+gebleken:
+
+- **"Zinnen tot 59 woorden."** Een telfout: de splitser struikelde over een aanhalingsteken en
+  plakte twee zinnen aan elkaar. De langste zin in dat artikel telt 35 woorden, over alle 43 is
+  het 44.
+- **"BNR gebruikt etiketten, dus het omgekeerde van regel 13."** Gebaseerd op zes tussenkoppen.
+  Van de negentien in de cijferberichten zeggen er tien wel degelijk iets, alleen in twee tot
+  zes woorden. Regel 13 klopte dus, op de lengte na.
+- **"Een cijfer in de kop als het verhaal een cijfer is."** Zes van de zestien hebben er een. De
+  rest geeft de richting of de rang.
+- **"Wij schrijven 900 tot 1.400 woorden."** Dat is de regel. Acht van de veertien artikelen
+  zitten rond de 400 tot 540: de acht van 21 november die nog niet herschreven zijn.
+
+De cijferberichten, op artikelnummer: 10610533, 10612214, 10612318, 10612386, 10614715,
+10614810, 10615689, 10616718, 10616828, 10616853, 10616870, 10616875, 10617184, 10617393,
+10617495, 10617498.
