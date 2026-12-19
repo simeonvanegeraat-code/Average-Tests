@@ -34,14 +34,13 @@ import { DEFAULT_LOCALE } from './locales.js';
 import workingHoursData from '../../data/working-hours/index.json';
 import workingLifeData from '../../data/working-life/index.json';
 import leavingHomeData from '../../data/leaving-home/index.json';
+import pensionAgeData from '../../data/pension-age/index.json';
 
 /**
  * De datasets die in een artikel over twee metrieken staan. Een nieuw paar met een nieuwe
  * metriek: hier een regel. Bewust geen glob over data/: elke dataset hier wordt in de
  * build meegenomen, en een artikel hoort te weten waar zijn cijfers vandaan komen.
  */
-import pensionAgeData from '../../data/pension-age/index.json';
-
 const DATA = {
   'working-hours': workingHoursData,
   'working-life': workingLifeData,
