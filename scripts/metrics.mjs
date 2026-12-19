@@ -32,6 +32,9 @@ export const METRICS = [
     code: 'lfsi_dwl_a',
     params: {},
     split: SEX,
+    // Het artikel over werkzaam leven en pensioen vergelijkt 2023, het enige jaar van
+    // `lfso_23pens03`. `men` en `women` gelden voor het laatste jaar, dus dit jaar erbij.
+    sexYears: ['2023'],
     expect: 'Duration of working life',
     plausible: { min: 20, max: 50 },
   },

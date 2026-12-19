@@ -21,8 +21,9 @@
  *    twee uitersten en het patroon zonder elk land afzonderlijk. De lezer krijgt landen
  *    met naam, tellingen en de grafiek.
  * 4. **Mannen en vrouwen apart alleen als het kan.** De datasets dragen de uitsplitsing
- *    naar geslacht alleen voor hun laatste jaar. Valt het gedeelde jaar eerder, dan is
- *    `bySex` null en laat het artikel die alinea weg.
+ *    naar geslacht voor hun laatste jaar, en voor een ouder jaar alleen als `sexYears` in
+ *    scripts/metrics.mjs erom vraagt. Ontbreekt het gedeelde jaar, dan is `bySex` null en
+ *    laat het artikel die alinea weg.
  *
  * Alleen op de server: dit leest twee databestanden.
  */
@@ -141,22 +142,21 @@ export function matched(xIndex, yIndex) {
   const euX = euAggregate(xIndex)?.series?.[year] ?? null;
   const euY = euAggregate(yIndex)?.series?.[year] ?? null;
 
-  /** De uitsplitsing naar geslacht staat alleen bij het laatste jaar van elke dataset. */
-  const sexesAvailable = xIndex.latestYear === year && yIndex.latestYear === year;
+  /** `men` en `women` gelden voor het laatste jaar van een dataset; ouder staat in `sexSeries`. */
+  const sexAt = (index, area, sex) => (index.latestYear === year ? area?.[sex] : area?.sexSeries?.[sex]?.[year]) ?? null;
   /**
-   * Een dataset zonder uitsplitsing naar geslacht (huishoudgrootte, woonoppervlak) geeft
-   * nul punten. Dan geen `bySex`, in plaats van een beschrijving van een lege wolk.
+   * Een dataset zonder uitsplitsing naar geslacht (huishoudgrootte, woonoppervlak), of
+   * zonder die van het gedeelde jaar, geeft nul punten. Dan geen `bySex`, in plaats van een
+   * beschrijving van een lege wolk.
    */
-  const sexes = sexesAvailable
-    ? ['men', 'women']
-        .map((sex) => {
-          const pts = points
-            .filter((p) => typeof p.xc[sex] === 'number' && typeof p.yc[sex] === 'number')
-            .map((p) => ({ code: p.code, name: p.name, x: p.xc[sex], y: p.yc[sex], eu: p.eu }));
-          return [sex, { year, points: pts, onlyX: [], onlyY: [], euX: euAggregate(xIndex)?.[sex] ?? null, euY: euAggregate(yIndex)?.[sex] ?? null }];
-        })
-        .filter(([, part]) => part.points.length >= MINIMUM)
-    : [];
+  const sexes = ['men', 'women']
+    .map((sex) => {
+      const pts = points
+        .map((p) => ({ code: p.code, name: p.name, x: sexAt(xIndex, p.xc, sex), y: sexAt(yIndex, p.yc, sex), eu: p.eu }))
+        .filter((p) => p.x !== null && p.y !== null);
+      return [sex, { year, points: pts, onlyX: [], onlyY: [], euX: sexAt(xIndex, euAggregate(xIndex), sex), euY: sexAt(yIndex, euAggregate(yIndex), sex) }];
+    })
+    .filter(([, part]) => part.points.length >= MINIMUM);
   const bySex = sexes.length === 2 ? Object.fromEntries(sexes) : null;
 
   /**

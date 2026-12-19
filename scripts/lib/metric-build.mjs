@@ -164,7 +164,19 @@ export async function buildMetric(spec) {
       women: split ? (at(geo, year, 'women') ?? null) : null,
       breaks: years.filter((time) => isBreak(flagAt(geo, time))),
       series,
+      ...(split && spec.sexYears ? { sexSeries: sexSeries(geo) } : {}),
     };
+  }
+
+  /**
+   * Mannen en vrouwen in een ouder jaar, alleen voor de jaren in `sexYears`. `men` en `women`
+   * hierboven gelden voor het laatste jaar van deze dataset, en een artikel over twee
+   * metrieken vergelijkt in het laatste jaar dat ze delen (src/lib/pairs.js).
+   */
+  function sexSeries(geo) {
+    const of = (which) =>
+      Object.fromEntries(spec.sexYears.map((time) => [time, at(geo, time, which)]).filter(([, value]) => value !== undefined));
+    return { men: of('men'), women: of('women') };
   }
 
   const areas = data.categories('geo');
@@ -291,9 +303,9 @@ export async function validateMetric(spec) {
     if (split && dim === split.dim) continue;
     fixed[dim] = spec.fixed?.[dim] ?? data.categories(dim)[0];
   }
-  const selectionFor = (geo, time) => {
+  const selectionFor = (geo, time, which = 'total') => {
     const selection = { ...fixed, geo, time };
-    if (split) selection[split.dim] = split.total;
+    if (split) selection[split.dim] = split[which];
     return selection;
   };
 
@@ -356,10 +368,30 @@ export async function validateMetric(spec) {
   const stale = index.countries.filter((c) => c.year !== index.latestYear);
   if (stale.length) notes.push(`Ouder dan ${index.latestYear}: ${stale.map((c) => `${c.code} ${c.year}`).join(', ')}.`);
 
+  /**
+   * Elk cijfer terug naar het ruwe antwoord. Tot 19 december 2026 was dat alleen het laatste
+   * totaal: de reeksen en de cijfers voor mannen en vrouwen kwamen er ongezien door, terwijl
+   * de trends en de artikelen daarop rekenen.
+   */
   let compared = 0;
   for (const area of [...index.countries, ...index.aggregates]) {
     const fromRaw = data.at(selectionFor(area.code, area.year));
     check(fromRaw === area.total, `${area.code} ${area.year}: gebouwd ${area.total}, ruw ${fromRaw}.`);
+
+    for (const time of index.years) {
+      const raw = data.at(selectionFor(area.code, time));
+      check(raw === area.series[time], `${area.code} ${time}: reeks gebouwd ${area.series[time]}, ruw ${raw}.`);
+    }
+
+    for (const which of ['men', 'women']) {
+      const raw = split?.[which] ? (data.at(selectionFor(area.code, area.year, which)) ?? null) : null;
+      check(raw === area[which], `${area.code} ${area.year} ${which}: gebouwd ${area[which]}, ruw ${raw}.`);
+      for (const time of spec.sexYears ?? []) {
+        const older = data.at(selectionFor(area.code, time, which));
+        const built = area.sexSeries?.[which]?.[time];
+        check(older === built, `${area.code} ${time} ${which}: gebouwd ${built}, ruw ${older}.`);
+      }
+    }
 
     const flags = index.years.filter((time) => isBreak(data.statusAt(selectionFor(area.code, time))));
     check(
