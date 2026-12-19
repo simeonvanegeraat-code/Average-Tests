@@ -2,16 +2,17 @@
  * De beschrijving van de metriek "pension-age".
  *
  * Eurostat `lfso_23pens03`: de leeftijd waarop iemand een ouderdomspensioen is gaan
- * ontvangen, uit de ad-hocmodule van de arbeidskrachtenenquête van 2023.
+ * ontvangen, uit de pensioenmodule van de arbeidskrachtenenquête van 2023. Die module komt
+ * eens in de acht jaar terug. De vorige, uit 2012, vroeg een kleinere groep en is er niet
+ * mee te vergelijken (data/sources.md).
  *
  * **Dit is niet de wettelijke pensioenleeftijd.** Het is wat mensen zeggen dat er
  * gebeurd is, niet wat de wet voorschrijft. Dat verschil hoort in de kop en in de
- * methodesectie te staan; wie op "retirement age" zoekt bedoelt meestal het eerste
- * en vindt overal het tweede.
+ * methodesectie te staan, want met "retirement age" kan een lezer allebei bedoelen.
  *
- * `statinfo` kent AVG en MED; wij nemen AVG. De 24 leeftijdsbanden bleken geen
- * keuze: `Y_GE15`, `Y50-74` en `Y_GE50` geven per land identieke waarden, dus de
- * breedste.
+ * `statinfo` kent AVG en MED; wij nemen AVG, en de leeftijdsband `Y50-74`: iedereen die de
+ * vraag kreeg. Tot 10 december 2026 stond er `Y_GE15`, met per land dezelfde waarden, maar
+ * die band publiceert Eurostat niet meer.
  *
  * Eén waarneming: 2023. Geen venster, dus geen trendsectie.
  *

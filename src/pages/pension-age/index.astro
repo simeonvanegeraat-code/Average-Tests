@@ -336,8 +336,9 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
             <div>
               <h3>One year, no trend</h3>
               <p>
-                This comes from a one-off module of the Labour Force Survey, run in {h.year}. There is no
-                earlier year to compare with, so this page shows none.
+                This comes from a module of the Labour Force Survey that now runs once every eight years,
+                and the {h.year} one asked people aged 50 to 74. An earlier one, in 2012, asked a narrower
+                group. The two are not comparable, so this page shows no history.
               </p>
             </div>
             <span class="meta mono">why this page has no history</span>
@@ -524,7 +525,7 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
       </header>
       <div data-reveal>
         <dl>
-          <div><dt>What the figure at the top is</dt><dd>The average age at which a person started receiving an old-age pension, from a one-off module of the EU Labour Force Survey run in {h.year}. It is reported by the people drawing the pension, which is why it describes the past rather than current law. Eurostat also publishes a median; this page uses the mean.</dd></div>
+          <div><dt>What the figure at the top is</dt><dd>The average age at which a person started receiving an old-age pension, from the pension module of the EU Labour Force Survey, held in {h.year} among people aged 50 to 74. It is reported by the people drawing the pension, which is why it describes the past rather than current law. Eurostat also publishes a median; this page uses the mean.</dd></div>
           <div><dt>{shared.whatItIsNot}</dt><dd>Not the statutory or legal pension age, which is <a href="#statutory">the OECD's legal age</a> near the top of this page; not the earliest age at which a pension can be claimed; and not the age at which people stop working, which is <a href="#exit-age">the OECD exit age</a> further up. It is also not a distribution: one number per country, so there is no percentile to be had, only which side of the average you fall on.</dd></div>
           <div><dt>What the legal age is</dt><dd>The OECD's normal retirement age, from its {retIndex.source.name} database. In the OECD's own words it is "the eligibility age to pensions without penalty in all schemes combined after a full career from age 22". It is measured twice: for people who retired in {ret.year} (<code>{retIndex.source.measures.now}</code>) and for people who started work at 22 that year (<code>{retIndex.source.measures.future}</code>). The second carries the law of {ret.year} forward and assumes that the links to life expectancy written into it are applied. Men and women separately, never together.</dd></div>
           <div><dt>What the OECD exit age is</dt><dd>The effective labour market exit age, from the same OECD database. The OECD derives it from the share of each age group that is in work, so it describes this year's labour market rather than individual histories, and it exists for men and for women only — never for both together.</dd></div>
