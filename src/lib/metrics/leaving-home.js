@@ -76,6 +76,8 @@ const leavingHome = {
   /** Het invoerveld van de persoonlijke laag. */
   input: {
     label: 'Age you left home',
+    before: 'and left home at',
+    after: '',
     min: 10,
     max: 60,
     step: 0.5,

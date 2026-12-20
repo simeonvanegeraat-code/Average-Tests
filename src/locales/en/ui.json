@@ -121,7 +121,7 @@
   },
   "compareForm": {
     "iLiveIn": "I live in",
-    "andLeftHomeAt": "and left home at",
+    "problem": "Enter {noun} between {min} and {max}.",
     "nothingIsSentAnywhere": "Nothing is sent anywhere. Your answer is kept in this browser so the next page already knows it, and you can clear it at any time.",
     "compareMe": "Compare me"
   },

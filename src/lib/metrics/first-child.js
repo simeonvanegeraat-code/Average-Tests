@@ -55,6 +55,8 @@ const firstChild = {
 
   input: {
     label: 'Your age at your first child',
+    before: 'and had my first child at',
+    after: '',
     min: 12,
     max: 60,
     step: 0.5,

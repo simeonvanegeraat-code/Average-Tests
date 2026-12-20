@@ -58,6 +58,8 @@ const healthyYears = {
 
   input: {
     label: 'Your age',
+    before: 'and I am',
+    after: 'years old',
     min: 0,
     max: 110,
     step: 1,

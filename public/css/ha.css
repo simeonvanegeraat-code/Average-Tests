@@ -514,6 +514,8 @@
   .madlib .select::after { right: .7em; width: .36em; height: .36em; margin-top: -.3em; border-width: 0 3px 3px 0; color: var(--data-on-tint); }
   .madlib input { width: 3.9em; padding-right: .55em; text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
   .madlib input::-webkit-outer-spin-button, .madlib input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .madlib .amount { display: inline-flex; align-items: center; gap: .35em; }
+  .madlib .amount i { font-style: normal; font-weight: 500; color: var(--text-2); }
   .madlib .btn { margin-left: 6px; font-size: 1.05rem; }
   .fit-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(24px, 4vw, 56px); margin-top: clamp(32px, 5vw, 56px); align-items: start; }
   .fit-grid > * { min-width: 0; }

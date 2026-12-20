@@ -121,7 +121,7 @@
   },
   "compareForm": {
     "iLiveIn": "Ik woon in",
-    "andLeftHomeAt": "en ging het huis uit op",
+    "problem": "Vul {noun} in tussen {min} en {max}.",
     "nothingIsSentAnywhere": "Er wordt niets verstuurd. Je antwoord blijft in deze browser, zodat de volgende pagina het al weet, en je kunt het op elk moment wissen.",
     "compareMe": "Vergelijk mij"
   },

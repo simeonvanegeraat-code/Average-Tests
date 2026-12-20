@@ -1,6 +1,11 @@
 ---
 /**
- * "Waar pas jij?" als invultekst: *I live in [land] and left home at [leeftijd]*.
+ * "Waar pas jij?" als invultekst: *I live in [land] and usually work [36] hours a week*.
+ *
+ * Het land is overal hetzelfde, de rest van de zin hoort bij de metriek en staat dus in
+ * `input.before` en `input.after` van src/lib/metrics/. Tot 20 december 2026 stond hier vast
+ * "and left home at", van toen dit onderdeel bij een pagina hoorde. Zeven andere pagina's
+ * vroegen daardoor naar werkuren of vierkante meters met de zin over het huis uitgaan.
  *
  * De haken `data-compare`, `data-compare-country` en `data-compare-age` zijn dezelfde
  * als in de huidige pagina, zodat het script dat het profiel bewaart en de metingen
@@ -15,7 +20,7 @@
  * Het bewaren van de keuze en de eventnaam `value_submitted` zijn aan de pagina.
  */
 import { localeOf } from '../lib/locales.js';
-import { ui } from '../lib/ui.js';
+import { ui, fill } from '../lib/ui.js';
 import { currentCountries } from '../lib/metric.js';
 
 /** De taal van deze pagina, en de vaste tekst erin. Zie src/lib/ui.js. */
@@ -30,29 +35,40 @@ interface Props {
 
 const { index, metric } = Astro.props;
 const field = metric.input;
+// Liever geen pagina dan een pagina met de zin van een andere metriek.
+if (!field?.before) throw new Error(`CompareForm: src/lib/metrics/${metric.key}.js mist input.before`);
 const options = [...currentCountries(index)].sort((a, b) => a.name.localeCompare(b.name));
 ---
 
-<form class="madlib" data-compare data-noun={field.noun} novalidate>
+<form
+  class="madlib"
+  data-compare
+  data-problem={fill(t.problem, { noun: field.noun, min: field.min, max: field.max })}
+  novalidate
+>
   <label for="compare-country">{t.iLiveIn}</label>
   <span class="select">
     <select id="compare-country" name="country" data-compare-country required>
       {options.map((country) => <option value={country.code}>{country.name}</option>)}
     </select>
   </span>
-  <label for="compare-age">{t.andLeftHomeAt}</label>
-  <input
-    id="compare-age"
-    type="number"
-    name="age"
-    data-compare-age
-    min={field.min}
-    max={field.max}
-    step={field.step}
-    inputmode="decimal"
-    required
-    aria-describedby="compare-error"
-  />
+  <label for="compare-age" id="compare-before">{field.before}</label>
+  <span class="amount">
+    <input
+      id="compare-age"
+      type="number"
+      name="age"
+      data-compare-age
+      min={field.min}
+      max={field.max}
+      step={field.step}
+      inputmode="decimal"
+      required
+      aria-labelledby={field.after ? 'compare-before compare-after' : 'compare-before'}
+      aria-describedby="compare-error"
+    />
+    {field.after && <i id="compare-after">{field.after}</i>}
+  </span>
   <button class="btn" type="submit">
     {t.compareMe}
     <span class="arr"><svg class="arr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></span>
@@ -74,7 +90,6 @@ const options = [...currentCountries(index)].sort((a, b) => a.name.localeCompare
     // van wat de bezoeker mag invullen.
     const min = Number(input.min);
     const max = Number(input.max);
-    const noun = form.dataset.noun ?? 'value';
     const valid = (value: number) => Number.isFinite(value) && value >= min && value <= max;
 
     const send = (name: string, detail: object) => document.dispatchEvent(new CustomEvent(name, { detail }));
@@ -107,7 +122,7 @@ const options = [...currentCountries(index)].sort((a, b) => a.name.localeCompare
       event.preventDefault();
       const value = input.valueAsNumber;
       if (!select.value || !valid(value)) {
-        problem.textContent = `Enter ${noun} between ${min} and ${max}.`;
+        problem.textContent = form.dataset.problem ?? '';
         problem.hidden = false;
         input.focus();
         return;

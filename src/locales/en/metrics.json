@@ -29,6 +29,8 @@
     },
     "input": {
       "label": "Your home in square metres",
+      "before": "in a home of",
+      "after": "m²",
       "placeholder": "95",
       "noun": "a floor area"
     }
@@ -63,6 +65,8 @@
     },
     "input": {
       "label": "Your age at your first child",
+      "before": "and had my first child at",
+      "after": "",
       "placeholder": "29",
       "noun": "an age"
     }
@@ -105,6 +109,8 @@
     },
     "input": {
       "label": "Your age",
+      "before": "and I am",
+      "after": "years old",
       "placeholder": "38",
       "noun": "an age"
     }
@@ -139,6 +145,8 @@
     },
     "input": {
       "label": "People in your household",
+      "before": "in a household of",
+      "after": "",
       "placeholder": "3",
       "noun": "a number of people"
     }
@@ -181,6 +189,8 @@
     },
     "input": {
       "label": "Age you left home",
+      "before": "and left home at",
+      "after": "",
       "placeholder": "21",
       "noun": "an age"
     }
@@ -223,6 +233,8 @@
     },
     "input": {
       "label": "The age you started, or expect to start",
+      "before": "and my pension starts, or started, at",
+      "after": "",
       "placeholder": "65",
       "noun": "an age"
     }
@@ -341,6 +353,8 @@
     },
     "input": {
       "label": "Hours you usually work",
+      "before": "and usually work",
+      "after": "hours a week",
       "placeholder": "36",
       "noun": "a number of hours"
     }
@@ -383,6 +397,8 @@
     },
     "input": {
       "label": "Years you have worked so far",
+      "before": "and have worked for",
+      "after": "years so far",
       "placeholder": "12",
       "noun": "a number of years"
     }

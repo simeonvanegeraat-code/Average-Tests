@@ -58,6 +58,8 @@ const workingLife = {
 
   input: {
     label: 'Years you have worked so far',
+    before: 'and have worked for',
+    after: 'years so far',
     min: 0,
     max: 60,
     step: 0.5,

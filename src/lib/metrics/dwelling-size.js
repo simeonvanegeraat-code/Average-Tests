@@ -63,6 +63,8 @@ const dwellingSize = {
 
   input: {
     label: 'Your home in square metres',
+    before: 'in a home of',
+    after: 'm²',
     min: 10,
     max: 600,
     step: 1,
