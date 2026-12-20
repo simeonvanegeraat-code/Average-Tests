@@ -54,6 +54,14 @@ const g = grammarOf(lang);
 const list = (items: string[]) =>
   items.length < 3 ? items.join(' en ') : `${items.slice(0, -1).join(', ')}, en ${items[items.length - 1]}`;
 
+/** Mannen en vrouwen in één zin, ook als het cijfer op één decimaal gelijk is. Zie de Engelse pagina. */
+const bySex = (part: { men: number; women: number; gap: number }) =>
+  fmt(part.men) === fmt(part.women)
+    ? `${fmt(part.men)}%, voor mannen en vrouwen gelijk`
+    : `${fmt(part.men)}% voor mannen en ${fmt(part.women)}% voor vrouwen, ${amt(Math.abs(part.gap))} verschil`;
+/** Groter dan nul: onder jongeren schelen mannen en vrouwen meer dan over alle leeftijden. */
+const gapMove = sexes ? Math.round((Math.abs(sexes.youth.gap) - Math.abs(sexes.everyone.gap)) * 10) : 0;
+
 const heading =
   rank.unchanged === 0
     ? "Rangschik Europa op werkloosheid, dan op de onder-25'ers, en niet één land blijft staan waar het stond."
@@ -125,9 +133,10 @@ const description =
         <h2 id="table-title">Alle {matched.length} landen, voor de onder-25'ers het slechtst eerst</h2>
         <p>
           De laatste twee kolommen zijn de plaats van hetzelfde land in twee verschillende
-          ranglijsten: op het totale cijfer, wat <a href={linkTo('/unemployment/', lang)}>de hoofdpagina</a> toont, en op
-          het cijfer onder de 25. Ze verschillen voor elk land hier, en voor {bigMovers} ervan met
-          vijf plaatsen of meer.
+          ranglijsten voor {periodLabel(anchor, { locale: lang })}: op het totale cijfer, de maat
+          van <a href={linkTo('/unemployment/', lang)}>de hoofdpagina</a>, en op het cijfer onder de 25. Ze
+          verschillen voor {rank.unchanged === 0 ? 'elk land' : `${rank.of - rank.unchanged} van de ${rank.of} landen`} hier,
+          en voor {bigMovers} ervan met vijf plaatsen of meer.
         </p>
       </header>
 
@@ -266,16 +275,16 @@ const description =
               <div class="tile s4 dark">
                 <div>
                   <h3>
-                    {Math.abs(sexes.youth.gap) > Math.abs(sexes.everyone.gap)
+                    {gapMove > 0
                       ? 'Het verschil tussen mannen en vrouwen is groter onder de jongeren'
-                      : 'Het verschil tussen mannen en vrouwen is kleiner onder de jongeren'}
+                      : gapMove < 0
+                        ? 'Het verschil tussen mannen en vrouwen is kleiner onder de jongeren'
+                        : 'Het verschil tussen mannen en vrouwen is even groot onder de jongeren'}
                   </h3>
                   <p>
-                    Onder de 25'ers in de Europese Unie is {fmt(sexes.youth.men)}% van de mannen en
-                    {' '}{fmt(sexes.youth.women)}% van de vrouwen werkloos — {amt(Math.abs(sexes.youth.gap))}
-                    {' '}verschil. Over de hele beroepsbevolking is het {fmt(sexes.everyone.men)}% tegen
-                    {' '}{fmt(sexes.everyone.women)}%, {amt(Math.abs(sexes.everyone.gap))} verschil. Beide
-                    cijfers zijn voor {periodLabel(sexes.period, { locale: lang })}.
+                    Onder mensen tot 25 jaar in de Europese Unie is het cijfer {bySex(sexes.youth)}. Over de
+                    hele beroepsbevolking is het {bySex(sexes.everyone)}. Beide cijfers zijn voor
+                    {' '}{periodLabel(sexes.period, { locale: lang })}.
                   </p>
                 </div>
                 <span class="meta mono">mannen tegen vrouwen</span>
@@ -336,7 +345,7 @@ const description =
             <dd>
               {skipped.length === 0
                 ? 'Elk land in de dataset komt in beide leeftijdsgroepen op dezelfde maand voor.'
-                : `${list(skipped.map((row) => row.name))} publiceren hun twee leeftijdsgroepen op verschillende maanden, en een verhouding over twee maanden is geen verhouding. Hun cijfers staan op de hoofdpagina; alleen de vergelijking hier heeft nodig dat beide gelijk lopen.`}
+                : `${list(skipped.map((row) => row.name))} ${skipped.length === 1 ? 'publiceert zijn' : 'publiceren hun'} twee leeftijdsgroepen op verschillende maanden, en een verhouding over twee maanden is geen verhouding. ${skipped.length === 1 ? 'De cijfers van dat land' : 'Hun cijfers'} staan op de hoofdpagina; alleen de vergelijking hier heeft nodig dat beide gelijk lopen.`}
             </dd>
           </div>
           <div>

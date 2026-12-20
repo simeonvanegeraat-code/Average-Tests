@@ -88,7 +88,7 @@
     "trendFrom": "Trend {from} tot {to}.",
     "breaksIn": "Reeksbreuken in {periods}.",
     "gapExplained": "Het verschil is mannen min vrouwen, dus een positief getal betekent dat het cijfer hoger is voor mannen.",
-    "behindExplained": "Staat er een {grain} naast een land, dan heeft {publisher} daar geen cijfer voor {period} en toont de rij dat {grain}.",
+    "behindExplained": "Staat er een {grain} naast een land, dan heeft {publisher} daar geen cijfer voor {period} en toont de rij het laatste cijfer dat er wel is.",
     "oneYearOnly": "{publisher} publiceert deze tabel alleen voor {period}, dus er is geen lijn te trekken en geen verleden om mee te vergelijken.",
     "breaksExplained": "Trendlijnen worden niet door reeksbreuken heen getrokken (de kleine inkepingen): {broken} van de {of} landen dragen er een, in {periods}.",
     "noBreaks": "{publisher} markeert hier geen reeksbreuk, dus elke lijn loopt van {from} tot {to} zonder inkeping.",

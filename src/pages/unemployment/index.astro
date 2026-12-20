@@ -9,7 +9,7 @@ import StageMap from '../../components/StageMap.astro';
 import RankTable from '../../components/RankTable.astro';
 import CountryWiring from '../../components/CountryWiring.astro';
 import geo from '../../../data/geo/europe.json';
-import { withArticle } from '../../lib/metric.js';
+import { currentCountries, ordinal, withArticle } from '../../lib/metric.js';
 import { periodLabel } from '../../lib/period.js';
 import { unemploymentPage } from '../../lib/pages/unemployment.js';
 
@@ -94,6 +94,18 @@ const breakClause =
       `longer window would compare ${flagged.length === 1 ? 'it' : 'them'} with figures Eurostat says ` +
       'are not comparable.';
 
+/**
+ * "the 7th highest". Hier stond met de hand "sits in the middle of this table", en dat was met
+ * de cijfers van oktober 2026 niet meer waar: Griekenland stond op de zevende plaats van 29.
+ */
+const placeOf = (country: any) => {
+  const place = currentCountries(index).filter((c: any) => c.total > country.total).length + 1;
+  return place === 1 ? 'the highest' : `the ${ordinal(place)} highest`;
+};
+
+/** Eén land kan meer dan één breuk dragen, dus tel de breuken en niet de landen. */
+const breakCount = flagged.flatMap((country: any) => country.breaks).length;
+
 /** Dezelfde reden, voor de methodesectie: welk land brak wanneer, en wat dat betekent. */
 const breakDetail =
   flagged.length === 0
@@ -101,7 +113,7 @@ const breakDetail =
     : `The ${flagged.length === 1 ? 'exception is' : 'exceptions are'} ` +
       `${flagged.map((country: any) => `${country.name} (${country.breaks.map((p: string) => periodLabel(p, { locale: lang })).join(', ')})`).join(' and ')}. ` +
       'Because a comparison between countries has to hold for every country in it, the window used for ' +
-      `that above starts after the later of those breaks, in ${periodLabel(index.comparableSince, { locale: lang })}. ` +
+      `that above starts after ${breakCount === 1 ? 'that break' : 'the later of those breaks'}, in ${periodLabel(index.comparableSince, { locale: lang })}. ` +
       "Each country's own line in the table runs the full series and simply breaks where its flag is.";
 
 const title = `Unemployment Rate by Country in Europe (${periodLabel(h.year, { locale: lang })})`;
@@ -271,14 +283,15 @@ const description =
               <div class="tile s4 dark">
                 <div>
                   <h3>
-                    {withArticle(gender.widestOther.name, { capitalise: true })} has the widest gap on
-                    the map
+                    {/* Niet "on the map": daar staat ook Bosnië en Herzegovina, met een groter verschil in een oudere maand. */}
+                    {withArticle(gender.widestOther.name, { capitalise: true })} has the widest gap of
+                    the {h.countries}
                   </h3>
                   <p>
                     {fmt(gender.widestOther.men)}% of men there are unemployed and{' '}
                     {fmt(gender.widestOther.women)}% of women — {amt(Math.abs(gender.widestOther.men - gender.widestOther.women))}{' '}
-                    apart, in a country whose overall rate ({fmt(gender.widestOther.total)}%) sits in
-                    the middle of this table. The widest gap the other way is{' '}
+                    apart. The overall rate there, {fmt(gender.widestOther.total)}%, is {placeOf(gender.widestOther)}{' '}
+                    of the {h.countries}. The widest gap the other way is{' '}
                     {withArticle(gender.widest.name)} at {amt(gender.widestGap)}.
                   </p>
                 </div>
@@ -303,8 +316,9 @@ const description =
               inside one country needs only that country's own series to be whole — and{' '}
               {longer.countries} of the {longer.countries + longer.excluded.length} are, all the way
               back to {periodLabel(longer.from, { locale: lang })}.{' '}
-              {longer.excluded.map((country: any) => country.name).join(' and ')} are left out of
-              everything in this section.
+              {longer.excluded.length > 0 && (
+                <>{longer.excluded.map((country: any) => country.name).join(' and ')}{' '}{longer.excluded.length === 1 ? 'is' : 'are'} left out of everything in this section.</>
+              )}
             </p>
           </header>
 
@@ -359,7 +373,7 @@ const description =
                       <>
                         {' '}In {ageWider.countries.length} of these {ageWider.of} countries the step
                         between the two ages is wider than the whole distance from the lowest
-                        country on this page to the highest.
+                        country to the highest that month.
                       </>
                     )}
                   </p>

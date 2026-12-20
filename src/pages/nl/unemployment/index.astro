@@ -8,6 +8,7 @@ import RankTable from '../../../components/RankTable.astro';
 import CountryWiring from '../../../components/CountryWiring.astro';
 import geo from '../../../../data/geo/europe.json';
 import { grammarOf } from '../../../lib/grammar.js';
+import { currentCountries } from '../../../lib/metric.js';
 import { periodLabel } from '../../../lib/period.js';
 import { unemploymentPage } from '../../../lib/pages/unemployment.js';
 
@@ -96,6 +97,12 @@ const breakClause =
       `langer venster zou ${flagged.length === 1 ? 'dat land' : 'die landen'} vergelijken met cijfers ` +
       'waarvan Eurostat zegt dat ze niet vergelijkbaar zijn.';
 
+/** De plaats van hoog naar laag. Waarom dit gerekend wordt en er geen "in het midden" staat: zie de Engelse pagina. */
+const placeOf = (country: any) => currentCountries(index).filter((c: any) => c.total > country.total).length + 1;
+
+/** Eén land kan meer dan één breuk dragen, dus tel de breuken en niet de landen. */
+const breakCount = flagged.flatMap((country: any) => country.breaks).length;
+
 /** Dezelfde reden, voor de methodesectie: welk land brak wanneer, en wat dat betekent. */
 const breakDetail =
   flagged.length === 0
@@ -103,7 +110,7 @@ const breakDetail =
     : `De uitzondering${flagged.length === 1 ? ' is' : 'en zijn'} ` +
       `${flagged.map((country: any) => `${country.name} (${country.breaks.map((p: string) => periodLabel(p, { locale: lang })).join(', ')})`).join(' en ')}. ` +
       'Omdat een vergelijking tussen landen voor elk land erin moet gelden, begint het venster dat ' +
-      `daarvoor hierboven gebruikt wordt na de laatste van die breuken, in ${periodLabel(index.comparableSince, { locale: lang })}. ` +
+      `daarvoor hierboven gebruikt wordt na ${breakCount === 1 ? 'die breuk' : 'de laatste van die breuken'}, in ${periodLabel(index.comparableSince, { locale: lang })}. ` +
       'De eigen lijn van elk land in de tabel loopt de hele reeks en breekt simpelweg waar zijn vlag staat.';
 
 const title = `Werkloosheidscijfer per land in Europa (${periodLabel(h.year, { locale: lang })})`;
@@ -256,14 +263,16 @@ const description =
               <div class="tile s4 dark">
                 <div>
                   <h3>
+                    {/* Niet "op de kaart": zie de Engelse pagina. */}
                     {g.withArticle(gender.widestOther.name, { capitalise: true })} heeft het grootste
-                    verschil op de kaart
+                    verschil van de {h.countries}
                   </h3>
                   <p>
                     {fmt(gender.widestOther.men)}% van de mannen daar is werkloos en{' '}
                     {fmt(gender.widestOther.women)}% van de vrouwen — {amt(Math.abs(gender.widestOther.men - gender.widestOther.women))}{' '}
-                    verschil, in een land waarvan het totale cijfer ({fmt(gender.widestOther.total)}%) in
-                    het midden van deze tabel staat. Het grootste verschil de andere kant op is{' '}
+                    verschil. Met het totale cijfer ({fmt(gender.widestOther.total)}%) staat dat land op plaats
+                    {' '}{placeOf(gender.widestOther)} van de {h.countries}, van hoog naar laag. Het grootste verschil
+                    de andere kant op is{' '}
                     {g.withArticle(gender.widest.name)} met {amt(gender.widestGap)}.
                   </p>
                 </div>
@@ -288,8 +297,9 @@ const description =
               binnen één land gebeurde vraagt alleen dat de eigen reeks van dat land heel is — en{' '}
               {longer.countries} van de {longer.countries + longer.excluded.length} zijn dat,
               helemaal terug tot {periodLabel(longer.from, { locale: lang })}.{' '}
-              {longer.excluded.map((country: any) => country.name).join(' en ')} vallen buiten alles
-              in deze sectie.
+              {longer.excluded.length > 0 && (
+                <>{longer.excluded.map((country: any) => country.name).join(' en ')}{' '}{longer.excluded.length === 1 ? 'valt' : 'vallen'} buiten alles in deze sectie.</>
+              )}
             </p>
           </header>
 
@@ -341,8 +351,8 @@ const description =
                     {ageWider && ageWider.countries.length > 0 && (
                       <>
                         {' '}In {ageWider.countries.length} van deze {ageWider.of} landen is de stap
-                        tussen de twee leeftijden groter dan de hele afstand van het laagste land op
-                        deze pagina tot het hoogste.
+                        tussen de twee leeftijden groter dan de hele afstand van het laagste land tot
+                        het hoogste in die maand.
                       </>
                     )}
                   </p>
@@ -439,7 +449,7 @@ const description =
                 <>
                   {' '}Daarom staat {periodLabel(newestPeriod, { locale: lang })} wel in de
                   gedownloade reeks maar niet op deze pagina: slechts {newestCount}{' '}
-                  {newestCount === 1 ? 'land' : 'landen'} had er een cijfer voor toen deze pagina
+                  {newestCount === 1 ? 'land had' : 'landen hadden'} er een cijfer voor toen deze pagina
                   gebouwd werd, en een kaart van
                   {' '}{newestCount === 1 ? 'dat ene land' : 'die landen'} alleen zou geen kaart van
                   Europa zijn.
