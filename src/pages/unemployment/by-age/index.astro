@@ -31,6 +31,7 @@ const {
   gaps,
   sexes,
   wider,
+  spreadTimes,
   anchor,
   behind,
   fmt,
@@ -108,8 +109,9 @@ const description =
         everyone from 25 to 74 it is {fmt(eu?.older ?? null)}%.
         {wider && wider.countries.length > 0 && (
           <>
-            {' '}In {wider.countries.length} of these {wider.of} countries that step is wider than
-            the whole distance from Europe's lowest overall rate to its highest.
+            {' '}Between countries, the highest overall rate is {spreadTimes} times the lowest. In
+            {' '}{wider.countries.length} of these {wider.of} countries the step between the two ages
+            is bigger than that.
           </>
         )}
       </p>

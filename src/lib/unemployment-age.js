@@ -148,6 +148,9 @@ export function rankShift(matched, totalIndex) {
  * Dit bestaat omdat de verleiding groot is om te schrijven dat leeftijd "meer uitmaakt
  * dan welk land dan ook". Dat is onwaar: de landenspreiding op de hoofdpagina is 3,9x en
  * de leeftijdskloof in de EU 2,9x. Wat wél waar is, is dit — en het is te tellen.
+ *
+ * Beide zijn verhoudingen, geen afstanden in procentpunten, en de zin moet dat zeggen. Tot
+ * 20 december 2026 stond er "afstand": wie dat in procentpunten las, telde 22 landen en geen 8.
  */
 export function widerThanSpread(matched, totalIndex) {
   const current = currentCountries(totalIndex);

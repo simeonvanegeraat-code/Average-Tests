@@ -80,6 +80,8 @@ export function unemploymentByAgePage(lang) {
     gaps,
     sexes,
     wider,
+    /** "3,9": hoeveel keer het laagste totaalcijfer het hoogste is, waar `wider` tegen telt. */
+    spreadTimes: wider ? decimal(wider.spread, 1, { locale: lang }) : null,
     anchor,
     behind,
     fmt,

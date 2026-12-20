@@ -33,6 +33,7 @@ const {
   gaps,
   sexes,
   wider,
+  spreadTimes,
   anchor,
   behind,
   fmt,
@@ -94,8 +95,9 @@ const description =
         Voor iedereen van 25 tot 74 is dat {fmt(eu?.older ?? null)}%.
         {wider && wider.countries.length > 0 && (
           <>
-            {' '}In {wider.countries.length} van deze {wider.of} landen is die stap groter dan de
-            hele afstand van het laagste totaalcijfer van Europa tot het hoogste.
+            {' '}Tussen landen is het hoogste totaalcijfer {spreadTimes} keer het laagste. In
+            {' '}{wider.countries.length} van deze {wider.of} landen is de stap tussen de twee
+            leeftijden groter dan dat.
           </>
         )}
       </p>

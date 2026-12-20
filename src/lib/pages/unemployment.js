@@ -84,6 +84,7 @@ export function unemploymentPage(lang) {
 
   const agePair = aggregatePair(youthIndex, olderIndex);
   const agePairs = pairs(youthIndex, olderIndex).matched;
+  const ageWider = widerThanSpread(agePairs, totalThen);
 
   /**
    * De nieuwste periode in het gedownloade venster is bijna leeg: Eurostat publiceert een
@@ -112,7 +113,9 @@ export function unemploymentPage(lang) {
     agePair,
     agePairs,
     ageRank: rankShift(agePairs, totalThen),
-    ageWider: widerThanSpread(agePairs, totalThen),
+    ageWider,
+    /** "3,9": hoeveel keer het laagste totaalcijfer het hoogste is, waar `ageWider` tegen telt. */
+    ageSpread: ageWider ? decimal(ageWider.spread, 1, { locale: lang }) : null,
     /** Verhouding jong tegen oud, één decimaal, in de notatie van deze taal. */
     ageRatio: agePair ? decimal(agePair.ratio, 1, { locale: lang }) : null,
     fmt,

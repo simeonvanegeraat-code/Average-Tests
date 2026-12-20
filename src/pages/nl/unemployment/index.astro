@@ -44,6 +44,7 @@ const {
   agePair,
   ageRank,
   ageWider,
+  ageSpread,
   ageRatio,
   fmt,
   amt,
@@ -350,9 +351,9 @@ const description =
                     zo hoog onder de 25 als van 25 tot 74, in de Europese Unie.
                     {ageWider && ageWider.countries.length > 0 && (
                       <>
-                        {' '}In {ageWider.countries.length} van deze {ageWider.of} landen is de stap
-                        tussen de twee leeftijden groter dan de hele afstand van het laagste land tot
-                        het hoogste in die maand.
+                        {' '}Tussen landen was het hoogste totaalcijfer die maand {ageSpread} keer
+                        het laagste. In {ageWider.countries.length} van deze {ageWider.of} landen is
+                        de stap tussen de twee leeftijden groter dan dat.
                       </>
                     )}
                   </p>
