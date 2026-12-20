@@ -18,6 +18,9 @@ export const EU_MEMBERS = Object.freeze([
 /** De vijf Noordse landen, ook een feit en geen statistiek. Niet allemaal EU-lid. */
 export const NORDIC = Object.freeze(['DK', 'FI', 'IS', 'NO', 'SE']);
 
+/** De lidstaten met een kust aan de Middellandse Zee (de Adriatische Zee hoort daarbij). Een feit, geen statistiek. */
+export const MEDITERRANEAN = Object.freeze(['HR', 'CY', 'FR', 'EL', 'IT', 'MT', 'SI', 'ES']);
+
 const SET = new Set(EU_MEMBERS);
 
 export function isEuMember(code) {

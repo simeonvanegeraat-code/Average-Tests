@@ -1,0 +1,391 @@
+---
+/**
+ * Een lijngrafiek: een paar landen door de tijd, maand na maand (20 december 2026).
+ *
+ * Voor artikelen waarin de volgorde tussen landen verandert. Het eerste: Finland en Spanje
+ * wisselen van plek, met het EU-cijfer eronder. Voor één land is er het lijntje in de
+ * ranglijst. De meetkunde komt van dezelfde plek (src/lib/sparkline.js), zodat er één
+ * definitie is van een lijn die bij een reeksbreuk afbreekt.
+ *
+ * Wat vastligt, en waarom (de dataviz-regels):
+ *
+ * 1. **De tint van de pagina voor het land waar het stuk over gaat, de tekstkleur voor het
+ *    land waar het tegen afsteekt.** Geen tweede tint. De tint verschilt per pagina, en het
+ *    blauwgroen van werkloosheid lijkt voor wie rood en groen slecht onderscheidt op grijs.
+ *    Deze twee verschillen in lichtheid, en dat ziet iedereen. Nagerekend met de palettoets
+ *    van de dataviz-skill op de kleuren uit de browser: voor kleurenblinden ligt er 34 tussen
+ *    in het licht en 24 in het donker, en 8 is genoeg. De toets keurt de tekstkleur verder af
+ *    als categorie, en dat klopt: dat is ze hier niet.
+ * 2. **Het EU-cijfer is een dunne stippellijn**, zoals in ScatterChart.
+ * 3. **De naam staat waar de lijn begint, de waarde waar hij eindigt.** Dan is er geen
+ *    legenda nodig. Aan het eind liggen de lijnen dicht op elkaar, want dat is het verhaal;
+ *    twee namen pasten daar niet onder elkaar, twee getallen wel.
+ * 4. **Een haarlijn volgt de muis of de vinger** en springt naar de dichtstbijzijnde maand.
+ *    Het kaartje leest zijn tekst uit de tabel eronder, dus er staat niets in wat daar niet
+ *    staat, en zonder script mist er geen cijfer.
+ * 5. **De grafiek is één role="img" met een samenvatting, en de tabel is het toegankelijke
+ *    alternatief.** Zelfde keuze als ScatterChart.
+ * 6. **Plek in procenten, grootte in pixels.** De svg rekt mee met de breedte, de lijndikte
+ *    niet (`vector-effect`), en alle tekst is gewone tekst.
+ * 7. **De as begint niet bij nul.** Een lijn toont een verloop, geen hoeveelheid. `{lo}` in
+ *    `note` wordt het getal waar hij wel begint, zodat de lezer het weet.
+ * 8. **Elke klasse begint met `ln-`.** ha.css heeft globale namen (.seg, .tip, .bar) die
+ *    door de scoping van Astro heen werken.
+ */
+import { sparkline } from '../lib/sparkline.js';
+import { formatValue } from '../lib/metric.js';
+import { periodLabel, periodNumber, periodUnit } from '../lib/period.js';
+import { localeOf } from '../lib/locales.js';
+import { ui } from '../lib/ui.js';
+
+interface Line {
+  name: string;
+  /** Maand naar waarde, in de vorm van de databestanden: `{ "2026-10": 10.6 }`. */
+  series: Record<string, number>;
+  /** De maanden waarin de reeks breekt; daar breekt de lijn af. */
+  breaks?: string[];
+  /** Waar het stuk over gaat, waar het tegen afsteekt, of het cijfer om aan te meten. */
+  role: 'main' | 'other' | 'reference';
+  /** Aan welke kant van de lijn de naam staat. */
+  side?: 'above' | 'below';
+}
+
+interface Props {
+  lines: Line[];
+  /** Wat de as meet, met eenheid. */
+  axisTitle: string;
+  /** Een regel onder de grafiek; `{lo}` wordt de waarde waar de as begint. */
+  note?: string;
+  /** De samenvatting voor schermlezers. */
+  label: string;
+  /** De tekst op het knopje dat de tabel opent. */
+  tableLabel: string;
+  decimals?: number;
+  /** Stap tussen de getallen op de as. */
+  step?: number;
+}
+
+const { lines, axisTitle, note, label, tableLabel, decimals = 1, step = 2 } = Astro.props;
+
+const locale = localeOf(Astro.url.pathname);
+const words = ui(locale).charts;
+const show = (value: number | undefined) => (value === undefined ? '–' : formatValue(value, { decimals, locale }));
+
+const periods = [...new Set(lines.flatMap((line) => Object.keys(line.series)))].sort();
+if (periodUnit(periods[0]) !== 'month') throw new Error('LineChart: alleen voor maandreeksen; een jaarreeks vraagt om andere streepjes op de tijdas.');
+const first = periods[0];
+const last = periods[periods.length - 1];
+
+const values = lines.flatMap((line) => Object.values(line.series));
+const lo = Math.floor((Math.min(...values) - step / 8) / step) * step;
+const hi = Math.ceil((Math.max(...values) + step / 8) / step) * step;
+const ticks: number[] = [];
+for (let tick = lo; tick <= hi + 1e-9; tick += step) ticks.push(Math.round(tick * 100) / 100);
+
+/** Plek van links en van boven, in procenten. */
+const round = (value: number) => Math.round(value * 100) / 100;
+const x = (period: string) => round(((periodNumber(period) - periodNumber(first)) / (periodNumber(last) - periodNumber(first))) * 100);
+const y = (value: number) => round((1 - (value - lo) / (hi - lo)) * 100);
+/** Elk jaar een streepje bij januari. */
+const years = periods.filter((period) => period.endsWith('-01'));
+
+/**
+ * De smalste en laagste vorm waarin de grafiek voorkomt: een telefoon. Wat daar vrij blijft,
+ * is breder en hoger ook vrij.
+ */
+const SMALL = { width: 260, height: 280 };
+
+const drawn = lines.map((line) => {
+  const own = Object.keys(line.series).sort();
+  const end = own[own.length - 1];
+  /**
+   * De naam is breder dan één maand, dus de lijn kan er verderop doorheen lopen. Hij komt
+   * boven (of onder) het hoogste (of laagste) punt van de maanden die hij overspant.
+   */
+  const span = own.slice(0, Math.ceil((line.name.length * 7.6 + 12) / (SMALL.width / (periods.length - 1))) + 1);
+  const near = span.map((period) => line.series[period]);
+  const side = line.side ?? 'above';
+  return {
+    ...line,
+    side,
+    path: sparkline(line.series, line.breaks ?? [], { width: 1000, height: 1000, pad: 0, yearMin: first, yearMax: last, low: lo, high: hi }),
+    nameAt: y(side === 'above' ? Math.max(...near) : Math.min(...near)),
+    end: { x: x(end), y: y(line.series[end]), value: line.series[end], shift: 0 },
+  };
+});
+
+/**
+ * De waarden aan het eind uit elkaar, als ze te dicht op elkaar staan om te lezen. Ze
+ * schuiven alleen wat nodig is, zodat elk getal naast zijn eigen stip blijft.
+ */
+const LINE_HEIGHT = 17;
+const ends = drawn.map((line) => line.end).sort((a, b) => a.y - b.y);
+for (let pass = 0; pass < 4; pass += 1) {
+  for (let i = 1; i < ends.length; i += 1) {
+    const place = (end: typeof ends[number]) => (end.y / 100) * SMALL.height + end.shift;
+    const lack = LINE_HEIGHT - (place(ends[i]) - place(ends[i - 1]));
+    if (lack > 0) {
+      ends[i - 1].shift -= lack / 2;
+      ends[i].shift += lack / 2;
+    }
+  }
+}
+
+/** De tabel: de nieuwste maand bovenaan. De plekken gaan mee voor de haarlijn. */
+const rows = [...periods].reverse().map((period) => ({
+  name: periodLabel(period, { locale }),
+  x: x(period),
+  values: lines.map((line) => line.series[period]),
+}));
+---
+
+<figure class="ln" data-ln>
+  <p class="ln-title" aria-hidden="true">{axisTitle}</p>
+  <div class="ln-plot" role="img" aria-label={label}>
+    {ticks.map((tick) => (
+      <span class={tick === lo ? 'ln-grid ln-grid--y ln-grid--edge' : 'ln-grid ln-grid--y'} style={`--y:${y(tick)}%`}>
+        <span class="ln-tick">{tick}</span>
+      </span>
+    ))}
+    {years.map((period) => (
+      <span class="ln-grid ln-grid--x" style={`--x:${x(period)}%`}>
+        <span class="ln-tick">{period.slice(0, 4)}</span>
+      </span>
+    ))}
+
+    <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      {[...drawn].reverse().map((line) => line.path && <path class={`ln-line ln-line--${line.role}`} d={line.path.d} vector-effect="non-scaling-stroke" />)}
+    </svg>
+
+    {[...drawn].reverse().map((line) => (
+      <>
+        <span class={`ln-name ln-name--${line.side}`} style={`--y:${line.nameAt}%`}>{line.name}</span>
+        <i class={`ln-dot ln-dot--${line.role}`} style={`--x:${line.end.x}%;--y:${line.end.y}%`}></i>
+        <span class={`ln-end ln-end--${line.role}`} style={`--y:${line.end.y}%;--shift:${round(line.end.shift)}px`}>{show(line.end.value)}</span>
+      </>
+    ))}
+
+    <span class="ln-cross"></span>
+    {drawn.map((line) => <i class={`ln-mark ln-dot--${line.role}`}></i>)}
+    <span class="ln-tip">
+      <b class="ln-when"></b>
+      {drawn.map((line) => (
+        <span class="ln-row"><i class={`ln-key ln-key--${line.role}`}></i><b class="ln-value"></b> {line.name}</span>
+      ))}
+    </span>
+  </div>
+  {note && <figcaption class="ln-note">{note.replace('{lo}', String(lo))}</figcaption>}
+
+  <details class="ln-table">
+    <summary>{tableLabel}</summary>
+    <div class="ln-scroll" role="region" tabindex="0" aria-label={tableLabel}>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{words.month}</th>
+            {lines.map((line) => <th scope="col">{line.name}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr data-x={row.x} data-y={row.values.map((value) => (value === undefined ? '-' : y(value))).join(' ')}>
+              <th scope="row">{row.name}</th>
+              {row.values.map((value) => <td>{show(value)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>
+
+<script>
+  /*
+   * De haarlijn. Elke rij van de tabel weet waar haar maand en haar waarden in het vlak
+   * liggen; het kaartje neemt de tekst uit de cellen over, dus de notatie blijft die van de
+   * pagina. Met de muis volgt hij vanzelf; op een telefoon zet een tik of een veeg hem neer
+   * en haalt een tik ernaast hem weg.
+   */
+  document.querySelectorAll<HTMLElement>('[data-ln]').forEach((figure) => {
+    const plot = figure.querySelector<HTMLElement>('.ln-plot');
+    if (!plot) return;
+    const rows = [...figure.querySelectorAll<HTMLElement>('tbody tr')].map((row) => ({
+      x: Number(row.dataset.x),
+      y: (row.dataset.y ?? '').split(' '),
+      text: [...row.children].map((cell) => cell.textContent ?? ''),
+    }));
+    const when = plot.querySelector('.ln-when');
+    const values = [...plot.querySelectorAll('.ln-value')];
+    const marks = [...plot.querySelectorAll<HTMLElement>('.ln-mark')];
+
+    const show = (event: PointerEvent) => {
+      const box = plot.getBoundingClientRect();
+      const at = ((event.clientX - box.left) / box.width) * 100;
+      const row = rows.reduce((best, other) => (Math.abs(other.x - at) < Math.abs(best.x - at) ? other : best));
+      plot.style.setProperty('--at', `${row.x}%`);
+      if (when) when.textContent = row.text[0];
+      values.forEach((value, i) => { value.textContent = row.text[i + 1]; });
+      marks.forEach((mark, i) => {
+        mark.classList.toggle('is-off', row.y[i] === '-');
+        mark.style.setProperty('--y', `${row.y[i]}%`);
+      });
+      plot.classList.toggle('is-left', row.x > 50);
+      plot.classList.add('is-on');
+    };
+    const hide = () => plot.classList.remove('is-on');
+
+    plot.addEventListener('pointermove', show);
+    plot.addEventListener('pointerdown', show);
+    plot.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') hide(); });
+    document.addEventListener('pointerdown', (event) => { if (!plot.contains(event.target as Node)) hide(); });
+  });
+</script>
+
+<style>
+  .ln {
+    --ln-main: var(--data-l);
+    margin: 28px 0 8px;
+    padding: 18px 18px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  @supports (color: light-dark(white, black)) {
+    .ln { --ln-main: light-dark(var(--data-l), oklch(0.68 0.15 var(--h))); }
+  }
+
+  .ln-title { margin: 0 0 14px; color: var(--text-2); font-size: 0.8rem; line-height: 1.3; }
+
+  /* Links ruimte voor de getallen van de as, rechts voor de waarden aan het eind, onder voor de jaren. */
+  .ln-plot {
+    position: relative;
+    height: clamp(280px, 48vw, 360px);
+    margin: 0 44px 26px 26px;
+    border-bottom: 1px solid var(--line-strong);
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+  .ln-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+  .ln-grid { position: absolute; pointer-events: none; }
+  .ln-grid--y { left: 0; right: 0; top: var(--y); border-top: 1px solid var(--line); }
+  .ln-grid--x { top: 0; bottom: 0; left: var(--x); border-left: 1px solid var(--line); }
+  .ln-grid--edge { border-color: transparent; }
+  .ln-tick {
+    position: absolute;
+    color: var(--text-3, var(--text-2));
+    font: 0.72rem/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .ln-grid--y .ln-tick { right: calc(100% + 8px); top: 0; transform: translateY(-50%); }
+  .ln-grid--x .ln-tick { top: calc(100% + 9px); left: 0; transform: translateX(-50%); }
+
+  .ln-line { fill: none; stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; }
+  .ln-line--main { stroke: var(--ln-main); }
+  .ln-line--other { stroke: var(--text); }
+  .ln-line--reference { stroke: var(--text-2); stroke-width: 1.5px; stroke-dasharray: 6 4; stroke-linecap: butt; }
+
+  .ln-name {
+    position: absolute;
+    left: 6px;
+    top: var(--y);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 3px var(--surface);
+  }
+  .ln-name--above { transform: translateY(calc(-100% - 7px)); }
+  .ln-name--below { transform: translateY(8px); }
+
+  .ln-dot,
+  .ln-mark {
+    position: absolute;
+    top: var(--y);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--surface);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .ln-dot { left: var(--x); }
+  .ln-dot--main { background: var(--ln-main); }
+  .ln-dot--other { background: var(--text); }
+  .ln-dot--reference { width: 8px; height: 8px; background: var(--text-2); }
+
+  .ln-end {
+    position: absolute;
+    left: calc(100% + 12px);
+    top: calc(var(--y) + var(--shift));
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .ln-end--reference { color: var(--text-2); font-weight: 500; }
+
+  /* De haarlijn en het kaartje staan er pas als er een maand is aangewezen. */
+  .ln-cross { position: absolute; top: 0; bottom: 0; left: var(--at); border-left: 1px solid var(--text-3, var(--text-2)); pointer-events: none; }
+  .ln-mark { left: var(--at); }
+  .ln-tip {
+    position: absolute;
+    top: 0;
+    left: calc(var(--at) + 14px);
+    display: grid;
+    gap: 5px;
+    padding: 9px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-2);
+    font-size: 0.8rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .ln-plot.is-left .ln-tip { left: auto; right: calc(100% - var(--at) + 14px); }
+  .ln-plot:not(.is-on) .ln-cross,
+  .ln-plot:not(.is-on) .ln-mark,
+  .ln-plot:not(.is-on) .ln-tip,
+  .ln-mark.is-off { display: none; }
+  .ln-when { color: var(--text-2); font-weight: 500; }
+  .ln-value { color: var(--text); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .ln-key { display: inline-block; width: 14px; margin-right: 8px; border-top: 2px solid; vertical-align: 0.28em; }
+  .ln-key--main { color: var(--ln-main); }
+  .ln-key--other { color: var(--text); }
+  .ln-key--reference { color: var(--text-2); border-top-style: dashed; }
+
+  .ln-note { margin: 0; color: var(--text-2); font-size: 0.85rem; line-height: 1.5; }
+
+  .ln-table { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .ln-table summary { cursor: pointer; color: var(--text-2); font-size: 0.9rem; font-weight: 600; }
+  .ln-scroll { overflow: auto; max-height: 24rem; margin-top: 10px; }
+  .ln-table table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+  .ln-table th,
+  .ln-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+  .ln-table th[scope='row'],
+  .ln-table thead th:first-child { text-align: left; font-weight: 600; }
+  /* ha.css zet thead th op nowrap, hoofdletters en extra letterafstand; zie ScatterChart. */
+  .ln-table thead th {
+    background: var(--surface);
+    color: var(--text-2);
+    font: 600 0.78rem/1.3 var(--font-text);
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: normal;
+    vertical-align: bottom;
+  }
+
+  @media (max-width: 640px) {
+    .ln { padding: 14px 12px 12px; }
+    .ln-plot { margin-left: 22px; margin-right: 40px; }
+  }
+</style>

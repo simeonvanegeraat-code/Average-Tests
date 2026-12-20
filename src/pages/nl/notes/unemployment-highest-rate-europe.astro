@@ -1,53 +1,82 @@
 ---
 import ArticleShell from '../../../components/ArticleShell.astro';
-import { claim, articleFacts, andList, named } from '../../../lib/articles.js';
-import { withArticle, ordinal } from '../../../lib/grammar.js';
+import LineChart from '../../../components/LineChart.astro';
+import { claim, articleFacts, andList, inWords } from '../../../lib/articles.js';
+import { MEDITERRANEAN, isEuMember } from '../../../lib/eu.js';
+import { withArticle } from '../../../lib/grammar.js';
 import { periodLabel } from '../../../lib/period.js';
 import { STAGES } from '../../../lib/hue.js';
 
 /**
- * Artikel: werkloosheid, in het Nederlands. Het nieuws in de data: het land met de hoogste
- * werkloosheid is niet meer een zuidelijk land. De kop noemt het land dat nu bovenaan
- * staat, uit de data; schuift dat, dan schuift de kop mee.
+ * Artikel: welk EU-land de hoogste werkloosheid heeft, in het Nederlands (21 november 2026,
+ * herschreven op 20 december).
  *
- * Eigen pagina, geen vertaling van de HTML: het rekenwerk komt uit
- * articleFacts('unemployment', 'nl'), de woorden staan hier.
+ * Waarom herschreven, en wat hier staat dat nergens anders op de site staat: zie de kop van
+ * de Engelse versie. Eigen pagina, geen vertaling van de HTML: het rekenwerk komt uit
+ * articleFacts('unemployment', 'nl'), de woorden staan hier. Er staat één alinea meer in dan
+ * in het Engels, over Nederland (research/writing-rules.md, regel 39).
  *
- * DRIE DINGEN DIE HIER ANDERS LOPEN DAN IN HET ENGELS
- *
- *  - Rangtelwoorden krijgen de taal mee: ordinal(n, { lang }) geeft "vijftiende" en niet
- *    "15th". Maar in een zin leest "stond vijftiende van de 31" beter als "stond op de
- *    vijftiende plaats van de 31", dus de zin is omgebouwd.
- *  - "percentage points" is "procentpunt", enkelvoud ook bij meer dan één.
- *  - De Engelse tussenkop "The other way" is idiomatisch kort. Er staat "De andere kant
- *    op", met het land erachter.
- *
- * Geen enkel getal staat hier met de hand.
+ * Geen enkel getal staat hier met de hand. "Fins" en "Spaans" wel; de eerste claim bewaakt
+ * dat het nog om die twee landen gaat.
  */
 const LANG = 'nl';
-const { idx, h, a, cur, u, from, then, youth, source, fmt } = articleFacts('unemployment', LANG);
-const youthMonth = periodLabel(youth.month, { locale: LANG });
-const youthRank = youth.rows.findIndex((c: any) => c.code === cur[0].code) + 1;
+const { idx, eu, race: r, source, fmt } = articleFacts('unemployment', LANG);
+const { top, second, month, start, ages } = r;
+
 const W = (name: string) => withArticle(name, { lang: LANG });
 const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const ord = (n: number) => ordinal(n, { lang: LANG });
-const top = cur[0];
-const second = cur[1];
-const month = periodLabel(idx.latestYear, { locale: LANG });
-const fromLabel = from ? periodLabel(from, { locale: LANG }) : '';
-const thenRank = (code: string) => then.findIndex((c: any) => c.code === code) + 1;
-const nowRank = (code: string) => cur.findIndex((c: any) => c.code === code) + 1;
-const riser = u?.rose[0];
-const faller = u?.fell[0];
-const topThen = then[0];
+const word = (n: number) => inWords(n, LANG);
+const list = (items: string[]) => andList(items, LANG);
+const names = (rows: any[]) => list(rows.map((c) => W(c.name)));
+const when = (m: string) => periodLabel(m, { locale: LANG });
+/** De maand zonder jaar, als het jaar er vlak voor al staat. */
+const monthOnly = (m: string) => when(m).replace(/ \d{4}$/, '');
+/** Idem, alleen voor maanden in het jaar van de nieuwste cijfers; andere houden hun jaar. */
+const near = (m: string) => (m.slice(0, 4) === month.slice(0, 4) ? monthOnly(m) : when(m));
+/** "januari en augustus 2026": het jaar één keer als het voor allemaal hetzelfde is. */
+const monthList = (months: string[]) =>
+  new Set(months.map((m) => m.slice(0, 4))).size === 1
+    ? `${list(months.map(monthOnly))} ${months[0].slice(0, 4)}`
+    : list(months.map(when));
+
+const riser = r.moved.rose[0];
+const faller = r.moved.fell[0];
+const fallers = r.moved.fell.slice(0, 5);
+const risers = r.moved.rose.slice(0, 3);
+const secondMoved = r.moved.all.find((c: any) => c.code === second.code);
+const home = idx.countries.find((c: any) => c.code === 'NL');
+/** Lidstaten met een lager cijfer dan Nederland, in dezelfde maand. */
+const belowHome = idx.countries.filter((c: any) => isEuMember(c.code) && c.year === month && c.total < home.total);
 
 // Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
-claim(thenRank(top.code) > then.length / 4 && thenRank(top.code) < (then.length * 3) / 4, 'Een land dat vroeger in het midden stond');
+claim(top.code === 'FI' && second.code === 'ES', 'Finland heeft nu de hoogste werkloosheid van de EU, en Spanje volgt');
+claim(r.secondLedBefore >= 0.9, 'Spanje, dat jarenlang bovenaan stond');
+claim(r.rankThen > 5 && top.series[start] - eu.series[start] < 1, 'Finland zat nog dicht bij het EU-cijfer');
+claim(riser?.code === top.code && riser.change > r.moved.rose[1].change, 'In geen enkele andere lidstaat steeg het sindsdien zo hard');
+claim(home.year === month && belowHome.length <= 6 && Math.abs(home.total - home.series[start]) < 0.5, 'Nederland hoort bij de landen met de laagste werkloosheid, en dat veranderde nauwelijks');
+claim(r.higherOutside.length === 2, 'Twee landen buiten de EU staan hoger');
+claim(r.since.length >= 12 && r.ahead.length > r.behind.length && r.behind.length >= 1 && r.secondLeadsWhenBehind, 'In de meeste maanden sindsdien hoger, in de andere stond Spanje weer bovenaan');
+claim(r.restless.top >= 2 * r.restless.second && r.restless.second < 0.1 && r.jump.size >= 1, 'Het Finse cijfer springt op en neer, het Spaanse beweegt nauwelijks');
+claim(ages.olderFirst.code === second.code && ages.second.older > ages.top.older, 'Van 25 tot en met 74 jaar staat Spanje nog bovenaan');
+claim(ages.top.young > ages.second.young, 'Onder de 25 is het andersom');
+claim(ages.lowerInBoth.length >= 2 && ages.youngAlwaysHigher, 'In beide leeftijdsgroepen lager, en in totaal toch hoger');
+claim(Math.abs(eu.women - eu.men) < 0.25 && top.men - top.women >= 1 && second.women - second.men >= 1, 'Nauwelijks verschil tussen mannen en vrouwen in de EU; in Finland hoger voor mannen, in Spanje voor vrouwen');
+claim(Math.abs(eu.total - eu.series[start]) < 0.5, 'Het EU-cijfer kwam nauwelijks van zijn plaats');
+claim(fallers.every((c: any) => MEDITERRANEAN.includes(c.code)), 'De vijf grootste dalingen liggen allemaal aan de Middellandse Zee');
+claim(fallers.some((c: any) => c.code === second.code), 'Spanje hoort bij de vijf grootste dalingen');
+claim(risers.every((c: any) => !MEDITERRANEAN.includes(c.code)), 'De grootste stijgingen liggen noordelijker');
 
-const title = `${Cap(W(top.name))} heeft nu de hoogste werkloosheid van Europa`;
+const title = `${Cap(W(top.name))} heeft nu de hoogste werkloosheid van de EU`;
 const description =
-  `In ${month} was de werkloosheid ${fmt(top.total)}% in ${W(top.name)}, de hoogste van ${cur.length} landen. ` +
-  `In ${fromLabel} was dat ${fmt(top.series[from])}%. Het EU-cijfer is ${fmt(h.eu.total)}%.`;
+  `In ${when(month)} was het ${fmt(top.total)}% in ${W(top.name)} en ${fmt(second.total)}% in ${W(second.name)}. ` +
+  `Vanaf 25 jaar staat ${second.name} nog bovenaan: de jongeren maken het verschil.`;
+
+const only = (series: Record<string, number>) => Object.fromEntries(r.months.map((m: string) => [m, series[m]]).filter(([, v]: any) => v !== undefined));
+const lines = [
+  { name: top.name, series: only(top.series), breaks: top.breaks, role: 'main' as const, side: 'above' as const },
+  { name: second.name, series: only(second.series), breaks: second.breaks, role: 'other' as const, side: 'above' as const },
+  { name: 'EU', series: only(eu.series), breaks: eu.breaks, role: 'reference' as const, side: 'below' as const },
+];
 ---
 
 <ArticleShell
@@ -56,89 +85,115 @@ const description =
   path="/notes/unemployment-highest-rate-europe/"
   hue={STAGES.jobless}
   published="2026-11-21"
+  updated="2026-12-20"
   metricPath="/unemployment/"
   metricLabel="Werkloosheid"
   cta="Bekijk de werkloosheid in elk land, maand na maand"
   source={source}
 >
   <p slot="lead">
-    {Cap(W(top.name))} had de hoogste werkloosheid van de {cur.length} Europese landen
-    in de cijfers van Eurostat over {month}: <b>{fmt(top.total)}%</b> van de beroepsbevolking had geen werk en
-    zocht het wel. Daarna kwam {W(second.name)}, met {fmt(second.total)}%. Voor de Europese Unie als geheel
-    lag het cijfer op {fmt(h.eu.total)}%.
+    {Cap(W(top.name))} had in {when(month)} de hoogste werkloosheid van de Europese Unie. Volgens Eurostat zat
+    {' '}<b>{fmt(top.total)}%</b> van de beroepsbevolking zonder werk en was daar wel naar op zoek.
+    {' '}{Cap(W(second.name))}, dat jarenlang bovenaan stond, volgt met {fmt(second.total)}%.
   </p>
 
-  <h2>Een land dat vroeger in het midden stond</h2>
-  {from && (
-    <p>
-      In {fromLabel}, de eerste maand in deze reeks, had {W(top.name)} een werkloosheid van {fmt(top.series[from])}%
-      en stond het op de {ord(thenRank(top.code))} plaats van {then.length} landen. Het hoogste cijfer stond
-      toen in {W(topThen.name)}, met {fmt(topThen.series[from])}%.
-    </p>
-  )}
-  {riser && (
-    <p>
-      Van de {u.countries} landen met een ononderbroken reeks sinds {fromLabel} steeg het cijfer het meest in
-      {' '}{W(riser.name)}: met {fmt(riser.change)} procentpunt. De werkloosheid steeg in {u.rose.length} ervan
-      met minstens een half punt en daalde evenveel in {u.fell.length}.
-    </p>
-  )}
-
-  {faller && (
-    <>
-      <h2>De andere kant op: {Cap(W(faller.name))}</h2>
-      <p>
-        De grootste daling stond in {W(faller.name)}: van {fmt(faller.began)}% in {fromLabel} naar {fmt(faller.total)}% in
-        {' '}{month}, een daling van {fmt(Math.abs(faller.change))} punt. Het staat nu op de {ord(nowRank(faller.code))} plaats van {cur.length}.
-      </p>
-    </>
-  )}
-
-  <h2>Het laagste cijfer</h2>
   <p>
-    Aan de andere kant had {W(h.earliest.name)} in {month} een werkloosheid van {fmt(h.earliest.total)}%. Dat is
-    {' '}{fmt(h.latest.total - h.earliest.total)} punt onder {W(h.latest.name)}.
+    In de EU als geheel was het {fmt(eu.total)}%. In {when(start)} zat {W(top.name)} daar nog dicht bij, met
+    {' '}{fmt(top.series[start])}% tegen {fmt(eu.series[start])}%, en stonden er {word(r.rankThen - 1)} lidstaten
+    hoger. In geen enkele andere lidstaat steeg het cijfer sindsdien zo hard.
+  </p>
+  <p>
+    Nederland hoort met {fmt(home.total)}% bij de landen met de laagste werkloosheid, en in al die jaren veranderde
+    dat nauwelijks. Slechts {word(belowHome.length)} EU-landen zitten er nog onder, met {W(r.lowest.name)} als laagste
+    ({fmt(r.lowest.total)}%).
+  </p>
+  <p>
+    Buiten de EU staan in de cijfers van Eurostat {word(r.higherOutside.length)} landen nog hoger dan
+    {' '}{W(top.name)}: {list(r.higherOutside.map((c: any) => `${W(c.name)} (${fmt(c.total)}%${c.year === month ? '' : ` in ${monthOnly(c.year)}`})`))}.
   </p>
 
-  <h2>De tabel in één blik</h2>
+  <LineChart
+    lines={lines}
+    axisTitle="Werkloosheid, % van de beroepsbevolking"
+    note="Maandcijfers, gecorrigeerd voor het seizoen. De schaal begint bij {lo}%, niet bij nul."
+    label={`Lijngrafiek van de werkloosheid per maand, van ${when(start)} tot ${when(month)}. ${second.name} daalt van ${fmt(second.series[start])} naar ${fmt(second.total)}%, ${top.name} stijgt van ${fmt(top.series[start])} naar ${fmt(top.total)}%, en de lijnen kruisen elkaar in ${when(r.passed)}. De EU blijft rond ${fmt(eu.total)}%. Alle cijfers staan in de tabel onder de grafiek.`}
+    tableLabel="Elke maand als tabel"
+  />
+
+  <h2>Een kleine voorsprong</h2>
   <p>
-    De vijf hoogste cijfers in {month} stonden in {named(a.high, fmt, '%', LANG)}. De vijf laagste in
-    {' '}{named(a.low, fmt, '%', LANG)}. De werkloosheid lag boven het EU-cijfer in {a.above} van de {a.of}
-    landen en eronder in {a.below}. Voor de EU als geheel was het cijfer voor vrouwen {fmt(a.euWomen)}% en
-    voor mannen {fmt(a.euMen)}%.
+    In {when(r.passed)} ging {W(top.name)} {W(second.name)} voorbij. Vanaf dat moment was het Finse cijfer in
+    {' '}{word(r.ahead.length)} van de {word(r.since.length)} maanden hoger. In {monthList(r.behind)} stond
+    {' '}{W(second.name)} weer bovenaan.
+  </p>
+  <p>
+    Het Finse cijfer springt op en neer. Alleen al tussen {near(r.jump.from)} en {near(r.jump.to)} ging het van
+    {' '}{fmt(top.series[r.jump.from])}% naar {fmt(top.series[r.jump.to])}%. Het Spaanse beweegt nauwelijks. Bij elke
+    nieuwe maand rekent Eurostat bovendien de eerdere maanden opnieuw uit. Bij zo'n klein verschil kan de volgorde dus
+    nog veranderen.
   </p>
 
-  <h2>Jongeren: het hoogst in {W(youth.top.name)}</h2>
+  <h2>De jongeren maken het verschil</h2>
   <p>
-    Voor mensen onder de 25 zijn de cijfers veel hoger. In {youthMonth} was de jeugdwerkloosheid in de EU
-    {' '}{fmt(youth.eu.total)}%, {fmt(youth.eu.total / h.eu.total)} keer het cijfer voor alle leeftijden. Hij was
-    het hoogst in {named(youth.rows.slice(0, 3), fmt, '%', LANG)}, en het laagst in {W(youth.low.name)}, met
-    {' '}{fmt(youth.low.total)}%. {youthRank > 0 && <>{Cap(W(cur[0].name))}, het hoogst voor alle leeftijden, staat voor jongeren op de {ord(youthRank)} plaats van {youth.rows.length}.</>}
+    Tel je alleen mensen van 25 tot en met 74 jaar, dan staat {W(second.name)} nog steeds bovenaan in de EU:
+    {' '}{fmt(ages.second.older)}%, tegen {fmt(ages.top.older)}% in {W(top.name)}. Onder de 25 is het andersom, met
+    {' '}{fmt(ages.top.young)}% in {W(top.name)} en {fmt(ages.second.young)}% in {W(second.name)}.
   </p>
   <p>
-    Een jeugdcijfer is niet het aandeel van alle jongeren zonder baan. Veel mensen onder de 25 volgen
-    onderwijs en zoeken geen werk, dus zij horen helemaal niet tot de beroepsbevolking. Het cijfer is
-    het aandeel van wie werkt of zoekt en geen baan heeft.
+    Ook hoeveel jongeren er zijn, telt mee. In {word(ages.lowerInBoth.length)} van
+    de {word(r.ahead.length)} maanden waarin {W(top.name)} hoger stond, was het Finse cijfer in beide leeftijdsgroepen
+    lager dan het Spaanse, en in totaal toch hoger. Dat kan, doordat jongeren veel vaker werkloos zijn en in
+    {' '}{W(top.name)} een groter deel van de beroepsbevolking vormen dan in {W(second.name)}.
+  </p>
+  <p>
+    Jeugdwerkloosheid is geen aandeel van alle jongeren. Het cijfer gaat over wie werkt of werk zoekt. Scholieren en
+    studenten die geen van beide doen, tellen niet mee. Beide leeftijdsgroepen staan voor elk land op
+    {' '}<a href="/nl/unemployment/by-age/">de pagina over jeugdwerkloosheid</a>.
+  </p>
+  <p>
+    Tussen mannen en vrouwen is er in de EU als geheel nauwelijks verschil. In deze twee landen wel, en precies
+    andersom: in {W(top.name)} is het cijfer hoger voor mannen, in {W(second.name)} voor vrouwen.
   </p>
 
-  <h2>Wat deze cijfers niet zeggen</h2>
+  <h2>Dalingen rond de Middellandse Zee, stijgingen noordelijker</h2>
   <p>
-    Het werkloosheidscijfer telt mensen zonder werk die het zoeken en kunnen beginnen, als aandeel van
-    allen die werken of zoeken. Wie gestopt is met zoeken zit er niet in, en wie in deeltijd werkt en
-    meer uren wil ook niet.
+    Het cijfer voor de hele EU kwam sinds {when(start)} nauwelijks van zijn plaats. Daarachter gingen landen twee
+    kanten op. De {word(fallers.length)} grootste dalingen waren allemaal rond de Middellandse Zee: in
+    {' '}{names(fallers)}. In {W(faller.name)} ging het van {fmt(faller.began)}% naar {fmt(faller.total)}%.
   </p>
   <p>
-    De cijfers zeggen ook niet waarom het cijfer van een land steeg of daalde. Daarvoor zijn gegevens
-    nodig over de economie, over sectoren en over wie werk verloor of vond, en die zitten niet in deze
-    dataset.
+    De grootste stijgingen waren noordelijker, in {names(risers)}. Zo kwam {W(top.name)} bovenaan:
+    {' '}{W(second.name)} zakte {fmt(Math.abs(secondMoved.change))} procentpunt, terwijl {W(top.name)}
+    {' '}{fmt(riser.change)} procentpunt steeg.
   </p>
-  {u?.excluded?.length > 0 && (
+
+  <h2>Wat de cijfers niet zeggen</h2>
+  <p>
+    Ze zeggen niet waarom de werkloosheid in {W(top.name)} steeg. Daarvoor zijn cijfers nodig over de economie, over
+    sectoren en over wie werk verloor of vond, en die zitten niet in deze dataset.
+  </p>
+  <p>
+    Ook telt niet iedereen zonder baan mee. Werkloos is hier wie de afgelopen vier weken naar werk zocht en binnen twee
+    weken kan beginnen. Wie het zoeken heeft opgegeven, zit niet in het cijfer. Wie in deeltijd werkt en meer uren wil,
+    ook niet.
+  </p>
+
+  {(r.noFigure.length > 0 || r.broken.length > 0) && (
     <div class="limits">
-      <p>
-        {Cap(andList(u.excluded.map((c: any) => W(c.name)), LANG))} {u.excluded.length === 1 ? 'blijft' : 'blijven'} buiten de vergelijking over tijd:
-        Eurostat markeert binnen deze periode een breuk in {u.excluded.length === 1 ? 'die reeks' : 'die reeksen'}, en een
-        verandering over een breuk heen is een verandering in de manier van meten.
-      </p>
+      {r.noFigure.length > 0 && (
+        <p>
+          {Cap(names(r.noFigure))} {r.noFigure.length === 1 ? 'heeft' : 'hebben'} nog geen cijfer over {monthOnly(month)} en
+          {' '}{r.noFigure.length === 1 ? 'staat' : 'staan'} niet in de ranglijst. Het laatste:
+          {' '}{list(r.noFigure.map((c: any) => `${fmt(c.total)}% in ${near(c.year)}`))}.
+        </p>
+      )}
+      {r.broken.length > 0 && (
+        <p>
+          {Cap(names(r.broken))} {r.broken.length === 1 ? 'telt' : 'tellen'} niet mee in de vergelijking door de tijd.
+          Eurostat markeert in deze jaren een breuk in {r.broken.length === 1 ? 'die reeks' : 'die reeksen'}, en een
+          verandering over een breuk heen kan een verandering in de meting zijn.
+        </p>
+      )}
     </div>
   )}
 </ArticleShell>

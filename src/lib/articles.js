@@ -30,9 +30,11 @@ import healthyYearsData from '../../data/healthy-years/index.json';
 import firstChildData from '../../data/first-child/index.json';
 import wealthIndexData from '../../data/wealth/index.json';
 import under25Data from '../../data/unemployment-under25/index.json';
+import over25Data from '../../data/unemployment-25to74/index.json';
 import exitAgeData from '../../data/exit-age/index.json';
 import { exitAge, citation } from './exit-age.js';
 import { withArticle } from './grammar.js';
+import { isEuMember } from './eu.js';
 import euroAreaData from '../../data/wealth/i9.json';
 
 const WEALTH_FILES = import.meta.glob('../../data/wealth/*.json', { eager: true, import: 'default' });
@@ -108,6 +110,87 @@ function lastYearMoves(index) {
   };
 }
 
+/**
+ * Welk EU-land de hoogste werkloosheid heeft, sinds wanneer, en bij welke leeftijd dat
+ * verschil zit (20 december 2026). Voor /notes/unemployment-highest-rate-europe/.
+ *
+ * Alleen lidstaten op de ranglijst: het is een Europese vergelijking, en twee landen buiten
+ * de EU staan hoger. Die komen apart terug, elk met zijn eigen maand (les 4).
+ *
+ * **Alles in dezelfde maand, per land gelezen.** De reeks van de jongeren staat als geheel op
+ * september, omdat er voor oktober nog te weinig landen in zitten, maar Finland en Spanje
+ * zitten er al wel in. Een vergelijking tussen die twee mag dus over oktober gaan.
+ *
+ * `lowerInBoth` zijn de maanden waarin het eerste land in béide leeftijdsgroepen onder het
+ * tweede zat en in totaal toch erboven. Dat is geen fout in de data: het totaal is een
+ * gewogen gemiddelde, en jongeren zijn in Finland een groter deel van de beroepsbevolking.
+ * Dat volgt uit de cijfers zelf, want bij gelijke gewichten kan het niet. Nagekeken op
+ * 19 december 2026 in `lfsq_agan`: 10,6 tot 13,2% van de Finse beroepsbevolking is 15 tot 24,
+ * tegen 7,1 tot 8,2% van de Spaanse.
+ */
+function topOfTheEu(index, young, older) {
+  const month = index.latestYear;
+  const months = index.years.filter((m) => m <= month);
+  const start = months[0];
+  const members = index.countries.filter((c) => isEuMember(c.code));
+  const order = (from, m) => from.filter((c) => c.series[m] !== undefined).sort((a, b) => b.series[m] - a.series[m]);
+  const of = (other, country) => other.countries.find((c) => c.code === country.code);
+
+  const now = order(members, month);
+  const [top, second] = now;
+  const above = (m) => top.series[m] > second.series[m];
+  const passed = months.find(above);
+  const since = months.filter((m) => m >= passed);
+  const before = months.filter((m) => m < passed);
+  const leads = (country, m) => country.series[m] === order(members, m)[0].series[m];
+
+  /** Hoeveel het cijfer van maand op maand verschuift sinds de wissel: gemiddeld, en de grootste stap. */
+  const steps = (country) => since.slice(1).map((m, i) => ({ from: since[i], to: m, size: Math.abs(country.series[m] - country.series[since[i]]) }));
+  const restless = (country) => steps(country).reduce((sum, move) => sum + move.size, 0) / (since.length - 1);
+
+  const ages = (country) => ({ young: of(young, country)?.series, older: of(older, country)?.series });
+  const a = ages(top);
+  const b = ages(second);
+
+  /** Van de eerste maand tot nu, alleen landen zonder breuk daartussen (les 2). */
+  const whole = now.filter((c) => c.series[start] !== undefined && !c.breaks.some((m) => m > start && m <= month));
+  const moved = whole.map((c) => ({ ...c, began: c.series[start], change: c.total - c.series[start] })).sort((x, y) => y.change - x.change);
+
+  return {
+    month,
+    start,
+    months,
+    of: now.length,
+    top,
+    second,
+    lowest: now.at(-1),
+    rankThen: order(members, start).filter((c) => c.series[start] > top.series[start]).length + 1,
+    passed,
+    since,
+    ahead: since.filter(above),
+    behind: since.filter((m) => !above(m)),
+    secondLedBefore: before.filter((m) => leads(second, m)).length / before.length,
+    secondLeadsWhenBehind: since.filter((m) => !above(m)).every((m) => leads(second, m)),
+    restless: { top: restless(top), second: restless(second) },
+    jump: steps(top).sort((x, y) => y.size - x.size)[0],
+    ages: {
+      top: { young: a.young?.[month], older: a.older?.[month] },
+      second: { young: b.young?.[month], older: b.older?.[month] },
+      /** Wie in de EU bovenaan staat als je alleen de 25- tot 74-jarigen telt. */
+      olderFirst: order(older.countries.filter((c) => isEuMember(c.code)), month)[0],
+      lowerInBoth: since.filter((m) => above(m) && a.young[m] < b.young[m] && a.older[m] < b.older[m]),
+      /** Jongeren zijn in elke maand vaker werkloos dan wie ouder is; anders gaat de uitleg niet op. */
+      youngAlwaysHigher: since.every((m) => a.young[m] > a.older[m] && b.young[m] > b.older[m]),
+    },
+    moved: { all: moved, rose: moved.filter((c) => c.change > 0), fell: moved.filter((c) => c.change < 0).reverse() },
+    /** Lidstaten die in deze maand, of in het verloop, ontbreken. */
+    noFigure: members.filter((c) => c.series[month] === undefined),
+    broken: now.filter((c) => !whole.includes(c)),
+    /** Landen buiten de EU met een hoger cijfer, elk in zijn eigen laatste maand. */
+    higherOutside: index.countries.filter((c) => !isEuMember(c.code) && c.total > top.total).sort((x, y) => x.total - y.total),
+  };
+}
+
 export function articleFacts(key, lang = DEFAULT_LOCALE) {
   const L = (index) => localise(index, lang);
 
@@ -140,24 +223,7 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
     }
     case 'unemployment': {
       const idx = L(unemploymentData);
-      const cur = currentCountries(idx).sort((a, b) => b.total - a.total);
-      const u = unbrokenRun(idx);
-      const from = u?.from ?? null;
-      const then = from
-        ? idx.countries.filter((c) => c.series[from] !== undefined).sort((a, b) => b.series[from] - a.series[from])
-        : [];
-      /** Jongeren onder de 25: dezelfde maand, dezelfde dataset, een andere leeftijdsgroep. */
-      const youthIdx = L(under25Data);
-      const youthRows = currentCountries(youthIdx).sort((a, b) => b.total - a.total);
-      const youth = {
-        month: youthIdx.latestYear,
-        eu: euAggregate(youthIdx),
-        rows: youthRows,
-        top: youthRows[0],
-        low: youthRows.at(-1),
-        topAdult: cur.find((c) => c.code === youthRows[0]?.code) ?? null,
-      };
-      return { idx, a: around(idx), h: headline(idx), cur, u, from, then, youth, source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      return { idx, h: headline(idx), eu: euAggregate(idx), race: topOfTheEu(idx, L(under25Data), L(over25Data)), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'pension-age': {
       const idx = L(pensionAgeData);

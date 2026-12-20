@@ -31,16 +31,18 @@ export const SPARK_SIZES = {
  * @param series  `{ "2000": 23.1, … }` of `{ "2026-08": 6.1, … }`, het totaal per periode
  * @param breaks  perioden waarin de reeks breekt, in dezelfde vorm als de sleutels
  * @param options `width`, `height`, `pad` in viewBox-eenheden; `yearMin`/`yearMax` zetten
- *                alle lijntjes op dezelfde tijdas, zodat een korte reeks rechts uitgelijnd staat
+ *                alle lijntjes op dezelfde tijdas, zodat een korte reeks rechts uitgelijnd staat;
+ *                `low`/`high` zetten ze op dezelfde hoogteschaal, voor lijnen in één vlak
+ *                (src/components/LineChart.astro). Zonder rekent elk lijntje zijn eigen schaal.
  * @returns `{ d, lone, notches, last, width, height }` of null bij minder dan twee perioden
  */
-export function sparkline(series, breaks = [], { width = 120, height = 26, pad = 4, yearMin, yearMax } = {}) {
+export function sparkline(series, breaks = [], { width = 120, height = 26, pad = 4, yearMin, yearMax, low: lowest, high: highest } = {}) {
   const periods = Object.keys(series).sort((a, b) => periodNumber(a) - periodNumber(b));
   if (periods.length < 2) return null;
 
   const values = periods.map((period) => series[period]);
-  const low = Math.min(...values) - 0.4;
-  const high = Math.max(...values) + 0.4;
+  const low = lowest ?? Math.min(...values) - 0.4;
+  const high = highest ?? Math.max(...values) + 0.4;
   const from = periodNumber(yearMin ?? periods[0]);
   const to = periodNumber(yearMax ?? periods[periods.length - 1]);
 
