@@ -422,6 +422,10 @@
     "eyebrow": "Vragen die mensen stellen",
     "lede": "Elk antwoord is uitgerekend uit dezelfde cijfers als de kaart en de tabel, en verandert dus mee."
   },
+  "charts": {
+    "country": "Land",
+    "month": "Maand"
+  },
   "retirementChart": {
     "legendNow": "Met pensioen in {year}",
     "legendFuture": "Op je 22e begonnen in {year}",

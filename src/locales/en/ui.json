@@ -422,6 +422,10 @@
     "eyebrow": "Questions people ask",
     "lede": "Each answer is worked out from the same figures as the map and the table, so it changes when they do."
   },
+  "charts": {
+    "country": "Country",
+    "month": "Month"
+  },
   "retirementChart": {
     "legendNow": "Retired in {year}",
     "legendFuture": "Started work at 22 in {year}",

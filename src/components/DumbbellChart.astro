@@ -31,6 +31,7 @@
  */
 import { formatValue } from '../lib/metric.js';
 import { localeOf } from '../lib/locales.js';
+import { ui } from '../lib/ui.js';
 
 interface Row {
   code: string;
@@ -87,6 +88,7 @@ const {
 } = Astro.props;
 
 const locale = localeOf(Astro.url.pathname);
+const words = ui(locale).charts;
 const show = (value: number | null | undefined) => (typeof value === 'number' ? formatValue(value, { decimals, locale }) : '–');
 const say = (row: { a: number; b: number }) => spoken.replace('{a}', show(row.a)).replace('{b}', show(row.b));
 
@@ -160,7 +162,7 @@ const line = (row: { a: number; b: number }) => `--l:${pos(Math.min(row.a, row.b
       <table>
         <thead>
           <tr>
-            <th scope="col">Country</th>
+            <th scope="col">{words.country}</th>
             <th scope="col">{aColumn}</th>
             <th scope="col">{bColumn}</th>
             {extraColumns.map((column) => <th scope="col">{column}</th>)}
