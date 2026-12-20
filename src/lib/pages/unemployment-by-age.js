@@ -8,11 +8,11 @@
  * volgorde zodra je alleen naar jongeren kijkt. Op /unemployment/ staat wie het slechtst
  * af is; hier staat dat dat antwoord van je leeftijd afhangt.
  *
- * Twee reeksen uit dezelfde dataset, en ze lopen niet gelijk: elk land draagt zijn eigen
- * laatste maand, en die hoeft tussen de twee leeftijdsklassen niet dezelfde te zijn.
- * `pairs()` in `src/lib/unemployment-age.js` eist daarom dezelfde maand en geeft de rest
- * apart terug; die landen worden op de pagina met naam genoemd in plaats van stil
- * weggelaten.
+ * De reeksen komen uit dezelfde dataset, maar ze lopen niet gelijk. `sameMonth()` in
+ * `src/lib/unemployment-age.js` zet ze daarom eerst op de laatste maand die ze delen, ook het
+ * totaal waar de ranglijst tegen loopt. Een land dat dan nog in twee verschillende maanden
+ * staat, geeft `pairs()` apart terug; de pagina noemt het met naam in plaats van het stil weg
+ * te laten.
  */
 import { localise } from '../country-names.js';
 import { localiseMetric } from '../metric-names.js';
@@ -23,6 +23,7 @@ import {
   gapRange,
   pairs,
   rankShift,
+  sameMonth,
   sexGap,
   widerThanSpread,
 } from '../unemployment-age.js';
@@ -32,9 +33,11 @@ import rawOlderIndex from '../../../data/unemployment-25to74/index.json';
 import rawTotalIndex from '../../../data/unemployment/index.json';
 
 export function unemploymentByAgePage(lang) {
-  const youthIndex = localise(rawYouthIndex, lang);
-  const olderIndex = localise(rawOlderIndex, lang);
-  const totalIndex = localise(rawTotalIndex, lang);
+  const [youthIndex, olderIndex, totalIndex] = sameMonth(
+    localise(rawYouthIndex, lang),
+    localise(rawOlderIndex, lang),
+    localise(rawTotalIndex, lang),
+  );
   const metric = { ...localiseMetric(baseMetric, lang), locale: lang };
 
   const { matched, skipped } = pairs(youthIndex, olderIndex);

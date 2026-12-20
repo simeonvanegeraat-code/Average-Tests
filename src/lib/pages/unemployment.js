@@ -34,7 +34,7 @@ import {
   trend,
   unbrokenRun,
 } from '../metric.js';
-import { aggregatePair, pairs, rankShift, widerThanSpread } from '../unemployment-age.js';
+import { aggregatePair, pairs, rankShift, sameMonth, widerThanSpread } from '../unemployment-age.js';
 import { periodNumber } from '../period.js';
 import baseMetric from '../metrics/unemployment.js';
 import rawIndex from '../../../data/unemployment/index.json';
@@ -43,8 +43,8 @@ import rawOlderIndex from '../../../data/unemployment-25to74/index.json';
 
 export function unemploymentPage(lang) {
   const index = localise(rawIndex, lang);
-  const youthIndex = localise(rawYouthIndex, lang);
-  const olderIndex = localise(rawOlderIndex, lang);
+  /** De leeftijden naast elkaar op de laatste maand die ze delen; die kan ouder zijn dan `h.year`. */
+  const [youthIndex, olderIndex, totalThen] = sameMonth(localise(rawYouthIndex, lang), localise(rawOlderIndex, lang), index);
   const metric = { ...localiseMetric(baseMetric, lang), locale: lang };
 
   const h = headline(index);
@@ -111,8 +111,8 @@ export function unemploymentPage(lang) {
     flagged,
     agePair,
     agePairs,
-    ageRank: rankShift(agePairs, index),
-    ageWider: widerThanSpread(agePairs, index),
+    ageRank: rankShift(agePairs, totalThen),
+    ageWider: widerThanSpread(agePairs, totalThen),
     /** Verhouding jong tegen oud, één decimaal, in de notatie van deze taal. */
     ageRatio: agePair ? decimal(agePair.ratio, 1, { locale: lang }) : null,
     fmt,
