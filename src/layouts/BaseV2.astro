@@ -148,6 +148,12 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
       Nederlandse URL's komen hiermee vanzelf in de sitemap. Dat hoeft nergens anders.
     */}
     {noindex && <meta name="robots" content="noindex, follow" />}
+    {/*
+      Zonder deze regel mag Google bij een zoekresultaat en in Discover alleen een kleine
+      afbeelding tonen. Vanaf 1200 pixels breed mag hij met deze regel groot, en de
+      kaartafbeeldingen in public/maps/ zijn daarop gemaakt.
+    */}
+    {!noindex && <meta name="robots" content="max-image-preview:large" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
