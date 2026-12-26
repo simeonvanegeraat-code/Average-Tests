@@ -277,6 +277,7 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
         .map((r) => ({ ...r, ratio: r.owner / r.renter }))
         .sort((a, b) => b.ratio - a.ratio);
       const euroMix = propertyShare(euroAreaData);
+      if (!result.euroAreaGrowth) throw new Error('articleFacts(wealth): geen groei voor de eurozone in dit venster.');
       return {
         shares,
         euroMix,
@@ -291,7 +292,11 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
         rose: growth.filter((r) => r.change > 0).length,
         fell: growth.filter((r) => r.change < 0).length,
         source: { publisher: 'European Central Bank', dataset: 'Distributional Wealth Accounts', updated: wealthIndexData.generated },
-        pct: (v) => fmt(Math.abs(v) * 100, 1, lang),
+        /** Weigert een ontbrekend cijfer: `Math.abs(null)` is 0, en zo stond er "0,0%" live. */
+        pct: (v) => {
+          if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`pct: ${v} is geen getal`);
+          return fmt(Math.abs(v) * 100, 1, lang);
+        },
         fmt: (v) => fmt(v, 1, lang),
       };
     }

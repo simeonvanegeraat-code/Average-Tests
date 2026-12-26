@@ -51,6 +51,22 @@ function medianAt(country, period) {
   return country.medianHistory?.find((h) => h.period === period)?.value ?? null;
 }
 
+/**
+ * De groei van de eurozone, over het deel van het venster waar zij cijfers voor heeft.
+ *
+ * De eurozone loopt achter op de landen: in december 2026 stond zij op 2025-Q4 en elk land op
+ * 2026-Q2. Tot 26 december 2026 werd zij opgezocht in het laatste kwartaal van de lánden. Dat
+ * bestond niet, dus kwam er null uit, en het artikel over vermogensgroei maakte daar "0,0%" van
+ * terwijl het 13,8% was. Nu draagt de uitkomst haar eigen laatste kwartaal, en noemt de pagina
+ * dat (les 4: elk cijfer zijn eigen periode).
+ */
+export function euroAreaGrowthIn(window, euroArea) {
+  const from = euroArea ? medianAt(euroArea, window.from) : null;
+  const last = (euroArea?.medianHistory ?? []).filter((h) => h.period >= window.from && h.period <= window.to).at(-1);
+  if (!(from > 0) || !last) return null;
+  return { value: last.value / from - 1, to: last.period, behind: last.period !== window.to };
+}
+
 /** Het laatste kwartaal dat élk land heeft, en het eerste. */
 export function commonWindow(countries) {
   const firsts = countries.map((c) => c.medianHistory?.[0]?.period).filter(Boolean).sort();
@@ -209,7 +225,7 @@ export function standsOut(countries, euroArea, { pick = 3 } = {}) {
     window,
     measures,
     byArea,
-    euroAreaGrowth: euroArea ? MEASURES.find((m) => m.key === 'growth').value(euroArea, window) : null,
+    euroAreaGrowth: euroAreaGrowthIn(window, euroArea),
   };
 }
 
