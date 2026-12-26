@@ -209,6 +209,9 @@
     "forAQuestion": ". Bij een vraag over een specifieke uitkomst helpt het om te melden op welke pagina je was, welk land je koos en welk cijfer je invulde."
   },
   "privacy": {
+    "cookiesTitle": "Cookies en statistieken",
+    "thisSiteSetsNo": "Deze site plaatst geen cookies, draait geen statistiekensoftware en bevat geen advertentiecode. Er is niets om mee in te stemmen, dus vragen we er ook niet om.",
+    "thatMayChangeIf": "Dat kan veranderen. Als er ooit statistieken of advertenties bij komen, verandert deze pagina mee, en waar instemming wettelijk vereist is wordt die gevraagd via een passend instemmingsplatform — zonder dat er niet-noodzakelijke cookies worden geplaatst voordat jij gekozen hebt.",
     "privacy": "Privacy",
     "whatWeCollectAlmost": "Wat we verzamelen: bijna niets",
     "whatYouTypeIs": "Wat je typt wordt nooit naar ons verstuurd. De vergelijking wordt in je eigen browser berekend, uit een databestand dat je browser al met de pagina heeft binnengehaald.",

@@ -4,6 +4,7 @@ import { noteDate } from '../../../lib/notes.js';
 import { localeOf, localePaths } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import PageSchema from '../../../components/PageSchema.astro';
+import { ADS_ON } from '../../../lib/ads.js';
 
 /** De taal van deze pagina, en de vaste tekst erin. Zie src/lib/ui.js. */
 const lang = localeOf(Astro.url.pathname);
@@ -11,16 +12,16 @@ const t = ui(lang).privacy;
 
 /**
  * Dit beleid moet beschrijven wat de site feitelijk doet, niet wat we van plan zijn.
- * Verandert er iets aan de verwerking, dan gaat deze pagina eerst om en pas daarna
- * de code. Op 14 december 2026 is dat gebeurd: het AdSense-script staat sinds die
- * dag weer in de kop, en de vorige tekst — "geen advertentiecode, dus niets om mee
- * in te stemmen" — was vanaf dat moment onwaar.
+ * Verandert er iets aan de verwerking, dan gaat deze pagina mee. De tekst over
+ * advertenties en cookies leest daarom dezelfde schakelaar als het script zelf
+ * (src/lib/ads.js): staat de advertentiecode aan, dan staat hier wat Google doet;
+ * staat hij uit, dan staat hier dat er niets is om mee in te stemmen.
  *
  * De datum stond hier als Engelse tekst, óók op /nl/privacy/, waar de pagina dus
  * "Last updated: 15 November 2026" zei. Nu een ISO-datum die per taal wordt
  * opgemaakt; noteDate() geeft Nederlandse maandnamen.
  */
-const updated = '2026-12-14';
+const updated = '2026-12-26';
 
 /*
  * Titel en omschrijving stonden hier als Engelse letterlijke tekst, ook op de
@@ -75,15 +76,20 @@ export function getStaticPaths() {
           <strong>{t.sharingAResult}</strong>{' '}{t.whereAPageOffers}{' '}</p>
       </div>
 
-      <h2>{t.analyticsAndCookies}</h2>
-      <p>
-        {t.adsThroughAdSense}
-      </p>
-      <p>{' '}{t.googleAsItsOwn}{' '}<a href="https://policies.google.com/technologies/ads" rel="noopener">Google</a>.
-      </p>
-      <p>
-        {t.nothingElseChanged}
-      </p>
+      {ADS_ON ? (
+        <>
+          <h2>{t.analyticsAndCookies}</h2>
+          <p>{t.adsThroughAdSense}</p>
+          <p>{t.googleAsItsOwn}{' '}<a href="https://policies.google.com/technologies/ads" rel="noopener">Google</a>.</p>
+          <p>{t.nothingElseChanged}</p>
+        </>
+      ) : (
+        <>
+          <h2>{t.cookiesTitle}</h2>
+          <p>{t.thisSiteSetsNo}</p>
+          <p>{t.thatMayChangeIf}</p>
+        </>
+      )}
 
       <h2>{t.technicallyNecessaryData}</h2>
       <p>{' '}{t.asWithVirtually}{' '}<a href="https://vercel.com/legal/privacy-policy" rel="noopener">Vercel</a>.

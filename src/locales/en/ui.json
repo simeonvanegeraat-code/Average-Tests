@@ -209,6 +209,9 @@
     "forAQuestion": ". For a question about a specific result, mentioning which page you were on, the country you picked and the figure you entered helps."
   },
   "privacy": {
+    "cookiesTitle": "Cookies and analytics",
+    "thisSiteSetsNo": "This site sets no cookies, runs no analytics, and contains no advertising code. There is nothing to consent to, so we do not ask.",
+    "thatMayChangeIf": "That may change. If analytics or advertising is ever added, this page changes with it, and where consent is legally required it will be requested through an appropriate consent platform — with no non-essential cookies set before you have chosen.",
     "privacy": "Privacy",
     "whatWeCollectAlmost": "What we collect: almost nothing",
     "whatYouTypeIs": "What you type is never sent to us. The comparison is calculated inside your own browser, from a data file your browser already downloaded with the page.",
