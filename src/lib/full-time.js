@@ -235,14 +235,19 @@ export function weekFacts(lang = DEFAULT_LOCALE) {
   const shortest = extreme(rows, 'all', 'low').lead;
   const mostPart = extreme(rows.filter((row) => row.eu), 'share', 'high').lead;
 
+  /** Hoeveel uur de gewerkte week onder de gebruikelijke ligt. In één land was hij juist langer. */
+  const less = rows.filter((row) => row.actual !== null).map((row) => ({ ...row, less: round1(row.all - row.actual) }));
+
   return {
     year: f.year,
     n: rows.length,
     rows,
+    less: { n: less.length, lower: less.filter((row) => row.less > 0).length, widest: extreme(less, 'less', 'high') },
     eu: { ...f.eu, actual: euActual },
     shortest: shortest.length === 1 ? shortest[0] : null,
     mostPartInEu: shortest.length === 1 && mostPart.length === 1 && shortest[0].code === mostPart[0].code,
     datasets: [allData, shareData, actualData].map((data) => data.source.dataset),
+    sources: [...f.sources, sourceOf(actualData)],
     ruleNames: PART_TIME_RULE.threshold.countries.map((code) => rows.find((row) => row.code === code)?.name).filter(Boolean),
   };
 }

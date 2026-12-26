@@ -418,7 +418,8 @@ landenlijst, elk land draagt zijn eigen jaar, en nooit rekenen over een reeksbre
 | `une_rt_m` (`Y25-74`) | /unemployment/by-age/ | 2021-12–2026-11 | 2026-10 | 28 | 1 | 2023-11–2026-10 | ja |
 | `lfsa_ewhuis` (`FT`) | artikel over de voltijdweek | 1983–2025 | 2025 | 35 | 27 | **geen** | ja |
 | `lfsa_ewhuis` (`PT`) | artikel over de voltijdweek | 1983–2025 | 2025 | 35 | 27 | **geen** | ja |
-| `lfsa_eppga` | artikel over de voltijdweek, vraag op /working-hours/ | 1983–2025 | 2025 | 35 | 27 | **geen** | ja |
+| `lfsa_eppga` | artikel over de voltijdweek, tabel en vraag op /working-hours/ | 1983–2025 | 2025 | 35 | 27 | **geen** | ja |
+| `lfsa_ewhais` | tabel op /working-hours/, artikel over de voltijdweek | 1983–2025 | 2025 | 35 | 27 | **geen** | ja |
 | `ilc_lvho32` (`QU1`) | artikel over woninggrootte, vraag op /dwelling-size/ | 2023 | 2023 | 33 | 0 | **één jaar** | nee |
 | `ilc_lvho32` (`QU5`) | artikel over woninggrootte, vraag op /dwelling-size/ | 2023 | 2023 | 33 | 0 | **één jaar** | nee |
 | `ilc_lvho04` (`TOTAL`, `B_60`, `A_60`) | artikel over woninggrootte | 2003–2025 | 2025 | 31 | 12 | **geen** | nee |
@@ -715,6 +716,7 @@ eigendomsvorm, en die hebben allebei een `TOTAL`. Daarmee is er geen doorsnede t
 - `lfso_23pens03` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/lfso_23_esms.htm)
 - `une_rt_m` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm)
 - `lfsa_eppga` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/lfsa_esms.htm) (dezelfde LFS-toelichting als `lfsa_ewhuis`)
+- `lfsa_ewhais` — idem
 - `ilc_lvho04` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/ilc_sieusilc.htm) (dezelfde EU-SILC-toelichting als `ilc_lvho32`)
 
 ---

@@ -2,11 +2,12 @@
 import ArticleShell from '../../../components/ArticleShell.astro';
 import DumbbellChart from '../../../components/DumbbellChart.astro';
 import { claim, andList, inWords as word } from '../../../lib/articles.js';
-import { fullTimeFacts, PART_TIME_RULE } from '../../../lib/full-time.js';
+import { fullTimeFacts, PART_TIME_RULE, weekFacts } from '../../../lib/full-time.js';
 import { EU_MEMBERS } from '../../../lib/eu.js';
 import { formatValue } from '../../../lib/metric.js';
 import { withArticle, count } from '../../../lib/grammar.js';
 import { STAGES } from '../../../lib/hue.js';
+import { linkTo } from '../../../lib/locales.js';
 
 /**
  * Artikel: de werkweek, in het Nederlands, opgebouwd rond de voltijdweek. De uitleg over
@@ -31,6 +32,9 @@ import { STAGES } from '../../../lib/hue.js';
  */
 const LANG = 'nl';
 const f = fullTimeFacts(LANG);
+/** De werkelijk gewerkte uren, uit een zusterreeks. */
+const w = weekFacts(LANG);
+const widest = w.less.widest.lead[0];
 const { year, n, eu, thirds: t } = f;
 const as = f.allSpread;
 const fs = f.fullSpread;
@@ -78,6 +82,8 @@ claim(f.women.moreOften.length > n / 2, 'Vrouwen doen dat vaker dan mannen in �
 claim(eu.fullWomen < eu.fullMen && f.women.fullShorter.length > n / 2, 'Ook voltijd is de gebruikelijke week van vrouwen korter');
 claim([...ruleNames, ...askedNames, ...selfNames].every(Boolean), 'De landen uit PART_TIME_RULE staan in de data');
 
+claim(year === '2025', "Het nieuwsbericht van Eurostat van 27 mei 2026 gaat over 2025; verwijs naar een nieuwer");
+claim(w.eu.actual < eu.all && w.less.lower > w.less.n / 2 && w.less.widest.lead.length === 1, 'The hours actually worked are lower in …, the distance is widest in …');
 const title = `Een voltijdweek is ${fmt(fs.low.value)} tot ${fmt(fs.high.value)} uur in elk EU-land`;
 const description =
   `De gemiddelde werkweek loopt van ${fmt(as.low.value)} uur in ${names(as.low.lead)} tot ${fmt(as.high.value)} in ` +
@@ -90,11 +96,11 @@ const description =
   path="/notes/working-week-usual-actual-hours/"
   hue={STAGES.hours}
   published="2026-11-21"
-  updated="2026-12-05"
+  updated="2026-12-26"
   metricPath="/working-hours/"
   metricLabel="Werkuren"
   cta="Bekijk de gebruikelijke werkweek in elk land"
-  source={f.sources}
+  source={w.sources}
 >
   <p slot="lead">
     Wie in de Europese Unie voltijd werkt, maakt doorgaans tussen <b>{fmt(fs.low.value)} uur</b> per week, in
@@ -201,15 +207,21 @@ const description =
 
   <h2>Gebruikelijke uren, geen werkelijke uren</h2>
   <p>
-    Dit zijn allemaal gebruikelijke uren: wat iemand normaal gesproken in een gewone week werkt, in de
-    hoofdbaan. Eurostat vraagt ook naar werkelijke uren, wat mensen in één bepaalde week hebben gewerkt,
-    inclusief weken met vakantie, ziektedagen of een feestdag erin. Over een jaar komen werkelijke uren lager uit.
+    Alles hierboven zijn gebruikelijke uren: wat iemand normaal gesproken in de hoofdbaan werkt. Eurostat
+    vraagt ook hoelang mensen in de week van de enquête hebben gewerkt. In de EU was dat <b>{fmt(w.eu.actual)} uur</b> in {year},
+    tegen {fmt(eu.all)} gebruikelijk. Overuren tellen mee, vrije dagen door ziekte of vakantie niet, en wie die
+    week helemaal niet werkte, valt erbuiten.
   </p>
   <p>
-    In mei 2026 meldde het nieuwsbericht van Eurostat over de werkweek werkelijke uren
+    De werkelijke uren liggen lager in {w.less.lower} van de {w.less.n} landen. Het verschil is het grootst
+    in {W(widest.name)}: {fmt(widest.all)} uur gebruikelijk, {fmt(widest.actual)} werkelijk.
+  </p>
+  <p>
+    Het lagere cijfer is dat waarmee Eurostat in het nieuws komt
     (<a href="https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260527-1" rel="noopener">Eurostat, 27 mei 2026</a>).
-    Zag je daar een lager cijfer dan op deze site, dan is geen van beide verkeerd: ze meten twee verschillende
-    weken. Deze site laat gebruikelijke uren zien, omdat die beschrijven hoe een gewone werkweek eruitziet.
+    Zag je dat daar, dan is geen van beide verkeerd: ze meten twee verschillende weken. Deze site begint met
+    gebruikelijke uren, omdat die beschrijven hoe een gewone werkweek eruitziet, en zet beide naast elkaar
+    in <a href={linkTo('/working-hours/#full-time', LANG)}>een tabel met elk land</a>.
   </p>
 
   <h2>Wat deze cijfers niet zeggen</h2>

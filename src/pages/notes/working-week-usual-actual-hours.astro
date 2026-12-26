@@ -2,11 +2,12 @@
 import ArticleShell from '../../components/ArticleShell.astro';
 import DumbbellChart from '../../components/DumbbellChart.astro';
 import { claim, andList, inWords as word } from '../../lib/articles.js';
-import { fullTimeFacts, PART_TIME_RULE } from '../../lib/full-time.js';
+import { fullTimeFacts, PART_TIME_RULE, weekFacts } from '../../lib/full-time.js';
 import { EU_MEMBERS } from '../../lib/eu.js';
 import { formatValue } from '../../lib/metric.js';
 import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
+import { linkTo } from '../../lib/locales.js';
 
 /**
  * Artikel: de werkweek, herschreven op 5 december 2026 rond de voltijdweek.
@@ -30,6 +31,9 @@ import { STAGES } from '../../lib/hue.js';
  *   claims hieronder leunen erop.
  */
 const f = fullTimeFacts('en');
+/** De werkelijk gewerkte uren, uit een zusterreeks. */
+const w = weekFacts('en');
+const widest = w.less.widest.lead[0];
 const { year, n, eu, thirds: t } = f;
 const as = f.allSpread;
 const fs = f.fullSpread;
@@ -76,6 +80,8 @@ claim(f.women.moreOften.length > n / 2, 'Women do so more often than men in … 
 claim(eu.fullWomen < eu.fullMen && f.women.fullShorter.length > n / 2, "Even full-time, women's usual week is shorter");
 claim([...ruleNames, ...askedNames, ...selfNames].every(Boolean), 'De landen uit PART_TIME_RULE staan in de data');
 
+claim(year === '2025', "Het nieuwsbericht van Eurostat van 27 mei 2026 gaat over 2025; verwijs naar een nieuwer");
+claim(w.eu.actual < eu.all && w.less.lower > w.less.n / 2 && w.less.widest.lead.length === 1, 'The hours actually worked are lower in …, the distance is widest in …');
 const title = `A full-time week is ${fmt(fs.low.value)} to ${fmt(fs.high.value)} hours in every EU country`;
 const description =
   `The average working week runs from ${fmt(as.low.value)} hours in ${names(as.low.lead)} to ${fmt(as.high.value)} in ` +
@@ -88,11 +94,11 @@ const description =
   path="/notes/working-week-usual-actual-hours/"
   hue={STAGES.hours}
   published="2026-11-21"
-  updated="2026-12-05"
+  updated="2026-12-26"
   metricPath="/working-hours/"
   metricLabel="Working hours"
   cta="See the usual working week in every country"
-  source={f.sources}
+  source={w.sources}
 >
   <p slot="lead">
     Full-time workers in the European Union usually work between <b>{fmt(fs.low.value)} hours</b> a week, in
@@ -198,15 +204,21 @@ const description =
 
   <h2>Usual hours, not actual hours</h2>
   <p>
-    All of these are usual hours: what someone normally works in a typical week, in their main job. Eurostat
-    also asks about actual hours, what people worked in one specific week, including weeks with holidays,
-    sick days or a bank holiday in them. Over a year, actual hours come out lower.
+    Everything above is usual hours: what someone normally works in their main job. Eurostat also asks how
+    long people worked in the week of the survey. Across the EU that came to <b>{fmt(w.eu.actual)} hours</b> in {year},
+    against {fmt(eu.all)} usual. Extra hours count, days off for illness or holidays do not, and anyone who did
+    not work at all that week is left out.
   </p>
   <p>
-    In May 2026 Eurostat's news item on the working week reported actual hours
+    The hours actually worked are lower in {w.less.lower} of the {w.less.n} countries. The distance is widest
+    in {W(widest.name)}: {fmt(widest.all)} hours usual, {fmt(widest.actual)} actual.
+  </p>
+  <p>
+    The lower figure is the one Eurostat puts in its news
     (<a href="https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260527-1" rel="noopener">Eurostat, 27 May 2026</a>).
-    If you saw a lower figure there than on this site, neither is wrong: they measure two different weeks.
-    This site shows usual hours, because they describe what a normal working week looks like.
+    If you saw it there, neither is wrong: they measure two different weeks. This site leads with usual hours,
+    because they describe what a normal working week looks like, and puts both side by side
+    in <a href={linkTo('/working-hours/#full-time', 'en')}>a table of every country</a>.
   </p>
 
   <h2>What these figures do not say</h2>
