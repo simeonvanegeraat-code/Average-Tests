@@ -30,6 +30,10 @@
     "oecd:build": "node scripts/build-oecd.mjs",
     "oecd:validate": "node scripts/validate-oecd.mjs && node scripts/validate-retirement.mjs",
     "oecd": "npm run oecd:fetch && npm run oecd:build && npm run oecd:validate",
+    "legal:fetch": "node scripts/fetch-missoc.mjs",
+    "legal:build": "node scripts/build-missoc.mjs",
+    "legal:validate": "node scripts/validate-missoc.mjs",
+    "legal": "npm run legal:fetch && npm run legal:build && npm run legal:validate",
     "maps": "node scripts/build-maps.mjs",
     "maps:validate": "node scripts/validate-maps.mjs",
     "og": "node scripts/build-og.mjs"
