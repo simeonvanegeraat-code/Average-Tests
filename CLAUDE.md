@@ -12,7 +12,8 @@ hoe het toen bedoeld was.
 
 **Eén metriek per pagina: een kaart van Europa, een landentabel, en jouw eigen plek
 daarin.** De cijfers komen van Eurostat, de OECD en de ECB — kant-en-klare landencijfers,
-geen eigen schattingen.
+geen eigen schattingen. Eén uitzondering op "kant-en-klaar": de wettelijke pensioenleeftijd
+leest de site uit de zinnen van de Europese Commissie, met bij elk getal het citaat.
 
 Live sinds 24 oktober 2026 op `https://www.humanaverage.com`:
 
@@ -20,12 +21,17 @@ Live sinds 24 oktober 2026 op `https://www.humanaverage.com`:
 |---|---|
 | `/` | De voordeur: wat de site doet en waarom een gemiddelde bijna niemand beschrijft |
 | `/leaving-home/` | Op welke leeftijd de helft van de jongeren het huis uit is, 31 landen |
-| `/household-size/` · `/working-life/` · `/working-hours/` · `/healthy-years/` · `/first-child/` | De andere vijf Eurostat-metrieken, zelfde opbouw |
+| `/household-size/` · `/dwelling-size/` · `/working-life/` · `/working-hours/` · `/unemployment/` · `/pension-age/` · `/healthy-years/` · `/first-child/` | De andere Eurostat-metrieken, zelfde opbouw |
+| `/retirement-age/` | De **wettelijke** pensioenleeftijd in 2026, uit MISSOC van de Europese Commissie (sinds 26 december 2026). `/pension-age/` is iets anders: wanneer pensioenen echt ingingen |
 | `/wealth/` + `/wealth/<land>/` | Huishoudvermogen uit de ECB, met 21 landpagina's |
 | `/wealth/by-age/` | Vermogen per leeftijdsgroep, uit de ECB-enquête — **een andere bron dan de rest van /wealth/**, zie hieronder |
 | `/method/` | Een blok per dataset: code, definitie van de uitgever, dekking, verversing |
-| `/notes/<slug>/` | Artikelen. Er is er één; een index komt bij de derde |
+| `/notes/` + `/notes/<slug>/` | Artikelen, met een overzicht |
+| `/quiz/` | Tien vragen over de cijfers |
+| `/updates/` | Wat er wanneer veranderde, gebouwd uit de git-historie van `main` |
 | `/about/` · `/contact/` · `/privacy/` · 404 | De rest |
+
+Elke pagina heeft een Nederlandse tweeling onder `/nl/`.
 
 De vorm is overgenomen van EUDebtMap, Simeons andere site: landen-aggregaat uit een
 publieke bron, kaart, pagina per land, verkeer uit organische search. Dat werkt daar, en
@@ -59,6 +65,7 @@ npm run preview              # build lokaal serveren
 npm run leaving              # fetch + build + validate voor leaving-home
 npm run wealth               # idem voor de ECB-vermogensdata
 npm run hfcs                 # idem voor vermogen naar leeftijd (ECB-enquête)
+npm run legal                # idem voor de wettelijke pensioenleeftijd (Europese Commissie)
 npm run geo:build            # Europakaart uit Natural Earth
 
 npm run maps                 # de kaartafbeeldingen, na elke verversing (vraagt Chrome)
@@ -68,6 +75,10 @@ npm run check -- pension-age # een gebouwde pagina nalopen in zeven weergaven
 
 **Na een verversing hoort `npm run maps`.** De kaarten in `public/maps/` zijn kopieën van de
 cijfers. Vergeet je het, dan stopt `npm run build` met de naam van de kaart die achterloopt.
+
+**Stopt `npm run legal` op een land?** Dan heeft de Commissie de tekst van dat land veranderd.
+Lees de nieuwe tekst en pas de lezing aan in `scripts/legal-ages.mjs`; werk nooit alleen de
+vingerafdruk bij.
 
 Elke bron heeft drie losse stappen (`:fetch`, `:build`, `:validate`) als je er één apart
 wilt draaien. `npm run build` draait de validatie **niet** mee; dat doe je zelf.
@@ -178,6 +189,11 @@ uit elkaar hield staat er nog en mag blijven, maar scheidt niets meer.
 `StageMap.astro`, met `stageTop` op `BaseV2`. Het onderwerp is de h1, daaronder één zin met
 het antwoord en ernaast de kaart, zodat een bezoeker beide ziet zonder te scrollen. De
 cijfers voor die zin komen uit `pageTop()` in `src/lib/page-top.js`. Zet er niets boven.
+`/retirement-age/` heeft een eigen bovenkant, `LegalAgeTop.astro`: leeftijden in jaren en
+maanden, zonder reeks en zonder EU-cijfer, passen niet in het model van de andere.
+
+**De landentabel van een metriekpagina is `CountryTable.astro`**, met sorteerknoppen in de kop
+en de CSV eronder.
 
 Semantische HTML, toetsenbord werkt, skip-link en `aria-*` blijven. Vanilla JS, klein en
 leesbaar. Onderdelen praten via gebeurtenissen op `document` (`ha:country`, `ha:age`,
