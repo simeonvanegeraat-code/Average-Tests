@@ -405,6 +405,27 @@ async function main() {
   const problems = [];
   let checked = 0;
 
+  /**
+   * Wachten tot de nieuwe pagina er staat, met haar lettertypen. Hier stond een vaste pauze van
+   * 850 ms, en op 26 december 2026 was dat met veertien Chromes tegelijk te kort: het script las
+   * `document.body` voordat die bestond en brak af op een pagina waar niets mis mee was.
+   */
+  const loaded = async (path) => {
+    for (let i = 0; i < 200; i += 1) {
+      try {
+        const there = await evaluate(`location.pathname === ${JSON.stringify(path)} && document.readyState === 'complete' && !!document.body`);
+        if (there) {
+          await evaluate('document.fonts.ready.then(() => true)');
+          return;
+        }
+      } catch {
+        // De vorige pagina verdwijnt net; de volgende ronde kijkt opnieuw.
+      }
+      await sleep(50);
+    }
+    throw new Error(`${path} is na 10 seconden nog niet geladen`);
+  };
+
   console.log(`${list.length} pagina('s) × ${views.length} weergave(n) op poort ${PORT}`);
 
   for (const path of onlyMenu ? [] : list) {
@@ -419,16 +440,21 @@ async function main() {
         features: [{ name: 'prefers-color-scheme', value: view.dark ? 'dark' : 'light' }],
       });
       await send('Page.navigate', { url: `http://127.0.0.1:${PORT}${path}` });
-      await sleep(850);
+      await loaded(path);
+      await sleep(300);
 
-      // Langzaam naar beneden, zoals een lezer: anders onthult de observer niets.
+      /**
+       * In stappen naar beneden, zoals een lezer: anders onthult de observer niets. Met
+       * `instant`, want de site scrolt vloeiend, en elke stap wachtte op die animatie: een
+       * halve seconde per stap, 25 seconden voor de langste pagina.
+       */
       const height = await evaluate('document.body.scrollHeight');
       for (let y = 0; y <= height; y += Math.round(view.height * 0.8)) {
-        await evaluate(`window.scrollTo(0, ${y})`);
+        await evaluate(`window.scrollTo({ top: ${y}, behavior: 'instant' })`);
         await sleep(90);
       }
       await sleep(400);
-      await evaluate('window.scrollTo(0, 0)');
+      await evaluate(`window.scrollTo({ top: 0, behavior: 'instant' })`);
 
       /**
        * Nog één keer kijken zolang er iets onzichtbaar is.
