@@ -317,6 +317,14 @@
   .cat-method .name { margin-top: 12px; color: var(--text-2); }
   .cat-method .go { margin-top: auto; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--on-ink); transition: transform .3s var(--ease); }
   .cat-method:hover .go { transform: translateX(4px) rotate(-8deg); }
+  /* Methode en quiz delen één vak, zodat het raster vol uitkomt. */
+  .cat-pair { display: grid; gap: inherit; }
+  @media (min-width: 561px) and (min-height: 561px) {
+    .cat-pair .cat-method { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "cue go" "name go"; align-content: center; gap: 8px 12px; min-height: 0; padding: 14px 16px 14px 18px; }
+    .cat-pair .cue { grid-area: cue; }
+    .cat-pair .name { grid-area: name; margin: 0; }
+    .cat-pair .go { grid-area: go; align-self: center; margin: 0; width: 32px; height: 32px; }
+  }
 
   /* De balk groeit naar een breedte die de server al heeft gezet, dus zonder
      JavaScript staat hij meteen goed. Alleen het optellende cijfer heeft een script. */

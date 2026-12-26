@@ -388,6 +388,8 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
             ))
           }
 
+          {/* Samen één vak (26 december 2026): met elf cijfers stond de quiz anders alleen op een vierde rij, onder de rand van het paneel. */}
+          <div class="cat-pair">
           <a class="cat-card cat-method" href={linkTo('/method/', lang)} style={`--i:${CATALOGUE.length}`} data-method-card>
             <span class="cue">{t.howWeReadIt}</span>
             <span class="name">{t.sourcesAndBreaks}</span>
@@ -400,7 +402,7 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
 
           {/*
             Dezelfde streepjesrand als de methodekaart: allebei geen metriek, dus
-            allebei anders dan de tien kaarten erboven. Geen eigen CSS, want ha.css
+            allebei anders dan de kaarten erboven. Geen eigen CSS, want ha.css
             heeft generieke klassenamen en een nieuwe lekt zo een component in.
 
             Bewust géén data-method-card: dat attribuut stuurt methodology_opened,
@@ -417,6 +419,7 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
               </svg>
             </span>
           </a>
+          </div>
         </div>
 
             {
