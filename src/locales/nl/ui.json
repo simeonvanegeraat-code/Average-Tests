@@ -74,13 +74,13 @@
     "strip": "De stip is het cijfer onder de 25, de balk begint bij het cijfer van 25 tot 74, en de stippellijn is het cijfer onder de 25 in de Europese Unie."
   },
   "weekTable": {
-    "label": "Voltijd, deeltijd en gewerkte uren per land, sorteerbare tabel",
+    "label": "Voltijd, deeltijd en werkelijke uren per land, sorteerbare tabel",
     "caption": "Gebruikelijke weekuren van voltijders en deeltijders, het aandeel werkenden in deeltijd, en de werkelijk gewerkte uren. {n} landen, {year}.",
     "full": "Voltijd",
     "part": "Deeltijd",
     "share": "Werkt deeltijd",
     "all": "Iedereen, gebruikelijk",
-    "actual": "Echt gewerkt",
+    "actual": "Werkelijk",
     "strip": "De stip is de voltijdweek. De balk loopt terug tot het gemiddelde van iedereen: zo ver trekt deeltijd dat omlaag. De stippellijn is de voltijdweek in de Europese Unie.",
     "note": "Uren per week in de hoofdbaan, 20 tot 64 jaar, {year}. Of iemand deeltijd werkt, zegt die persoon meestal zelf; in {names} is het elke week onder de {hours} uur.",
     "source": "Eurostat, {datasets}."
@@ -113,6 +113,8 @@
     "stripOne": "De stip laat zien waar een land zit tussen het laagste en het hoogste cijfer; de stippellijn is de Europese Unie.",
     "behindExplained": "Staat er een {grain} naast een land, dan heeft {publisher} daar geen cijfer voor {period} en toont de rij het laatste cijfer dat er wel is.",
     "oneYearOnly": "{publisher} publiceert deze tabel alleen voor {period}, dus er is geen lijn te trekken en geen verleden om mee te vergelijken.",
+    "break2021": "In 2021 gebeurde dat in {n} landen tegelijk:",
+    "break2021Link": "waarom dat jaar anders is",
     "breaksExplained": "Een trendlijn stopt bij elke reeksbreuk (de kleine inkeping). {publisher} markeert die als de manier van meten is veranderd, dus de cijfers aan weerszijden zijn niet te vergelijken. {broken} van de {of} landen hebben er minstens een.",
     "noBreaks": "{publisher} markeert hier geen reeksbreuk, dus elke lijn loopt van {from} tot {to} zonder inkeping.",
     "everyone": "Iedereen",

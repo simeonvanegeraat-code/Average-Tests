@@ -10,7 +10,7 @@
  * "gedaald", want juist dat laat een breuk niet toe.
  */
 import CountryTable from './CountryTable.astro';
-import { localeOf } from '../lib/locales.js';
+import { linkTo, localeOf } from '../lib/locales.js';
 import { ui, fill } from '../lib/ui.js';
 import { euAggregate, formatValue, signed } from '../lib/metric.js';
 import { periodLabel, periodNumber, periodShort, periodUnit } from '../lib/period.js';
@@ -60,6 +60,12 @@ const notchedIn = (row: any) => {
  * Per land staan ze in de tekst voor de schermlezer, en het laatste breukjaar bij de methode.
  */
 const broken = countries.filter((row) => notchedIn(row).length > 0).length;
+
+/**
+ * In 2021 is de Labour Force Survey herzien, en in twee datasets kreeg vrijwel elk land dat jaar
+ * een breuk. Daar gaat een artikel over. De data beslist waar de link staat, niet een lijst.
+ */
+const in2021 = countries.filter((row) => notchedIn(row).includes('2021')).length;
 
 /** Alleen als de bron mannen en vrouwen apart publiceert. */
 const hasSexes = countries.some((row) => row.men !== null && row.women !== null);
@@ -168,6 +174,9 @@ const caption =
             from: periodLabel(index.years[0], { locale: lang }),
             to: periodLabel(latestYear, { locale: lang }),
           })}
+      {in2021 > countries.length / 2 && (
+        <>{' '}{fill(t.break2021, { n: in2021 })}{' '}<a href={linkTo('/notes/eurostat-2021-series-break/', lang)}>{t.break2021Link}</a>.</>
+      )}
     </span>
   )}
 </p>

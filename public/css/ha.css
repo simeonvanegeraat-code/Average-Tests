@@ -285,7 +285,7 @@
      zodat het eerste artikel op een laptop boven de vouw staat. */
   .hero--list { padding-bottom: clamp(32px, 4vw, 56px); }
   .hero--list .lead { margin-bottom: 36px; }
-  .notelist { display: grid; gap: 14px; }
+  .notelist { display: grid; gap: 14px; margin-top: 26px; }
   .noteitem { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "when go" "kop go" "tekst go"; gap: 6px 28px; align-items: start; padding: 26px 28px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); text-decoration: none; transition: transform .3s var(--ease), border-color .3s, box-shadow .3s; }
   .noteitem:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--glow) 55%, var(--line)); box-shadow: 0 26px 50px -30px color-mix(in oklab, var(--glow) 70%, transparent); text-decoration: none; }
   .noteitem .when { grid-area: when; font: 500 .7rem/1.2 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
@@ -636,6 +636,15 @@
   @container tabel (max-width: 639px) {
     table { --px: 6px; --py: 9px; --edge: 14px; font-size: .92rem; }
     thead th { font-size: .64rem; letter-spacing: .03em; white-space: normal; vertical-align: bottom; }
+    .wide { display: none; }
+    tr > :nth-last-child(1 of :not(.trend, .wide)) { --pr: var(--edge); }
+    /* Veel kolommen, of lange bedragen. */
+    .dense { --px: 5px; --edge: 12px; font-size: .86rem; }
+    .dense thead th { font-size: .62rem; letter-spacing: 0; }
+  }
+  @container tabel (max-width: 345px) {
+    table { --px: 4px; --edge: 10px; }
+    thead th { font-size: .6rem; letter-spacing: 0; }
   }
   .method-grid { align-items: start; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 72px); }
   .method-grid dl { display: grid; }
@@ -643,9 +652,16 @@
   .method-grid dt { font: 500 .72rem/1.5 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
   .method-grid dd { color: var(--text); }
   .method-grid .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-  .source-list { display: grid; gap: 8px; }
-  .source-list li { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: .94rem; }
-  .source-list b { min-width: 11rem; font: 500 .72rem/1.6 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
+  /* De naam links, de rest ernaast. Het was een flexrij, en daarin is elk los stuk tekst een
+     eigen vakje: "Eurostat", de code, en dan een nieuwe regel die met een komma begon. */
+  .source-list { list-style: none; padding: 0; overflow-wrap: anywhere; }
+  .source-list li { display: flow-root; padding: 9px 0 9px 10.5rem; border-bottom: 1px solid var(--line); font-size: .94rem; }
+  .source-list li:last-child { border-bottom: 0; }
+  .source-list :is(b, strong) { float: left; width: 9.75rem; margin-left: -10.5rem; font: 500 .72rem/2 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
+  @media (max-width: 540px) {
+    .source-list li { padding-left: 0; }
+    .source-list :is(b, strong) { float: none; display: block; width: auto; margin-left: 0; }
+  }
   .source-list code { font: 500 .88rem var(--font-mono); }
   .method-grid .legal { margin-top: 18px; color: var(--text-2); font-size: .9rem; max-width: 60ch; }
   .limits { margin-top: 22px; padding: 18px 22px; border-radius: var(--radius-md); border: 1px solid var(--line-strong); }
@@ -957,9 +973,8 @@
     .ctable:not(.roomy) .pos, .for-strip { display: none; }
   }
   @container tabel (max-width: 639px) {
-    .ctable .trend, .ctable .wide, .for-trend { display: none; }
+    .ctable .trend, .for-trend { display: none; }
     .ctable.roomy .pos { width: 40%; }
-    .ctable tr > :nth-last-child(1 of :not(.trend, .wide)) { --pr: var(--edge); }
     .ctable .stale-year { margin-left: 0; }
   }
 

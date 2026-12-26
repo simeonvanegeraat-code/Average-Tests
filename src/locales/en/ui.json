@@ -80,7 +80,7 @@
     "part": "Part-time",
     "share": "Work part-time",
     "all": "Everyone, usual",
-    "actual": "Actually worked",
+    "actual": "Hours worked",
     "strip": "The dot is the full-time week. The bar runs back to the average of everyone: that is how far part-time work pulls it down. The dashed line is the full-time week in the European Union.",
     "note": "Hours a week in the main job, ages 20 to 64, {year}. What counts as part-time is mostly the worker's own answer; in {names} it is any week under {hours} hours.",
     "source": "Eurostat, {datasets}."
@@ -113,6 +113,8 @@
     "stripOne": "The dot shows where a country sits between the lowest and the highest figure; the dashed line is the European Union.",
     "behindExplained": "A {grain} next to a country means {publisher} has no {period} figure for it, and the row shows that {grain} instead.",
     "oneYearOnly": "{publisher} publishes this table for {period} alone, so there is no line to draw and no past to compare with.",
+    "break2021": "In 2021 it happened in {n} countries at once:",
+    "break2021Link": "why that year is different",
     "breaksExplained": "A trend line stops at every series break (the small notches). {publisher} flags one where the way of measuring changed, so the figures on either side are not comparable. {broken} of the {of} countries have at least one.",
     "noBreaks": "{publisher} flags no series break here, so every line runs from {from} to {to} without a notch.",
     "everyone": "Everyone",
