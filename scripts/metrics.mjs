@@ -95,6 +95,24 @@ export const METRICS = [
     plausible: { min: 8, max: 35 },
   },
   /**
+   * De werkelijk gewerkte uren (26 december 2026), voor de tweede tabel op /working-hours/.
+   * Dit is het cijfer waar Eurostat zelf mee naar buiten komt en dat in het nieuws staat; wie
+   * dat elders las en hier een ander getal ziet, moet beide naast elkaar kunnen zien.
+   *
+   * `lfsa_ewhais` is de zusterreeks van `lfsa_ewhuis`: dezelfde enquête, dezelfde dimensies,
+   * dezelfde uitgave. Een andere vraag, dus een andere maat: de uren in de week van de
+   * enquête, van wie die week heeft gewerkt. Wie die week vrij of ziek was telt niet mee.
+   */
+  {
+    key: 'working-hours-actual',
+    code: 'lfsa_ewhais',
+    params: { unit: 'HR', age: 'Y20-64', worktime: 'TOTAL', wstatus: 'EMP', isco08: 'TOTAL' },
+    fixed: { unit: 'HR', age: 'Y20-64', worktime: 'TOTAL', wstatus: 'EMP', isco08: 'TOTAL' },
+    split: SEX,
+    expect: 'Average actual weekly hours worked in the main job',
+    plausible: { min: 25, max: 55 },
+  },
+  /**
    * Hoeveel werkenden deeltijd werken, in procenten (5 december 2026). Voor hetzelfde
    * artikel: het verschil tussen de voltijdweek en het gemiddelde over iedereen komt van
    * de deeltijdwerkers, en dit is het gepubliceerde aandeel. Het zelf terugrekenen uit de
