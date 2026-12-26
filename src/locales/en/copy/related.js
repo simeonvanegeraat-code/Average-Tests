@@ -13,6 +13,11 @@
  *   g           de grammatica van deze taal (withArticle, ordinal, …)
  *   crossings   voor de twee zinnen die een ander paar moeten kruisen dan hun eigen
  *
+ * Een kaartje van of naar 'retirement-age' krijgt iets anders, want een wet is geen meting:
+ *
+ *   only        de andere metriek op zichzelf: { eu, low, high }
+ *   law         { copy, facts }: de zinnen en de uitkomst van legalAgeFacts()
+ *
  * Er staat geen getal met de hand in. Elk cijfer komt door `show()`, dus in de notatie
  * van deze taal.
  *
@@ -73,6 +78,10 @@ export default {
       `A long working life and a late pension go together: ${g.withArticle(e.high.name)} has ${show('working-life', e.high.from)} ` +
       `years in the labour market and a pension that starts at ${show('pension-age', e.high.to)}; ${e.low.name} has ` +
       `${show('working-life', e.low.from)} years and ${show('pension-age', e.low.to)}.`,
+
+    'retirement-age': ({ law: { copy, facts } }) =>
+      `The law decides where it can end. For men the legal age in ${facts.year} runs from ${copy.age(facts.low.men.age)} in ` +
+      `${copy.list(facts.low.men.rows.map((row) => row.name))} to ${copy.age(facts.high.men.age)} in ${facts.high.men.rows.length} countries.`,
   },
 
   'working-hours': {
@@ -121,7 +130,24 @@ export default {
     },
   },
 
+  'retirement-age': {
+    'pension-age': ({ only, show, g }) =>
+      `The law is one thing. Asked when their old-age pension really started, people in the European Union said ${show('pension-age', only.eu)} on average, ` +
+      `from ${show('pension-age', only.low.total)} in ${g.withArticle(only.low.name)} to ${show('pension-age', only.high.total)} in ${g.withArticle(only.high.name)}.`,
+
+    'working-life': ({ only, show, g }) =>
+      `The age at the end does not say how many years come before it. A 15-year-old in ${g.withArticle(only.high.name)} can expect ` +
+      `${show('working-life', only.high.total)} years in the labour market, one in ${g.withArticle(only.low.name)} ${show('working-life', only.low.total)}.`,
+
+    'healthy-years': ({ only, show, g }) =>
+      `And how long do people stay healthy? A baby born in ${g.withArticle(only.high.name)} can expect ${show('healthy-years', only.high.total)} healthy years, ` +
+      `one born in ${g.withArticle(only.low.name)} ${show('healthy-years', only.low.total)}.`,
+  },
+
   'pension-age': {
+    'retirement-age': ({ law: { copy, facts } }) =>
+      `What does the law say? In ${facts.year} the most common legal age is ${copy.age(facts.common.age)}, and in ${facts.stepCount} of the ${facts.of} countries a higher one is already in the rules.`,
+
     'healthy-years': ({ crossings, show, g }) => {
       const cross = crossings('healthy-years', 'pension-age');
       return (

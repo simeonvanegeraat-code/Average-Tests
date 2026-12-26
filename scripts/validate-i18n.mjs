@@ -59,6 +59,7 @@ import { METRIC_LANGUAGES, metricWords } from '../src/lib/metric-names.js';
 import { UI_LANGUAGES, uiRaw } from '../src/lib/ui.js';
 import { COPY_LANGUAGES as MAP_COPY } from '../src/lib/metric-map.js';
 import { COPY_LANGUAGES as HOME_COPY } from '../src/lib/leaving-home-copy.js';
+import { COPY_LANGUAGES as LEGAL_COPY, PAGE_COPY_LANGUAGES as LEGAL_PAGE_COPY } from '../src/lib/legal-age-copy.js';
 import { noteLanguages } from '../src/lib/notes.js';
 import { join, relative, sep } from 'node:path';
 
@@ -156,9 +157,13 @@ for (const lang of LOCALES) {
    * scripts/build-locale-names.mjs) en hoort daar dus exact gelijk aan te zijn. Dit is
    * de controle die drift opmerkt: herziet een bron een naam, dan gaat de data mee en
    * het woordenbestand niet, en zegt een pagina iets anders dan de tabel ernaast.
+   *
+   * Eén uitzondering: een land dat twee uitgevers anders noemen krijgt overal dezelfde naam
+   * ("Slovakia", niet "Slovak Republic"). Die naam moet dan wel ergens anders in de data staan.
    */
   if (lang === DEFAULT) {
-    const drifted = [...inData].filter(([code, name]) => code in words && words[code] !== name);
+    const known = new Set(inData.values());
+    const drifted = [...inData].filter(([code, name]) => code in words && words[code] !== name && !known.has(words[code]));
     if (drifted.length) {
       fail(
         `${file}: ${drifted.length} naam/namen wijken af van de data. Draai \`npm run locales:build\`.\n` +
@@ -246,6 +251,8 @@ for (const lang of LOCALES) {
   const modules = [
     ['src/lib/metric-map.js', MAP_COPY, 'metric-map'],
     ['src/lib/leaving-home-copy.js', HOME_COPY, 'leaving-home'],
+    ['src/lib/legal-age-copy.js', LEGAL_COPY, 'legal-age'],
+    ['src/lib/legal-age-copy.js', LEGAL_PAGE_COPY, 'legal-age-page'],
   ];
 
   for (const [waar, talen, bestand] of modules) {

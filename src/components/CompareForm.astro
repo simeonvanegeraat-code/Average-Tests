@@ -74,7 +74,7 @@ const options = [...currentCountries(index)].sort((a, b) => a.name.localeCompare
     {field.after && <i id="compare-after">{field.after}</i>}
   </span>
   <button class="btn" type="submit">
-    {t.compareMe}
+    {field.button ?? t.compareMe}
     <span class="arr"><svg class="arr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></span>
   </button>
 </form>

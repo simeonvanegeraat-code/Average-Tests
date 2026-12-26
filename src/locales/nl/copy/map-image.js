@@ -49,8 +49,8 @@ export default {
     'retirement-age': {
       file: 'pensioenleeftijd-europa',
       title: 'Pensioenleeftijd in Europa',
-      sub: 'Volledig pensioen na een loopbaan vanaf 22, regels van {period}. Mannen / vrouwen waar de wet verschilt.',
-      columns: ['Nu met pensioen', 'Nu beginnen met werken'],
+      sub: 'De wettelijke leeftijd in jaren en maanden, volgens de regels van {period}. De kaart toont de leeftijd voor mannen.',
+      columns: ['Mannen', 'Vrouwen'],
     },
     'pension-age': {
       file: 'leeftijd-pensioen-begint-europa',
@@ -78,7 +78,6 @@ export default {
   euroArea: 'Eurozone',
   source: 'Bron',
   olderYear: 'Gearceerd: laatste cijfer is van een eerdere periode',
-  menWomen: 'mannen / vrouwen',
   range: ({ low, high }) => `${low} tot ${high}`,
 
   /** `low` en `high` dragen elk land dat op dat uiterste staat: bij een gelijke stand zijn het er meer. */
@@ -91,7 +90,7 @@ export default {
   lead: 'Alle cijfers op één afbeelding, voor een artikel, een presentatie of een bericht. Vrij te gebruiken, zolang je HumanAverage en {publisher} noemt.',
   terms: 'De voorwaarden',
   /** Hoe de uitgever in een zin heet. */
-  publishers: { Eurostat: 'Eurostat', OECD: 'de OECD', ECB: 'de ECB' },
+  publishers: { Eurostat: 'Eurostat', ECB: 'de ECB', 'European Commission': 'de Europese Commissie' },
   download: 'Afbeelding downloaden',
   embed: 'Kopieer code voor je website',
   copied: 'Gekopieerd. Plak het in je pagina.',

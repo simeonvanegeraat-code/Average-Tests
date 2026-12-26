@@ -1,0 +1,79 @@
+---
+/**
+ * Het antwoord op "hoe lang nog?" op /retirement-age/.
+ *
+ * Doet hier wat MetricPersonal op de andere pagina's doet: luisteren naar het formulier, het
+ * antwoord zetten, het land en de leeftijd onthouden, en bij een volgend bezoek terugzetten.
+ *
+ * Het rekenwerk staat in personal() in src/lib/legal-age.js. Het belangrijkste ervan: een stap
+ * die al vastligt telt mee zodra hij zeker voor deze persoon geldt. Een Duitser van 30 krijgt
+ * dus 67 te zien en niet de 66 jaar en 4 maanden van geboortejaar 1960.
+ */
+---
+
+<output class="result" data-legal-answer role="status" hidden></output>
+
+<script>
+  import { readProfile, mergeProfile } from '../lib/profile.js';
+  import { personal } from '../lib/legal-age.js';
+  import { legalCopy } from '../lib/legal-age-copy.js';
+  import { track, EVENTS } from '../lib/analytics.js';
+
+  /** De sleutel in het profiel: je leeftijd nu, zoals je hem op deze pagina invulde. */
+  const KEY = 'retirement-age';
+  const raw = document.querySelector('[data-legal-data]')?.textContent;
+  const box = document.querySelector<HTMLElement>('[data-legal-answer]');
+
+  if (raw && box) {
+    const data = JSON.parse(raw);
+    const copy = legalCopy(data.lang);
+    const send = (name: string, detail: object) => document.dispatchEvent(new CustomEvent(name, { detail }));
+
+    function render(code: string, own: number) {
+      const answer = personal(data.rows, code, own, data.year);
+      if (!answer) return;
+      const { title, lines } = copy.answer(answer, answer.row.notes);
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      const text = document.createElement('p');
+      text.textContent = lines.join(' ');
+      box!.replaceChildren(heading, text);
+      box!.hidden = false;
+    }
+
+    document.addEventListener('ha:country', (event) => {
+      const { code, source } = (event as CustomEvent<any>).detail ?? {};
+      if (code && source !== 'restore') mergeProfile({ country: code });
+    });
+
+    document.addEventListener('ha:submit', (event) => {
+      const { code, age, source } = (event as CustomEvent<any>).detail ?? {};
+      if (!code || !Number.isFinite(age)) return;
+      render(code, age);
+      if (source === 'restore') return;
+      mergeProfile({ country: code, [KEY]: age });
+      track(EVENTS.valueSubmitted, { metric: KEY, country: code });
+    });
+
+    function restore() {
+      const saved = readProfile();
+      const code = typeof saved.country === 'string' ? saved.country : null;
+      if (!code) return;
+      send('ha:country', { code, source: 'restore' });
+      const own = Number(saved[KEY]);
+      if (Number.isFinite(own) && own > 0) send('ha:submit', { code, age: own, source: 'restore' });
+    }
+    /** Pas als elk onderdeel meeluistert; zie MetricPersonal.astro. */
+    if (document.readyState === 'complete') restore();
+    else document.addEventListener('DOMContentLoaded', restore, { once: true });
+  }
+
+  for (const link of document.querySelectorAll('[data-method-link]')) {
+    link.addEventListener('click', () => track(EVENTS.methodologyOpened, { from: KEY }));
+  }
+</script>
+
+<style>
+  .result { display: block; padding: 18px 22px; border-radius: var(--radius-md); border: 1px solid var(--line-strong); }
+  .result :global(p) { margin-top: 10px; line-height: 1.6; }
+</style>

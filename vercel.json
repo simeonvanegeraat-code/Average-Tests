@@ -14,6 +14,11 @@
       "source": "/methodology/",
       "destination": "/method/",
       "permanent": true
+    },
+    {
+      "source": "/pension-age/statutory.csv",
+      "destination": "/retirement-age/oecd.csv",
+      "permanent": true
     }
   ],
   "headers": [

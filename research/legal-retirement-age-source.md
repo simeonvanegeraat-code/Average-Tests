@@ -1,8 +1,11 @@
 # Bron voor de wettelijke pensioenleeftijd (gevonden 26 december 2026)
 
+> **Gebouwd op dezelfde dag**: `/retirement-age/`. Hoe het is opgehaald, gelezen en
+> gecontroleerd staat in `data/sources.md`. Dit bestand is het zoekwerk dat eraan voorafging.
+
 Wie op "retirement age in Europe" zoekt, wil de wettelijke leeftijd van nu, per land. Wat
-`/pension-age/` toont is iets anders (Eurostat: wanneer een pensioen inging, 2023) en de
-OECD-cijfers eronder gaan over 2024.
+`/pension-age/` toonde was iets anders (Eurostat: wanneer een pensioen inging, 2023) en de
+OECD-cijfers eronder gingen over 2024.
 
 ## De bron
 

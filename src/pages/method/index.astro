@@ -5,6 +5,7 @@ import BaseV2 from '../../layouts/BaseV2.astro';
 import PageSchema from '../../components/PageSchema.astro';
 import { periodLabel } from '../../lib/period.js';
 import { count } from '../../lib/metric.js';
+import { noteDate } from '../../lib/notes.js';
 import { methodPage } from '../../lib/pages/method.js';
 
 /**
@@ -25,6 +26,7 @@ const {
   wealth,
   exitAge,
   retirement,
+  legal,
   wealthCheck,
   maxDeviation,
   h,
@@ -38,7 +40,7 @@ const {
 const title = 'How We Get These Numbers | HumanAverage';
 const description =
   'Where each figure on this site comes from, what it does and does not say, and the checks it passes ' +
-  'before it appears. Data from Eurostat, the OECD and the ECB.';
+  'before it appears. Every dataset, with a link to its source.';
 ---
 
 <BaseV2 title={title} description={description} canonical="/method/">
@@ -93,7 +95,7 @@ const description =
         <p class="eyebrow mono">{t.sources}</p>
         <h2 id="source-title">{t.whereTheDataComes}</h2>
         <p>
-          {count(publishers.length, 'statistical agency', 'statistical agencies')}, all publishing
+          {count(publishers.length, 'public institution', 'public institutions')}, all publishing
           openly, each recorded per dataset in the repository with its code, coverage, licence and
           the date we fetched it.
         </p>
@@ -131,12 +133,26 @@ const description =
               <b class="code">{exitAge.source.measure}</b> — {exitAge.source.label}, from the{' '}
               {exitAge.source.name} database. The widest reach of anything here: {exitAge.countries.length}{' '}
               countries, {exitAge.years[0]} to {exitAge.years[exitAge.years.length - 1]}, and the only
-              series that goes beyond Europe. From the same database, the legal retirement age
-              (<b class="code">{retirement.source.measures.now}</b>, <b class="code">{retirement.source.measures.future}</b>)
+              series that goes beyond Europe. From the same database, the age for a full pension after a
+              career from age 22, for people who retire now and people who start work now
+              (<b class="code">{retirement.source.measures.now}</b>, <b class="code">{retirement.source.measures.future}</b>),
               for {retirement.countries.length} European countries.
             </p>
           </div>
           <span class="meta mono">{t.menAndWomenNever}</span>
+        </div>
+
+        <div class="tile s4">
+          <div>
+            <h3>{t.europeanCommission}</h3>
+            <p class="broad">
+              <b class="code">MISSOC</b> — the tables in which the Commission compares the rules for social
+              protection in {legal.countries.length} countries. They hold sentences instead of figures. The legal
+              retirement age on this site is read from those sentences, and each age keeps the sentence it
+              came from.
+            </p>
+          </div>
+          <span class="meta mono">rules on {noteDate(legal.asOf, { locale: lang })}</span>
         </div>
 
         <div class="tile">
@@ -263,6 +279,13 @@ const description =
                           : ` ${unbroken.length} of our ${METHODOLOGY.length} sources can be read end to end; most cannot.`}
                       </>
                     )}
+                    {set.comparability.kind === 'edition' && (
+                      <>
+                        These are the rules on {noteDate(set.comparability.asOf, { locale: lang })}, not a series. New editions come out
+                        about twice a year and this site reads only the latest one, so there is a list of
+                        countries and no trend.
+                      </>
+                    )}
                     {set.comparability.kind === 'none' && (
                       <>These accounts carry no series breaks; the ECB revises the whole run instead.</>
                     )}
@@ -300,11 +323,12 @@ const description =
                     {set.doi && <>DOI <code>{set.doi}</code> · </>}
                     {set.metadata && (
                       <>
-                        <a href={set.metadata} rel="noopener" data-method-link>Publisher's metadata</a>
-                        {set.api && <> · </>}
+                        <a href={set.metadata} rel="noopener" data-method-link>{set.file ? "The publisher's page" : "Publisher's metadata"}</a>
+                        {(set.api || set.file) && <> · </>}
                       </>
                     )}
                     {set.api && <a href={set.api} rel="noopener" data-method-link>the exact query we run</a>}
+                    {set.file && <a href={set.file} rel="noopener" data-method-link>the spreadsheet we read</a>}
                   </dd>
                 </div>
               </dl>
@@ -381,6 +405,13 @@ const description =
             leaving.comparableSince
           }.
         </p>
+        <p>
+          <b>For the legal retirement ages</b>, the source is text, so the risk is a wrong reading.
+          Every age, every year and every exception on the page carries the literal sentence it was
+          read from. The gate looks up that sentence in the source and checks that the figure is in
+          it. If a country's text changes in a new edition, the build stops until it has been read
+          again.
+        </p>
       </div>
     </div>
   </section>
@@ -441,14 +472,14 @@ const description =
       <div class="prose" data-reveal>
         <p>
           <b>The map images are free to use.</b> On a website, in an article, a lesson or a
-          presentation, commercial or not. Two conditions: name HumanAverage and the statistical
-          office whose figures the map shows, and do not change the figures. Both names are already
+          presentation, commercial or not. Two conditions: name HumanAverage and the
+          institution whose figures the map shows, and do not change the figures. Both names are already
           printed on the image. A link to the page the map comes from is welcome, not required.
         </p>
         <p>
           <b>The tables are not ours to give away, but they are free too.</b> The figures belong to
-          Eurostat, the European Central Bank and the OECD, and each of them allows reuse as long as
-          it is named as the source. Where a page offers its table as a CSV file, the credit to give
+          Eurostat, the European Central Bank, the OECD and the European Commission, and each of them
+          allows reuse as long as it is named as the source. Where a page offers its table as a CSV file, the credit to give
           is right next to it.
         </p>
       </div>
@@ -460,6 +491,11 @@ const description =
   .tile h3 {
     margin: 0 0 10px;
     font-size: 1.15rem;
+  }
+
+  /** De brede tegel: 36 tekens per regel laat daar twee derde leeg. */
+  .tile .broad {
+    max-width: 62ch;
   }
 
   .tile .code {

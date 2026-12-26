@@ -5,13 +5,13 @@ import BaseV2 from '../../../layouts/BaseV2.astro';
 import PageSchema from '../../../components/PageSchema.astro';
 import { STAGES } from '../../../lib/hue.js';
 import { notes, noteDate } from '../../../lib/notes.js';
-import { methodology } from '../../../lib/methodology.js';
+import { carriesBreak, methodology } from '../../../lib/methodology.js';
 
 /** De taal van deze pagina; elke interne link hieronder draagt haar voorvoegsel. */
 const lang = localeOf(Astro.url.pathname);
 /** De artikelen in de taal van deze pagina. */
 const NOTES = notes(lang);
-/** De dertien datasets in de taal van deze pagina. Zie src/lib/methodology.js. */
+/** Alle datasets in de taal van deze pagina. Zie src/lib/methodology.js. */
 const METHODOLOGY = methodology(lang);
 const t = ui(lang).notes;
 
@@ -34,7 +34,7 @@ const t = ui(lang).notes;
 
 /** Het aantal datasets waar een artikel uit kan komen. */
 const datasets = METHODOLOGY.length;
-const metBreuk = METHODOLOGY.filter((set) => set.comparability.kind !== 'unbroken' && set.comparability.kind !== 'none').length;
+const metBreuk = METHODOLOGY.filter(carriesBreak).length;
 
 const title = t.pageTitle;
 const description = t.pageDescription;

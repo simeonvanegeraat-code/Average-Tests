@@ -23,7 +23,7 @@ import { STAGES } from '../hue.js';
 
 const pensionAge = {
   key: 'pension-age',
-  label: 'Pension age',
+  label: 'Pension start',
   path: '/pension-age/',
   hue: STAGES.pension,
   sourceName: 'Eurostat',

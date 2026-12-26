@@ -1,11 +1,11 @@
 /**
- * De normale pensioenleeftijd van de OECD: wat de wet zegt, op /pension-age/.
+ * De normale pensioenleeftijd van de OECD, in de sectie `#start-now` op /retirement-age/.
  *
- * De derde maat op die pagina, en de enige die over de wet gaat. Eurostat zegt wanneer
- * mensen hun pensioen zijn gaan ontvangen, de OECD-uittreedleeftijd wanneer ze stopten
- * met werken, en deze maat op welke leeftijd de wet een volledig pensioen geeft. Drie
- * vragen, drie panelen, en geen zin die een cijfer uit twee ervan bevat (les 5 in
- * CLAUDE.md: dezelfde uitgever is niet dezelfde meting).
+ * Tot 26 december 2026 stond dit op /pension-age/. Het gaat over de wet, dus het hoort bij de
+ * wettelijke leeftijden van de Commissie (src/lib/legal-age.js), maar het is een andere maat:
+ * de Commissie zegt welke leeftijd in 2026 geldt, de OECD wat iemand krijgt die in {jaar} op
+ * zijn 22e begon. Daarom een eigen sectie, een eigen bron en geen zin die een cijfer uit beide
+ * bevat (les 5 in CLAUDE.md: twee uitgevers, twee metingen).
  *
  * Wat de OECD meet (Pensions at a Glance 2025, gelezen op 4 december 2026): "the
  * eligibility age to pensions without penalty in all schemes combined after a full

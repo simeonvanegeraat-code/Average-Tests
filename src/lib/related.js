@@ -20,9 +20,9 @@
  * JSON-bestanden zonder ooit een taal aan te nemen — op een Nederlandse pagina stond
  * dus "Croatia at 31.5 has 2.6 people per household", met Engelse naam én Engels getal.
  *
- * Alleen op de server: dit importeert negen JSON-bestanden.
+ * Alleen op de server: dit importeert elf JSON-bestanden.
  */
-import { currentCountries, formatValue } from './metric.js';
+import { currentCountries, euAggregate, formatValue } from './metric.js';
 import { euro } from './wealth.js';
 import { DEFAULT_LOCALE } from './locales.js';
 import { localise } from './country-names.js';
@@ -32,6 +32,8 @@ import { ui } from './ui.js';
 import { claim } from './claim.js';
 import { pearson } from './pairs.js';
 import { decimal } from './format.js';
+import { legalAgeFacts } from './legal-age.js';
+import { legalCopy } from './legal-age-copy.js';
 
 import leavingHome from './metrics/leaving-home.js';
 import householdSize from './metrics/household-size.js';
@@ -53,6 +55,7 @@ import unemploymentData from '../../data/unemployment/index.json';
 import healthyYearsData from '../../data/healthy-years/index.json';
 import firstChildData from '../../data/first-child/index.json';
 import wealthData from '../../data/wealth/index.json';
+import legalData from '../../data/legal-retirement-age/index.json';
 
 import enCopy from '../locales/en/copy/related.js';
 import nlCopy from '../locales/nl/copy/related.js';
@@ -103,6 +106,7 @@ const NEIGHBOURS = {
   'working-life': [
     'working-hours', // r = −0,69 over 32 landen
     'pension-age', // r = 0,74 over 29 landen
+    'retirement-age', // De wet die het einde ervan bepaalt; zie LAW hieronder.
   ],
   'working-hours': [
     'working-life', // r = −0,69 over 32 landen
@@ -119,11 +123,21 @@ const NEIGHBOURS = {
    * suggereren. Dat is geen zwakke link maar de meest bruikbare die deze data toelaat.
    */
   unemployment: ['leaving-home', 'working-life'],
-  'pension-age': ['healthy-years', 'working-life'],
+  'pension-age': ['retirement-age', 'healthy-years', 'working-life'],
+  /** De wet en wat er echt gebeurt: de eerste vraag van wie op de ene pagina de andere zoekt. */
+  'retirement-age': ['pension-age', 'working-life', 'healthy-years'],
   'healthy-years': ['pension-age', 'working-life'],
   'first-child': ['leaving-home', 'dwelling-size'],
   wealth: ['dwelling-size', 'household-size'],
 };
+
+/**
+ * De wettelijke pensioenleeftijd heeft geen getal per land zoals de andere: het is een wet, met
+ * mannen en vrouwen apart, en er is geen Europees cijfer. En naast het cijfer van Eurostat over
+ * hetzelfde onderwerp hoort hij niet in één zin (les 5 in CLAUDE.md). Een kaartje naar of van
+ * die pagina vertelt daarom alleen wat er aan de andere kant staat.
+ */
+const LAW = 'retirement-age';
 
 /**
  * Welke kant de zin op een kaartje zegt dat het verband op loopt: `same` (samen omhoog),
@@ -202,8 +216,16 @@ function contextFor(lang) {
 
   const show = (key, value) =>
     key === 'wealth' ? WEALTH.show(value) : formatValue(value, { ...metrics[key].metric, locale: lang });
-  const label = (key) => (key === 'wealth' ? WEALTH.label : metrics[key].metric.label);
-  const path = (key) => (key === 'wealth' ? WEALTH.path : metrics[key].metric.path);
+  const law = { label: legalCopy(lang).label, path: '/retirement-age/', copy: legalCopy(lang), facts: legalAgeFacts(localise(legalData, lang)) };
+  const label = (key) => (key === LAW ? law.label : key === 'wealth' ? WEALTH.label : metrics[key].metric.label);
+  const path = (key) => (key === LAW ? law.path : key === 'wealth' ? WEALTH.path : metrics[key].metric.path);
+
+  /** Eén metriek op zichzelf: het Europese cijfer en de twee uitersten. Voor een kaartje vanaf de wet. */
+  function alone(key) {
+    const { index } = metrics[key];
+    const rows = [...currentCountries(index)].sort((a, b) => a.total - b.total);
+    return { eu: euAggregate(index)?.total ?? null, low: rows[0], high: rows[rows.length - 1], of: rows.length };
+  }
 
   /**
    * De twee uiterste landen van `from`, met hun cijfer in `to` ernaast — alleen landen
@@ -262,6 +284,8 @@ function contextFor(lang) {
     ends,
     crossings,
     together,
+    alone,
+    law,
     g: grammarOf(lang),
     copy: COPY[lang] ?? COPY[DEFAULT_LOCALE],
   };
@@ -280,6 +304,12 @@ export function related(key, lang = DEFAULT_LOCALE) {
 
   return (NEIGHBOURS[key] ?? [])
     .map((to) => {
+      if (key === LAW || to === LAW) {
+        const only = key === LAW ? ctx.alone(to) : null;
+        const line = ctx.copy[key]?.[to]?.({ only, law: ctx.law, show: ctx.show, g: ctx.g });
+        return line ? { key: to, label: ctx.label(to), path: ctx.path(to), line, of: only?.of ?? ctx.law.facts.of } : null;
+      }
+
       const e = ctx.ends(key, to);
       if (!e) return null;
 

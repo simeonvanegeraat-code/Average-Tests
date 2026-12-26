@@ -11,7 +11,7 @@
  * altijd een punt.
  */
 import { breakStory } from '../break-story.js';
-import { methodology } from '../methodology.js';
+import { carriesBreak, methodology } from '../methodology.js';
 import { decimal, upTo } from '../format.js';
 
 export function noteBreakPage(lang) {
@@ -28,9 +28,7 @@ export function noteBreakPage(lang) {
     early: story.spreadAt('2005'),
     now: story.spreadAt(story.years.last),
     /** De metrieken met een eigen breuk, voor de sectie over waar het nog meer bijt. */
-    elsewhere: sets.filter(
-      (set) => set.comparability.kind === 'since' || set.comparability.kind === 'break-at-end',
-    ),
+    elsewhere: sets.filter(carriesBreak),
     unbroken: sets.filter((set) => set.comparability.kind === 'unbroken'),
     num,
     /**

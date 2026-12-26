@@ -195,7 +195,14 @@ function checkAlias() {
 
 const { agreed, mismatch } = checkAlias();
 
-const files = [[out(DEFAULT_LANG), sorted, null]];
+/**
+ * Eén land, één naam. De OECD schrijft "Slovak Republic" waar Eurostat en de Commissie "Slovakia"
+ * schrijven, en sinds 26 december 2026 staan die op één pagina onder elkaar. Heeft de data voor
+ * hetzelfde land ook een naam bij de tweeletterige code, dan wint die.
+ */
+const english = Object.fromEntries(Object.entries(sorted).map(([code, name]) => [code, names.get(ALIAS[code]) ?? name]));
+
+const files = [[out(DEFAULT_LANG), english, null]];
 for (const lang of DERIVED) {
   const { result, open } = derive(lang);
   files.push([out(lang), result, open]);

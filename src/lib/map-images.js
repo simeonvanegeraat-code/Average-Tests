@@ -28,13 +28,14 @@
  * Plain Node moet dit bestand kunnen laden, dus de JSON-imports dragen hun type.
  */
 import { createHash } from 'node:crypto';
-import { countryNames, localise } from './country-names.js';
+import { localise } from './country-names.js';
 import { localiseMetric } from './metric-names.js';
 import { bandOf, euAggregate, formatValue } from './metric.js';
 import { periodLabel, periodShort } from './period.js';
 import { grouped } from './format.js';
 import { euro } from './wealth.js';
-import { age as legalAge } from './retirement-age.js';
+import { BANDS as LEGAL_BANDS, TICKS as LEGAL_TICKS, bandFor, legalAgeFacts, months } from './legal-age.js';
+import { legalCopy, legalPageCopy } from './legal-age-copy.js';
 import { SQUARE_FEET } from './units.js';
 import { STAGES } from './hue.js';
 import enCopy from '../locales/en/copy/map-image.js';
@@ -61,7 +62,7 @@ import under25Data from '../../data/unemployment-under25/index.json' with { type
 import pensionAgeData from '../../data/pension-age/index.json' with { type: 'json' };
 import healthyYearsData from '../../data/healthy-years/index.json' with { type: 'json' };
 import firstChildData from '../../data/first-child/index.json' with { type: 'json' };
-import retirementData from '../../data/retirement-age/index.json' with { type: 'json' };
+import legalData from '../../data/legal-retirement-age/index.json' with { type: 'json' };
 import wealthData from '../../data/wealth/index.json' with { type: 'json' };
 import made from '../../data/map-images.json' with { type: 'json' };
 
@@ -117,51 +118,40 @@ const eurostat = (metric, data, page) => ({
 });
 
 /**
- * De wettelijke leeftijd van de OECD. Er is geen cijfer voor iedereen samen: in een deel van
- * de landen geeft de wet vrouwen een andere leeftijd, en dan staan ze er allebei. De kleur
- * en de volgorde volgen de hoogste van de twee.
+ * De wettelijke leeftijd van de Commissie, voor mannen en vrouwen in eigen kolommen. De kleur, de
+ * volgorde en het getal op de kaart zijn die van mannen; vrouwen zitten nergens hoger. Er is geen
+ * Europees cijfer, dus geen regel met de EU en op de deelafbeelding de leeftijd die het vaakst
+ * voorkomt.
  */
-const RETIREMENT_BANDS = [{ until: 60 }, { until: 63 }, { until: 65 }, { until: 66 }, { until: 67 }, { until: Infinity }];
 const legal = {
-  page: '/pension-age/',
-  hue: pensionAge.hue,
+  page: '/retirement-age/',
+  hue: STAGES.legal,
   build(lang) {
-    const index = localise(retirementData, lang);
-    const both = ({ men, women }) =>
-      men === women ? legalAge(men, lang) : `${legalAge(men, lang)} / ${legalAge(women, lang)}`;
-    const top = ({ men, women }) => Math.max(men, women);
-    const eu = index.aggregates.find((row) => row.code === 'EU27');
-    /**
-     * De namen van de andere kaarten, niet die van de OECD: die schrijft "Slovak Republic" waar
-     * Eurostat "Slovakia" schrijft, en deze kaart staat naast de kaarten van Eurostat.
-     */
-    const names = countryNames(lang);
+    const index = localise(legalData, lang);
+    const facts = legalAgeFacts(index);
+    const copy = legalCopy(lang);
+    const { map } = legalPageCopy(lang);
     return {
-      period: String(index.year),
-      figure: eu ? { text: both(eu.now), unit: mapImageCopy(lang).menWomen } : null,
-      ticks: RETIREMENT_BANDS.slice(0, -1).map((band) => String(band.until)),
-      classes: RETIREMENT_BANDS.length,
-      publisher: 'OECD',
-      sourceText: `OECD (${index.source.fetchedOn.slice(0, 4)}), ${index.source.name}, OECD Data Explorer`,
+      period: facts.year,
+      figure: { text: copy.short(facts.common.age), unit: map.unit, caption: map.caption(facts) },
+      ticks: LEGAL_TICKS.map(String),
+      classes: LEGAL_BANDS.length,
+      publisher: index.source.publisher,
+      sourceText: `${index.source.publisher}, MISSOC (${index.asOf}), CC BY 4.0`,
+      alt: map.alt(facts),
       rows: index.countries.map((row) => ({
-        code: row.geo,
-        name: names[row.geo] ?? row.name,
-        value: top(row.now),
-        text: both(row.now),
-        second: both(row.future),
-        raw: [row.now.men, row.now.women, row.future.men, row.future.women],
-        band: bandOf(top(row.now), RETIREMENT_BANDS),
+        code: row.code,
+        name: row.name,
+        value: months(row.men),
+        text: copy.short(row.men),
+        second: copy.short(row.women),
+        /** Op de kaart zelf, waar "66y 4m" niet in een land past: het jaar, en klein eronder de maanden. */
+        label: { text: String(row.men[0]), extra: row.men[1] ? copy.mapMonths(row.men[1]) : '' },
+        raw: [row.men, row.women],
+        band: bandFor(row.men),
         older: null,
       })),
-      reference: eu
-        ? {
-            name: mapImageCopy(lang).eu,
-            value: top(eu.now),
-            text: both(eu.now),
-            second: both(eu.future),
-            raw: [eu.now.men, eu.now.women, eu.future.men, eu.future.women],
-          }
-        : null,
+      reference: null,
     };
   },
 };
@@ -202,10 +192,7 @@ const wealth = {
   },
 };
 
-/**
- * De volgorde telt: de eerste kaart van een pagina is haar deelafbeelding. Op /pension-age/
- * is dat de wettelijke leeftijd, want daar wordt op gezocht.
- */
+/** De volgorde telt: heeft een pagina meer dan één kaart, dan is de eerste haar deelafbeelding. */
 const MAPS = {
   'leaving-home': eurostat(leavingHome, leavingHomeData, '/leaving-home/'),
   'household-size': eurostat(householdSize, householdSizeData, '/household-size/'),
@@ -257,7 +244,7 @@ export function mapSpec(key, lang) {
     rows,
     low,
     high,
-    alt: copy.alt({ title: words.title, period: facts.period, count: rows.length, low, high }),
+    alt: facts.alt ?? copy.alt({ title: words.title, period: facts.period, count: rows.length, low, high }),
   };
 
   /**
@@ -293,8 +280,18 @@ export function madeImage(spec) {
   return { path: mapPath(spec), width: MAP_WIDTH, height: MAP_HEIGHT, bytes: found.bytes };
 }
 
-/** De kaarten van één pagina, de deelafbeelding eerst. "/pension-age/" heeft er twee. */
+/** De kaarten van één pagina, de deelafbeelding eerst. */
 export const mapsOf = (page) => MAP_KEYS.filter((key) => MAPS[key].page === page);
+
+/**
+ * Is de deelafbeelding van deze kaart de deelafbeelding die er nu ligt? Verhuist een kaart naar
+ * een andere pagina, dan houdt de oude pagina anders haar oude plaatje: dat gebeurde op 26 december
+ * 2026 bijna met /pension-age/, waar de kaart van de wettelijke leeftijd was blijven staan.
+ */
+export function cardIsMade(spec, images = made.images) {
+  const card = cardPath(spec.page, spec.lang);
+  return (images[`${spec.lang}/${spec.key}`]?.card?.path ?? null) === (card.key === spec.key ? card.path : null);
+}
 
 /** De deelafbeelding van een pagina, of null als die pagina geen kaart heeft. */
 export function cardPath(page, lang) {

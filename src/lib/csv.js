@@ -85,7 +85,7 @@ export function ageGroupsCsv(youthIndex, olderIndex) {
 }
 
 /**
- * De normale pensioenleeftijd van de OECD (/pension-age/statutory.csv).
+ * De normale pensioenleeftijd van de OECD (/retirement-age/oecd.csv).
  *
  * Twee codes per land: de OECD-code waaronder de OECD het publiceert, en de Eurostat-code
  * waarmee het naast de andere bestanden van deze site te leggen is. `current` en `future`
@@ -98,6 +98,30 @@ export function retirementCsv(index) {
   const countries = [...index.countries].sort((a, b) => a.name.localeCompare(b.name, 'en')).map((area) => row(area, 'country'));
   const aggregates = (index.aggregates ?? []).map((area) => row(area, 'aggregate'));
   return toCsv(header, [...countries, ...aggregates]);
+}
+
+/**
+ * De wettelijke pensioenleeftijd van de Commissie (/retirement-age/data.csv).
+ *
+ * Jaren en maanden in eigen kolommen: "66 jaar en 4 maanden" als 66,33 geeft iemand die ermee
+ * rekent een getal, en iemand die het leest de verkeerde maand. De twee laatste kolommen zijn de
+ * letterlijke tekst waar de leeftijd uit komt, want de bron geeft zinnen en de lezing is van ons.
+ */
+export function legalAgeCsv(index) {
+  const header = [
+    'country_code', 'country', 'as_of', 'men_years', 'men_months', 'women_years', 'women_months',
+    'next_for', 'next_years', 'next_months', 'next_by_year', 'next_for_people_born', 'follows_life_expectancy',
+    'source_text_men', 'source_text_women',
+  ];
+  const born = (next) => (next.born ? `${next.born} or later` : next.bornAfter ? `after ${next.bornAfter}` : '');
+  const rows = [...index.countries]
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+    .map(({ code, name, men, women, next, linked, quotes }) => [
+      code, name, index.asOf, ...men, ...women,
+      ...(next ? [next.who === 'both' ? 'men and women' : next.who, ...next.age, next.year ?? '', born(next)] : ['', '', '', '', '']),
+      linked ? 'yes' : 'not mentioned', quotes.men, quotes.women,
+    ]);
+  return toCsv(header, rows);
 }
 
 /**

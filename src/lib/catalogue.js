@@ -21,6 +21,8 @@ import { DEFAULT_LOCALE } from './locales.js';
 import { localise } from './country-names.js';
 import { localiseMetric } from './metric-names.js';
 import { ui } from './ui.js';
+import { legalAgeFacts, months } from './legal-age.js';
+import { legalCopy, legalPageCopy } from './legal-age-copy.js';
 
 import leavingHome from './metrics/leaving-home.js';
 import workingLife from './metrics/working-life.js';
@@ -42,6 +44,7 @@ import firstChildData from '../../data/first-child/index.json';
 import pensionAgeData from '../../data/pension-age/index.json';
 import unemploymentData from '../../data/unemployment/index.json';
 import wealthData from '../../data/wealth/index.json';
+import legalData from '../../data/legal-retirement-age/index.json';
 
 /** Eén kaart uit een Eurostat-metriek, via de motor in metric.js. */
 function entry(rawMetric, index, lang) {
@@ -118,6 +121,30 @@ function wealthEntry(lang) {
 }
 
 /**
+ * De wettelijke pensioenleeftijd (26 december 2026). Er is geen Europees cijfer: elk land heeft
+ * zijn eigen wet, en een gemiddelde van wetten bestaat niet. De kaart toont dus de leeftijd die
+ * het vaakst voorkomt, en dat staat erbij. De uitersten zijn die van mannen.
+ */
+function legalEntry(lang) {
+  const { card } = legalPageCopy(lang);
+  const f = legalAgeFacts(localise(legalData, lang));
+  const [low, high] = [months(f.low.men.age), months(f.high.men.age)];
+  return {
+    key: 'retirement-age',
+    path: '/retirement-age/',
+    label: legalCopy(lang).label,
+    hue: STAGES.legal,
+    value: legalCopy(lang).short(f.common.age),
+    unit: card.unit,
+    low: card.end(f.low.men),
+    high: card.end(f.high.men),
+    at: ((months(f.common.age) - low) / (high - low)) * 100,
+    countries: f.of,
+    year: f.year,
+  };
+}
+
+/**
  * De volgorde van de levenslijn: thuis, wonen, werk, pensioen, gezondheid, gezin, geld.
  *
  * Woninggrootte staat naast huishoudgrootte omdat ze samen één vraag beantwoorden
@@ -147,6 +174,7 @@ export function catalogue(lang = DEFAULT_LOCALE) {
       entry(workingLife, workingLifeData, lang),
       entry(workingHours, workingHoursData, lang),
       entry(unemployment, unemploymentData, lang),
+      legalEntry(lang),
       entry(pensionAge, pensionAgeData, lang),
       entry(healthyYears, healthyYearsData, lang),
       entry(firstChild, firstChildData, lang),

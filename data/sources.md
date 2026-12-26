@@ -856,8 +856,9 @@ en een vermelding met de verkeerde datum zou precies de achtergebleven datum zij
 niemand ziet.
 
 **Opgehaald** 2026-12-04, via de publieke SDMX-API van de OECD (geen sleutel nodig)
-**Gebruikt voor** de sectie `#statutory` op `/pension-age/`, direct onder de kop: de leeftijd
-waarop de wet een volledig pensioen geeft
+**Gebruikt voor** de sectie `#start-now` op `/retirement-age/`: de leeftijd waarop de wet een
+volledig pensioen geeft aan wie in 2024 begon te werken, naast die van wie dat jaar stopte. Tot
+26 december 2026 stond dit op `/pension-age/#statutory`
 
 ### Dataset
 
@@ -970,11 +971,100 @@ hangen er niet van af.
 
 ### Bronvermelding op de site
 
-`/pension-age/#statutory` noemt de twee maten, het jaar, de ophaaldatum en de voorgeschreven
+`/retirement-age/#start-now` noemt de twee maten, het jaar, de ophaaldatum en de voorgeschreven
 OECD-vermelding met een link naar de Data Explorer. De tabel staat als CSV op
-`/pension-age/statutory.csv`. `/method/` heeft een eigen blok (`#ds-retirement-age`), en de
-structured data van de pagina heeft een eigen `Dataset` (`#legal-age-dataset`) naast die van
-Eurostat: les 5 geldt ook voor wat een zoekmachine leest.
+`/retirement-age/oecd.csv`; het oude adres `/pension-age/statutory.csv` stuurt daarheen door
+(`vercel.json`). `/method/` heeft een eigen blok (`#ds-retirement-age`), en de structured data
+van de pagina heeft een eigen `Dataset` naast die van de Commissie: les 5 geldt ook voor wat een
+zoekmachine leest.
+
+---
+
+## Europese Commissie — wettelijke pensioenleeftijd (MISSOC)
+
+**Uitgever** Europese Commissie, directoraat-generaal Werkgelegenheid. MISSOC is het stelsel
+waarin 31 landen hun regels voor sociale bescherming melden: de 27 lidstaten, IJsland,
+Liechtenstein, Noorwegen en Zwitserland
+**Licentie** CC BY 4.0. De [juridische mededeling van de
+Commissie](https://commission.europa.eu/legal-notice_en) staat hergebruik toe mits de bron wordt
+genoemd en wijzigingen worden aangegeven (**gelezen op 26 december 2026**). De pagina zegt daarom
+bij de licentie dat wij de tekst in cijfers hebben omgezet
+**Opgehaald** 2026-12-26, de editie met peildatum **1 januari 2026**
+**Gebruikt voor** `/retirement-age/` en zijn Nederlandse tweeling
+
+### Dataset
+
+| | |
+|---|---|
+| Titel | MISSOC Comparative Tables on Social Protection |
+| Rij | "VI. Old-age", "1. Retirement age" (Oostenrijk staat in een eigen blad) |
+| Vorm | één spreadsheet per halfjaar, in het Engels, Frans en Duits; wij lezen het Engels |
+| Lijst van edities | [archiefpagina van de Commissie](https://employment-social-affairs.ec.europa.eu/policies-and-activities/moving-working-europe/eu-social-security-coordination/eu-mutual-information-system-social-protection-missoc/archive-and-historical-data-social-security_en) |
+| Bestand en SHA-256 | in `source` van `data/legal-retirement-age/index.json` |
+
+### Het is tekst, en dus een lezing
+
+De Commissie geeft geen getallen maar zinnen: "64 years and 9 months for persons born in 1961".
+Wat hier een cijfer is, hebben wij uit zo'n zin gehaald. Drie dingen maken dat controleerbaar:
+
+1. **Elk getal draagt zijn citaat.** `scripts/legal-ages.mjs` is de lezing, per land, met het
+   letterlijke stuk tekst naast elke leeftijd, elk jaartal en elk aantal premiejaren.
+2. **Een veranderde tekst houdt de bouw tegen.** Van elke tekst staat een vingerafdruk in de
+   lezing. Geeft een nieuwe editie een land een andere zin, dan stopt `npm run legal:build` met de
+   naam van dat land en de nieuwe tekst. Lees hem dan; werk nooit alleen de vingerafdruk bij.
+3. **De brontekst staat in git** (`data/legal-retirement-age/source.json`), dus een verversing
+   leest in `git diff` als een wetswijziging. De spreadsheet zelf niet, die is 2 MB.
+
+### Wat het cijfer is, en wat niet
+
+De gewone leeftijd waarop de wet in 2026 een ouderdomspensioen geeft, voor mannen en voor
+vrouwen. Hangt die af van het geboortejaar, dan de leeftijd van wie hem in 2026 bereikt, en de
+pagina zegt voor wie hij geldt. Niet meegenomen: uitzonderingen per beroep, aanvullende
+pensioenen en vervroegd pensioen tegen een korting.
+
+- **Er is geen Europese leeftijd.** De pagina geeft daarom geen gemiddelde maar de meest
+  voorkomende leeftijd. Een gemiddelde zou een leeftijd zijn die in geen enkele wet staat.
+- **Geen volgende stap betekent: deze bron noemt er geen.** Niet dat er niets verandert.
+  Slovenië nam in 2025 een verhoging aan die MISSOC nog niet noemt.
+- **Drie bronnen over pensioen, drie vragen.** De Commissie zegt wat de wet in 2026 geeft, de
+  OECD wat iemand krijgt die in 2024 begon, Eurostat wanneer het pensioen van de mensen die het al
+  hebben inging. Geen zin bevat cijfers uit twee ervan.
+- **Het Verenigd Koninkrijk en Türkiye staan er niet in.** Ze doen niet mee aan MISSOC.
+
+### Validatie
+
+`npm run legal:validate`. Op 26 december 2026: **31 landen, 730 controles, nul problemen**, en de
+spreadsheet opnieuw gelezen gaf dezelfde teksten. Met zeven opzettelijke fouten, elk in een eigen
+kopie (een leeftijd, een land weg, een stap weg, een veranderde brontekst, een verkeerde lezing,
+een citaat dat er niet staat, een verkeerd jaartal), stopte hij zeven keer.
+
+| Controle | Waarom |
+|---|---|
+| Precies de 31 landen, in de bron, de lezing en het gebouwde bestand | een ontbrekend land moet opvallen vóór de tabel het mist |
+| Elk citaat staat letterlijk in de tekst van dat land | een lezing zonder bron is een bewering |
+| Elk getal staat in zijn eigen citaat | een tikfout in de lezing valt hier om |
+| Het gebouwde bestand zegt hetzelfde als de lezing | het gebouwde bestand bewijst niets over zichzelf |
+| Vrouwen nooit later dan mannen, een stap nooit omlaag, alles tussen 60 en 70 | de zinnen op de pagina gaan daarvan uit |
+| De spreadsheet geeft dezelfde teksten, als hij er staat | op een verse kopie van de repo ontbreekt hij, en dat zegt de poort |
+
+**Vergeleken met een tweede bron op 26 december 2026**: de lijst van het [Finse
+pensioeninstituut](https://www.etk.fi/en/the-pension-system/international-comparison/retirement-ages/)
+voor 2026. Van de 29 landen die beide noemen zijn er 27 gelijk. De twee andere zijn verklaard:
+Finland noemt voor Bulgarije 67, de leeftijd met 15 jaar premie, en voor Malta 64, de leeftijd van
+wie vóór 1962 geboren is. Er staat geen cijfer uit die lijst op de site.
+
+### Verversen
+
+`npm run legal` haalt de nieuwste editie op, bouwt en controleert. Van 2020 tot en met januari
+2026 waren er twee per jaar, met peildatum 1 januari en 1 juli; die van 1 juli 2026 stond er op 26
+december 2026 nog niet. Daarna `npm run maps`, want de kaartafbeelding is een
+kopie van de cijfers.
+
+### Bronvermelding op de site
+
+De methodesectie van `/retirement-age/` noemt de Commissie, de tabel, de rij, de peildatum, de
+ophaaldatum en de licentie. De CSV op `/retirement-age/data.csv` geeft bij elke leeftijd de zin
+waar hij uit komt. `/method/` heeft een eigen blok (`#ds-legal-retirement-age`).
 
 ---
 
@@ -1076,7 +1166,8 @@ de geometrie levert alleen vormen.
 
 Het Engelse bestand komt **niet** hiervandaan: dat is een kopie van de namen die de
 uitgevers zelf in de data schrijven, zodat de pagina nooit iets anders zegt dan de
-tabel ernaast. De andere talen komen uit CLDR.
+tabel ernaast. De andere talen komen uit CLDR. Noemen twee uitgevers hetzelfde land anders, dan
+geldt overal de naam bij de tweeletterige code: "Slovakia", ook in de tabellen van de OECD.
 
 Twee soorten codes kent CLDR niet, en die staan in het script uitgeschreven:
 

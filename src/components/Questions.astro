@@ -22,15 +22,17 @@ import { questionsFor } from '../lib/questions.js';
 
 interface Props {
   /** De sleutel in src/lib/questions.js. */
-  metric: string;
+  metric?: string;
+  /** Of de vragen zelf, van een pagina die ze in haar eigen lib uitrekent (/retirement-age/). */
+  items?: { q: string; a: string }[];
   /** De kop, in de woorden van de pagina: "Questions about working hours in Europe". */
   title: string;
 }
 
-const { metric, title } = Astro.props;
+const { metric, title, items: own } = Astro.props;
 const lang = localeOf(Astro.url.pathname);
 const t = ui(lang).questions;
-const items = questionsFor(metric, lang);
+const items = own ?? questionsFor(metric, lang);
 
 const faq = {
   '@context': 'https://schema.org',

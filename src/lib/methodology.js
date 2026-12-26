@@ -18,6 +18,7 @@ import { ui } from './ui.js';
 import { periodLabel } from './period.js';
 import { formatPeriod } from './wealth.js';
 import { STAGES } from './hue.js';
+import { legalCopy } from './legal-age-copy.js';
 
 import leavingHome from './metrics/leaving-home.js';
 import workingLife from './metrics/working-life.js';
@@ -45,6 +46,7 @@ import actualHoursData from '../../data/working-hours-actual/index.json';
 import roomsData from '../../data/rooms-per-person/index.json';
 import exitAgeData from '../../data/exit-age/index.json';
 import retirementData from '../../data/retirement-age/index.json';
+import legalData from '../../data/legal-retirement-age/index.json';
 import wealthData from '../../data/wealth/index.json';
 import wealthCheck from '../../data/wealth-validation.json';
 import wealthAgeData from '../../data/wealth-age/index.json';
@@ -404,8 +406,51 @@ function oecd(lang) {
 }
 
 /**
- * De normale pensioenleeftijd van de OECD (5 december 2026), de derde maat op
- * /pension-age/. Een eigen blok om dezelfde reden als de uittreedleeftijd: een eigen
+ * De wettelijke pensioenleeftijd van de Europese Commissie (26 december 2026). De enige bron hier
+ * die tekst levert in plaats van cijfers: de leeftijden zijn door ons gelezen, en dat staat erbij
+ * omdat de licentie (CC BY 4.0) en de lezer daar allebei recht op hebben.
+ */
+function legalAges(lang) {
+  const { source, asOf, countries } = legalData;
+  const t = ui(lang).rankTable;
+
+  return {
+    key: 'legal-retirement-age',
+    label: legalCopy(lang).label,
+    path: '/retirement-age/',
+    hue: STAGES.legal,
+
+    publisher: source.publisher,
+    dataset: 'MISSOC',
+    doi: null,
+    metadata: source.archive,
+    api: null,
+    /** Geen vraag aan een API maar één spreadsheet. */
+    file: source.url,
+
+    sourceLabel: `${source.name}: ${source.topic}`,
+    definition: null,
+
+    unit: 'years',
+    decimals: 0,
+    lenses: [t.men, t.women],
+
+    countries: countries.length,
+    year: asOf,
+    firstYear: null,
+    lastYear: null,
+    /** Ongeveer twee uitgaven per jaar, en wij lezen alleen de laatste. */
+    comparability: { kind: 'edition', asOf },
+    stale: [],
+
+    published: null,
+    fetched: day(source.fetchedOn),
+  };
+}
+
+/**
+ * De normale pensioenleeftijd van de OECD (5 december 2026), het tweede paneel op
+ * /retirement-age/. Een eigen blok om dezelfde reden als de uittreedleeftijd: een eigen
  * maat, een eigen poort (scripts/validate-retirement.mjs) en een eigen ophaaldatum.
  *
  * De definitie is die uit Pensions at a Glance, niet de beschrijving van de database: de
@@ -416,9 +461,9 @@ function oecdLegal(lang) {
 
   return {
     key: 'retirement-age',
-    label: lang === 'nl' ? 'Wettelijke leeftijd' : 'Legal age',
-    path: '/pension-age/#statutory',
-    hue: pensionAge.hue,
+    label: lang === 'nl' ? 'Pensioenleeftijd voor wie nu begint' : 'Retirement age if you start now',
+    path: '/retirement-age/#start-now',
+    hue: STAGES.legal,
 
     publisher: source.publisher ?? 'OECD',
     dataset: source.dataset ?? null,
@@ -458,9 +503,18 @@ function oecdLegal(lang) {
  * slaagt.
  *
  * Eén keer per taal, niet per pagina: /method/, /notes/ en het artikel vragen alle drie
- * dezelfde lijst, en hem drie keer opbouwen leest dertien datasets drie keer.
+ * dezelfde lijst, en hem drie keer opbouwen leest elke dataset drie keer.
  */
 const perLang = new Map();
+
+/**
+ * Loopt er een breuk door deze reeks waar de code niet overheen rekent?
+ *
+ * Eén vraag op één plek (26 december 2026). `/notes/` telde alles wat niet 'unbroken' of
+ * 'none' was, dus ook tabellen van één jaar en een enquête per golf. Die hebben geen reeks
+ * en dus geen breuk, en er stond "14 van de 17" waar het er 10 waren.
+ */
+export const carriesBreak = (set) => set.comparability.kind === 'since' || set.comparability.kind === 'break-at-end';
 
 export function methodology(lang = DEFAULT_LOCALE) {
   let found = perLang.get(lang);
@@ -476,9 +530,10 @@ export function methodology(lang = DEFAULT_LOCALE) {
       eurostat(actualHours(lang), actualHoursData, lang),
       eurostat(unemployment, unemploymentData, lang),
       eurostat(unemploymentUnder25, unemploymentUnder25Data, lang),
+      legalAges(lang),
+      oecdLegal(lang),
       eurostat(pensionAge, pensionAgeData, lang),
       oecd(lang),
-      oecdLegal(lang),
       eurostat(healthyYears, healthyYearsData, lang),
       eurostat(firstChild, firstChildData, lang),
       wealth(lang),
