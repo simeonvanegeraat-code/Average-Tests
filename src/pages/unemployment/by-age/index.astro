@@ -31,6 +31,7 @@ const {
   gaps,
   sexes,
   wider,
+  spreadTimes,
   anchor,
   behind,
   fmt,
@@ -48,6 +49,17 @@ const {
  */
 const list = (items: string[]) =>
   items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+
+/**
+ * Mannen en vrouwen in één zin, ook als het cijfer op één decimaal gelijk is. In september
+ * 2026 was het voor allebei 15,8%, en toen stond hier "0.0 percentage points apart".
+ */
+const bySex = (part: { men: number; women: number; gap: number }) =>
+  fmt(part.men) === fmt(part.women)
+    ? `${fmt(part.men)}% for men and women alike`
+    : `${fmt(part.men)}% for men and ${fmt(part.women)}% for women, ${amt(Math.abs(part.gap))} apart`;
+/** Groter dan nul: onder jongeren schelen mannen en vrouwen meer dan over alle leeftijden. */
+const gapMove = sexes ? Math.round((Math.abs(sexes.youth.gap) - Math.abs(sexes.everyone.gap)) * 10) : 0;
 
 /**
  * De kop is de bevinding en hangt dus aan het cijfer: blijkt er ooit wél een land op
@@ -97,8 +109,9 @@ const description =
         everyone from 25 to 74 it is {fmt(eu?.older ?? null)}%.
         {wider && wider.countries.length > 0 && (
           <>
-            {' '}In {wider.countries.length} of these {wider.of} countries that step is wider than
-            the whole distance from Europe's lowest overall rate to its highest.
+            {' '}Between countries, the highest overall rate is {spreadTimes} times the lowest. In
+            {' '}{wider.countries.length} of these {wider.of} countries the step between the two ages
+            is bigger than that.
           </>
         )}
       </p>
@@ -135,10 +148,11 @@ const description =
         <p class="eyebrow mono">Both age groups</p>
         <h2 id="table-title">All {matched.length} countries, worst first for the under-25s</h2>
         <p>
-          The last two columns are the same country's place in two different rankings: by the
-          overall rate, which is what <a href={linkTo('/unemployment/', lang)}>the main page</a> shows, and by the
-          under-25 rate. They disagree for every country here, and for {bigMovers} of them by five
-          places or more.
+          The last two columns are the same country's place in two different rankings
+          for {periodLabel(anchor, { locale: lang })}: by the overall rate, the measure
+          on <a href={linkTo('/unemployment/', lang)}>the main page</a>, and by the under-25 rate. They
+          disagree for {rank.unchanged === 0 ? 'every country' : `${rank.of - rank.unchanged} of the ${rank.of} countries`} here,
+          and for {bigMovers} of them by five places or more.
         </p>
       </header>
 
@@ -278,16 +292,16 @@ const description =
               <div class="tile s4 dark">
                 <div>
                   <h3>
-                    {Math.abs(sexes.youth.gap) > Math.abs(sexes.everyone.gap)
+                    {gapMove > 0
                       ? 'The gap between men and women is wider among the young'
-                      : 'The gap between men and women is narrower among the young'}
+                      : gapMove < 0
+                        ? 'The gap between men and women is narrower among the young'
+                        : 'The gap between men and women is the same among the young'}
                   </h3>
                   <p>
-                    Among under-25s in the European Union, {fmt(sexes.youth.men)}% of men and
-                    {' '}{fmt(sexes.youth.women)}% of women are unemployed — {amt(Math.abs(sexes.youth.gap))}
-                    {' '}apart. Across the whole labour force it is {fmt(sexes.everyone.men)}% against
-                    {' '}{fmt(sexes.everyone.women)}%, {amt(Math.abs(sexes.everyone.gap))} apart. Both
-                    figures are for {periodLabel(sexes.period, { locale: lang })}.
+                    Among under-25s in the European Union the rate is {bySex(sexes.youth)}. Across the
+                    whole labour force it is {bySex(sexes.everyone)}. Both figures are for
+                    {' '}{periodLabel(sexes.period, { locale: lang })}.
                   </p>
                 </div>
                 <span class="meta mono">men against women</span>
@@ -349,7 +363,7 @@ const description =
             <dd>
               {skipped.length === 0
                 ? 'Every country in the dataset appears in both age groups on the same month.'
-                : `${list(skipped.map((row) => row.name))} publish their two age groups on different months, and a ratio across two months is not a ratio. Their figures are on the main page; only the comparison here needs both to line up.`}
+                : `${list(skipped.map((row) => row.name))} ${skipped.length === 1 ? 'publishes its' : 'publish their'} two age groups on different months, and a ratio across two months is not a ratio. ${skipped.length === 1 ? 'Its' : 'Their'} figures are on the main page; only the comparison here needs both to line up.`}
             </dd>
           </div>
           <div>

@@ -252,17 +252,17 @@ const ENTRIES = [
     langs: ['en', 'nl'],
     text: {
       en: {
-        title: "Which European country has the highest unemployment now",
-        card: "Who has the highest jobless rate",
-        teaser: "The country at the top of Europe's unemployment table is not the one that used to be there. How the order changed, month by month.",
+        // Finland en Spanje staan hier met de hand. De eerste claim() in het artikel bewaakt ze.
+        title: "Finland now has the highest unemployment rate in the EU",
+        card: "Finland has passed Spain",
+        teaser: "Spain was at the top of the EU's unemployment list for years. Finland has gone past it, though not among people aged 25 and over. The two countries month by month.",
       },
       nl: {
-        title: 'Waar de werkloosheid in Europa het hoogst is',
-        card: 'De hoogste werkloosheid',
+        title: 'Finland heeft nu de hoogste werkloosheid van de EU',
+        card: 'Finland is Spanje voorbij',
         teaser:
-          'Het land met de hoogste werkloosheid van Europa is niet meer het land dat je zou ' +
-          'verwachten. Wie er nu bovenaan staat, waar het het hardst daalde, en waarom een ' +
-          'jeugdcijfer iets anders meet.',
+          'Spanje stond jarenlang bovenaan. Finland is er nu voorbij, al geldt dat niet voor ' +
+          'mensen vanaf 25 jaar. De twee landen maand na maand, en waar Nederland staat.',
       },
     },
   },

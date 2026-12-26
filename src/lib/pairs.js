@@ -21,7 +21,7 @@
  *    twee uitersten en het patroon zonder elk land afzonderlijk. De lezer krijgt landen
  *    met naam, tellingen en de grafiek.
  * 4. **Mannen en vrouwen apart alleen als het kan.** De datasets dragen de uitsplitsing
- *    naar geslacht voor hun laatste jaar, en voor een ouder jaar alleen als `sexYears` in
+ *    naar geslacht voor hun laatste jaar, en voor een ouder jaar alleen als `sexPeriods` in
  *    scripts/metrics.mjs erom vraagt. Ontbreekt het gedeelde jaar, dan is `bySex` null en
  *    laat het artikel die alinea weg.
  *

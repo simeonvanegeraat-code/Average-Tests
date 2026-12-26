@@ -317,10 +317,9 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
    * Lenswissel, kiezen en uitlezen.
    *
    * De SVG is één keer op de server getekend; hier verzetten we alleen klassen en tekst.
-   * Alle zinnen en getallen komen uit src/lib/leaving-home-map.js, dezelfde functies als
+   * Alle zinnen en getallen komen uit src/lib/metric-map.js, dezelfde functies als
    * waarmee de server het paneel voor het Europese cijfer maakte.
    */
-  import { age } from '../lib/leaving-home.js';
   import { sparkline, sparkElements, SPARK_SIZES } from '../lib/sparkline.js';
   import { formatValue } from '../lib/metric.js';
   import { band, EU_CODE, inspectFacts, mapSummary, valueFor } from '../lib/metric-map.js';
@@ -437,7 +436,7 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
         announce.textContent =
           facts.value === null
             ? `${facts.name}: ${facts.note}`
-            : `${facts.name}: half had left by ${facts.valueText}. ${facts.note}`;
+            : `${facts.name}: ${facts.valueText} ${cfg.unitShort ?? cfg.unit}. ${facts.note}`;
       }
     }
 
@@ -458,7 +457,7 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
       window.clearTimeout(tipTimer);
       tip.querySelector('[data-tip-name]')!.textContent = facts.name;
       tip.querySelector('[data-tip-value]')!.textContent =
-        facts.value === null ? 'No figure' : `${facts.valueText} ${cfg.unitShort ?? cfg.unit}`;
+        facts.value === null ? facts.valueText : `${facts.valueText} ${cfg.unitShort ?? cfg.unit}`;
       tip.querySelector('[data-tip-note]')!.textContent = facts.note;
       tip.classList.add('on');
       place(clientX, clientY);

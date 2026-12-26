@@ -121,7 +121,7 @@
   },
   "compareForm": {
     "iLiveIn": "I live in",
-    "andLeftHomeAt": "and left home at",
+    "problem": "Enter {noun} between {min} and {max}.",
     "nothingIsSentAnywhere": "Nothing is sent anywhere. Your answer is kept in this browser so the next page already knows it, and you can clear it at any time.",
     "compareMe": "Compare me"
   },
@@ -421,6 +421,10 @@
   "questions": {
     "eyebrow": "Questions people ask",
     "lede": "Each answer is worked out from the same figures as the map and the table, so it changes when they do."
+  },
+  "charts": {
+    "country": "Country",
+    "month": "Month"
   },
   "retirementChart": {
     "legendNow": "Retired in {year}",

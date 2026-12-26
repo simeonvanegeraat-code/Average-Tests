@@ -59,6 +59,8 @@ const workingHours = {
 
   input: {
     label: 'Hours you usually work',
+    before: 'and usually work',
+    after: 'hours a week',
     min: 1,
     max: 80,
     step: 0.5,

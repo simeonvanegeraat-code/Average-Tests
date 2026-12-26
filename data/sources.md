@@ -313,7 +313,7 @@ uit: *"Data for countries other than: Member States of the European Union (EU), 
 States of the European Free Trade Association (EFTA), official EU acceding and candidate
 countries"*, met daarbij *"the user will need to eliminate these data from the tables
 before reusing them commercially"*. Zie "Uitgesloten landen" hieronder.
-**Opgehaald** 20 oktober 2026, via de dissemination-API (geen sleutel nodig)
+**Opgehaald** 20 december 2026, via de dissemination-API (geen sleutel nodig)
 **Gebruikt voor** `/leaving-home/`: de leeftijd waarop de helft van de jongeren niet meer
 bij de ouders woont, per land
 
@@ -343,10 +343,10 @@ microdata draaien.
 
 ### Dekking
 
-Na scheiding van de twee aggregaten (`EU27_2020`, `EA21`) blijven er 34 landen over.
-**31 daarvan hebben een cijfer voor 2025.** Drie lopen achter en worden op de site met
-hun eigen jaar getoond: VK (2019), Montenegro (2020), Türkiye (2024). De VS, Canada en
-Australië zitten niet in deze dataset.
+Na aftrek van de twee aggregaten (`EU27_2020`, `EA21`) en het VK (zie "Uitgesloten landen")
+blijven er 33 landen over. **31 daarvan hebben een cijfer voor 2025.** Twee lopen achter en
+worden op de site met hun eigen jaar getoond: Montenegro (2020) en Türkiye (2024). De VS, Canada
+en Australië zitten niet in deze dataset.
 
 ### Reeksbreuken — belangrijk
 
@@ -393,8 +393,10 @@ jaar meedraagt, en dat het vergelijkbare venster werkelijk breukvrij is.
 **Uitgever** Eurostat
 **Licentie** zie de Eurostat-sectie hierboven; dezelfde voorwaarden, inclusief de
 uitsluiting van landen buiten EU, EFTA en de kandidaat-landen
-**Opgehaald** 2026-10-25 (alle acht datasets opnieuw, bij het toevoegen van de laatste twee);
-`une_rt_m` op 2026-10-27; `lfso_23pens03` op 2026-12-19
+**Opgehaald** 2026-12-20: alles in de tabel hieronder in een keer, zodat geen twee doorsneden
+uit verschillende uitgaven naast elkaar staan. Uitgaven van Eurostat: `une_rt_m` 18 december;
+`ilc_lvph01`, `ilc_lvho32` en `ilc_lvho04` 16 december; `lfsa_ewhuis`, `lfsa_eppga`, `demo_find`
+en `lfso_23pens03` 10 december; `hlth_hlye` 17 juli; `lfsi_dwl_a` 17 april
 **Gebruikt voor** de metriekpagina's buiten `/leaving-home/`
 
 Alle acht komen door dezelfde pipeline: `npm run metrics` haalt op, bouwt en
@@ -408,15 +410,15 @@ landenlijst, elk land draagt zijn eigen jaar, en nooit rekenen over een reeksbre
 | `ilc_lvph01` | /household-size/ | 2003–2025 | 2025 | 31 | 9 | **geen** | nee |
 | `ilc_lvho32` | /dwelling-size/ | 2023 | 2023 | 33 | 0 | **één jaar** | nee |
 | `hlth_hlye` | /healthy-years/ | 2004–2024 | 2024 | 28 | 16 | **geen** | ja |
-| `lfsa_ewhuis` | /working-hours/ | 1983–2025 | 2025 | 34 | 27 | **geen** | ja |
+| `lfsa_ewhuis` | /working-hours/ | 1983–2025 | 2025 | 35 | 27 | **geen** | ja |
 | `lfso_23pens03` | /pension-age/ | 2023 | 2023 | 31 | 0 | **één jaar** | ja |
 | `demo_find` | /first-child/ | 1960–2024 | 2024 | 37 | 13 | **geen** | nee |
-| `une_rt_m` | /unemployment/ | 2021-10–2026-09 | 2026-09 | 31 | 2 | 2025-02–2026-09 | ja |
-| `une_rt_m` (`Y_LT25`) | /unemployment/by-age/ | 2021-10–2026-09 | 2026-09 | 30 | 3 | 2025-02–2026-09 | ja |
-| `une_rt_m` (`Y25-74`) | /unemployment/by-age/ | 2021-10–2026-09 | 2026-09 | 30 | 2 | 2025-02–2026-09 | ja |
-| `lfsa_ewhuis` (`FT`) | artikel over de voltijdweek | 1983–2025 | 2025 | 34 | 27 | **geen** | ja |
-| `lfsa_ewhuis` (`PT`) | artikel over de voltijdweek | 1983–2025 | 2025 | 34 | 27 | **geen** | ja |
-| `lfsa_eppga` | artikel over de voltijdweek, vraag op /working-hours/ | 1983–2025 | 2025 | 34 | 27 | **geen** | ja |
+| `une_rt_m` | /unemployment/ | 2021-12–2026-11 | 2026-10 | 29 | 1 | 2023-11–2026-10 | ja |
+| `une_rt_m` (`Y_LT25`) | /unemployment/by-age/ | 2021-12–2026-11 | 2026-09 | 33 | 3 | 2025-02–2026-09 | ja |
+| `une_rt_m` (`Y25-74`) | /unemployment/by-age/ | 2021-12–2026-11 | 2026-10 | 28 | 1 | 2023-11–2026-10 | ja |
+| `lfsa_ewhuis` (`FT`) | artikel over de voltijdweek | 1983–2025 | 2025 | 35 | 27 | **geen** | ja |
+| `lfsa_ewhuis` (`PT`) | artikel over de voltijdweek | 1983–2025 | 2025 | 35 | 27 | **geen** | ja |
+| `lfsa_eppga` | artikel over de voltijdweek, vraag op /working-hours/ | 1983–2025 | 2025 | 35 | 27 | **geen** | ja |
 | `ilc_lvho32` (`QU1`) | artikel over woninggrootte, vraag op /dwelling-size/ | 2023 | 2023 | 33 | 0 | **één jaar** | nee |
 | `ilc_lvho32` (`QU5`) | artikel over woninggrootte, vraag op /dwelling-size/ | 2023 | 2023 | 33 | 0 | **één jaar** | nee |
 | `ilc_lvho04` (`TOTAL`, `B_60`, `A_60`) | artikel over woninggrootte | 2003–2025 | 2025 | 31 | 12 | **geen** | nee |
@@ -429,10 +431,10 @@ paragrafen hieronder zeggen waarvoor.
 
 ### Voltijd, deeltijd en het deeltijdaandeel (5 december 2026)
 
-**Opgehaald** 2026-12-05, alle drie uit de uitgave van Eurostat van 30 oktober 2026 — dezelfde
-uitgave als het totaal van `lfsa_ewhuis` dat op 1 november werd opgehaald. Dat is nagekeken in
-`data/raw/eurostat/fetch-log.json` (`eurostatUpdated`), want drie doorsneden uit twee
-verschillende uitgaven zouden niet bij elkaar passen.
+**Opgehaald** 2026-12-20, alle drie uit de uitgave van Eurostat van 10 december 2026, dezelfde
+als het totaal van `lfsa_ewhuis`. Dat is nagekeken in `data/raw/eurostat/fetch-log.json`
+(`eurostatUpdated`), want drie doorsneden uit twee verschillende uitgaven zouden niet bij elkaar
+passen. Met die uitgave heeft ook Montenegro een cijfer voor 2025, dus het zijn er nu 35.
 
 - **`lfsa_ewhuis` met `worktime=FT` en `worktime=PT`** (`working-hours-fulltime`,
   `working-hours-parttime`): de gebruikelijke weekuren van alleen voltijd- of alleen
@@ -464,8 +466,8 @@ vergelijkbaar venster en het artikel vergelijkt geen jaren.
 
 ### Woninggrootte naar inkomen, en kamers per persoon (5 december 2026)
 
-**Opgehaald** 2026-12-05. De twee kwintielen komen uit dezelfde uitgave van `ilc_lvho32` als het
-kopcijfer op /dwelling-size/ (13 mei 2026); `ilc_lvho04` uit die van 20 oktober 2026.
+**Opgehaald** 2026-12-20, alles uit de uitgave van Eurostat van 16 december 2026, ook het
+kopcijfer op /dwelling-size/.
 
 - **`ilc_lvho32` met `quant_inc=QU1` en `quant_inc=QU5`** (`dwelling-size-q1`,
   `dwelling-size-q5`): de gemiddelde oppervlakte van de woning in m² voor het armste en het
@@ -500,19 +502,27 @@ jaar; een metriekpagina met een kaart zou de keuze opnieuw moeten maken.
 
 ### `une_rt_m` is de eerste maandreeks, en dat verandert vier dingen
 
-**Opgehaald** 2026-10-27 · **Doorsnede** `s_adj=SA`, `age=TOTAL`, `unit=PC_ACT` ·
-**Venster** `lastTimePeriod=60`
+**Opgehaald** voor het eerst op 2026-10-27, het laatst op 2026-12-20 · **Doorsnede** `s_adj=SA`,
+`age=TOTAL`, `unit=PC_ACT` · **Venster** `lastTimePeriod=60`
+
+**Eerdere maanden schuiven mee.** Eurostat rekent de seizoenscorrectie elke maand opnieuw uit:
+"Every month new not seasonally adjusted figures are added into the process and new estimates
+are calculated. This might cause a slight revision in the past figures"
+([toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm), 17.2). Tussen
+onze uitgave van oktober en die van 18 december 2026 veranderden 242 van de 1.910 gedeelde
+maandcijfers, in 29 landen; België ging voor september van 6,0 naar 6,6 en Letland van 7,3 naar
+6,7. Een zin over een volgorde die op een paar tienden hangt, hoort dus aan `claim()`.
 
 De andere acht zijn jaarenquêtes. Werkloosheid komt per maand, en Eurostat publiceert een
 maand volgens zijn eigen toelichting ongeveer 31 dagen na het einde ervan. Daarmee is dit
 de enige bron op de site die binnen het jaar actueel blijft — en de enige die vier dingen
 raakte die eerder nooit aan de orde waren.
 
-1. **De nieuwste periode is bijna leeg.** Op het moment van ophalen had 2026-09 vier van
-   de 38 gebieden en 2026-08 dertig. De bouwer koos tot nu toe het hoogste jaar dat enig
-   land draagt; hier zou dat een kaart met vier landen geven. De spec heeft daarom
+1. **De nieuwste periode is bijna leeg.** Op 20 december 2026 hadden drie landen al een
+   cijfer voor 2026-11 en 29 voor 2026-10. De bouwer koos eerst het hoogste jaar dat enig
+   land draagt; hier zou dat een kaart met drie landen geven. De spec heeft daarom
    `minCoverage: 25`, en de bouwer kiest de nieuwste periode die eraan voldoet. Landen die
-   verder achterlopen (Zwitserland 2026-06, Turkije en Bosnië 2026-07) dragen hun eigen
+   achterlopen (Malta, Zwitserland, Turkije en Bosnië, alle vier 2026-09) dragen hun eigen
    maand, gearceerd op de kaart.
 2. **Een tijdas kon niet meer op jaartallen rekenen.** `Number('2026-08')` is `NaN`, en dat
    gaf geen fout maar een leeg trendlijntje en een breukvlag die stil door de filter viel.
@@ -520,10 +530,13 @@ raakte die eerder nooit aan de orde waren.
 3. **Twee landen dragen een breuk, en niet dezelfde.** Malta in 2025-01, Denemarken in
    2023-10. Bij de jaarreeksen brak Eurostat alles tegelijk (de herziening van 2021), dus
    tellen op "de laatste breuk" was goed genoeg; hier was dat "1 van de 30" onder een tabel
-   met twee kerfjes. Het gevolg voor de pagina is groter: omdat een vergelijking tussen
-   landen voor élk land moet gelden, is het gezamenlijke venster maar 2025-02 tot 2026-08.
-   De vijf jaar worden daarom alleen per land gebruikt, voor de 28 landen met een
-   ononderbroken reeks (`unbrokenRun()` in `src/lib/metric.js`).
+   met twee kerfjes. Het gevolg voor de pagina is groter: een vergelijking tussen landen
+   moet voor élk land gelden, dus het gezamenlijke venster begint na de laatste breuk van de
+   landen die meedoen. In september deed Malta mee en was dat 2025-02; in oktober loopt Malta
+   een maand achter, telt alleen Denemarken nog, en begint het in 2023-11. Het venster kan bij
+   de volgende verversing dus weer korter worden. De vijf jaar worden daarom alleen per land
+   gebruikt, voor de 28 landen met een ononderbroken reeks (`unbrokenRun()` in
+   `src/lib/metric.js`).
 4. **Procent en procentpunt zijn niet hetzelfde.** Een niveau is een percentage van de
    beroepsbevolking, een verschil is in procentpunten. De beschrijving heeft daarom twee
    eenheden: `unit` voor verschillen, `unitShort` voor de twee plekken die een niveau
@@ -552,28 +565,41 @@ de **spec-sleutel**.
 
 Drie dingen lopen per leeftijdsklasse uiteen, en alle drie zouden ze een stille fout geven:
 
-| | `TOTAL` | `Y_LT25` | `Y25-74` |
+| Op 20 december 2026 | `TOTAL` | `Y_LT25` | `Y25-74` |
 |---|---|---|---|
-| Landen op 2026-09 | 31 | 30 | 30 |
-| Achterlopend | CH, BA | CH, BA, **RO** | CH, BA, **IT** |
+| Laatste maand met 25 landen of meer | 2026-10 | **2026-09** | 2026-10 |
+| Landen in die maand | 29 | 33 | 28 |
+| Achterlopend | MT, CH, TR, BA (2026-09) | geen | MT, CH, TR, BA (2026-09), **IT (2026-06)** |
 | Breukvlaggen | DK 2023-10, MT 2025-01 | **+ CZ 2023-06** | DK 2023-10, MT 2025-01 |
 
-De maand per land is dus niet gelijk tussen de twee leeftijdsklassen: Roemenië staat op
-juni in de jeugdreeks en september in de andere, Italië andersom. `pairs()` in
-`src/lib/unemployment-age.js` eist daarom **dezelfde maand** voor een verhouding en geeft
-de rest apart terug; die landen worden op de pagina met naam genoemd.
+De klassen staan dus niet vanzelf op dezelfde maand. In de uitgave van december bleef de
+jeugdreeks zelfs als geheel een maand achter bij de andere twee, en toen brak de bouw van
+`/unemployment/by-age/` af. `sameMonth()` in `src/lib/unemployment-age.js` zet de drie reeksen
+nu op de laatste maand die ze delen. `pairs()` eist daarnaast per land **dezelfde maand** voor
+een verhouding en geeft de rest apart terug; die landen (nu Italië) worden op de pagina met naam
+genoemd.
 
 **Eén bewering die onderweg sneuvelde.** Het lag voor de hand om te schrijven dat leeftijd
-meer uitmaakt dan welk land dan ook. Dat is onwaar: de spreiding tussen landen op
-`/unemployment/` is 3,9x (Tsjechië 2,8 tot Finland 11,0) en de leeftijdskloof in de EU
-2,9x. Wat er nu staat is geteld: in **6 van de 30** landen is de kloof tussen de twee
-leeftijden breder dan de hele afstand tussen het laagste en het hoogste land.
+meer uitmaakt dan welk land dan ook. Dat is onwaar: in september 2026 is het hoogste land 3,9
+keer het laagste (Tsjechië 2,9, Bosnië 11,4), en is het cijfer onder de 25 in de EU 3,0 keer dat
+van 25 tot 74. Wat er nu staat is geteld: in **8 van de 32** landen is de stap tussen de twee
+leeftijden groter dan die 3,9. Dat zijn verhoudingen. In procentpunten zijn het er 22, en tot
+20 december stond er "afstand" in de zin, wat een lezer zo kon opvatten; nu staat er "keer".
+
+**Waarom Finland lager kan staan in beide groepen en toch hoger uitkomt.** In vier van de tien
+maanden dat Finland boven Spanje stond, was het cijfer in Finland lager voor jongeren én voor
+25-plussers. Dat kan als jongeren een groter deel van de beroepsbevolking zijn. Nagekeken op
+20 december 2026 in `lfsq_agan` (beroepsbevolking naar leeftijd, kwartalen 2025-Q3 tot en met
+2026-Q3): 15- tot 24-jarigen zijn 10,6 tot 13,2% van de Finse beroepsbevolking en 7,1 tot 8,2%
+van de Spaanse. Die cijfers staan niet op de site; ze onderbouwen alleen de uitleg in het
+artikel over werkloosheid.
 
 ### Wat dit betekent voor de pagina's
 
 **Twee datasets dragen een verhaal over verandering.** `lfsi_dwl_a` met vierentwintig jaar
-over 32 landen ononderbroken, en sinds 27 oktober 2026 `une_rt_m`, dat achttien maanden
-over dertig landen haalt — minder lang, maar met een maandpunt in plaats van een jaarpunt.
+over 32 landen ononderbroken, en `une_rt_m`, dat nu 36 maanden over 29 landen haalt — minder
+lang, maar met een maandpunt in plaats van een jaarpunt. Dat venster verschuift mee met de
+breuken, zie hierboven.
 De andere zes tonen bewust geen trendsectie, om twee verschillende redenen die niet door
 elkaar mogen lopen:
 

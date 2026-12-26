@@ -52,6 +52,8 @@ const householdSize = {
 
   input: {
     label: 'People in your household',
+    before: 'in a household of',
+    after: '',
     min: 1,
     max: 15,
     step: 1,

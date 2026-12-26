@@ -80,6 +80,13 @@ const EXCLUDED = new Map([
  */
 export const isBreak = (flag) => typeof flag === 'string' && flag.includes('b');
 
+/**
+ * De perioden waarvan `sexSeries` mannen en vrouwen draagt: een lijst, of een aantal voor de
+ * laatste zoveel. Een maandreeks gebruikt het aantal, want daar schuift elke maand op.
+ */
+const sexPeriods = (spec, years) =>
+  typeof spec.sexPeriods === 'number' ? years.slice(-spec.sexPeriods) : (spec.sexPeriods ?? []);
+
 export async function readRaw(spec) {
   const json = JSON.parse(await readFile(new URL(`${spec.key}.json`, RAW_DIR), 'utf8'));
   const all = JSON.parse(await readFile(new URL('fetch-log.json', RAW_DIR), 'utf8'));
@@ -164,18 +171,22 @@ export async function buildMetric(spec) {
       women: split ? (at(geo, year, 'women') ?? null) : null,
       breaks: years.filter((time) => isBreak(flagAt(geo, time))),
       series,
-      ...(split && spec.sexYears ? { sexSeries: sexSeries(geo) } : {}),
+      ...(split && spec.sexPeriods ? { sexSeries: sexSeries(geo) } : {}),
     };
   }
 
   /**
-   * Mannen en vrouwen in een ouder jaar, alleen voor de jaren in `sexYears`. `men` en `women`
-   * hierboven gelden voor het laatste jaar van deze dataset, en een artikel over twee
-   * metrieken vergelijkt in het laatste jaar dat ze delen (src/lib/pairs.js).
+   * Mannen en vrouwen in een oudere periode, alleen waar `sexPeriods` erom vraagt. `men` en
+   * `women` hierboven gelden voor de laatste periode van deze dataset, en twee datasets naast
+   * elkaar vergelijk je in de laatste die ze delen (src/lib/pairs.js, src/lib/unemployment-age.js).
    */
   function sexSeries(geo) {
     const of = (which) =>
-      Object.fromEntries(spec.sexYears.map((time) => [time, at(geo, time, which)]).filter(([, value]) => value !== undefined));
+      Object.fromEntries(
+        sexPeriods(spec, years)
+          .map((time) => [time, at(geo, time, which)])
+          .filter(([, value]) => value !== undefined),
+      );
     return { men: of('men'), women: of('women') };
   }
 
@@ -386,7 +397,7 @@ export async function validateMetric(spec) {
     for (const which of ['men', 'women']) {
       const raw = split?.[which] ? (data.at(selectionFor(area.code, area.year, which)) ?? null) : null;
       check(raw === area[which], `${area.code} ${area.year} ${which}: gebouwd ${area[which]}, ruw ${raw}.`);
-      for (const time of spec.sexYears ?? []) {
+      for (const time of sexPeriods(spec, index.years)) {
         const older = data.at(selectionFor(area.code, time, which));
         const built = area.sexSeries?.[which]?.[time];
         check(older === built, `${area.code} ${time} ${which}: gebouwd ${built}, ruw ${older}.`);

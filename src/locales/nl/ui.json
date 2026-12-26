@@ -7,10 +7,10 @@
     "method": "Methode",
     "language": "Taal",
     "switchTheme": "Thema wisselen",
-    "allMetrics": "Alle metrieken",
-    "metrics": "Metrieken",
+    "allMetrics": "Alle cijfers",
+    "metrics": "Cijfers",
     "tagline": "Eén vraag per pagina, beantwoord met cijfers die Eurostat, de OESO en de ECB zelf publiceren. Er wordt niets bij geschat, en elk getal is terug te leiden naar zijn bron.",
-    "everyMetric": "Elke metriek",
+    "everyMetric": "Alle cijfers",
     "howWeCalculateIt": "Hoe we het berekenen",
     "about": "Over",
     "aboutLink": "Over",
@@ -33,7 +33,7 @@
   "notFound": {
     "title": "Deze pagina staat hier niet",
     "lead": "Of hij heeft nooit bestaan, of het was een van de Nederlandse testpagina's die in oktober 2026 zijn verwijderd. Alles wat deze site nu publiceert is een Europese vergelijking, en dat ligt allemaal één klik ver.",
-    "eyebrow": "Elke metriek",
+    "eyebrow": "Alle cijfers",
     "suggestionsTitle": "Misschien zocht je een van deze"
   },
   "methodBlock": {
@@ -88,7 +88,7 @@
     "trendFrom": "Trend {from} tot {to}.",
     "breaksIn": "Reeksbreuken in {periods}.",
     "gapExplained": "Het verschil is mannen min vrouwen, dus een positief getal betekent dat het cijfer hoger is voor mannen.",
-    "behindExplained": "Staat er een {grain} naast een land, dan heeft {publisher} daar geen cijfer voor {period} en toont de rij dat {grain}.",
+    "behindExplained": "Staat er een {grain} naast een land, dan heeft {publisher} daar geen cijfer voor {period} en toont de rij het laatste cijfer dat er wel is.",
     "oneYearOnly": "{publisher} publiceert deze tabel alleen voor {period}, dus er is geen lijn te trekken en geen verleden om mee te vergelijken.",
     "breaksExplained": "Trendlijnen worden niet door reeksbreuken heen getrokken (de kleine inkepingen): {broken} van de {of} landen dragen er een, in {periods}.",
     "noBreaks": "{publisher} markeert hier geen reeksbreuk, dus elke lijn loopt van {from} tot {to} zonder inkeping.",
@@ -121,7 +121,7 @@
   },
   "compareForm": {
     "iLiveIn": "Ik woon in",
-    "andLeftHomeAt": "en ging het huis uit op",
+    "problem": "Vul {noun} in tussen {min} en {max}.",
     "nothingIsSentAnywhere": "Er wordt niets verstuurd. Je antwoord blijft in deze browser, zodat de volgende pagina het al weet, en je kunt het op elk moment wissen.",
     "compareMe": "Vergelijk mij"
   },
@@ -260,11 +260,11 @@
   "notes": {
     "notes": "Artikelen",
     "whatTheFiguresCannot": "Wat de cijfers niet kunnen zeggen",
-    "theMetricPagesAnswer": "De metriekpagina's beantwoorden elk één vraag. Dit zijn de stukken die daar niet op passen: waar een dataset breekt, waar een definitie niet klopt met zijn eigen titel, en wat dat verandert aan het antwoord.",
+    "theMetricPagesAnswer": "De cijferpagina's beantwoorden elk één vraag. Dit zijn de stukken die daar niet op passen: waar een dataset breekt, waar een definitie niet klopt met zijn eigen titel, en wat dat verandert aan het antwoord.",
     "theRule": "De regel",
     "whenSomethingGetsWritten": "Wanneer hier iets geschreven wordt",
-    "aPieceAppearsHere": "Een stuk komt hier wanneer een dataset iets doet dat zijn eigen pagina niet helemaal kan dragen. De metriekpagina's hebben ruimte voor een methodesectie, niet voor een betoog. Als het betoog het interessante deel is, verhuist het hierheen.",
-    "whatDoesNotAppear": "Wat hier niet komt: alles wat de data niet kan dragen. Geen samenvattingen van wat anderen schreven, geen voorspellingen, en geen zin met een getal erin dat met de hand is ingetypt. Elk cijfer in elk stuk wordt tijdens de build berekend uit dezelfde bestanden die de metriekpagina's gebruiken, zodat een stuk niet stil kan verouderen als een bron opnieuw publiceert.",
+    "aPieceAppearsHere": "Een stuk komt hier wanneer een dataset iets doet dat zijn eigen pagina niet helemaal kan dragen. De cijferpagina's hebben ruimte voor een methodesectie, niet voor een betoog. Als het betoog het interessante deel is, verhuist het hierheen.",
+    "whatDoesNotAppear": "Wat hier niet komt: alles wat de data niet kan dragen. Geen samenvattingen van wat anderen schreven, geen voorspellingen, en geen zin met een getal erin dat met de hand is ingetypt. Elk cijfer in elk stuk wordt tijdens de build berekend uit dezelfde bestanden die de cijferpagina's gebruiken, zodat een stuk niet stil kan verouderen als een bron opnieuw publiceert.",
     "theMethodPage": "De methodepagina",
     "listsThoseFiles": "noemt die bestanden per dataset.",
     "ofTheDatasets": "Van de {datasets} datasets achter deze site dragen {broken} een reeksbreuk waar de code niet over heen wil rekenen. Dat is het soort ding dat een stuk waard is: op de grafiek is er niets van te zien, het draait een conclusie om, en bijna niemand controleert erop."
@@ -421,6 +421,10 @@
   "questions": {
     "eyebrow": "Vragen die mensen stellen",
     "lede": "Elk antwoord is uitgerekend uit dezelfde cijfers als de kaart en de tabel, en verandert dus mee."
+  },
+  "charts": {
+    "country": "Land",
+    "month": "Maand"
   },
   "retirementChart": {
     "legendNow": "Met pensioen in {year}",

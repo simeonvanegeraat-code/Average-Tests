@@ -88,6 +88,9 @@ const DEEP = [
   { width: 820, height: 900, dark: false },
   { width: 390, height: 780, dark: false },
   { width: 390, height: 780, dark: true },
+  // De gewone breedte van een Android-telefoon. Op 20 december 2026 stak de
+  // licht/donker-knop daar op elke Nederlandse pagina uit de balk.
+  { width: 360, height: 740, dark: false },
 ];
 
 async function pages() {
@@ -263,11 +266,17 @@ const MEASURE = `(() => {
   return {
     overflow: [...new Set(overflow)].slice(0, 8),
     /**
-     * Kan een bezoeker de pagina echt opzij schuiven? Dat is de vraag, en
-     * scrollWidth beantwoordt hem niet: op /working-hours/ meldde die 611 in een
-     * venster van 390 terwijl er niets te schuiven viel en een losse meting 390 gaf.
-     * Dus doen we het gewoon: naar rechts duwen en kijken waar we uitkomen. De
-     * positie gaat daarna terug, zodat de volgende meting niet scheef staat.
+     * Twee vragen, en ze vangen verschillende fouten.
+     *
+     * scrollWidth: hoe breed maakt de inhoud de pagina? Deze controle deed er eerst
+     * niets mee, omdat hij op /working-hours/ 611 meldde in een venster van 390 "terwijl er
+     * niets te schuiven viel". Dat was geen meetfout maar de fout: onzichtbare tekst
+     * (.vh) glipte uit .tablewrap, een telefoon kon de pagina daardoor uitzoomen tot 611
+     * breed, en klikken kwamen naast het doel. Sinds 20 december 2026 is elke pagina
+     * precies zo breed als het venster, dus elk verschil is een fout.
+     *
+     * scrolls: kan een bezoeker echt opzij? Naar rechts duwen en kijken waar we uitkomen.
+     * De positie gaat daarna terug, zodat de volgende meting niet scheef staat.
      */
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: width,
@@ -279,6 +288,14 @@ const MEASURE = `(() => {
       return kon > 1;
     })(),
     widest,
+    /** Wat steekt er uit de zwevende balk? Op een smal scherm is dat het eerste wat knelt. */
+    balk: (() => {
+      const rand = document.querySelector('.nav')?.getBoundingClientRect().right;
+      if (!rand) return [];
+      return [...document.querySelectorAll('.nav > *')]
+        .filter((element) => element.getBoundingClientRect().width && element.getBoundingClientRect().right > rand - 2)
+        .map(naam);
+    })(),
     hidden,
     rot: [...new Set(rot)].slice(0, 8),
     title: document.title,
@@ -411,6 +428,10 @@ async function main() {
       if (seen.hidden.length) problems.push(`${where}: ${seen.hidden.length} blok(ken) blijven onzichtbaar — ${seen.hidden.join(', ')}`);
       if (seen.overflow.length) problems.push(`${where}: steekt buiten het venster — ${seen.overflow.join(', ')}`);
       if (seen.scrolls) problems.push(`${where}: de pagina zelf schuift horizontaal (${seen.scrollWidth} in een venster van ${seen.clientWidth})${seen.widest ? ` — breedste: ${seen.widest.naam} tot ${seen.widest.right}` : ''}`);
+      if (!seen.scrolls && seen.scrollWidth > seen.clientWidth + 1) {
+        problems.push(`${where}: onzichtbare inhoud maakt de pagina ${seen.scrollWidth} breed in een venster van ${seen.clientWidth}${seen.widest ? ` — breedste: ${seen.widest.naam} tot ${seen.widest.right}` : ''}`);
+      }
+      if (seen.balk.length) problems.push(`${where}: steekt uit de balk — ${seen.balk.join(', ')}`);
       if (seen.rot.length) problems.push(`${where}: rommel in de tekst — ${seen.rot.join(', ')}`);
       if (!seen.h1) problems.push(`${where}: geen h1`);
       /**

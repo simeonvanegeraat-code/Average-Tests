@@ -40,7 +40,7 @@ const check = process.argv.includes('--check');
 
 /** Welke sleutels van een metriek woorden zijn. De rest is getal, kleur of pad. */
 const WORDS = ['label', 'unit', 'unitOne', 'unitShort'];
-const INPUT_WORDS = ['label', 'placeholder', 'noun'];
+const INPUT_WORDS = ['label', 'before', 'after', 'placeholder', 'noun'];
 const LENS_WORDS = ['label', 'who'];
 
 const files = readdirSync(DIR)

@@ -34,7 +34,7 @@ export const METRICS = [
     split: SEX,
     // Het artikel over werkzaam leven en pensioen vergelijkt 2023, het enige jaar van
     // `lfso_23pens03`. `men` en `women` gelden voor het laatste jaar, dus dit jaar erbij.
-    sexYears: ['2023'],
+    sexPeriods: ['2023'],
     expect: 'Duration of working life',
     plausible: { min: 20, max: 50 },
   },
@@ -217,6 +217,10 @@ export const METRICS = [
     params: { s_adj: 'SA', age: 'TOTAL', unit: 'PC_ACT', lastTimePeriod: 60 },
     fixed: { s_adj: 'SA', age: 'TOTAL', unit: 'PC_ACT' },
     split: SEX,
+    // De drie leeftijdsgroepen komen niet altijd bij dezelfde maand uit. Op 19 december 2026
+    // stond het totaal op oktober en de jongeren nog op september, en dan moeten mannen en
+    // vrouwen van september er ook zijn. Zie `sameMonth()` in src/lib/unemployment-age.js.
+    sexPeriods: 6,
     expect: 'Unemployment by sex and age',
     /**
      * De nieuwste maand heeft bijna niemand: september 2026 telde 4 van de 38 gebieden,
@@ -258,6 +262,7 @@ export const METRICS = [
     params: { s_adj: 'SA', age: 'Y_LT25', unit: 'PC_ACT', lastTimePeriod: 60 },
     fixed: { s_adj: 'SA', age: 'Y_LT25', unit: 'PC_ACT' },
     split: SEX,
+    sexPeriods: 6,
     expect: 'Unemployment by sex and age',
     minCoverage: 25,
     absurd: { min: 0, max: 100 },
@@ -269,6 +274,7 @@ export const METRICS = [
     params: { s_adj: 'SA', age: 'Y25-74', unit: 'PC_ACT', lastTimePeriod: 60 },
     fixed: { s_adj: 'SA', age: 'Y25-74', unit: 'PC_ACT' },
     split: SEX,
+    sexPeriods: 6,
     expect: 'Unemployment by sex and age',
     minCoverage: 25,
     absurd: { min: 0, max: 60 },

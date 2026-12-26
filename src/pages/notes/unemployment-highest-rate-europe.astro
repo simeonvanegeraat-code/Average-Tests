@@ -1,37 +1,86 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
-import { claim, articleFacts, andList, named } from '../../lib/articles.js';
-import { withArticle, ordinal } from '../../lib/grammar.js';
+import LineChart from '../../components/LineChart.astro';
+import { claim, articleFacts, andList, inWords as word } from '../../lib/articles.js';
+import { MEDITERRANEAN } from '../../lib/eu.js';
+import { withArticle } from '../../lib/grammar.js';
 import { periodLabel } from '../../lib/period.js';
 import { STAGES } from '../../lib/hue.js';
 
 /**
- * Artikel: werkloosheid. Het nieuws in de data: het land met de hoogste werkloosheid is
- * niet meer een zuidelijk land. De kop noemt het land dat nu bovenaan staat, uit de data;
- * schuift dat, dan schuift de kop mee.
+ * Artikel: welk EU-land de hoogste werkloosheid heeft (21 november 2026, herschreven op
+ * 20 december).
+ *
+ * Waarom herschreven. De eerste versie zei "the highest unemployment rate in Europe". Met de
+ * cijfers van oktober klopte dat niet meer: Noord-Macedonië staat hoger. De build stopte erop,
+ * zoals `claim()` bedoeld is. Het was ook een van de korte artikelen die vooral de tabel
+ * navertelden (research/writing-rules.md, regel 35).
+ *
+ * Wat hier staat en niet op /unemployment/:
+ *
+ * 1. **De wisseling zelf**, maand na maand in een grafiek: Finland ging Spanje voorbij, en
+ *    niet elke maand.
+ * 2. **Bij welke leeftijd het verschil zit.** Onder wie 25 of ouder is staat Spanje nog
+ *    bovenaan. En in een paar maanden was Finland in béide leeftijdsgroepen lager dan Spanje
+ *    en in totaal toch hoger. Dat is geen fout; zie `topOfTheEu()` in src/lib/articles.js.
+ * 3. **Twee bewegingen tegelijk**: dalingen rond de Middellandse Zee, stijgingen noordelijker.
+ *
+ * De landen komen uit de data, `race.top` en `race.second`. Alleen "the Finnish figure" en
+ * "Spain's" staan met de hand, en de eerste claim bewaakt die. Wisselen de twee weer van plek,
+ * dan stopt de build daar en moet dit stuk opnieuw geschreven worden, met de regels in
+ * src/lib/notes.js erbij.
  */
-const { idx, h, a, cur, u, from, then, youth, source, fmt } = articleFacts('unemployment');
-const youthMonth = periodLabel(youth.month);
-const youthRank = youth.rows.findIndex((c: any) => c.code === cur[0].code) + 1;
+const { eu, race: r, source, fmt } = articleFacts('unemployment');
+const { top, second, month, start, ages } = r;
+
 const W = (name: string) => withArticle(name);
 const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const top = cur[0];
-const second = cur[1];
-const month = periodLabel(idx.latestYear);
-const fromLabel = from ? periodLabel(from) : '';
-const thenRank = (code: string) => then.findIndex((c: any) => c.code === code) + 1;
-const nowRank = (code: string) => cur.findIndex((c: any) => c.code === code) + 1;
-const riser = u?.rose[0];
-const faller = u?.fell[0];
-const topThen = then[0];
+const names = (rows: any[]) => andList(rows.map((c) => W(c.name)));
+const when = (m: string) => periodLabel(m);
+/** De maand zonder jaar, als het jaar er vlak voor al staat. */
+const monthOnly = (m: string) => when(m).replace(/ \d{4}$/, '');
+/** Idem, alleen voor maanden in het jaar van de nieuwste cijfers; andere houden hun jaar. */
+const near = (m: string) => (m.slice(0, 4) === month.slice(0, 4) ? monthOnly(m) : when(m));
+/** "January and August 2026": het jaar één keer als het voor allemaal hetzelfde is. */
+const monthList = (list: string[]) =>
+  new Set(list.map((m) => m.slice(0, 4))).size === 1
+    ? `${andList(list.map(monthOnly))} ${list[0].slice(0, 4)}`
+    : andList(list.map(when));
+
+const riser = r.moved.rose[0];
+const faller = r.moved.fell[0];
+const fallers = r.moved.fell.slice(0, 5);
+const risers = r.moved.rose.slice(0, 3);
+const secondMoved = r.moved.all.find((c: any) => c.code === second.code);
 
 // Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
-claim(thenRank(top.code) > then.length / 4 && thenRank(top.code) < (then.length * 3) / 4, 'A country that used to sit in the middle');
+claim(top.code === 'FI' && second.code === 'ES', 'Finland now has the highest unemployment rate in the EU, and Spain comes second');
+claim(r.secondLedBefore >= 0.9, 'Spain, at the top of the list for years');
+claim(r.rankThen > 5 && top.series[start] - eu.series[start] < 1, 'Finland was still close to the EU rate');
+claim(riser?.code === top.code && riser.change > r.moved.rose[1].change, 'No member state has seen a larger rise since');
+claim(r.higherOutside.length === 2, 'Two countries outside the EU are higher');
+claim(r.since.length >= 12 && r.ahead.length > r.behind.length && r.behind.length >= 1 && r.secondLeadsWhenBehind, 'Ahead in most months since, with Spain back on top in the others');
+claim(r.restless.top >= 2 * r.restless.second && r.restless.second < 0.1 && r.jump.size >= 1, "The Finnish figure jumps around, Spain's hardly moves");
+claim(ages.olderFirst.code === second.code && ages.second.older > ages.top.older, 'Aged 25 to 74, Spain still has the highest rate in the EU');
+claim(ages.top.young > ages.second.young, 'Under 25 it is the other way round');
+claim(ages.lowerInBoth.length >= 2 && ages.youngAlwaysHigher, 'Lower in both age groups, and yet higher overall');
+claim(Math.abs(eu.women - eu.men) < 0.25 && top.men - top.women >= 1 && second.women - second.men >= 1, 'Hardly a difference between men and women in the EU; in Finland higher for men, in Spain for women');
+claim(Math.abs(eu.total - eu.series[start]) < 0.5, 'The EU rate barely moved');
+claim(fallers.every((c: any) => MEDITERRANEAN.includes(c.code)), 'The five largest falls were all on the Mediterranean');
+claim(fallers.some((c: any) => c.code === second.code), 'Spain is among the five largest falls');
+claim(risers.every((c: any) => !MEDITERRANEAN.includes(c.code)), 'The largest rises came further north');
 
-const title = `${Cap(W(top.name))} now has the highest unemployment rate in Europe`;
+const title = `${Cap(W(top.name))} now has the highest unemployment rate in the EU`;
 const description =
-  `In ${month} unemployment was ${fmt(top.total)}% in ${W(top.name)}, the highest of ${cur.length} countries. ` +
-  `In ${fromLabel} it was ${fmt(top.series[from])}%. The EU rate is ${fmt(h.eu.total)}%.`;
+  `In ${when(month)} it was ${fmt(top.total)}% in ${W(top.name)} and ${fmt(second.total)}% in ${W(second.name)}. ` +
+  `From the age of 25, ${second.name} still has the highest rate: the young make the difference.`;
+
+const only = (series: Record<string, number>) => Object.fromEntries(r.months.map((m: string) => [m, series[m]]).filter(([, v]: any) => v !== undefined));
+const lines = [
+  { name: top.name, series: only(top.series), breaks: top.breaks, role: 'main' as const, side: 'above' as const },
+  { name: second.name, series: only(second.series), breaks: second.breaks, role: 'other' as const, side: 'above' as const },
+  { name: 'EU', series: only(eu.series), breaks: eu.breaks, role: 'reference' as const, side: 'below' as const },
+];
 ---
 
 <ArticleShell
@@ -40,88 +89,111 @@ const description =
   path="/notes/unemployment-highest-rate-europe/"
   hue={STAGES.jobless}
   published="2026-11-21"
+  updated="2026-12-20"
   metricPath="/unemployment/"
   metricLabel="Unemployment"
   cta="See the unemployment rate in every country, month by month"
   source={source}
 >
   <p slot="lead">
-    {W(top.name).charAt(0).toUpperCase() + W(top.name).slice(1)} had the highest unemployment rate of the {cur.length} European countries
-    in Eurostat's figures for {month}: <b>{fmt(top.total)}%</b> of its labour force was out of work and
-    looking for it. Next came {W(second.name)}, at {fmt(second.total)}%. Across the European Union the
-    rate was {fmt(h.eu.total)}%.
+    {Cap(W(top.name))} had the highest unemployment rate in the European Union in {when(month)}. According to
+    Eurostat, <b>{fmt(top.total)}%</b> of its labour force was out of work and looking for a job.
+    {' '}{Cap(W(second.name))}, at the top of the list for years, came second with {fmt(second.total)}%.
   </p>
 
-  <h2>A country that used to sit in the middle</h2>
-  {from && (
-    <p>
-      In {fromLabel}, the first month in this series, {W(top.name)} had a rate of {fmt(top.series[from])}%
-      and stood {ordinal(thenRank(top.code))} of {then.length} countries. The
-      highest rate then was in {W(topThen.name)}, at {fmt(topThen.series[from])}%.
-    </p>
-  )}
-  {riser && (
-    <p>
-      Of the {u.countries} countries with an unbroken series since {fromLabel}, the rate rose most in
-      {' '}{W(riser.name)}: by {fmt(riser.change)} percentage points. Unemployment rose in {u.rose.length} of
-      them by at least half a point and fell by that much in {u.fell.length}.
-    </p>
-  )}
-
-  {faller && (
-    <>
-      <h2>The other way: {Cap(W(faller.name))}</h2>
-      <p>
-        The biggest fall was in {W(faller.name)}: from {fmt(faller.began)}% in {fromLabel} to {fmt(faller.total)}% in
-        {' '}{month}, a drop of {fmt(Math.abs(faller.change))} points. It now stands {ordinal(nowRank(faller.code))} of {cur.length}.
-      </p>
-    </>
-  )}
-
-  <h2>The lowest rate</h2>
   <p>
-    At the other end, {W(h.earliest.name)} had a rate of {fmt(h.earliest.total)}% in {month}. That is
-    {' '}{fmt(h.latest.total - h.earliest.total)} points below {W(h.latest.name)}.
+    In the EU as a whole the rate was {fmt(eu.total)}%. In {when(start)} {W(top.name)} was still close to that
+    level, at {fmt(top.series[start])}% against {fmt(eu.series[start])}%, and {word(r.rankThen - 1)} member states
+    were higher. No member state has seen a larger rise since.
+  </p>
+  <p>
+    Outside the EU, {word(r.higherOutside.length)} countries in Eurostat's figures are higher still:
+    {' '}{andList(r.higherOutside.map((c: any) => `${W(c.name)} (${fmt(c.total)}%${c.year === month ? '' : ` in ${monthOnly(c.year)}`})`))}.
+    The lowest rate in the EU was {fmt(r.lowest.total)}%, in {W(r.lowest.name)}.
   </p>
 
-  <h2>The table at a glance</h2>
+  <LineChart
+    lines={lines}
+    axisTitle="Unemployment rate, % of the labour force"
+    note="Seasonally adjusted monthly figures. The scale starts at {lo}%, not at zero."
+    label={`Line chart of monthly unemployment rates from ${when(start)} to ${when(month)}. ${second.name} falls from ${fmt(second.series[start])} to ${fmt(second.total)}%, ${top.name} rises from ${fmt(top.series[start])} to ${fmt(top.total)}%, and the two lines cross in ${when(r.passed)}. The EU stays near ${fmt(eu.total)}%. All figures are in the table below the chart.`}
+    tableLabel="Every month as a table"
+  />
+
+  <h2>A narrow lead</h2>
   <p>
-    The five highest rates in {month} were in {named(a.high, fmt, '%')}. The five lowest were in
-    {' '}{named(a.low, fmt, '%')}. Unemployment was above the EU rate in {a.above} of the {a.of}
-    countries and below it in {a.below}. Across the EU, the rate for women was {fmt(a.euWomen)}% and
-    for men {fmt(a.euMen)}%.
+    {Cap(W(top.name))} passed {W(second.name)} in {when(r.passed)}. From then on it had the higher rate
+    in {word(r.ahead.length)} of the {word(r.since.length)} months. In {monthList(r.behind)} {W(second.name)} was
+    back on top.
+  </p>
+  <p>
+    The Finnish figure jumps around. Between {near(r.jump.from)} and {near(r.jump.to)} alone it went from
+    {' '}{fmt(top.series[r.jump.from])}% to {fmt(top.series[r.jump.to])}%. Spain's hardly moves. Eurostat also
+    recalculates earlier months whenever it adds a new one. With a gap this small, the order of the two can still
+    change.
   </p>
 
-  <h2>Young people: highest in {W(youth.top.name)}</h2>
+  <h2>The young make the difference</h2>
   <p>
-    For people under 25 the rates are much higher. In {youthMonth} the youth unemployment rate in the EU
-    was {fmt(youth.eu.total)}%, {fmt(youth.eu.total / h.eu.total)} times the rate for all ages. It was
-    highest in {named(youth.rows.slice(0, 3), fmt, '%')}, and lowest in {W(youth.low.name)}, at
-    {' '}{fmt(youth.low.total)}%. {youthRank > 0 && <>{Cap(W(cur[0].name))}, highest for all ages, ranks {ordinal(youthRank)} of {youth.rows.length} for young people.</>}
+    Count only people aged 25 to 74, and {W(second.name)} still has the highest rate in the EU:
+    {' '}{fmt(ages.second.older)}%, against {fmt(ages.top.older)}% in {W(top.name)}. Under 25 it is the other way
+    round, with {fmt(ages.top.young)}% in {W(top.name)} and {fmt(ages.second.young)}% in {W(second.name)}.
   </p>
   <p>
-    A youth rate is not the share of all young people without a job. Many people under 25 are in
-    education and not looking for work, so they are not in the labour force at all. The rate is the
-    share of those working or looking who have no job.
+    How many young people there are matters as well. In {word(ages.lowerInBoth.length)} of
+    the {word(r.ahead.length)} months in which {W(top.name)} was ahead, its rate was lower than Spain's in both age
+    groups, and yet higher overall. That is possible because young people are unemployed far more often, and they
+    are a bigger part of the labour force in {W(top.name)} than in {W(second.name)}.
+  </p>
+  <p>
+    A youth rate is not a share of all young people. It covers those who work or are looking for work, and
+    leaves out students who do neither. Both age groups are on
+    {' '}<a href="/unemployment/by-age/">the youth unemployment page</a>, for every country.
+  </p>
+  <p>
+    Between men and women there is hardly a difference in the EU as a whole. There is one in both these countries,
+    and it runs in opposite directions: in {W(top.name)} the rate is higher for men, in {W(second.name)} for women.
   </p>
 
-  <h2>What these figures do not say</h2>
+  <h2>Down around the Mediterranean, up further north</h2>
   <p>
-    The unemployment rate counts people without work who are looking for it and could start, as a
-    share of everyone working or looking. People who have stopped looking are not in it, and neither
-    are people in part-time work who want more hours.
+    Since {when(start)} the rate for the whole EU has barely moved. Underneath, countries went in opposite
+    directions. The {word(fallers.length)} largest falls were all on the Mediterranean, in {names(fallers)}. In
+    {' '}{W(faller.name)} the rate went from {fmt(faller.began)}% to {fmt(faller.total)}%.
   </p>
   <p>
-    The figures also do not say why a country's rate rose or fell. That would need data on the
-    economy, on sectors and on who lost or found work, which is not in this dataset.
+    The largest rises came further north, in {names(risers)}. That is how the top of the list changed hands.
+    {' '}{Cap(W(second.name))} came down by {fmt(Math.abs(secondMoved.change))} points while {W(top.name)} went up
+    by {fmt(riser.change)}.
   </p>
-  {u?.excluded?.length > 0 && (
+
+  <h2>What the figures do not say</h2>
+  <p>
+    They do not say why unemployment rose in {W(top.name)}. That would take figures on the economy, on sectors
+    and on who lost or found work, and none of that is in this dataset.
+  </p>
+  <p>
+    Nor do they count everyone without a job. Someone is unemployed here if they looked for work in the past four
+    weeks and could start within two. Anyone who has stopped looking is not in the figure. Neither is someone in
+    part-time work who wants more hours.
+  </p>
+
+  {(r.noFigure.length > 0 || r.broken.length > 0) && (
     <div class="limits">
-      <p>
-        {Cap(andList(u.excluded.map((c: any) => W(c.name))))} {u.excluded.length === 1 ? 'is' : 'are'} left out of the comparison over time:
-        Eurostat flags a break in {u.excluded.length === 1 ? 'its' : 'their'} series within this period, and a
-        change across a break is a change in how the figure is measured.
-      </p>
+      {r.noFigure.length > 0 && (
+        <p>
+          {Cap(names(r.noFigure))} {r.noFigure.length === 1 ? 'has' : 'have'} no figure for {monthOnly(month)} yet and
+          {' '}{r.noFigure.length === 1 ? 'is' : 'are'} not in the ranking. The latest:
+          {' '}{andList(r.noFigure.map((c: any) => `${fmt(c.total)}% in ${near(c.year)}`))}.
+        </p>
+      )}
+      {r.broken.length > 0 && (
+        <p>
+          {Cap(names(r.broken))} {r.broken.length === 1 ? 'is' : 'are'} left out of the comparison over time. Eurostat
+          flags a break in {r.broken.length === 1 ? 'its' : 'their'} series in these years, and a change across a break
+          can be a change in how the figure is measured.
+        </p>
+      )}
     </div>
   )}
 </ArticleShell>

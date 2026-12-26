@@ -83,7 +83,8 @@ function euEnd(e, fmt, unit = '') {
   const members = e.sorted.filter((c) => isEuMember(c.code));
   if (!members.length) return '';
   const top = members.filter((c) => c.total === members[0].total);
-  const outside = e.lead.length === 1 ? `${Cap(e.lead[0].name)} is not in the EU` : 'None of them is in the EU';
+  // Met naam, niet "none of them": daarvoor staat net de rij die erna komt, en die ligt wel in de EU.
+  const outside = `${leadNames(e)} ${e.lead.length === 1 ? 'is' : 'are'} not in the EU`;
   return ` ${outside}; within the EU it is ${andList(top.map((c) => W(c.name)))}, at ${fmt(members[0].total)}${unit}.`;
 }
 

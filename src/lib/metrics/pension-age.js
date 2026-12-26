@@ -64,6 +64,8 @@ const pensionAge = {
 
   input: {
     label: 'The age you started, or expect to start',
+    before: 'and my pension starts, or started, at',
+    after: '',
     min: 40,
     max: 80,
     step: 0.5,

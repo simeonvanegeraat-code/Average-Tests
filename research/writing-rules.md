@@ -14,7 +14,9 @@ zegt `npm run notes:measure`.*
 ## De kop
 
 1. **Eén feit, in een zin die klopt zonder de rest.** "Finland now has the highest
-   unemployment rate in Europe", niet "What is happening to unemployment?".
+   unemployment rate in the EU", niet "What is happening to unemployment?". (Tot 20 december
+   2026 stond hier "in Europe". Met de cijfers van september klopte dat; in oktober stond
+   Noord-Macedonië boven Finland. Zeg dus over welke groep landen de kop gaat.)
 2. **Concreet:** een land, een getal of een richting. Het getal komt uit de data (regel 7).
 3. **Geen lokkertje.** Geen "you won't believe", geen vraag waarvan het antwoord pas onderaan
    staat.

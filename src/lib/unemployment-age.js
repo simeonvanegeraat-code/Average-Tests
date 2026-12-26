@@ -8,7 +8,10 @@
  * 1. **De maand.** Elk land draagt zijn eigen laatste maand, en die hoeft tussen de twee
  *    reeksen niet gelijk te zijn: Roemenië heeft juni in de jeugdreeks en september in
  *    de andere, Italië andersom. Een verhouding tussen twee maanden is geen verhouding,
- *    dus `pairs()` eist dezelfde periode en geeft de rest apart terug.
+ *    dus `pairs()` eist dezelfde periode en geeft de rest apart terug. Een hele reeks kan
+ *    ook achterlopen: op 19 december 2026 stonden de jongeren nog op september terwijl het
+ *    totaal al op oktober stond, en toen hield `pairs()` bijna niemand over. Lees de reeksen
+ *    daarom altijd eerst door `sameMonth()`.
  * 2. **De breuken.** De jeugdreeks draagt Tsjechië 2023-06 bovenop de twee die beide
  *    reeksen hebben. Het vergelijkbare venster wordt per bestand uitgerekend; hier wordt
  *    niets over een breuk heen gerekend, want elke uitspraak gaat over één moment.
@@ -16,6 +19,29 @@
  *    maand. Wie wegvalt hoort op de pagina te staan en niet stil te verdwijnen.
  */
 import { currentCountries } from './metric.js';
+
+/**
+ * De index zoals hij op `period` stond: elk land op die maand, en wie er geen cijfer voor
+ * heeft op zijn laatste maand daarvoor. Alleen om naast een andere reeks te leggen: het
+ * vergelijkbare venster en de laatste breuk blijven die van de hele index.
+ */
+function asOf(index, period) {
+  const back = (area) => {
+    const at = area.series[period] !== undefined ? period : Object.keys(area.series).filter((time) => time < period).sort().at(-1);
+    if (!at) return null;
+    if (at === area.year) return area;
+    const sex = (which) => area.sexSeries?.[which]?.[at] ?? null;
+    return { ...area, year: at, total: area.series[at], men: sex('men'), women: sex('women') };
+  };
+  const all = (areas) => (areas ?? []).map(back).filter(Boolean);
+  return { ...index, latestYear: period, countries: all(index.countries), aggregates: all(index.aggregates) };
+}
+
+/** Dezelfde indexen, allemaal op de laatste maand die ze delen. */
+export function sameMonth(...indexes) {
+  const period = indexes.map((index) => index.latestYear).sort()[0];
+  return indexes.map((index) => (index.latestYear === period ? index : asOf(index, period)));
+}
 
 /**
  * De landen die in beide reeksen op dezelfde maand staan, met hun verhouding.
@@ -122,6 +148,9 @@ export function rankShift(matched, totalIndex) {
  * Dit bestaat omdat de verleiding groot is om te schrijven dat leeftijd "meer uitmaakt
  * dan welk land dan ook". Dat is onwaar: de landenspreiding op de hoofdpagina is 3,9x en
  * de leeftijdskloof in de EU 2,9x. Wat wél waar is, is dit — en het is te tellen.
+ *
+ * Beide zijn verhoudingen, geen afstanden in procentpunten, en de zin moet dat zeggen. Tot
+ * 20 december 2026 stond er "afstand": wie dat in procentpunten las, telde 22 landen en geen 8.
  */
 export function widerThanSpread(matched, totalIndex) {
   const current = currentCountries(totalIndex);
