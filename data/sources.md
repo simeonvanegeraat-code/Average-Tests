@@ -1076,7 +1076,8 @@ de geometrie levert alleen vormen.
 
 Het Engelse bestand komt **niet** hiervandaan: dat is een kopie van de namen die de
 uitgevers zelf in de data schrijven, zodat de pagina nooit iets anders zegt dan de
-tabel ernaast. De andere talen komen uit CLDR.
+tabel ernaast. De andere talen komen uit CLDR. Noemen twee uitgevers hetzelfde land anders, dan
+geldt overal de naam bij de tweeletterige code: "Slovakia", ook in de tabellen van de OECD.
 
 Twee soorten codes kent CLDR niet, en die staan in het script uitgeschreven:
 

@@ -156,9 +156,13 @@ for (const lang of LOCALES) {
    * scripts/build-locale-names.mjs) en hoort daar dus exact gelijk aan te zijn. Dit is
    * de controle die drift opmerkt: herziet een bron een naam, dan gaat de data mee en
    * het woordenbestand niet, en zegt een pagina iets anders dan de tabel ernaast.
+   *
+   * Eén uitzondering: een land dat twee uitgevers anders noemen krijgt overal dezelfde naam
+   * ("Slovakia", niet "Slovak Republic"). Die naam moet dan wel ergens anders in de data staan.
    */
   if (lang === DEFAULT) {
-    const drifted = [...inData].filter(([code, name]) => code in words && words[code] !== name);
+    const known = new Set(inData.values());
+    const drifted = [...inData].filter(([code, name]) => code in words && words[code] !== name && !known.has(words[code]));
     if (drifted.length) {
       fail(
         `${file}: ${drifted.length} naam/namen wijken af van de data. Draai \`npm run locales:build\`.\n` +
