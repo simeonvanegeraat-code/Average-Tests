@@ -2,6 +2,7 @@
 import { ui } from '../../../../lib/ui.js';
 import { localeOf, linkTo } from '../../../../lib/locales.js';
 import BaseV2 from '../../../../layouts/BaseV2.astro';
+import MapImage from '../../../../components/MapImage.astro';
 import StageMap from '../../../../components/StageMap.astro';
 import CountryWiring from '../../../../components/CountryWiring.astro';
 import geo from '../../../../../data/geo/europe.json';
@@ -198,6 +199,7 @@ const description =
             </>
           )}
         </p>
+        <MapImage map="unemployment-under25" />
       </div>
     </div>
   </section>

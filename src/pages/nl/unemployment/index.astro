@@ -3,6 +3,7 @@ import { ui } from '../../../lib/ui.js';
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import Related from '../../../components/Related.astro';
+import MapImage from '../../../components/MapImage.astro';
 import StageMap from '../../../components/StageMap.astro';
 import RankTable from '../../../components/RankTable.astro';
 import CountryWiring from '../../../components/CountryWiring.astro';
@@ -181,6 +182,7 @@ const description =
 
       <div data-reveal>
         <RankTable index={index} metric={metric} />
+        <MapImage map="unemployment" />
       </div>
     </div>
   </section>

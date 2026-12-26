@@ -30,6 +30,8 @@
     "oecd:build": "node scripts/build-oecd.mjs",
     "oecd:validate": "node scripts/validate-oecd.mjs && node scripts/validate-retirement.mjs",
     "oecd": "npm run oecd:fetch && npm run oecd:build && npm run oecd:validate",
+    "maps": "node scripts/build-maps.mjs",
+    "maps:validate": "node scripts/validate-maps.mjs",
     "og": "node scripts/build-og.mjs"
   },
   "devDependencies": {

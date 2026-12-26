@@ -24,6 +24,7 @@ import { spawn } from 'node:child_process';
 import { readFile, readdir, mkdir, writeFile, rm } from 'node:fs/promises';
 import { extname, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cardPath } from '../src/lib/map-images.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -115,7 +116,7 @@ async function connect(url) {
   return { send, close: () => socket.close() };
 }
 
-/** Elke indexeerbare pagina in dist: geen noindex, dus geen /nl/. */
+/** Elke indexeerbare pagina in dist. */
 async function pages() {
   const found = [];
   const walk = async (dir, path) => {
@@ -214,7 +215,12 @@ async function main() {
     features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
   });
 
-  const list = await pages();
+  /**
+   * Niet de pagina's met een kaartafbeelding: die krijgen hun deelafbeelding van
+   * scripts/build-maps.mjs, in elke taal. En niet /nl/: een Nederlandse pagina zonder kaart
+   * wijst naar de Engelse afbeelding (BaseV2.astro), dus die bestanden gebruikte niemand.
+   */
+  const list = (await pages()).filter((path) => !path.startsWith('/nl/') && !cardPath(path, 'en'));
   let made = 0;
 
   for (const path of list) {

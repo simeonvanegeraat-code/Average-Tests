@@ -59,6 +59,19 @@ const urls = files
   .sort();
 
 /**
+ * De kaartafbeeldingen, gelezen uit de pagina's zelf: elke `<img>` onder /maps/. Zo vindt
+ * Google Afbeeldingen ze zonder eerst de hele pagina te hoeven tekenen, en kan de sitemap
+ * geen afbeelding noemen die er niet staat.
+ */
+const imagesOf = new Map();
+for (const file of files) {
+  const found = [...(await readFile(file, 'utf8')).matchAll(/<img[^>]+src="(\/maps\/[^"]+)"/g)].map((match) => `${SITE}${match[1]}`);
+  if (!found.length) continue;
+  const rel = relative(DIST, file).split('\\').join('/').replace(/index\.html$/, '');
+  imagesOf.set(`${SITE}/${rel}`, [...new Set(found)]);
+}
+
+/**
  * Geen <lastmod>. Die stond er, uit de wijzigingstijd van het gebouwde bestand, en op
  * Vercel is dat voor elk bestand het moment van de build: op 15 november 2026 droegen
  * alle 40 URL's de datum van die dag. Google gebruikt het veld alleen als het klopt, en
@@ -71,10 +84,11 @@ const urls = files
 
 const xml = [
   '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
   ...urls.map((url) => [
     '  <url>',
     `    <loc>${url}</loc>`,
+    ...(imagesOf.get(url) ?? []).map((image) => `    <image:image><image:loc>${image}</image:loc></image:image>`),
     '  </url>',
   ].join('\n')),
   '</urlset>',
@@ -86,6 +100,6 @@ await writeFile(join(DIST, 'sitemap.xml'), xml);
 // public/sitemap.xml blijft bestaan voor wie de repo leest, maar de build is leidend.
 const previous = await readFile(join(DIST, 'sitemap.xml'), 'utf8').catch(() => '');
 console.log(
-  `sitemap.xml: ${urls.length} URL's (${previous ? 'geschreven' : 'fout'})` +
+  `sitemap.xml: ${urls.length} URL's (${previous ? 'geschreven' : 'fout'}), ${[...imagesOf.values()].flat().length} afbeeldingen` +
     (noindex.size ? `, ${noindex.size} overgeslagen wegens noindex` : ''),
 );

@@ -4,6 +4,7 @@ import { andList } from '../../../lib/articles.js';
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import Related from '../../../components/Related.astro';
+import MapImage from '../../../components/MapImage.astro';
 import StageMap from '../../../components/StageMap.astro';
 import CompareForm from '../../../components/CompareForm.astro';
 import RankTable from '../../../components/RankTable.astro';
@@ -260,6 +261,7 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
           {' '}De twee gemiddelden zijn die van de OECD zelf. {retCite.before}<a href={retCite.url} data-method-link>data-explorer.oecd.org</a>{retCite.after}.
           {' '}<a href="/pension-age/statutory.csv" download="humanaverage-legal-retirement-age.csv">Download deze tabel als CSV</a>, met Engelse landnamen en vrij te hergebruiken met die bronvermelding.
         </p>
+        <MapImage map="retirement-age" />
       </div>
     </div>
   </section>
@@ -291,7 +293,10 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
         <h2 id="table-title">Alle {index.countries.length} landen, van vroegst naar laatst</h2>
         <p>Sorteer op elke kolom. Mannen en vrouwen worden apart gepubliceerd en staan er beide.</p>
       </header>
-      <div data-reveal><RankTable index={index} metric={metric} /></div>
+      <div data-reveal>
+        <RankTable index={index} metric={metric} />
+        <MapImage map="pension-age" />
+      </div>
     </div>
   </section>
 

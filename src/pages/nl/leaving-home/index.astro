@@ -3,6 +3,7 @@ import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import StatHero from '../../../components/StatHero.astro';
 import StageMap from '../../../components/StageMap.astro';
+import MapImage from '../../../components/MapImage.astro';
 import CompareForm from '../../../components/CompareForm.astro';
 import ResultPanel from '../../../components/ResultPanel.astro';
 import FactsBento from '../../../components/FactsBento.astro';
@@ -94,6 +95,7 @@ const description =
 
       <div data-reveal>
         <RankTable index={index} metric={metric} />
+        <MapImage map="leaving-home" />
       </div>
     </div>
   </section>

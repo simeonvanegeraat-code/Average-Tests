@@ -1,0 +1,124 @@
+---
+/**
+ * De kaart van deze pagina als echte afbeelding, om op te slaan en te delen.
+ *
+ * Waarom er naast de interactieve kaart ook een plaatje staat, staat in
+ * src/lib/map-images.js: Google Afbeeldingen neemt geen SVG in de pagina op, en een kaart
+ * die je niet kunt opslaan deelt niemand.
+ *
+ * Twee vormen. Op een metriekpagina hoort hij onder de tabel, met de knoppen erbij. In een
+ * artikel (`compact`) is het de illustratie onder de tekst, met alleen een onderschrift.
+ *
+ * `madeImage()` gooit een fout als de afbeelding bij oudere cijfers hoort dan de pagina. Dan
+ * is `npm run maps` nodig; daarna bouwt hij weer.
+ */
+import { localeOf, linkTo } from '../lib/locales.js';
+import { mapImageCopy, madeImage, mapSpec } from '../lib/map-images.js';
+import { mapImageNode, pageUrl } from '../lib/schema.js';
+
+interface Props {
+  /** Een sleutel uit src/lib/map-images.js: "working-hours", "retirement-age". */
+  map: string;
+  compact?: boolean;
+}
+
+const { map, compact = false } = Astro.props;
+const lang = localeOf(Astro.url.pathname);
+const copy = mapImageCopy(lang);
+const spec = mapSpec(map, lang);
+const image = madeImage(spec);
+
+const page = pageUrl(spec.page, lang, Astro.site);
+const src = new URL(image.path, Astro.site).href;
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/** De code voor een andere site: de kaart, en een regel met wie hem maakte en van wie de cijfers zijn. */
+const credit = copy.credit
+  .replace('{link}', `<a href="${page}">HumanAverage</a>`)
+  .replace('{publisher}', escape(spec.publisher));
+const code =
+  `<a href="${page}"><img src="${src}" alt="${escape(spec.alt)}" width="${image.width}" height="${image.height}" style="max-width:100%;height:auto"></a>\n` +
+  `<p>${credit}</p>`;
+
+const ld = {
+  '@context': 'https://schema.org',
+  ...mapImageNode({
+    key: spec.key,
+    page: spec.page,
+    lang,
+    site: Astro.site,
+    path: image.path,
+    width: image.width,
+    height: image.height,
+    caption: `${spec.title}, ${spec.period}`,
+    publisher: spec.publisher,
+  }),
+};
+const id = `mapimg-${spec.key}`;
+---
+
+<figure class:list={['mapimg', compact && 'mapimg--compact']}>
+  <a class="mapimg-pic" href={image.path}>
+    <img src={image.path} alt={spec.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+  </a>
+  {compact ? (
+    <figcaption class="mapimg-line">
+      {spec.title}, {spec.period}. {copy.source}: {spec.sourceText}.{' '}
+      <a href={image.path} download={spec.file}>{copy.download}</a>
+    </figcaption>
+  ) : (
+    <figcaption class="mapimg-side">
+      <p class="eyebrow mono">{copy.eyebrow}</p>
+      <h3>{copy.heading}</h3>
+      <p>{copy.lead.replace('{publisher}', copy.publishers[spec.publisher])}{' '}<a href={`${linkTo('/method/', lang)}#maps`}>{copy.terms}</a></p>
+      <div class="mapimg-do">
+        <a class="btn btn--sm" href={image.path} download={spec.file}>{copy.download}</a>
+        <button class="btn btn--ghost btn--sm" type="button" data-mapimg-copy={id} hidden>{copy.embed}</button>
+      </div>
+      <p class="mapimg-status" role="status" data-done={copy.copied} data-blocked={copy.blocked}></p>
+      <textarea id={id} class="mapimg-code" readonly rows="6" aria-label={copy.codeLabel} hidden>{code}</textarea>
+    </figcaption>
+  )}
+</figure>
+<script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+
+<script>
+  /** Kopieert de code. Houdt de browser dat tegen, dan komt de code zelf in beeld, geselecteerd. */
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-mapimg-copy]')) {
+    const code = document.getElementById(button.dataset.mapimgCopy ?? '') as HTMLTextAreaElement | null;
+    const status = button.closest('figcaption')?.querySelector<HTMLElement>('.mapimg-status');
+    if (!code || !status) continue;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.value);
+        status.textContent = status.dataset.done ?? '';
+      } catch {
+        status.textContent = status.dataset.blocked ?? '';
+        code.hidden = false;
+        code.focus();
+        code.select();
+      }
+    });
+  }
+</script>
+
+<style>
+  .mapimg { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 44px); align-items: center; margin: clamp(32px, 5vw, 56px) 0 0; }
+  .mapimg-pic { display: block; overflow: hidden; border-radius: var(--radius-md); background: var(--stage); box-shadow: 0 40px 80px -48px oklch(0.4 0.2 var(--h) / .7); }
+  .mapimg-pic img { display: block; width: 100%; height: auto; transition: transform .5s var(--ease); }
+  .mapimg-pic:hover img { transform: scale(1.015); }
+  .mapimg-side { display: grid; gap: 14px; justify-items: start; }
+  .mapimg-side h3 { margin: 0; font: 700 clamp(1.5rem, 1.1rem + 1.2vw, 2.1rem)/1.08 var(--font-display); letter-spacing: -.03em; }
+  .mapimg-side p { margin: 0; color: var(--text-2); line-height: 1.55; }
+  .mapimg-do { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .mapimg-status { font-size: .92rem; }
+  .mapimg-status:empty { display: none; }
+  .mapimg-code { width: 100%; padding: 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); font: .78rem/1.5 var(--font-mono); resize: vertical; }
+  .mapimg--compact { display: block; margin: 0 0 clamp(28px, 4vw, 44px); max-width: 60rem; }
+  .mapimg-line { margin-top: 12px; color: var(--text-2); font-size: .88rem; line-height: 1.5; }
+  @media (max-width: 860px) {
+    .mapimg { grid-template-columns: minmax(0, 1fr); }
+    .mapimg-pic { border-radius: var(--radius-sm); }
+  }
+</style>

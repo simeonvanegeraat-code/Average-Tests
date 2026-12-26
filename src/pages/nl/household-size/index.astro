@@ -4,6 +4,7 @@ import { andList } from '../../../lib/articles.js';
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import Related from '../../../components/Related.astro';
+import MapImage from '../../../components/MapImage.astro';
 import StageMap from '../../../components/StageMap.astro';
 import CompareForm from '../../../components/CompareForm.astro';
 import RankTable from '../../../components/RankTable.astro';
@@ -80,7 +81,10 @@ const description = `Het gemiddelde Europese huishouden telt ${euValue} personen
         <h2 id="table-title">Alle {index.countries.length} landen, van klein naar groot</h2>
         <p>Sorteer op elke kolom. Deze dataset heeft geen uitsplitsing naar geslacht, dus die kolommen zijn leeg.</p>
       </header>
-      <div data-reveal><RankTable index={index} metric={metric} /></div>
+      <div data-reveal>
+        <RankTable index={index} metric={metric} />
+        <MapImage map="household-size" />
+      </div>
     </div>
   </section>
 

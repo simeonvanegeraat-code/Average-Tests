@@ -4,6 +4,7 @@ import { andList } from '../../../lib/articles.js';
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import Related from '../../../components/Related.astro';
+import MapImage from '../../../components/MapImage.astro';
 import StageMap from '../../../components/StageMap.astro';
 import CompareForm from '../../../components/CompareForm.astro';
 import RankTable from '../../../components/RankTable.astro';
@@ -80,7 +81,10 @@ const description = `Moeders in ${g.withArticle(h.latest.name)} zijn ${fmt(h.lat
         <h2 id="table-title">Alle {index.countries.length} landen, van jongst naar oudst</h2>
         <p>Sorteer op elke kolom. Deze dataset gaat alleen over moeders, dus de geslachtskolommen zijn leeg.</p>
       </header>
-      <div data-reveal><RankTable index={index} metric={metric} /></div>
+      <div data-reveal>
+        <RankTable index={index} metric={metric} />
+        <MapImage map="first-child" />
+      </div>
     </div>
   </section>
 

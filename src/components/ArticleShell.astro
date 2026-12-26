@@ -24,6 +24,8 @@
  *   mag dan een lijst zijn.
  */
 import BaseV2 from '../layouts/BaseV2.astro';
+import MapImage from './MapImage.astro';
+import { MAP_KEYS, mapPath, mapSpec } from '../lib/map-images.js';
 import { siteIdentity, pageUrl, sourceNode } from '../lib/schema.js';
 import { localeOf, linkTo } from '../lib/locales.js';
 import { ui } from '../lib/ui.js';
@@ -103,6 +105,15 @@ const site = siteIdentity(lang, Astro.site);
 const url = pageUrl(path, lang, Astro.site);
 const sources: Source[] = Array.isArray(source) ? source : [source];
 
+/**
+ * De kaart van de metriek als illustratie, en bij een artikel over twee metrieken allebei.
+ * Zonder afbeelding komt een artikel niet in Google Discover, en is het een vlak met tekst.
+ */
+const mapKeys = [metricPath, also?.path]
+  .map((href) => (href ?? '').replace(/^\/|\/$/g, ''))
+  .filter((key) => MAP_KEYS.includes(key));
+const mapUrls = mapKeys.map((key) => new URL(mapPath(mapSpec(key, lang)), Astro.site).href);
+
 /** De schrijver. Zie de kop: de voornaam, zoals op /about/. */
 const author = { '@type': 'Person', name: 'Simeon', url: pageUrl('/about/', lang, Astro.site) };
 
@@ -124,6 +135,7 @@ const sourceText = (s: Source) =>
         '@type': 'Article',
         headline: title,
         description,
+        image: mapUrls.length ? mapUrls : undefined,
         datePublished: published,
         dateModified: updated ?? published,
         inLanguage: lang,
@@ -160,6 +172,11 @@ const sourceText = (s: Source) =>
 
     <section class="block" aria-labelledby="art-next">
       <div class="wrap">
+        {mapKeys.length > 0 && (
+          <div class:list={['art-maps', mapKeys.length > 1 && 'art-maps--two']}>
+            {mapKeys.map((key) => <MapImage map={key} compact />)}
+          </div>
+        )}
         <div class={also ? 'art-ctas art-ctas--two' : 'art-ctas'}>
           <a class="art-cta hued" href={linkTo(metricPath, lang)} style={`--h:${hue}`}>
             <span class="k mono" id="art-next">{metricLabel}</span>
@@ -210,6 +227,7 @@ const sourceText = (s: Source) =>
     .art-lead p { margin: 0; }
     .art-byline { margin: 18px 0 0; color: var(--text-2); font-size: .92rem; }
     .art-byline a { color: var(--text); font-weight: 600; }
+    .art-maps--two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 clamp(20px, 3vw, 36px); }
     .art-ctas { display: grid; gap: 14px; max-width: 46rem; }
     .art-ctas--two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); max-width: 60rem; }
     .art-body-wrap { padding-top: clamp(16px, 2vw, 32px); }

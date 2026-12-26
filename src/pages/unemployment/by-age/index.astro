@@ -2,6 +2,7 @@
 import { ui } from '../../../lib/ui.js';
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
+import MapImage from '../../../components/MapImage.astro';
 import Questions from '../../../components/Questions.astro';
 import MetricSchema from '../../../components/MetricSchema.astro';
 import StageMap from '../../../components/StageMap.astro';
@@ -213,6 +214,7 @@ const description =
           )}
         </p>
         <p class="csv-line"><a href="/unemployment/by-age/data.csv" download="humanaverage-youth-unemployment.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
+        <MapImage map="unemployment-under25" />
       </div>
     </div>
   </section>

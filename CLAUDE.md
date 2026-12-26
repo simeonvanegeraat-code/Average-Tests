@@ -60,7 +60,14 @@ npm run leaving              # fetch + build + validate voor leaving-home
 npm run wealth               # idem voor de ECB-vermogensdata
 npm run hfcs                 # idem voor vermogen naar leeftijd (ECB-enquête)
 npm run geo:build            # Europakaart uit Natural Earth
+
+npm run maps                 # de kaartafbeeldingen, na elke verversing (vraagt Chrome)
+npm run og                   # de deelafbeeldingen van pagina's zonder kaart (vraagt Chrome)
+npm run check -- pension-age # een gebouwde pagina nalopen in zeven weergaven
 ```
+
+**Na een verversing hoort `npm run maps`.** De kaarten in `public/maps/` zijn kopieën van de
+cijfers. Vergeet je het, dan stopt `npm run build` met de naam van de kaart die achterloopt.
 
 Elke bron heeft drie losse stappen (`:fetch`, `:build`, `:validate`) als je er één apart
 wilt draaien. `npm run build` draait de validatie **niet** mee; dat doe je zelf.
@@ -179,6 +186,12 @@ Eventnamen voor de meting liggen vast, wijzig ze niet stilletjes:
 **Nog geen advertentiecode.** `ads.txt` blijft zoals hij is. Komen er advertenties, dan is
 dat één gecoördineerde stap: gecertificeerde CMP-banner, bijgewerkt privacybeleid, dán pas
 de code. Niet andersom.
+
+Die stap is al gebouwd en staat sinds 26 december 2026 uit, met één schakelaar: `ADS_ON` in
+`src/lib/ads.js`. Aan zetten geeft de advertentiecode, het toestemmingsscherm van Google, de
+knop in de voettekst en de bijbehorende tekst op `/privacy/`. Dat moet **vóór** een
+AdSense-aanvraag, want Google beoordeelt de site met de code erop. Tot die tijd kostte het
+scherm alleen bezoekers. Simeon wil eerst bezoekers en dan pas aanvragen.
 
 Plekken hoor je in het ontwerp mee te nemen: **nooit tussen invoer en antwoord**, wel
 eronder, en let op layout shift.
