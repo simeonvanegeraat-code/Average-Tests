@@ -8,7 +8,7 @@
  * hier: één functie die de woorden invult vóórdat een component het object ziet.
  *
  * Wat er daardoor **niet** verandert: geen enkele `metric.words.*` in `StageMap`,
- * `RankTable`, `StatHero`, `FactsBento` of een pagina. Dat is het verschil tussen een
+ * `RankTable`, `FactsBento` of een pagina. Dat is het verschil tussen een
  * middag en een week, en het is dezelfde keuze als bij de landnamen.
  *
  * WAAR DE TAAL VANDAAN KOMT

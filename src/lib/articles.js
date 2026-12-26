@@ -18,6 +18,7 @@ import { spacePerPerson } from './space-per-person.js';
 import { standsOut, commonWindow } from './wealth-standout.js';
 import { DEFAULT_LOCALE } from './locales.js';
 import { grouped } from './format.js';
+import { SQUARE_FEET } from './units.js';
 
 import leavingHomeData from '../../data/leaving-home/index.json';
 import householdSizeData from '../../data/household-size/index.json';
@@ -208,9 +209,7 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
     case 'dwelling-size': {
       const idx = L(dwellingSizeData);
       const space = spacePerPerson(idx, L(householdSizeData));
-      /** Een eenheid omrekenen is geen statistiek: 1 m² is per definitie 10,7639 ft². */
-      const SQFT = 10.7639;
-      return { idx, a: around(idx), h: headline(idx), space, sqft: (m2) => grouped(m2 * SQFT, { locale: lang }), sqftPer: SQFT, source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      return { idx, a: around(idx), h: headline(idx), space, sqft: (m2) => grouped(m2 * SQUARE_FEET, { locale: lang }), sqftPer: SQUARE_FEET, source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'working-life': {
       const idx = L(workingLifeData);
@@ -307,6 +306,10 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
  *
  * Alleen het voegwoord verschilt; de komma's staan in beide talen hetzelfde. Engels
  * blijft de standaard, zodat de bestaande artikelen niet van vorm veranderen.
+ *
+ * Zit het voegwoord al in een van de namen, dan komt er een komma voor het laatste stuk.
+ * Zonder die komma lees je "Bosnia and Herzegovina and North Macedonia" als drie landen
+ * (gevonden 26 december 2026 bij de jeugdwerkloosheid, waar die twee gelijk bovenaan staan).
  */
 const CONJUNCTION = { en: 'and', nl: 'en' };
 
@@ -314,7 +317,8 @@ export function andList(items, lang = DEFAULT_LOCALE) {
   if (items.length < 2) return items.join('');
   const word = CONJUNCTION[lang];
   if (!word) throw new Error(`andList(): geen voegwoord voor ${lang}.`);
-  return `${items.slice(0, -1).join(', ')} ${word} ${items.at(-1)}`;
+  const comma = items.some((item) => item.includes(` ${word} `)) ? ',' : '';
+  return `${items.slice(0, -1).join(', ')}${comma} ${word} ${items.at(-1)}`;
 }
 
 /**

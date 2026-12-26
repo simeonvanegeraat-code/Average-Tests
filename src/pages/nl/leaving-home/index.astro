@@ -1,7 +1,6 @@
 ---
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
-import StatHero from '../../../components/StatHero.astro';
 import StageMap from '../../../components/StageMap.astro';
 import MapImage from '../../../components/MapImage.astro';
 import CompareForm from '../../../components/CompareForm.astro';
@@ -14,6 +13,7 @@ import LeavingHomeWiring from '../../../components/LeavingHomeWiring.astro';
 import geo from '../../../../data/geo/europe.json';
 import { STAGES } from '../../../lib/hue.js';
 import { leavingHomePage } from '../../../lib/pages/leaving-home.js';
+import { pageTop } from '../../../lib/page-top.js';
 import { age, years } from '../../../lib/leaving-home.js';
 
 /**
@@ -37,50 +37,32 @@ import { age, years } from '../../../lib/leaving-home.js';
  */
 const lang = localeOf(Astro.url.pathname);
 const { index, metric, h, movement, ends, clientJson, portugal } = leavingHomePage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 
 const nl = { locale: lang };
 const euValue = h.eu ? age(h.eu.total, nl) : age(h.earliest.total, nl);
 
-const title = `Op welke leeftijd gaan jongeren het huis uit? Europa vergeleken (${h.year})`;
-const description =
-  `De helft van de Europese jongeren is op ${euValue} het ouderlijk huis uit. ` +
-  `Vergelijk alle ${h.countries} landen op de kaart, van ${h.earliest.name} op ` +
-  `${age(h.earliest.total, nl)} tot ${h.latest.name} op ${age(h.latest.total, nl)}, en zie waar jouw eigen leeftijd valt.`;
+const title = `Op welke leeftijd gaan jongeren het huis uit? Europa (${h.year})`;
+const description = `De helft van de jongeren in de EU is op ${euValue} het huis uit. Kaart en tabel van ${h.countries} landen, van ${h.earliest.name} (${age(h.earliest.total, nl)}) tot ${h.latest.name} (${age(h.latest.total, nl)}). Zie waar jij valt.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/leaving-home/" hue={STAGES.leave}>
-  <StatHero index={index} />
-
-  <StageMap geo={geo} index={index} metric={metric} title="Waar het vroegst, waar het laatst?" />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">Jouw beurt</p>
+<BaseV2 title={title} description={description} canonical="/leaving-home/" hue={STAGES.leave} stageTop>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="Op welke leeftijd gaan jongeren het huis uit?">
+    <p class="stage-answer">In {top.period} was de helft van de jongeren in de Europese Unie het huis uit op een leeftijd van <b>{top.eu} jaar</b>. Dat punt komt het vroegst in {top.low.names}, op {top.low.value}, en het laatst in {top.high.names}, op {top.high.value}.</p>
+    <p class="stage-claim">Dat is {years(h.gap, nl)} verschil voor dezelfde stap in een leven.</p>
+    <p slot="note">In zoekopdrachten heet dit bijna altijd de gemiddelde leeftijd waarop je het huis uit gaat. Een gemiddelde is het niet: Eurostat meet de leeftijd waarop de helft van de jongeren niet meer bij de ouders woont. <a href="#method">Wat dat voor het cijfer betekent.</a></p>
+    <Fragment slot="yours">
+      <header>
         <h2 id="compare-title">Waar val jij?</h2>
-        <p>
-          Vul in op welke leeftijd je bij je ouders wegging. We zetten die naast het middelpunt
-          van elk land in de dataset.
-        </p>
+        <p>Vul in op welke leeftijd je bij je ouders wegging. We zetten die naast het middelpunt van elk land in de dataset.</p>
       </header>
-
-      <div data-reveal>
+      <div>
         <CompareForm index={index} metric={metric} />
         <ResultPanel index={index} />
-
-        <div class="limits">
-          <b>Waarom hier geen percentiel staat</b>
-          <p>
-            Voor een percentiel heb je de losse records nodig: één regel per persoon, duizenden
-            bij elkaar. Wat Eurostat hier publiceert is één getal per land — de leeftijd waarop
-            de helft vertrokken is. Daarmee weet je aan welke kant van dat middelpunt je zit, en
-            niets over de verdeling eromheen. Je leest hier dus niet dat je in het 30e percentiel
-            valt, want dat kan dit cijfer niet dragen.
-          </p>
-        </div>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
@@ -144,6 +126,17 @@ const description =
             </div>
           )
         }
+
+        <div class="limits">
+          <b>Waarom hier geen percentiel staat</b>
+          <p>
+            Voor een percentiel heb je de losse records nodig: één regel per persoon, duizenden
+            bij elkaar. Wat Eurostat hier publiceert is één getal per land — de leeftijd waarop
+            de helft vertrokken is. Daarmee weet je aan welke kant van dat middelpunt je zit, en
+            niets over de verdeling eromheen. Je leest hier dus niet dat je in het 30e percentiel
+            valt, want dat kan dit cijfer niet dragen.
+          </p>
+        </div>
       </div>
     </div>
   </section>

@@ -14,6 +14,7 @@ import MetricPersonal from '../../components/MetricPersonal.astro';
 import geo from '../../../data/geo/europe.json';
 import { withArticle } from '../../lib/metric.js';
 import { workingLifePage } from '../../lib/pages/working-life.js';
+import { pageTop } from '../../lib/page-top.js';
 
 /**
  * De Engelse /working-life/.
@@ -26,6 +27,8 @@ const lang = localeOf(Astro.url.pathname);
 const shared = ui(lang).metricPage;
 const { index, metric, h, gender, movement, stale, euValue, exceptions, exceptionNames, start, largestGains, fmt, amt, clientJson } =
   workingLifePage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 
 const title = `How Many Years Europeans Work, by Country (${h.year})`;
 /**
@@ -33,13 +36,10 @@ const title = `How Many Years Europeans Work, by Country (${h.year})`;
  * en dat is de zin die Google onder het zoekresultaat zet. Het viel alleen op deze
  * pagina op omdat Nederland hier toevallig het uiterste is.
  */
-const description =
-  `A working life lasts ${euValue} years in the European Union — ${fmt(h.latest.total)} in ` +
-  `${withArticle(h.latest.name)} and ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)}. Compare all ` +
-  `${h.countries} countries on a map and see how your own years so far compare.`;
+const description = `A working life in the EU lasts ${euValue} years (${h.year}). Map and table of ${h.countries} countries, from ${fmt(h.earliest.total)} years in ${withArticle(h.earliest.name)} to ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}. Compare your own years.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/working-life/" hue={metric.hue}>
+<BaseV2 title={title} description={description} canonical="/working-life/" hue={metric.hue} stageTop>
   <MetricSchema
     slot="head"
     path="/working-life/"
@@ -51,76 +51,21 @@ const description =
     trail={[{ name: "Working life", path: '/working-life/' }]}
   />
 
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
-
-      <h1 class="topic" data-reveal>How many years Europeans work</h1>
-      <p class="claim" data-reveal>A working life is {amt(h.gap)} longer in some countries than others.</p>
-
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">
-        years in the labour market · <b>{shared.europeanUnion}</b> · {h.year}
-      </p>
-
-      <p class="lead">
-        Someone turning 15 in {withArticle(h.latest.name)} can expect {fmt(h.latest.total)} years of
-        working life. In {withArticle(h.earliest.name)} it is {fmt(h.earliest.total)}. Same question,
-        {' '}{amt(h.gap)} apart.
-      </p>
-
-      <div class="hero-cta">
-        <a class="btn" href="#compare">
-          How do your years compare? <span class="arr" aria-hidden="true">→</span>
-        </a>
-        <span class="hint">{shared.nothingLeavesBrowser}</span>
-      </div>
-
-      <p class="hero-note">
-        This is an <em>expectation</em>, not a look back at finished careers. Eurostat works it out
-        from how many people of each age are in the labour market right now, the same way life
-        expectancy is built from current death rates. Nobody has to have retired for the figure to
-        exist.
-      </p>
-    </div>
-  </section>
-
-  <StageMap
-    geo={geo}
-    index={index}
-    metric={metric}
-    eyebrow={shared.theMap}
-    title="Where working lives are longest"
-    lede={shared.tapOrSwitch}
-  />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.yourTurn}</p>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="How many years Europeans work">
+    <p class="stage-answer">In {top.period} a 15-year-old in the European Union could expect a working life of <b>{top.eu} years</b>. It is shortest in {top.low.names}, at {top.low.value} years, and longest in {top.high.names}, at {top.high.value}.</p>
+    <p class="stage-claim">Between the shortest and the longest lies a difference of {amt(h.gap)}.</p>
+    <p slot="note">This is an <em>expectation</em>, not a look back at finished careers. Eurostat works it out from how many people of each age are in the labour market right now, the same way life expectancy is built from current death rates. Nobody has to have retired for the figure to exist.</p>
+    <Fragment slot="yours">
+      <header>
         <h2 id="compare-title">How many years have you worked?</h2>
-        <p>
-          Count the years you have been in work or looking for it. We will place that against what
-          a full working life is expected to be in each country.
-        </p>
+        <p>Count the years you have been in work or looking for it. We will place that against what a full working life is expected to be in each country.</p>
       </header>
-
-      <div data-reveal>
+      <div>
         <CompareForm index={index} metric={metric} />
         <MetricPersonal metric="working-life" />
-
-        <div class="limits">
-          <b>What this comparison is not</b>
-          <p>
-            Your own years are a count of what has happened. The country figure is an expectation
-            for someone starting out today. Comparing them tells you how far along you are against
-            a full working life as it currently looks — not whether you are ahead or behind
-            anybody, and not what your own total will be.
-          </p>
-        </div>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
@@ -231,6 +176,16 @@ const description =
             </div>
           )
         }
+
+        <div class="limits">
+          <b>What this comparison is not</b>
+          <p>
+            Your own years are a count of what has happened. The country figure is an expectation
+            for someone starting out today. Comparing them tells you how far along you are against
+            a full working life as it currently looks — not whether you are ahead or behind
+            anybody, and not what your own total will be.
+          </p>
+        </div>
       </div>
     </div>
   </section>

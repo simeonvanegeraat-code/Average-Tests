@@ -13,7 +13,8 @@
  */
 import { localise } from '../country-names.js';
 import { localiseMetric } from '../metric-names.js';
-import { decimal, upTo } from '../format.js';
+import { decimal, grouped, upTo } from '../format.js';
+import { SQUARE_FEET } from '../units.js';
 import {
   currentCountries,
   edge,
@@ -116,6 +117,8 @@ export function dwellingSizePage(lang) {
     people,
     peopleValue,
     euValue: h.eu ? fmt(h.eu.total) : fmt(order[Math.floor(order.length / 2)].total),
+    /** "average house size in square feet" is een eigen zoekvraag; daarom staat het in de antwoordzin. */
+    squareFeet: h.eu ? grouped(Math.round(h.eu.total * SQUARE_FEET), { locale: lang }) : null,
     ratio: decimal(h.latest.total / h.earliest.total, 2, { locale: lang }),
     small: { count: inWords(small.length, lang), names: names(small) },
     large: { count: inWords(large.length, lang), names: names(large) },

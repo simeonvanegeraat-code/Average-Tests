@@ -71,11 +71,8 @@
     if (validAge(own)) send('ha:submit', { code, age: own, source: 'restore' });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', restore, { once: true });
-  } else {
-    restore();
-  }
+  if (document.readyState === 'complete') restore();
+  else document.addEventListener('DOMContentLoaded', restore, { once: true });
 
   for (const link of document.querySelectorAll('[data-method-link]')) {
     link.addEventListener('click', () => {

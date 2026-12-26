@@ -1,9 +1,19 @@
 ---
 /**
- * De kaart op het donkere podium: elk land gekleurd naar de leeftijd waarop de helft het
- * ouderlijk huis verlaten heeft, met het getal op het land, een legenda uit BANDS en een
- * detailpaneel. Vervangt in stap 4 CountryMap.astro op dezelfde plek; de gegevens zijn
- * dezelfde (index.json), de keuzes hieronder zijn die van de oude kaart.
+ * De bovenkant van een metriekpagina: het onderwerp als h1, het antwoord in één zin, en
+ * ernaast de kaart met de cijfers erop. Eronder het invulveld ("waar pas jij?").
+ *
+ * EÉN SCHERM IN PLAATS VAN DRIE (26 december 2026)
+ *
+ * Tot die dag stond er eerst een kop van een heel scherm, met een stelling en een getal op
+ * posterformaat en rechts niets, en daarna pas dit podium met een tweede kop. Op een
+ * laptop begon de kaart op 1.650 pixels en de tabel op 3.600. Wie zoekt op "average working
+ * hours in Europe by country" wil dat cijfer per land zien, en zag een lege helft. Nu staan
+ * het antwoord en de kaart samen in beeld, op een laptop en op een telefoon.
+ *
+ * De inhoud komt in sloten, want de zinnen horen bij de pagina en niet bij de kaart:
+ * het standaardslot (het antwoord, onder de kop), `note` (wat het cijfer wel en niet is) en
+ * `yours` (het invulveld, over de volle breedte onder de kaart).
  *
  * Wat vastligt, en waarom:
  *
@@ -18,17 +28,21 @@
  * 3. **Labels op de kaart per breedte.** Elk land met genoeg ruimte krijgt zijn getal als
  *    tekst. Hoeveel landen dat zijn hangt af van hoe breed de kaart is, en dat kiest de
  *    stylesheet met een container query op de kaart zelf, dus er verspringt niets na het
- *    laden. De indeling in rijen staat in `tierOf`. Landen die te klein zijn om aan te
+ *    laden. De indeling in rijen staat in `tierOf`. De legenda en de knoppen staan op een
+ *    brede kaart rechtsboven, waar Rusland niet getekend is. Landen die te klein zijn om aan te
  *    tikken (de twee kleinste rijen) staan als knop onder de kaart, op een brede kaart
  *    alleen de kleinste. Een middelgroot land op een smalle kaart heeft geen label maar is
  *    groot genoeg om aan te tikken; zijn getal staat dan in de toelichting en in de tabel.
  *    Zonder container queries zijn alle labels zichtbaar, wat alleen minder netjes is.
- * 4. **Een land zonder cijfer voor het laatste jaar** (nu het Verenigd Koninkrijk, Turkije en
- *    Montenegro) toont zijn laatste jaar, gearceerd, krijgt geen plek in de rangorde en
+ * 4. **Een land zonder cijfer voor het laatste jaar** (welke dat zijn verschilt per metriek)
+ *    toont zijn laatste jaar, gearceerd, krijgt geen plek in de rangorde en
  *    geen vergelijking met het Europese cijfer: zijn waarde komt uit een ander jaar.
  * 5. **Het paneel begint bij het Europese cijfer**, niet bij een willekeurig land. Wie een
- *    land kiest in de kop of in het formulier ziet dat land hier terug (`ha:country`);
- *    klikken op de kaart verandert alleen het paneel, nooit het land van de bezoeker.
+ *    land kiest in het formulier ziet dat land hier terug (`ha:country`); klikken op de
+ *    kaart verandert alleen het paneel, nooit het land van de bezoeker. De naam van het land
+ *    is de landkiezer zelf, dus die staat er niet nog een keer onder.
+ * 6. **Niets hier verschijnt met een animatie.** Dit is het eerste scherm; wat eerst onzichtbaar
+ *    is, telt voor Google en voor de bezoeker als langzaam.
  *
  * Gebeurtenissen: luistert naar `ha:country` { code }. Stuurt niets zelf.
  * De gegevens voor de browser staan in één JSON-element in dit onderdeel (`data-map-data`).
@@ -39,6 +53,9 @@ import { euAggregate, formatValue } from '../lib/metric.js';
 import { sparkline, sparkElements, SPARK_SIZES } from '../lib/sparkline.js';
 import { periodLabel, periodUnit } from '../lib/period.js';
 import { band, EU_CODE, legendTicks, tierOf, mapSummary, inspectFacts } from '../lib/metric-map.js';
+import { countryNames } from '../lib/country-names.js';
+import { withArticle } from '../lib/grammar.js';
+import { andList } from '../lib/articles.js';
 
 /** De taal van deze pagina, en de vaste tekst erin. Zie src/lib/ui.js. */
 const lang = localeOf(Astro.url.pathname);
@@ -60,25 +77,20 @@ interface Props {
   index: any;
   /** De beschrijving uit src/lib/metrics/: eenheid, klassegrenzen, lenzen, woorden. */
   metric: any;
-  eyebrow?: string;
-  title?: string;
-  lede?: string;
+  /** Bron, aantal landen en periode, in kleine letters boven de kop. */
+  eyebrow: string;
+  title: string;
 }
 
 const {
   geo,
   index,
   metric,
-  /**
-   * Tot 8 november 2026 stonden deze drie in het Engels in dit bestand, en
-   * /leaving-home/ was de enige pagina die ze gebruikte — met Engels op /nl/ als
-   * gevolg. De titel staat nu op de pagina zelf, want die hoorde nooit een
-   * standaardwaarde te zijn: hij ging over één metriek.
-   */
-  eyebrow = t.defaultEyebrow,
-  title = metric.words?.legend ?? metric.label,
-  lede = t.defaultLede,
+  eyebrow,
+  title,
 } = Astro.props;
+/** Waar de kaart over gaat, in de eenheid van deze metriek: de kop boven de legenda. */
+const legend = metric.words?.legend ?? metric.label;
 
 const latestYear: string = index.latestYear;
 const eu = euAggregate(index);
@@ -116,8 +128,23 @@ const hasSeries = (index.years ?? []).length > 1;
 const grain = ui(lang).periodUnits[periodUnit(latestYear)];
 const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
-/** Contextlanden: vorm wel, data niet. Zonder die vormen is Europa een eiland. */
-const context = Object.entries(geo.countries).filter(([, shape]) => shape.ctx === 1);
+/**
+ * Landen met een vorm en zonder cijfer: donker getekend, zodat Europa geen eiland is.
+ *
+ * Tot 26 december 2026 stonden hier alleen de buurlanden (`ctx`). Een land dat bij Europa hoort
+ * maar niet in de dataset zit werd dan helemaal niet getekend, en op elke kaart was
+ * Groot-Brittannië een gat in de zee. Het onderschrift noemt nu de landen die iemand mist:
+ * de Europese, en Zwitserland, dat in de vormen als buurland staat.
+ */
+const known = new Set(index.countries.map((row: any) => row.code));
+const context = Object.entries(geo.countries).filter(([code, shape]) => shape.ctx === 1 || !known.has(code));
+/** Eurostat schrijft UK, het woordenbestand kent het land onder de code van de OECD. */
+const names = countryNames(lang);
+const absent = Object.entries(geo.countries)
+  .filter(([code, shape]) => (shape.ctx !== 1 || code === 'CH') && !known.has(code))
+  .map(([code]) => names[code === 'UK' ? 'GBR' : code])
+  .sort((a, b) => a.localeCompare(b, lang))
+  .map((name) => withArticle(name, { lang }));
 
 const shapes = (index.countries as any[])
   .map((row) => ({ row, shape: geo.countries[row.code] }))
@@ -140,28 +167,45 @@ const startSpark = start
 const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCompare(b.name));
 ---
 
-<section class="stage-sec" id="map-section" aria-labelledby="map-title" data-stage-map>
+<section class="stage-sec stage-top" id="map-section" aria-labelledby="map-title" data-stage-map>
   <div class="wrap">
-    <header class="sec-head" data-reveal>
-      <p class="eyebrow mono">{eyebrow}</p>
-      <h2 id="map-title">{title}</h2>
-      <p>{lede}</p>
-    </header>
+    <div class="stage-grid">
+      <header class="stage-head">
+        <p class="eyebrow mono">{eyebrow}</p>
+        <h1 id="map-title">{title}</h1>
+        <slot />
+      </header>
 
-    {hasLenses && (
-      <div class="controls" data-reveal>
-        <div class="seg" role="group" aria-label={t.showFiguresFor}>
-          {metric.lenses.map((lens: any, i: number) => <button type="button" data-lens={lens.key} aria-pressed={i === 0 ? 'true' : 'false'}>{lens.label}</button>)}
-        </div>
-      </div>
-    )}
-
-    <div class="map-grid">
       <figure class="mapcol">
-        <div class="mapwrap" data-reveal>
-          <svg id="map" viewBox={`0 0 ${geo.w} ${geo.h}`} role="img" aria-label={summary} data-map>
+        <div class="map-tools">
+          {hasLenses && (
+            <div class="seg lens" role="group" aria-label={t.showFiguresFor}>
+              {metric.lenses.map((lens: any, i: number) => <button type="button" data-lens={lens.key} aria-pressed={i === 0 ? 'true' : 'false'}>{lens.label}</button>)}
+            </div>
+          )}
+
+          <div class="legend" aria-hidden="true">
+            <div class="mono legend-title">{legend}</div>
+            <div class="legend-bar">
+              {metric.bands.map((_: any, i: number) => <i style={`background:var(--r${i})`}></i>)}
+            </div>
+            <div class="legend-ticks">
+              {ticks.map((tick) => <span>{formatValue(tick, metric)}</span>)}
+            </div>
+            {
+              stale.length > 0 && (
+                <span class="legend-nodata">
+                  <i class="legend-stale"></i>{t.latestFigureOlder}{' '}{periodLabel(latestYear, { locale: lang })}
+                </span>
+              )
+            }
+          </div>
+        </div>
+
+        <div class="mapwrap">
+          <svg class="stagemap" viewBox={`0 0 ${geo.w} ${geo.h}`} role="img" aria-label={summary} data-map>
             <defs>
-              <pattern id="stale-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <pattern id="map-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                 <line x1="0" y1="0" x2="0" y2="7" stroke-width="2.4"></line>
               </pattern>
             </defs>
@@ -178,7 +222,7 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
               }
             </g>
 
-            <g class="hatches" aria-hidden="true">
+            <g class="hatches" fill="url(#map-hatch)" aria-hidden="true">
               {stale.map(({ shape }) => <path d={shape.d}></path>)}
             </g>
 
@@ -197,25 +241,6 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
           </div>
         </div>
 
-        <div class="legend" aria-hidden="true">
-          <div class="legend-scale">
-            <div class="mono legend-title">{metric.words?.legend ?? metric.label}</div>
-            <div class="legend-bar">
-              {metric.bands.map((_: any, i: number) => <i style={`background:var(--r${i})`}></i>)}
-            </div>
-            <div class="legend-ticks">
-              {ticks.map((tick) => <span>{formatValue(tick, metric)}</span>)}
-            </div>
-          </div>
-          {
-            stale.length > 0 && (
-              <span class="legend-nodata">
-                <i class="legend-stale"></i>{t.latestFigureOlder}{' '}{periodLabel(latestYear, { locale: lang })}
-              </span>
-            )
-          }
-        </div>
-
         <div class="smallchips">
           <span>{t.notLabeledOnThe}</span>
           {
@@ -232,80 +257,85 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
           {/* Stond hier als vaste zin over het ouderlijk huis, dus op acht van de negen
               pagina's onwaar — en zichtbaar, niet alleen voor een schermlezer. Nu uit de
               beschrijving van de metriek, net als de titel boven de legenda. */}
-          {metric.words?.legend ?? metric.label}, {periodLabel(latestYear, { locale: lang })}.
+          {legend}, {periodLabel(latestYear, { locale: lang })}.
           {stale.length > 0 && <>{' '}{fill(t.hatchedNote, { period: periodLabel(latestYear, { locale: lang }), grain })}</>}
+          {absent.length > 0 && <>{' '}{fill(t.notInDataset, { names: andList(absent, lang) })}</>}
           {' '}{t.everyFigureInTable}
         </figcaption>
       </figure>
 
-      <aside class="aside" aria-label={t.detailsForOneCountry} data-reveal>
-        <div class="picker">
-          <label class="mono" for="map-country">{t.lookUpACountry}</label>
-          <div class="select">
-            <select id="map-country" data-map-country>
-              <option value={EU_CODE} selected>{t.europeanUnion}</option>
-              {countries.map((row) => <option value={row.code}>{row.name}</option>)}
-            </select>
-          </div>
-        </div>
-
-        {
-          start && (
-            <div class="inspect hued" data-inspect>
-              <div class="who">
-                <h3 data-f="name">{start.name}</h3>
-                <span class="ctxl mono num" data-f="meta">{start.meta}</span>
+      {
+        start && (
+          <aside class="inspect hued" aria-label={t.detailsForOneCountry} data-inspect>
+            <div class="picker">
+              <label class="mono" for="map-country">{t.lookUpACountry}</label>
+              <div class="select">
+                <select id="map-country" data-map-country>
+                  <option value={EU_CODE} selected>{t.europeanUnion}</option>
+                  {countries.map((row) => <option value={row.code}>{row.name}</option>)}
+                </select>
               </div>
-              <div class="big">
-                <span data-f="value">{start.valueText}</span>
-                {/* Stond hier als "years". Dat is op vier van de negen pagina's onwaar:
-                    werkuren zijn geen jaren, huishoudgrootte is personen, woninggrootte m²
-                    en werkloosheid een percentage. De eenheid hoort bij de metriek, en dit
-                    is een niveau, dus `unitShort` waar die bestaat. */}
-                <small>{metric.unitShort ?? metric.unit}</small>
-              </div>
-              <p class="rk" data-f="note">{start.note}</p>
-              {hasSexes && <dl>
-                <div>
-                  <dt>{t.men}</dt>
-                  <dd data-f="men">{formatValue(start.men, metric)}</dd>
-                </div>
-                <div>
-                  <dt>{t.women}</dt>
-                  <dd data-f="women">{formatValue(start.women, metric)}</dd>
-                </div>
-                <div>
-                  <dt>{t.menWomen}</dt>
-                  <dd data-f="gap">{start.gapText}</dd>
-                </div>
-              </dl>}
-              <div class="sparkwrap" aria-hidden="true" style={hasSeries ? undefined : 'display:none'}>
-                <svg
-                  class="spark"
-                  data-f-spark
-                  viewBox={`0 0 ${SPARK_SIZES.card.width} ${SPARK_SIZES.card.height}`}
-                  preserveAspectRatio="none"
-                >
-                  {
-                    startSpark &&
-                      sparkElements(startSpark).map((item) => {
-                        const Tag = item.tag as any;
-                        return <Tag {...item.attrs} />;
-                      })
-                  }
-                </svg>
-                <i
-                  class="spark-dot"
-                  data-f-dot
-                  style={startSpark ? `left:${(startSpark.last.x / startSpark.width) * 100}%;top:${(startSpark.last.y / startSpark.height) * 100}%` : 'display:none'}
-                ></i>
-              </div>
-              <p class="brkcap" data-f="sparkNote" style={hasSeries ? undefined : 'display:none'}>{start.sparkNote}</p>
             </div>
-          )
-        }
-      </aside>
+            <p class="big">
+              <span data-f="value">{start.valueText}</span>
+              {/* Stond hier als "years". Dat is op vier van de negen pagina's onwaar:
+                  werkuren zijn geen jaren, huishoudgrootte is personen, woninggrootte m²
+                  en werkloosheid een percentage. De eenheid hoort bij de metriek, en dit
+                  is een niveau, dus `unitShort` waar die bestaat. */}
+              <small>{metric.unitShort ?? metric.unit}</small>
+              <small class="when num" data-f="meta">{start.meta}</small>
+            </p>
+            <p class="rk" data-f="note">{start.note}</p>
+            {hasSexes && <dl>
+              <div>
+                <dt>{t.men}</dt>
+                <dd data-f="men">{formatValue(start.men, metric)}</dd>
+              </div>
+              <div>
+                <dt>{t.women}</dt>
+                <dd data-f="women">{formatValue(start.women, metric)}</dd>
+              </div>
+              <div>
+                <dt>{t.menWomen}</dt>
+                <dd data-f="gap">{start.gapText}</dd>
+              </div>
+            </dl>}
+            <div class="sparkwrap" aria-hidden="true" style={hasSeries ? undefined : 'display:none'}>
+              <svg
+                class="spark"
+                data-f-spark
+                viewBox={`0 0 ${SPARK_SIZES.card.width} ${SPARK_SIZES.card.height}`}
+                preserveAspectRatio="none"
+              >
+                {
+                  startSpark &&
+                    sparkElements(startSpark).map((item) => {
+                      const Tag = item.tag as any;
+                      return <Tag {...item.attrs} />;
+                    })
+                }
+              </svg>
+              <i
+                class="spark-dot"
+                data-f-dot
+                style={startSpark ? `left:${(startSpark.last.x / startSpark.width) * 100}%;top:${(startSpark.last.y / startSpark.height) * 100}%` : 'display:none'}
+              ></i>
+            </div>
+            <p class="brkcap" data-f="sparkNote" style={hasSeries ? undefined : 'display:none'}>{start.sparkNote}</p>
+          </aside>
+        )
+      }
+
+      {Astro.slots.has('note') && (
+        <div class="stage-note"><slot name="note" /></div>
+      )}
     </div>
+
+    {Astro.slots.has('yours') && (
+      <section class="yours" id="compare" aria-labelledby="compare-title">
+        <slot name="yours" />
+      </section>
+    )}
 
     <p class="vh" role="status" aria-live="polite" data-map-announce></p>
     <script type="application/json" data-map-data set:html={json} />
@@ -410,7 +440,6 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
         const element = field(name);
         if (element) element.textContent = text;
       };
-      set('name', facts.name);
       set('meta', facts.meta);
       set('value', facts.valueText);
       set('note', facts.note);

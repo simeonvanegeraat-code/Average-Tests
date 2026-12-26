@@ -27,18 +27,6 @@ const lijst = (namen) =>
 export default {
   units: { one: 'jaar', many: 'jaar' },
 
-  youLine: ({ name, value, eu }) => {
-    const lead = [`In ${g.withArticle(name)} was de helft het huis uit op `, strong(value)];
-    if (!eu) return [...lead, '.'];
-    if (eu.equal) return [...lead, ', precies op het EU-cijfer.'];
-    return [
-      ...lead,
-      ': ',
-      strong(`${eu.amount} ${eu.later ? 'later' : 'eerder'}`),
-      ' dan het EU-cijfer.',
-    ];
-  },
-
   verdict: ({ before, of }) => {
     if (before === of) return [`Dat is vóór het middelpunt van elk van de ${of} landen in de dataset.`];
     if (before === 0) return [`Dat is ná het middelpunt van alle ${of} landen in de dataset.`];

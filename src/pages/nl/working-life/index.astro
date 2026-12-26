@@ -12,6 +12,7 @@ import MetricPersonal from '../../../components/MetricPersonal.astro';
 import geo from '../../../../data/geo/europe.json';
 import { grammarOf } from '../../../lib/grammar.js';
 import { workingLifePage } from '../../../lib/pages/working-life.js';
+import { pageTop } from '../../../lib/page-top.js';
 
 /**
  * De Nederlandse /working-life/.
@@ -31,86 +32,31 @@ const lang = localeOf(Astro.url.pathname);
 const shared = ui(lang).metricPage;
 const { index, metric, h, gender, movement, stale, euValue, exceptions, exceptionNames, start, largestGains, fmt, amt, clientJson } =
   workingLifePage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 
 const g = grammarOf(lang);
 
 const title = `Hoeveel jaar werken Europeanen? Per land vergeleken (${h.year})`;
-const description =
-  `Een werkzaam leven duurt ${euValue} jaar in de Europese Unie — ${fmt(h.latest.total)} in ` +
-  `${h.latest.name} en ${fmt(h.earliest.total)} in ${h.earliest.name}. Vergelijk alle ` +
-  `${h.countries} landen op de kaart en zie hoe jouw jaren ervoor staan.`;
+const description = `Een werkzaam leven in de EU duurt ${euValue} jaar (${h.year}). Kaart en tabel van ${h.countries} landen, van ${fmt(h.earliest.total)} jaar in ${g.withArticle(h.earliest.name)} tot ${fmt(h.latest.total)} in ${g.withArticle(h.latest.name)}. Vergelijk je eigen jaren.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/working-life/" hue={metric.hue}>
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} landen · {h.year}</p>
-
-      <h1 data-reveal>Een werkzaam leven duurt in sommige landen {amt(h.gap)} langer dan in andere.</h1>
-
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">
-        jaar op de arbeidsmarkt · <b>{shared.europeanUnion}</b> · {h.year}
-      </p>
-
-      <p class="lead">
-        Wie in {g.withArticle(h.latest.name)} vijftien wordt, kan {fmt(h.latest.total)} jaar werkzaam
-        leven verwachten. In {g.withArticle(h.earliest.name)} is dat {fmt(h.earliest.total)}. Dezelfde vraag,
-        {' '}{amt(h.gap)} verschil.
-      </p>
-
-      <div class="hero-cta">
-        <a class="btn" href="#compare">
-          Hoe staan jouw jaren ervoor?{' '}<span class="arr" aria-hidden="true">→</span>
-        </a>
-        <span class="hint">{shared.nothingLeavesBrowser}</span>
-      </div>
-
-      <p class="hero-note">
-        Dit is een <em>verwachting</em>, geen terugblik op afgeronde loopbanen. Eurostat rekent het
-        uit aan de hand van hoeveel mensen van elke leeftijd nú op de arbeidsmarkt zijn, net zoals
-        levensverwachting uit de sterftecijfers van vandaag wordt opgebouwd. Er hoeft niemand
-        gepensioneerd te zijn om dit cijfer te laten bestaan.
-      </p>
-    </div>
-  </section>
-
-  <StageMap
-    geo={geo}
-    index={index}
-    metric={metric}
-    eyebrow={shared.theMap}
-    title="Waar de werkzame levens het langst zijn"
-    lede={shared.tapOrSwitch}
-  />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.yourTurn}</p>
+<BaseV2 title={title} description={description} canonical="/working-life/" hue={metric.hue} stageTop>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="Hoeveel jaar werken Europeanen?">
+    <p class="stage-answer">Wie in {top.period} vijftien was, kon in de Europese Unie een werkzaam leven van <b>{top.eu} jaar</b> verwachten. Het is het kortst in {top.low.names}, met {top.low.value} jaar, en het langst in {top.high.names}, met {top.high.value}.</p>
+    <p class="stage-claim">Tussen het kortste en het langste zit {amt(h.gap)}.</p>
+    <p slot="note">Dit is een <em>verwachting</em>, geen terugblik op afgeronde loopbanen. Eurostat rekent het uit aan de hand van hoeveel mensen van elke leeftijd nú op de arbeidsmarkt zijn, net zoals levensverwachting uit de sterftecijfers van vandaag wordt opgebouwd. Er hoeft niemand gepensioneerd te zijn om dit cijfer te laten bestaan.</p>
+    <Fragment slot="yours">
+      <header>
         <h2 id="compare-title">Hoeveel jaar heb jij gewerkt?</h2>
-        <p>
-          Tel de jaren dat je aan het werk was of werk zocht. Wij zetten dat naast wat een volledig
-          werkzaam leven in elk land verwacht wordt te zijn.
-        </p>
+        <p>Tel de jaren dat je aan het werk was of werk zocht. Wij zetten dat naast wat een volledig werkzaam leven in elk land verwacht wordt te zijn.</p>
       </header>
-
-      <div data-reveal>
+      <div>
         <CompareForm index={index} metric={metric} />
         <MetricPersonal metric="working-life" />
-
-        <div class="limits">
-          <b>Wat deze vergelijking niet is</b>
-          <p>
-            Jouw jaren zijn een telling van wat er gebeurd is. Het landcijfer is een verwachting
-            voor iemand die vandaag begint. Die twee naast elkaar zeggen hoe ver je bent in een
-            volledig werkzaam leven zoals dat er nu uitziet — niet of je voor of achter loopt op
-            iemand, en niet wat jouw eigen totaal wordt.
-          </p>
-        </div>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
@@ -219,6 +165,16 @@ const description =
             </div>
           )
         }
+
+        <div class="limits">
+          <b>Wat deze vergelijking niet is</b>
+          <p>
+            Jouw jaren zijn een telling van wat er gebeurd is. Het landcijfer is een verwachting
+            voor iemand die vandaag begint. Die twee naast elkaar zeggen hoe ver je bent in een
+            volledig werkzaam leven zoals dat er nu uitziet — niet of je voor of achter loopt op
+            iemand, en niet wat jouw eigen totaal wordt.
+          </p>
+        </div>
       </div>
     </div>
   </section>

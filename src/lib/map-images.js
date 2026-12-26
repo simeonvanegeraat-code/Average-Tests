@@ -35,6 +35,7 @@ import { periodLabel, periodShort } from './period.js';
 import { grouped } from './format.js';
 import { euro } from './wealth.js';
 import { age as legalAge } from './retirement-age.js';
+import { SQUARE_FEET } from './units.js';
 import { STAGES } from './hue.js';
 import enCopy from '../locales/en/copy/map-image.js';
 import nlCopy from '../locales/nl/copy/map-image.js';
@@ -76,8 +77,6 @@ export const MAP_HEIGHT = 1200;
 
 /** Verhoog dit als het ontwerp verandert: dan klopt geen vingerafdruk meer en moet alles opnieuw. */
 const DESIGN = 1;
-
-const SQUARE_FEET = 10.7639;
 
 /** Eurostat schrijft Griekenland als EL, de ECB als GR. De vormen in data/geo volgen Eurostat. */
 const shapeCode = (code) => (code === 'GR' ? 'EL' : code);

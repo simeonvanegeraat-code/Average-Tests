@@ -73,12 +73,12 @@ export default {
 
   noFigure: () => 'No figure for this group.',
 
-  metaLine: ({ period, lensLabel }) => `${period} · ${lensLabel}`,
+  metaLine: ({ period, lensLabel }) => [period, lensLabel].filter(Boolean).join(' · '),
 
   /** Waar het trendlijntje voor staat, en waar het afbreekt en waarom. */
   sparkNote: ({ lensLabel, from, to, breaks, sourceName }) =>
     [
-      from && to ? `${lensLabel}, ${from}–${to}.` : '',
+      from && to ? `${lensLabel ? `${lensLabel}, ` : ''}${from}–${to}.` : '',
       breaks.length === 0
         ? ''
         : `Notches mark ${sourceName} series breaks (${breaks.join(', ')}). The line is not drawn across them.`,

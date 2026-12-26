@@ -11,6 +11,7 @@ import geo from '../../../../data/geo/europe.json';
 import { withArticle } from '../../../lib/metric.js';
 import { periodLabel, periodShort } from '../../../lib/period.js';
 import { unemploymentByAgePage } from '../../../lib/pages/unemployment-by-age.js';
+import { pageTop } from '../../../lib/page-top.js';
 
 /**
  * De Engelse /unemployment/by-age/.
@@ -42,6 +43,8 @@ const {
   better,
   bigMovers,
 } = unemploymentByAgePage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(youthIndex, metric, lang);
 
 /**
  * "A, B, and C" met de komma vóór de laatste. Die komma is hier geen stijlkeuze: een van
@@ -73,12 +76,11 @@ const heading =
 
 const title = `Youth Unemployment by Country in Europe (${periodLabel(anchor, { locale: lang })})`;
 const description =
-  `Under-25 unemployment is ${fmt(eu?.youth ?? null)}% across the European Union, against ` +
-  `${fmt(eu?.older ?? null)}% for everyone from 25 to 74. Every country, both age groups, ` +
-  'and how the ranking changes.';
+  `Youth unemployment in the EU was ${fmt(eu?.youth ?? null)}% in ${periodLabel(anchor, { locale: lang })}, against ` +
+  `${fmt(eu?.older ?? null)}% for people from 25 to 74. Map and table of ${matched.length} countries, and how the ranking changes.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/unemployment/by-age/" hue={metric.hue}>
+<BaseV2 title={title} description={description} canonical="/unemployment/by-age/" hue={metric.hue} stageTop>
   <MetricSchema
     slot="head"
     path="/unemployment/by-age/"
@@ -90,58 +92,11 @@ const description =
     trail={[{ name: "Unemployment", path: "/unemployment/" }, { name: "Youth unemployment", path: "/unemployment/by-age/" }]}
   />
 
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">
-        Eurostat · {matched.length} countries · {periodLabel(anchor, { locale: lang })}
-      </p>
-
-      <h1 class="topic" data-reveal>Youth unemployment in Europe</h1>
-      <p class="claim" data-reveal>{heading}</p>
-
-      <span class="giant num">{times(eu?.ratio ?? null)}</span>
-      <p class="unit mono">
-        the under-25 rate against the 25-to-74 rate · <b>{shared.europeanUnion}</b> ·
-        {' '}{periodLabel(eu?.period ?? anchor, { locale: lang })}
-      </p>
-
-      <p class="lead">
-        {fmt(eu?.youth ?? null)}% of under-25s in the European labour force are unemployed. For
-        everyone from 25 to 74 it is {fmt(eu?.older ?? null)}%.
-        {wider && wider.countries.length > 0 && (
-          <>
-            {' '}Between countries, the highest overall rate is {spreadTimes} times the lowest. In
-            {' '}{wider.countries.length} of these {wider.of} countries the step between the two ages
-            is bigger than that.
-          </>
-        )}
-      </p>
-
-      <div class="hero-cta">
-        <a class="btn" href="#table">
-          Find your country <span class="arr" aria-hidden="true">→</span>
-        </a>
-        <span class="hint">Updated when Eurostat publishes, about a month behind.</span>
-      </div>
-
-      <p class="hero-note">
-        This is a share of the <em>labour force</em>, not of all young people. Most under-25s are
-        in education and not looking for work, so they count in neither half of this fraction. A
-        youth unemployment rate of {fmt(eu?.youth ?? null)}% does not mean {fmt(eu?.youth ?? null)}%
-        of young Europeans are sitting at home — it means that of those who are working or looking,
-        that share has not found it.
-      </p>
-    </div>
-  </section>
-
-  <StageMap
-    geo={geo}
-    index={youthIndex}
-    metric={metric}
-    eyebrow={shared.theMap}
-    title="Where it is hardest to start"
-    lede={shared.tapOrSwitch}
-  />
+  <StageMap geo={geo} index={youthIndex} metric={metric} eyebrow={top.eyebrow} title="Youth unemployment in Europe">
+    <p class="stage-answer">In {top.period}, <b>{top.eu}%</b> of the under-25s in the European Union's labour force were unemployed, against {fmt(eu?.older ?? null)}% of people from 25 to 74. The youth rate is lowest in {top.low.names}, at {top.low.value}%, and highest in {top.high.names}, at {top.high.value}%.</p>
+    <p class="stage-claim">{heading}</p>
+    <p slot="note">This is a share of the <em>labour force</em>, not of all young people. Most under-25s are in education and not looking for work, so they count in neither half of this fraction. A youth unemployment rate of {fmt(eu?.youth ?? null)}% does not mean {fmt(eu?.youth ?? null)}% of young Europeans are sitting at home — it means that of those who are working or looking, that share has not found it. Updated when Eurostat publishes, about a month behind.</p>
+  </StageMap>
 
   <section class="block" id="table" aria-labelledby="table-title">
     <div class="wrap">
@@ -224,6 +179,12 @@ const description =
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">{shared.whatTheNumbersSay}</p>
         <h2 id="facts-title">The same country, two different places</h2>
+        {wider && wider.countries.length > 0 && (
+          <p>
+            Between countries, the highest overall rate is {spreadTimes} times the lowest. In {wider.countries.length} of
+            these {wider.of} countries the step between the two ages is bigger than that.
+          </p>
+        )}
       </header>
 
       <div data-reveal>

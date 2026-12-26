@@ -13,6 +13,7 @@ import geo from '../../../data/geo/europe.json';
 import { currentCountries, ordinal, withArticle } from '../../lib/metric.js';
 import { periodLabel } from '../../lib/period.js';
 import { unemploymentPage } from '../../lib/pages/unemployment.js';
+import { pageTop } from '../../lib/page-top.js';
 
 /**
  * De Engelse /unemployment/.
@@ -53,6 +54,8 @@ const {
   newestCount,
   euValue,
 } = unemploymentPage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 
 const heading =
   movement === null || euMove === null
@@ -125,12 +128,12 @@ const title = `Unemployment Rate by Country in Europe (${periodLabel(h.year, { l
  * "44.0 in Netherlands" in Google stond zodra Nederland het uiterste was.
  */
 const description =
-  `Unemployment is ${euValue}% across the European Union — ${fmt(h.earliest.total)}% in ` +
-  `${withArticle(h.earliest.name)}, ${fmt(h.latest.total)}% in ${withArticle(h.latest.name)}. All ${h.countries} countries ` +
-  "on a map, from Eurostat's monthly series.";
+  `Unemployment in the EU was ${euValue}% in ${periodLabel(h.year, { locale: lang })}. Map and table of ${h.countries} countries, from ` +
+  `${fmt(h.earliest.total)}% in ${withArticle(h.earliest.name)} to ${fmt(h.latest.total)}% in ${withArticle(h.latest.name)}, ` +
+  'from monthly Eurostat data.';
 ---
 
-<BaseV2 title={title} description={description} canonical="/unemployment/" hue={metric.hue}>
+<BaseV2 title={title} description={description} canonical="/unemployment/" hue={metric.hue} stageTop>
   <MetricSchema
     slot="head"
     path="/unemployment/"
@@ -142,48 +145,11 @@ const description =
     trail={[{ name: "Unemployment", path: '/unemployment/' }]}
   />
 
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} countries · {periodLabel(h.year, { locale: lang })}</p>
-
-      <h1 class="topic" data-reveal>Unemployment rate in Europe</h1>
-      <p class="claim" data-reveal>{heading}</p>
-
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">
-        % of the labour force · <b>{shared.europeanUnion}</b> · {periodLabel(h.year, { locale: lang })}
-      </p>
-
-      <p class="lead">
-        In {withArticle(h.earliest.name)}, {fmt(h.earliest.total)}% of the labour force is out of
-        work and looking for it. In {withArticle(h.latest.name)} it is {fmt(h.latest.total)}%. Same
-        measure, same month, {amt(h.gap)} apart.
-      </p>
-
-      <div class="hero-cta">
-        <a class="btn" href="#map-section">
-          Find your country <span class="arr" aria-hidden="true">→</span>
-        </a>
-        <span class="hint">Updated when Eurostat publishes, about a month behind.</span>
-      </div>
-
-      <p class="hero-note">
-        This counts people who are <em>looking</em>, not people who are claiming. Eurostat uses the
-        ILO definition: aged 15 to 74, no job in the reference week, actively sought work in the
-        past four weeks, and able to start within two weeks. Someone who claims no benefit at all
-        but is searching counts here; someone receiving support who is not searching does not.
-      </p>
-    </div>
-  </section>
-
-  <StageMap
-    geo={geo}
-    index={index}
-    metric={metric}
-    eyebrow={shared.theMap}
-    title="Where work is hardest to find"
-    lede={shared.tapOrSwitch}
-  />
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="Unemployment rate in Europe">
+    <p class="stage-answer">In {top.period}, <b>{top.eu}%</b> of the labour force in the European Union was unemployed. The rate is lowest in {top.low.names}, at {top.low.value}%, and highest in {top.high.names}, at {top.high.value}%.</p>
+    <p class="stage-claim">{heading}</p>
+    <p slot="note">This counts people who are <em>looking</em>, not people who are claiming. Eurostat uses the ILO definition: aged 15 to 74, no job in the reference week, actively sought work in the past four weeks, and able to start within two weeks. Someone who claims no benefit at all but is searching counts here; someone receiving support who is not searching does not. Updated when Eurostat publishes, about a month behind.</p>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">

@@ -18,6 +18,7 @@ import { isEuMember } from '../../lib/eu.js';
 import { age } from '../../lib/retirement-age.js';
 import { retirementDatasetNode } from '../../lib/schema.js';
 import { pensionAgePage } from '../../lib/pages/pension-age.js';
+import { pageTop } from '../../lib/page-top.js';
 
 /**
  * De Engelse /pension-age/.
@@ -60,6 +61,8 @@ const {
   amt,
   clientJson,
 } = pensionAgePage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const head = pageTop(index, metric, lang);
 
 /** Een leeftijd zoals de wet hem schrijft: "65", "64.8". Gemiddelden houden hun decimaal (fmt). */
 const a = (value: number) => age(value, lang);
@@ -116,13 +119,13 @@ const womenText =
 const byName = [...ret.countries].sort((x: any, y: any) => x.name.localeCompare(y.name, lang));
 
 const title = 'Retirement Age by Country in Europe: Legal and Actual';
-const description = `The legal retirement age in ${ret.of} European countries, for people retiring now and for people starting work today (OECD, ${ret.year}). And the age people actually started drawing an old-age pension (Eurostat, ${h.year}).`;
+const description = `The legal retirement age in ${ret.of} European countries, now and for people starting work today, and the age at which a pension really started: ${euValue} in the EU.`;
 /** De Eurostat-dataset beschrijft alleen zichzelf: les 5 geldt ook voor structured data. */
 const eurostatDescription = `Across the European Union people started drawing an old-age pension at ${euValue} — ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)} and ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}. Not the statutory age, but the age it actually happened, for all ${h.countries} countries.`;
 const legalDescription = `The normal retirement age in ${ret.of} European countries according to the OECD: the age at which someone who started work at 22 gets a full pension without a penalty, for people who retired in ${ret.year} and for people who started work that year. Women and men separately.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/pension-age/" hue={metric.hue}>
+<BaseV2 title={title} description={description} canonical="/pension-age/" hue={metric.hue} stageTop>
   <MetricSchema
     slot="head"
     path="/pension-age/"
@@ -145,21 +148,21 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
     ]}
   />
 
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
-      <h1 class="topic" data-reveal>Retirement age in Europe</h1>
-      <p class="claim" data-reveal>On average a pension starts {amt(h.gap)} earlier in {withArticle(h.earliest.name)} than in {withArticle(h.latest.name)}.</p>
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">age an old-age pension began · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">In {withArticle(h.earliest.name)} people started drawing one at {fmt(h.earliest.total)}, in {withArticle(h.latest.name)} at {fmt(h.latest.total)} — {amt(h.gap)} apart. The European figure sits at {euValue}.</p>
-      <div class="hero-cta">
-        <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
-        <span class="hint">{shared.nothingLeavesBrowser}</span>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={head.eyebrow} title="Retirement age in Europe">
+    <p class="stage-answer">In {head.period} people in the European Union who draw an old-age pension said it had started at <b>{head.eu}</b> on average. That is earliest in {head.low.names}, at {head.low.value}, and latest in {head.high.names}, at {head.high.value}.</p>
+    <p class="stage-claim">This is when pensions really started, not the legal age. <a href="#statutory">The legal retirement age in each country is right below.</a></p>
+    <p slot="note">Eurostat asked people aged 50 to 74 who receive an old-age pension how old they were when it started, so the figure looks back over decades of different rules rather than describing today's. A country that has raised its legal age will show that only as those cohorts retire.</p>
+    <Fragment slot="yours">
+      <header>
+        <h2 id="compare-title">When did yours start?</h2>
+        <p>Enter the age your old-age pension began, or the age you expect it to.</p>
+      </header>
+      <div>
+        <CompareForm index={index} metric={metric} />
+        <MetricPersonal metric="pension-age" />
       </div>
-      <p class="hero-note"><b>This is not the statutory pension age.</b> Eurostat asked people who receive an old-age pension how old they were when it started, so the figure looks back over decades of different rules rather than describing today's. A country that has raised its legal age will show that only as those cohorts retire. <a href="#statutory">The legal age, country by country, is right below.</a></p>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" id="statutory" aria-labelledby="statutory-title">
     <div class="wrap">
@@ -282,26 +285,6 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
     </div>
   </section>
 
-  <StageMap geo={geo} index={index} metric={metric} eyebrow={shared.theMap} title="Where pensions start earliest" lede={shared.tapACountry} />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.yourTurn}</p>
-        <h2 id="compare-title">When did yours start?</h2>
-        <p>Enter the age your old-age pension began, or the age you expect it to.</p>
-      </header>
-      <div data-reveal>
-        <CompareForm index={index} metric={metric} />
-        <MetricPersonal metric="pension-age" />
-        <div class="limits">
-          <b>Why your own answer is hard to place</b>
-          <p>The country figures describe people who are already drawing a pension — mostly people who retired years ago, under rules that have since changed. If you have not retired yet, you are comparing your expectation against their history. For someone starting work now, <a href="#statutory">the OECD's normal pension age</a> is later than today's in {laterFor.men} of these {ret.of} countries for men and {laterFor.women} for women.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
@@ -389,6 +372,11 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
           <p>
             The big economies are spread across the list: {bigOnes}.
           </p>
+        </div>
+
+        <div class="limits">
+          <b>Why your own answer is hard to place</b>
+          <p>The country figures describe people who are already drawing a pension — mostly people who retired years ago, under rules that have since changed. If you have not retired yet, you are comparing your expectation against their history. For someone starting work now, <a href="#statutory">the OECD's normal pension age</a> is later than today's in {laterFor.men} of these {ret.of} countries for men and {laterFor.women} for women.</p>
         </div>
       </div>
     </div>
@@ -601,10 +589,6 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
     .ret-table summary { cursor: pointer; padding: 6px 0; color: var(--data); font-weight: 600; }
     .ret-table .tablewrap { margin-top: 10px; }
     #statutory .table-note { margin-top: 16px; }
-    /* Het kaartpaneel hieronder schuift 56px over het blok erboven (.stage-sec in ha.css), en een
-       .block heeft geen ondermarge. De kop maakt daar ruimte voor; deze sectie staat nu op die plek
-       en krijgt dezelfde ruimte, anders valt de bronregel onder het paneel. */
-    #statutory { padding-bottom: clamp(96px, 12vw, 168px); }
     .table-note { margin-top: 12px; max-width: 70ch; color: var(--text-2); font-size: 0.88rem; line-height: 1.6; }
     .source-list { list-style: none; padding: 0; }
     .source-list li { padding: 0.35rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }

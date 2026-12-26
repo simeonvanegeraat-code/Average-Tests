@@ -35,6 +35,12 @@ interface Props {
   noindex?: boolean;
   /** Tint van de metriek, zie STAGES in src/lib/hue.js. */
   hue?: number;
+  /**
+   * Begint deze pagina met het donkere vlak van StageMap? Dan is de balk al donker in de HTML
+   * zelf. Het script onderaan houdt dat daarna bij, maar komt pas na de eerste verf, en dan
+   * flitst er op elke metriekpagina een lichte balk.
+   */
+  stageTop?: boolean;
   /** Pad naar een voorbeeldafbeelding voor links in sociale media. Zonder: geen og:image. */
   ogImage?: string;
   /**
@@ -45,7 +51,7 @@ interface Props {
   languages?: string[];
 }
 
-const { title, description, canonical, noindex = false, hue = 262, ogImage, languages } = Astro.props;
+const { title, description, canonical, noindex = false, hue = 262, stageTop = false, ogImage, languages } = Astro.props;
 /**
  * De taal komt uit het pad, niet uit een prop. Zo hoeft geen van de twintig pagina's
  * ervan te weten: die geven hun canonieke pad zonder voorvoegsel door ("/wealth/") en
@@ -166,8 +172,9 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9fafd" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#050815" />
+    {/* De kleur van de adresbalk op een telefoon: die van wat er direct onder staat. */}
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content={stageTop ? '#0a1020' : '#f9fafd'} />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content={stageTop ? '#0a1020' : '#050815'} />
 
     {/*
       Vier verwijzingen voor één icoon, en dat is nodig. De SVG is wat een browser
@@ -240,7 +247,7 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
   <body>
     <a class="skip" href="#content">{t.skipToContent}</a>
 
-    <header class="nav-shell">
+    <header class="nav-shell" data-dark={stageTop ? '' : undefined}>
       <nav class="nav" aria-label={t.mainNavigation}>
         <a class="brand" href={linkTo('/', lang)} aria-label={t.humanaverageHome}>
           <svg class="mark" viewBox="0 0 36 16" aria-hidden="true">

@@ -1,10 +1,10 @@
 ---
 /**
- * De stippengrafiek: elk land een stip op een as met de leeftijd, het Europese cijfer
- * als stippellijn, en jouw land of jouw leeftijd als markering.
+ * De stippengrafiek in het antwoord op /leaving-home/: elk land een stip op een as met de
+ * leeftijd, het Europese cijfer als stippellijn, en jouw land en jouw leeftijd als markering.
  *
  * Alles wat vaststaat wordt op de server getekend (src/lib/dotplot.js): de stapeling,
- * de labels van de uitersten en van de EU, de as. Plek is een percentage van de breedte
+ * het label van de EU, de as. Plek is een percentage van de breedte
  * en grootte is een vast aantal pixels, dus de grafiek staat zonder JavaScript en blijft
  * op elke breedte scherp. Labels zijn echte tekst, geen onderdeel van een afbeelding.
  *
@@ -14,9 +14,7 @@
  *
  * Wat de browser erbij doet staat onderaan en volgt twee gebeurtenissen op `document`:
  *   `ha:country` { code }  markeert dat land (stip, label, geleidelijn)
- *   `ha:age` { age }       zet een verticale markering op die leeftijd (alleen mode="result")
- * Een klik op een stip in mode="hero" stuurt zelf `ha:country`, zodat de kiezer en de
- * grafiek altijd hetzelfde land tonen.
+ *   `ha:age` { age }       zet een verticale markering op die leeftijd
  *
  * Er blijven bovenaan vaste labelrijen vrij voor wat de browser toevoegt (`--extra`),
  * zodat er niets verspringt als een land gekozen wordt.
@@ -39,13 +37,11 @@ interface Props {
   decimals?: number;
   /** Het Europese cijfer. Zonder wordt er geen EU-markering getekend. */
   eu?: number | null;
-  /** hero: de uitersten krijgen een label, één rij is vrij voor het gekozen land. result: twee rijen zijn vrij, voor het gekozen land en voor je leeftijd. */
-  mode?: 'hero' | 'result';
   /** De samenvatting voor schermlezers. */
   label: string;
 }
 
-const { rows, eu = null, mode = 'hero', label, decimals = 1 } = Astro.props;
+const { rows, eu = null, label, decimals = 1 } = Astro.props;
 
 /**
  * Dit onderdeel krijgt rijen en een aantal decimalen, geen metriekbeschrijving, dus
@@ -57,21 +53,11 @@ const locale = localeOf(Astro.url.pathname);
 
 const range = axisRange(rows.map((row) => row.total));
 const dots = stackDots(rows, range);
-const first = dots[0];
-const last = dots[dots.length - 1];
-
-const fixed = [
-  ...(mode === 'hero'
-    ? [
-        { x: first.x, text: `${first.code} ${formatValue(first.total, { decimals, locale })}`, kind: 'ext', trow: first.row, code: first.code },
-        { x: last.x, text: `${last.code} ${formatValue(last.total, { decimals, locale })}`, kind: 'ext', trow: last.row, code: last.code },
-      ]
-    : []),
-  ...(eu === null ? [] : [{ x: xOf(eu, range), text: `EU ${formatValue(eu, { decimals, locale })}`, kind: 'eu', trow: 0 }]),
-];
+const fixed = eu === null ? [] : [{ x: xOf(eu, range), text: `EU ${formatValue(eu, { decimals, locale })}`, kind: 'eu', trow: 0 }];
 
 const placed = placeLabels(fixed);
-const extra = mode === 'hero' ? 1 : 2;
+/** Twee vrije rijen boven de stippen: jouw leeftijd, en daaronder jouw land. */
+const extra = 2;
 const stack = Math.max(...dots.map((dot) => dot.row)) + 1;
 const axis = ticks(range);
 ---
@@ -80,7 +66,6 @@ const axis = ticks(range);
   class="dp"
   data-dotplot
   data-decimals={decimals}
-  data-mode={mode}
   data-lo={range.lo}
   data-you={ui(locale).resultPanel.you}
   data-hi={range.hi}
@@ -101,8 +86,7 @@ const axis = ticks(range);
         />
       ))
     }
-    {placed.labels.filter((l) => l.kind === 'ext').map((l) => <i class="dp-leader" data-fixed-code={l.code} style={`--x:${l.x};--lrow:${l.row};--trow:${l.trow}`}></i>)}
-    {placed.labels.map((l) => <span class={`dp-label dp-label--${l.kind}`} data-fixed-code={l.code} style={`--x:${l.lx};--lrow:${l.row}`}>{l.text}</span>)}
+    {placed.labels.map((l) => <span class={`dp-label dp-label--${l.kind}`} style={`--x:${l.lx};--lrow:${l.row}`}>{l.text}</span>)}
     <div class="dp-axis">
       {axis.map((tick) => <span style={`--x:${tick.x}`}>{tick.value}</span>)}
     </div>
@@ -132,17 +116,14 @@ const axis = ticks(range);
   function showCountry(plot: HTMLElement, code: string) {
     clear(plot, '.dp-you[data-for="country"]');
     for (const dot of plot.querySelectorAll('.dp-dot.is-you')) dot.classList.remove('is-you');
-    for (const fixed of plot.querySelectorAll('.is-covered')) fixed.classList.remove('is-covered');
     const dot = plot.querySelector<HTMLElement>(`.dp-dot[data-code="${code}"]`);
     if (!dot) return;
 
     dot.classList.add('is-you');
-    // Is dit land een van de uitersten, dan staat zijn vaste label er al: dat verdwijnt zolang het gekozen is.
-    for (const fixed of plot.querySelectorAll(`[data-fixed-code="${code}"]`)) fixed.classList.add('is-covered');
     const x = Number(dot.style.getPropertyValue('--x'));
     const row = Number(dot.style.getPropertyValue('--row'));
-    // In de hero is er één vrije rij bovenaan; in het resultaat twee, daar komt het land onder je leeftijd.
-    const crow = plot.dataset.mode === 'result' ? 1 : 0;
+    // De tweede vrije rij: het land komt onder je leeftijd.
+    const crow = 1;
     const decimals = Number(plot.dataset.decimals ?? 1);
     const text = `${code} ${formatValue(Number(dot.dataset.total), { decimals })}`;
     const leader = add(plot, 'i', 'dp-leader dp-leader--you', `--x:${x};--crow:${crow};--trow:${row}`);
@@ -176,23 +157,14 @@ const axis = ticks(range);
   document.addEventListener('ha:age', (event) => {
     const value = (event as CustomEvent<{ age: number }>).detail?.age;
     if (!Number.isFinite(value)) return;
-    for (const plot of plots) if (plot.dataset.mode === 'result') showAge(plot, value);
+    for (const plot of plots) showAge(plot, value);
   });
 
   document.addEventListener('ha:submit', (event) => {
     const { code, age: value } = (event as CustomEvent<{ code: string; age: number }>).detail;
     for (const plot of plots) {
-      if (plot.dataset.mode !== 'result') continue;
       showCountry(plot, code);
       showAge(plot, value);
     }
   });
-
-  for (const plot of plots) {
-    if (plot.dataset.mode !== 'hero') continue;
-    plot.addEventListener('click', (event) => {
-      const dot = (event.target as HTMLElement).closest<HTMLElement>('.dp-dot');
-      if (dot) document.dispatchEvent(new CustomEvent('ha:country', { detail: { code: dot.dataset.code, source: 'dotplot' } }));
-    });
-  }
 </script>

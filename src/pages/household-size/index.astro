@@ -14,6 +14,7 @@ import MetricPersonal from '../../components/MetricPersonal.astro';
 import geo from '../../../data/geo/europe.json';
 import { withArticle } from '../../lib/metric.js';
 import { householdSizePage } from '../../lib/pages/household-size.js';
+import { pageTop } from '../../lib/page-top.js';
 
 /**
  * De Engelse /household-size/.
@@ -31,12 +32,14 @@ const lang = localeOf(Astro.url.pathname);
 const shared = ui(lang).metricPage;
 const { index, metric, h, movement, stale, euValue, ratio, small, large, north, bigOnes, fmt, clientJson } =
   householdSizePage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 
 const title = `Average Household Size by Country in Europe (${h.year})`;
-const description = `The average European household holds ${euValue} people — ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)} and ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}. Compare all ${h.countries} countries on a map and see where your own household sits.`;
+const description = `The average household in the EU has ${euValue} people (${h.year}). Map and table of ${h.countries} countries, from ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)} to ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}. Compare your own household.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/household-size/" hue={metric.hue}>
+<BaseV2 title={title} description={description} canonical="/household-size/" hue={metric.hue} stageTop>
   <MetricSchema
     slot="head"
     path="/household-size/"
@@ -48,41 +51,21 @@ const description = `The average European household holds ${euValue} people — 
     trail={[{ name: "Household size", path: '/household-size/' }]}
   />
 
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
-      <h1 class="topic" data-reveal>Average household size in Europe</h1>
-      <p class="claim" data-reveal>In one European country the average household is {ratio} times as large as in another.</p>
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">people per household · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">In {withArticle(h.earliest.name)} the average household is {fmt(h.earliest.total)} people. In {withArticle(h.latest.name)} it is {fmt(h.latest.total)}.</p>
-      <div class="hero-cta">
-        <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
-        <span class="hint">{shared.nothingLeavesBrowser}</span>
-      </div>
-      <p class="hero-note">An average household is not a family. It counts everyone living at one address, so a country full of people living alone scores low whether they are students, divorced or widowed. The figure says how many people share a roof, and nothing about who they are to each other.</p>
-    </div>
-  </section>
-
-  <StageMap geo={geo} index={index} metric={metric} eyebrow={shared.theMap} title="Where households are largest" lede={shared.tapACountry} />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.yourTurn}</p>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="Average household size in Europe">
+    <p class="stage-answer">In {top.period} the average household in the European Union had <b>{top.eu} people</b>. Households are smallest in {top.low.names}, at {top.low.value}, and largest in {top.high.names}, at {top.high.value}.</p>
+    <p class="stage-claim">In one European country the average household is {ratio} times as large as in another.</p>
+    <p slot="note">An average household is not a family. It counts everyone living at one address, so a country full of people living alone scores low whether they are students, divorced or widowed. The figure says how many people share a roof, and nothing about who they are to each other.</p>
+    <Fragment slot="yours">
+      <header>
         <h2 id="compare-title">How big is your household?</h2>
         <p>Count everyone who lives at your address, including yourself.</p>
       </header>
-      <div data-reveal>
+      <div>
         <CompareForm index={index} metric={metric} />
         <MetricPersonal metric="household-size" />
-        <div class="limits">
-          <b>What a single household cannot tell you</b>
-          <p>Your household is one address; the country figure is an average over millions. Being above or below it says nothing about whether your household is unusual: people living alone and families of five go into the same average.</p>
-        </div>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
@@ -129,6 +112,11 @@ const description = `The average European household holds ${euValue} people — 
             </div>
           </div>
         <div class="prose"><p>{north.all ? `All ${north.of} countries with the smallest households are Nordic or Baltic.` : `${north.count[0].toUpperCase()}${north.count.slice(1)} of the ${north.of} countries with the smallest households are Nordic or Baltic; the ${north.single ? 'other is' : 'others are'} ${north.others}.`} The big economies are spread across the list: {bigOnes}.</p></div>
+
+        <div class="limits">
+          <b>What a single household cannot tell you</b>
+          <p>Your household is one address; the country figure is an average over millions. Being above or below it says nothing about whether your household is unusual: people living alone and families of five go into the same average.</p>
+        </div>
       </div>
     </div>
   </section>

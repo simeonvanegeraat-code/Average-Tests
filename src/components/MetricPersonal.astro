@@ -131,11 +131,14 @@ const { metric } = Astro.props;
       if (Number.isFinite(own)) send('ha:submit', { code, age: own, source: 'restore' });
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', restore, { once: true });
-    } else {
-      restore();
-    }
+    /**
+     * Wachten tot elk onderdeel meeluistert. Dit script staat sinds 26 december 2026 in de
+     * bovenkant van de pagina, dus vóór dat van de kaart. Tijdens een modulescript is
+     * `readyState` al 'interactive', en met een vraag naar 'loading' stuurde dit het bewaarde
+     * land voordat de kaart luisterde: die bleef dan op het Europese cijfer staan.
+     */
+    if (document.readyState === 'complete') restore();
+    else document.addEventListener('DOMContentLoaded', restore, { once: true });
   }
 
   for (const link of document.querySelectorAll('[data-method-link]')) {

@@ -14,6 +14,7 @@ import MetricPersonal from '../../components/MetricPersonal.astro';
 import geo from '../../../data/geo/europe.json';
 import { withArticle } from '../../lib/metric.js';
 import { firstChildPage } from '../../lib/pages/first-child.js';
+import { pageTop } from '../../lib/page-top.js';
 
 /**
  * De Engelse /first-child/.
@@ -30,14 +31,16 @@ import { firstChildPage } from '../../lib/pages/first-child.js';
 const lang = localeOf(Astro.url.pathname);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
-const { index, metric, h, movement, stale, euValue, bigOnes, youngest, oldest, broken, leavingGap, pensionGap, fmt, amt, clientJson } =
+const { index, metric, h, movement, stale, euValue, bigOnes, youngest, oldest, broken, leavingGap, fmt, amt, clientJson } =
   firstChildPage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 
 const title = `Average Age at First Child by Country in Europe (${h.year})`;
-const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest.total)} at their first child; in ${withArticle(h.earliest.name)} they are ${fmt(h.earliest.total)}. Compare all ${h.countries} countries on a map and see where your own age sits.`;
+const description = `Women in the EU are ${euValue} on average when their first child is born (${h.year}). Map and table of ${h.countries} countries, from ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)} to ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/first-child/" hue={metric.hue}>
+<BaseV2 title={title} description={description} canonical="/first-child/" hue={metric.hue} stageTop>
   <MetricSchema
     slot="head"
     path="/first-child/"
@@ -49,41 +52,21 @@ const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest
     trail={[{ name: "First child", path: '/first-child/' }]}
   />
 
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
-      <h1 class="topic" data-reveal>Average age of first-time mothers in Europe</h1>
-      <p class="claim" data-reveal>Countries differ less on this age than on when people leave home or start a pension.</p>
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">mother's age at first child · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">From {fmt(h.earliest.total)} in {withArticle(h.earliest.name)} to {fmt(h.latest.total)} in {withArticle(h.latest.name)}: the whole continent fits inside {amt(h.gap)}. The age at which half of young people have left home spreads over {leavingGap}, the age a pension starts over {pensionGap}.</p>
-      <div class="hero-cta">
-        <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
-        <span class="hint">{shared.nothingLeavesBrowser}</span>
-      </div>
-      <p class="hero-note">This is the mother's age. Eurostat publishes no figure for fathers here, so the page says mothers where it means mothers rather than writing "parents" over a gap in the data.</p>
-    </div>
-  </section>
-
-  <StageMap geo={geo} index={index} metric={metric} eyebrow={shared.theMap} title="Where first children come earliest" lede={shared.tapACountry} />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.yourTurn}</p>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="Average age of first-time mothers in Europe">
+    <p class="stage-answer">Women in the European Union who had their first child in {top.period} were <b>{top.eu} years old</b> on average. First-time mothers are youngest in {top.low.names}, at {top.low.value}, and oldest in {top.high.names}, at {top.high.value}.</p>
+    <p class="stage-claim">Countries differ less on this age than on when people leave home or start a pension.</p>
+    <p slot="note">This is the mother's age. Eurostat publishes no figure for fathers here, so the page says mothers where it means mothers rather than writing "parents" over a gap in the data.</p>
+    <Fragment slot="yours">
+      <header>
         <h2 id="compare-title">How old were you?</h2>
         <p>Enter your age when your first child was born.</p>
       </header>
-      <div data-reveal>
+      <div>
         <CompareForm index={index} metric={metric} />
         <MetricPersonal metric="first-child" />
-        <div class="limits">
-          <b>An average age is not a deadline</b>
-          <p>The figure is an average for one year, not a schedule anyone follows. It says nothing about women who have no children, or about the age at a second child.</p>
-        </div>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
@@ -131,6 +114,11 @@ const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest
             </div>
           </div>
         <div class="prose"><p>The {youngest.count} countries with the youngest first-time mothers are {youngest.names}; the {oldest.count} with the oldest are {oldest.names}. The big economies are spread across the list: {bigOnes}.</p></div>
+
+        <div class="limits">
+          <b>An average age is not a deadline</b>
+          <p>The figure is an average for one year, not a schedule anyone follows. It says nothing about women who have no children, or about the age at a second child.</p>
+        </div>
       </div>
     </div>
   </section>

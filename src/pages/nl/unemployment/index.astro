@@ -12,6 +12,7 @@ import { grammarOf } from '../../../lib/grammar.js';
 import { currentCountries } from '../../../lib/metric.js';
 import { periodLabel } from '../../../lib/period.js';
 import { unemploymentPage } from '../../../lib/pages/unemployment.js';
+import { pageTop } from '../../../lib/page-top.js';
 
 /**
  * De Nederlandse /unemployment/.
@@ -57,6 +58,8 @@ const {
   newestCount,
   euValue,
 } = unemploymentPage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 
 const g = grammarOf(lang);
 
@@ -115,55 +118,19 @@ const breakDetail =
       `daarvoor hierboven gebruikt wordt na ${breakCount === 1 ? 'die breuk' : 'de laatste van die breuken'}, in ${periodLabel(index.comparableSince, { locale: lang })}. ` +
       'De eigen lijn van elk land in de tabel loopt de hele reeks en breekt simpelweg waar zijn vlag staat.';
 
-const title = `Werkloosheidscijfer per land in Europa (${periodLabel(h.year, { locale: lang })})`;
+const title = `Werkloosheid per land in Europa (${periodLabel(h.year, { locale: lang })})`;
 const description =
-  `De werkloosheid is ${euValue}% in de Europese Unie — ${fmt(h.earliest.total)}% in ` +
-  `${h.earliest.name}, ${fmt(h.latest.total)}% in ${h.latest.name}. Alle ${h.countries} landen ` +
-  'op de kaart, uit de maandreeks van Eurostat.';
+  `De werkloosheid in de EU was ${euValue}% in ${periodLabel(h.year, { locale: lang })}. Kaart en tabel van ${h.countries} landen, van ` +
+  `${fmt(h.earliest.total)}% in ${g.withArticle(h.earliest.name)} tot ${fmt(h.latest.total)}% in ${g.withArticle(h.latest.name)}, ` +
+  'maandcijfers van Eurostat.';
 ---
 
-<BaseV2 title={title} description={description} canonical="/unemployment/" hue={metric.hue}>
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} landen · {periodLabel(h.year, { locale: lang })}</p>
-
-      <h1 data-reveal>{heading}</h1>
-
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">
-        % van de beroepsbevolking · <b>{shared.europeanUnion}</b> · {periodLabel(h.year, { locale: lang })}
-      </p>
-
-      <p class="lead">
-        In {g.withArticle(h.earliest.name)} is {fmt(h.earliest.total)}% van de beroepsbevolking
-        werkloos en op zoek. In {g.withArticle(h.latest.name)} is dat {fmt(h.latest.total)}%. Zelfde
-        maat, zelfde maand, {amt(h.gap)} verschil.
-      </p>
-
-      <div class="hero-cta">
-        <a class="btn" href="#map-section">
-          Zoek jouw land{' '}<span class="arr" aria-hidden="true">→</span>
-        </a>
-        <span class="hint">Bijgewerkt zodra Eurostat publiceert, ongeveer een maand erna.</span>
-      </div>
-
-      <p class="hero-note">
-        Dit telt mensen die <em>zoeken</em>, niet mensen die een uitkering aanvragen. Eurostat
-        gebruikt de ILO-definitie: 15 tot 74 jaar, geen baan in de referentieweek, in de afgelopen
-        vier weken actief naar werk gezocht, en binnen twee weken kunnen beginnen. Wie geen enkele
-        uitkering ontvangt maar wel zoekt telt hier mee; wie steun ontvangt en niet zoekt niet.
-      </p>
-    </div>
-  </section>
-
-  <StageMap
-    geo={geo}
-    index={index}
-    metric={metric}
-    eyebrow={shared.theMap}
-    title="Waar werk het moeilijkst te vinden is"
-    lede={shared.tapOrSwitch}
-  />
+<BaseV2 title={title} description={description} canonical="/unemployment/" hue={metric.hue} stageTop>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="Werkloosheid in Europa">
+    <p class="stage-answer">In {top.period} was <b>{top.eu}%</b> van de beroepsbevolking in de Europese Unie werkloos. De werkloosheid is het laagst in {top.low.names}, met {top.low.value}%, en het hoogst in {top.high.names}, met {top.high.value}%.</p>
+    <p class="stage-claim">{heading}</p>
+    <p slot="note">Dit telt mensen die <em>zoeken</em>, niet mensen die een uitkering aanvragen. Eurostat gebruikt de ILO-definitie: 15 tot 74 jaar, geen baan in de referentieweek, in de afgelopen vier weken actief naar werk gezocht, en binnen twee weken kunnen beginnen. Wie geen enkele uitkering ontvangt maar wel zoekt telt hier mee; wie steun ontvangt en niet zoekt niet. Bijgewerkt zodra Eurostat publiceert, ongeveer een maand erna.</p>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
