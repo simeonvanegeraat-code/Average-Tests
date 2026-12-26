@@ -60,11 +60,13 @@ const twoPer = (rows, a, b, order) => {
   const found = rows.map((row) => ({ code: row.code ?? row.area, name: row.name, a: a(row), b: b(row) }));
   return order ? found.sort(order) : found;
 };
+/** Het EU-cijfer als regel in de grafiek, of null als een van de twee waarden ontbreekt. */
+const euPair = (a, b) => (typeof a === 'number' && typeof b === 'number' ? { a, b } : null);
 const menWomen = (index, order) => {
   const eu = euAggregate(index);
   return {
     rows: twoPer(currentCountries(index).filter((c) => c.men !== null && c.women !== null), (c) => c.men, (c) => c.women, order),
-    eu: { a: eu.men, b: eu.women },
+    eu: euPair(eu?.men, eu?.women),
   };
 };
 
@@ -219,14 +221,14 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
       const idx = L(leavingHomeData);
       const t = trend(idx);
       /** Van laat naar vroeg in het eerste jaar: dan zie je de late landen eerder worden en de vroege later. */
-      const chart = { rows: twoPer(t.moved, (c) => c.series[t.since], (c) => c.series[t.until], (x, y) => y.a - x.a), eu: { a: t.euThen, b: t.euNow } };
+      const chart = { rows: twoPer(t.moved, (c) => c.series[t.since], (c) => c.series[t.until], (x, y) => y.a - x.a), eu: euPair(t.euThen, t.euNow) };
       return { idx, chart, a: around(idx), h: headline(idx), t, g: genderGap(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'household-size': {
       const idx = L(householdSizeData);
       const space = spacePerPerson(L(dwellingSizeData), idx);
       const lastBreakCount = currentCountries(idx).filter((c) => c.breaks.includes(idx.latestYear)).length;
-      const chart = space && { rows: twoPer(space.byPerson, (c) => c.m2, (c) => c.exact), eu: space.eu && { a: space.eu.m2, b: space.eu.per } };
+      const chart = space && { rows: twoPer(space.byPerson, (c) => c.m2, (c) => c.exact), eu: euPair(space.eu?.m2, space.eu?.per) };
       return { idx, chart, a: around(idx), h: headline(idx), space, lastBreakCount, u: unbrokenRun(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'dwelling-size': {
@@ -237,8 +239,8 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
     case 'working-life': {
       const idx = L(workingLifeData);
       const u = unbrokenRun(idx, { minimumMove: 0.05 });
-      /** Van de grootste stijging naar de kleinste. */
-      const chart = { rows: twoPer(u.moved, (c) => c.began, (c) => c.total, (x, y) => y.b - y.a - (x.b - x.a)), eu: { a: u.euThen, b: u.euNow } };
+      /** Van de grootste stijging naar de kleinste. Voor 2000 heeft Eurostat geen EU-cijfer. */
+      const chart = { rows: twoPer(u.moved, (c) => c.began, (c) => c.total, (x, y) => y.b - y.a - (x.b - x.a)), eu: euPair(u.euThen, u.euNow) };
       return { idx, chart, a: around(idx), h: headline(idx), u, g: genderGap(idx), y: lastYearMoves(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'working-hours': {

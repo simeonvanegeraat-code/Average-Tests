@@ -76,14 +76,14 @@ const description =
 
   <DumbbellChart
     rows={chart.rows}
-    eu={{ name: 'Europese Unie', ...chart.eu }}
+    eu={chart.eu && { name: 'Europese Unie', ...chart.eu }}
     aLabel={u.from}
     bLabel={u.until}
     aColumn={u.from}
     bColumn={u.until}
     axisTitle="Verwachte jaren werkzaam leven voor een vijftienjarige"
     step={5}
-    note="Op volgorde van de verandering, de grootste stijging bovenaan."
+    note={`Op volgorde van de verandering, de grootste stijging bovenaan.${chart.eu ? '' : ` Voor ${u.from} heeft Eurostat geen EU-cijfer.`}`}
     label={`Grafiek van ${u.countries} Europese landen: de verwachte duur van het werkzame leven in ${u.from} en in ${u.until}. Die groeide in ${landen(u.rose.length)}, het meest in ${W(top.name)}, van ${fmt(top.began)} naar ${fmt(top.total)} jaar.`}
     spoken={`{a} jaar in ${u.from}, {b} in ${u.until}`}
     tableLabel={`Alle ${u.countries} landen als tabel`}

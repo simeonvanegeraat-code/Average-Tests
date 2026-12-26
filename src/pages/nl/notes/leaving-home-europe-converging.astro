@@ -77,7 +77,7 @@ const description =
 
   <DumbbellChart
     rows={chart.rows}
-    eu={{ name: 'Europese Unie', ...chart.eu }}
+    eu={chart.eu && { name: 'Europese Unie', ...chart.eu }}
     aLabel={t.since}
     bLabel={t.until}
     aColumn={t.since}
