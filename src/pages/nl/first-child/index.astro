@@ -28,7 +28,8 @@ import { firstChildPage } from '../../../lib/pages/first-child.js';
 const lang = localeOf(Astro.url.pathname);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
-const { index, metric, h, movement, stale, euValue, bigOnes, fmt, amt, clientJson } = firstChildPage(lang);
+const { index, metric, h, movement, stale, euValue, bigOnes, youngest, oldest, leavingGap, pensionGap, fmt, amt, clientJson } =
+  firstChildPage(lang);
 
 const g = grammarOf(lang);
 
@@ -40,10 +41,10 @@ const description = `Moeders in ${g.withArticle(h.latest.name)} zijn ${fmt(h.lat
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow mono">Eurostat · {h.countries} landen · {h.year}</p>
-      <h1 data-reveal>Hier zijn de Europese landen het meest met elkaar eens.</h1>
+      <h1 data-reveal>Over deze leeftijd verschillen de landen minder dan over het huis uit gaan of het pensioen.</h1>
       <span class="giant num">{euValue}</span>
       <p class="unit mono">leeftijd van de moeder bij haar eerste kind · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">Van {fmt(h.earliest.total)} in {g.withArticle(h.earliest.name)} tot {fmt(h.latest.total)} in {g.withArticle(h.latest.name)}: het hele werelddeel past binnen {amt(h.gap)}. Elk ander cijfer op deze site spreidt breder.</p>
+      <p class="lead">Van {fmt(h.earliest.total)} in {g.withArticle(h.earliest.name)} tot {fmt(h.latest.total)} in {g.withArticle(h.latest.name)}: het hele werelddeel past binnen {amt(h.gap)}. De leeftijd waarop de helft van de jongeren het huis uit is, spreidt over {leavingGap}, de leeftijd waarop een pensioen begint over {pensionGap}.</p>
       <div class="hero-cta">
         <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
         <span class="hint">{shared.nothingLeavesBrowser}</span>
@@ -66,7 +67,7 @@ const description = `Moeders in ${g.withArticle(h.latest.name)} zijn ${fmt(h.lat
         <MetricPersonal metric="first-child" />
         <div class="limits">
           <b>Een gemiddelde leeftijd is geen deadline</b>
-          <p>Het cijfer zegt waar het midden van een cohort ligt, niet wat het schema is. Het beweegt ook mee met wie er überhaupt kinderen krijgt: in een land waar minder mensen ouder worden kan het gemiddelde stijgen zonder dat iemand zijn plannen verandert.</p>
+          <p>Het cijfer is een gemiddelde over één jaar, geen schema dat iemand volgt. Het zegt niets over vrouwen zonder kinderen, en niets over de leeftijd bij een tweede kind.</p>
         </div>
       </div>
     </div>
@@ -87,7 +88,7 @@ const description = `Moeders in ${g.withArticle(h.latest.name)} zijn ${fmt(h.lat
     <div class="wrap">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">{shared.whatTheNumbersSay}</p>
-        <h2 id="facts-title">De kleinste spreiding van de site</h2>
+        <h2 id="facts-title">Dichter bij elkaar dan het huis uit gaan of het pensioen</h2>
       </header>
       <div data-reveal>
           <div class="bento">
@@ -97,7 +98,7 @@ const description = `Moeders in ${g.withArticle(h.latest.name)} zijn ${fmt(h.lat
                 <p>
                   zit er tussen het jongste en het oudste land — {g.withArticle(h.earliest.name)} op {fmt(h.earliest.total)} en {g.withArticle(h.latest.name)}
                   op {fmt(h.latest.total)}. Ter vergelijking: de leeftijd waarop de helft van de jongeren het huis uit is,
-                  spreidt meer dan twee keer zo breed.
+                  spreidt over {leavingGap}.
                 </p>
               </div>
               <span class="meta mono">{h.year}</span>
@@ -113,7 +114,7 @@ const description = `Moeders in ${g.withArticle(h.latest.name)} zijn ${fmt(h.lat
               <span class="meta mono">wat ontbreekt</span>
             </div>
           </div>
-        <div class="prose"><p>De grote economieën liggen dicht bij elkaar op {bigOnes}, en de jongste landen zitten in het oosten en zuidoosten. Een werelddeel dat tien jaar van mening verschilt over het huis uit gaan, verschilt hierover ongeveer vijf.</p></div>
+        <div class="prose"><p>De {youngest.count} landen met de jongste moeders bij het eerste kind zijn {youngest.names}; de {oldest.count} met de oudste {oldest.names}. De grote economieën liggen verspreid over de lijst: {bigOnes}.</p></div>
       </div>
     </div>
   </section>
