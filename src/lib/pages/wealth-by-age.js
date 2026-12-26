@@ -17,7 +17,7 @@
  */
 import { localise } from '../country-names.js';
 import { localiseWealthAge } from '../wealth-names.js';
-import { euro, multiple } from '../wealth.js';
+import { euro, multiple, thousands as inThousands } from '../wealth.js';
 import { bySteepness, curveOf, fieldworkLabel, peaksByBand } from '../wealth-age.js';
 import { periodLabel } from '../period.js';
 import rawAgeIndex from '../../../data/wealth-age/index.json';
@@ -32,6 +32,8 @@ export function wealthByAgePage(lang) {
 
   /** Opmaak in de taal van deze pagina. Stond hier zonder locale, dus altijd Engels. */
   const money = (value, options = {}) => euro(value, { ...options, locale: lang });
+  /** De bedragen in de tabel: zes naast elkaar, dus zonder teken en zonder k. */
+  const thousands = (value) => inThousands(value, { locale: lang });
   const times = (value) => multiple(value, { locale: lang });
 
   const steep = bySteepness(ageIndex.countries);
@@ -79,6 +81,7 @@ export function wealthByAgePage(lang) {
     lastMonth: periodLabel(months[months.length - 1], { locale: lang }),
     fieldworkOf: (country) => fieldworkLabel(country.fieldwork, { locale: lang }),
     money,
+    thousands,
     times,
     clientJson,
   };

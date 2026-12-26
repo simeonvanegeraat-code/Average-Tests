@@ -3,6 +3,7 @@ import { ui } from '../../../lib/ui.js';
 import { andList } from '../../../lib/articles.js';
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
+import { signed } from '../../../lib/metric.js';
 import Related from '../../../components/Related.astro';
 import MapImage from '../../../components/MapImage.astro';
 import StageMap from '../../../components/StageMap.astro';
@@ -273,9 +274,9 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.everyCountry}</p>
-        <h2 id="table-title">Alle {index.countries.length} landen, van vroegst naar laatst</h2>
-        <p>Sorteer op elke kolom. Mannen en vrouwen worden apart gepubliceerd en staan er beide.</p>
+        <p class="eyebrow mono">Alle {index.countries.length} landen, van vroegst naar laatst</p>
+        <h2 id="table-title">Leeftijd waarop het pensioen inging, per land</h2>
+        <p>Sorteer op elke kolom. Het verschil is mannen min vrouwen, dus een positief getal betekent dat mannen later begonnen.</p>
       </header>
       <div data-reveal>
         <RankTable index={index} metric={metric} />
@@ -465,7 +466,7 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
                   <th scope="row">{row.name}</th>
                   <td class="n strong">{fmt(row.men)}</td>
                   <td class="n">{fmt(row.women)}</td>
-                  <td class="n">{amt(row.gap, { sign: true })}</td>
+                  <td class="n">{signed(row.gap, metric)}</td>
                   <td class="n">{row.year}</td>
                 </tr>
               ))}
@@ -474,7 +475,7 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
                   <th scope="row">{row.name}</th>
                   <td class="n strong">{fmt(row.men)}</td>
                   <td class="n">{fmt(row.women)}</td>
-                  <td class="n">{amt(row.gap, { sign: true })}</td>
+                  <td class="n">{signed(row.gap, metric)}</td>
                   <td class="n">{row.year}</td>
                 </tr>
               ))}
@@ -575,11 +576,5 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
     .ret-table .tablewrap { margin-top: 10px; }
     #statutory .table-note { margin-top: 16px; }
     .table-note { margin-top: 12px; max-width: 70ch; color: var(--text-2); font-size: 0.88rem; line-height: 1.6; }
-    .source-list { list-style: none; padding: 0; }
-    .source-list li { padding: 0.35rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
-    .source-list li:last-child { border-bottom: 0; }
-    .source-list strong { display: inline-block; min-width: 12rem; color: var(--text-2); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-    .source-list li span { word-break: break-word; }
-    @media (max-width: 540px) { .source-list strong { display: block; min-width: 0; } }
   </style>
 </BaseV2>

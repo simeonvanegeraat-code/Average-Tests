@@ -61,12 +61,12 @@ const description = `Een huishouden in de EU telt gemiddeld ${euValue} personen 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">Elk land</p>
-        <h2 id="table-title">Alle {index.countries.length} landen, van klein naar groot</h2>
-        <p>Sorteer op elke kolom. Deze dataset heeft geen uitsplitsing naar geslacht, dus die kolommen zijn leeg.</p>
+        <p class="eyebrow mono">Alle {index.countries.length} landen, van klein naar groot</p>
+        <h2 id="table-title">Gemiddelde huishoudgrootte per land</h2>
+        <p>Het gemiddelde aantal mensen in één huishouden. Sorteer op land of op grootte.</p>
       </header>
       <div data-reveal>
-        <RankTable index={index} metric={metric} />
+        <RankTable index={index} metric={metric} valueLabel="Personen" />
         <MapImage map="household-size" />
       </div>
     </div>
@@ -166,10 +166,5 @@ const description = `Een huishouden in de EU telt gemiddeld ${euValue} personen 
     .tile .meta { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
     .prose { margin-top: 28px; max-width: 70ch; color: var(--text-2); }
     .prose p { margin: 0; line-height: 1.7; }
-    .source-list { list-style: none; padding: 0; }
-    .source-list li { padding: 0.35rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
-    .source-list li:last-child { border-bottom: 0; }
-    .source-list strong { display: inline-block; min-width: 12rem; color: var(--text-2); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-    @media (max-width: 540px) { .source-list strong { display: block; min-width: 0; } }
   </style>
 </BaseV2>

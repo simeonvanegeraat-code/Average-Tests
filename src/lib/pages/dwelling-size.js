@@ -97,6 +97,9 @@ export function dwellingSizePage(lang) {
     countries: current.map(({ code, name, total }) => ({ code, name, total })),
   }).replace(/</g, '\\u003c');
 
+  /** Vierkante voet, voor wie daarin denkt: in de antwoordzin en als kolom in de Engelse tabel. */
+  const toSquareFeet = (m2) => grouped(Math.round(m2 * SQUARE_FEET), { locale: lang });
+
   return {
     index,
     householdData,
@@ -118,7 +121,8 @@ export function dwellingSizePage(lang) {
     peopleValue,
     euValue: h.eu ? fmt(h.eu.total) : fmt(order[Math.floor(order.length / 2)].total),
     /** "average house size in square feet" is een eigen zoekvraag; daarom staat het in de antwoordzin. */
-    squareFeet: h.eu ? grouped(Math.round(h.eu.total * SQUARE_FEET), { locale: lang }) : null,
+    toSquareFeet,
+    squareFeet: h.eu ? toSquareFeet(h.eu.total) : null,
     ratio: decimal(h.latest.total / h.earliest.total, 2, { locale: lang }),
     small: { count: inWords(small.length, lang), names: names(small) },
     large: { count: inWords(large.length, lang), names: names(large) },

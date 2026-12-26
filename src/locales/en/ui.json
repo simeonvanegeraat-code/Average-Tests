@@ -63,6 +63,28 @@
     "ourMethodPage": "our method page",
     "seriesRange": "{first} to {last}"
   },
+  "youthTable": {
+    "label": "Unemployment under 25 and from 25 to 74 per country, sortable table",
+    "caption": "Unemployment under 25 and from 25 to 74, {n} countries, {period}.",
+    "young": "Under 25",
+    "older": "25 to 74",
+    "times": "Times as high",
+    "place": "Place",
+    "placeSpoken": "by the overall rate, then by the under-25 rate",
+    "strip": "The dot is the under-25 rate, the bar starts at the rate from 25 to 74, and the dashed line is the under-25 rate in the European Union."
+  },
+  "weekTable": {
+    "label": "Full-time, part-time and actual hours per country, sortable table",
+    "caption": "Usual weekly hours of full-time and part-time workers, the share of people in work who work part-time, and the hours actually worked. {n} countries, {year}.",
+    "full": "Full-time",
+    "part": "Part-time",
+    "share": "Work part-time",
+    "all": "Everyone, usual",
+    "actual": "Hours worked",
+    "strip": "The dot is the full-time week. The bar runs back to the average of everyone: that is how far part-time work pulls it down. The dashed line is the full-time week in the European Union.",
+    "note": "Hours a week in the main job, ages 20 to 64, {year}. What counts as part-time is mostly the worker's own answer; in {names} it is any week under {hours} hours.",
+    "source": "Eurostat, {datasets}."
+  },
   "stageMap": {
     "showFiguresFor": "Show figures for",
     "notLabeledOnThe": "Not labeled on the map:",
@@ -82,20 +104,22 @@
     "country": "Country",
     "gap": "Gap",
     "gapBetween": "between men and women",
-    "trendColumn": "Trend {from}–{to}, with breaks",
+    "trendColumn": "Trend {from}–{to}",
     "captionAt": "{count} countries at {period}",
     "captionBehind": "{count} shown at their most recent {grain} instead.",
     "trendFrom": "Trend {from} to {to}.",
     "breaksIn": "Series breaks in {periods}.",
-    "gapExplained": "The gap is men minus women, so a positive number means the figure is higher for men.",
+    "stripSexes": "The dot is the figure for everyone, the bar runs between men and women, and the dashed line is the European Union.",
+    "stripOne": "The dot shows where a country sits between the lowest and the highest figure; the dashed line is the European Union.",
     "behindExplained": "A {grain} next to a country means {publisher} has no {period} figure for it, and the row shows that {grain} instead.",
     "oneYearOnly": "{publisher} publishes this table for {period} alone, so there is no line to draw and no past to compare with.",
-    "breaksExplained": "Trend lines are not drawn across series breaks (the small notches): {broken} of {of} countries carry one, in {periods}.",
+    "break2021": "In 2021 it happened in {n} countries at once:",
+    "break2021Link": "why that year is different",
+    "breaksExplained": "A trend line stops at every series break (the small notches). {publisher} flags one where the way of measuring changed, so the figures on either side are not comparable. {broken} of the {of} countries have at least one.",
     "noBreaks": "{publisher} flags no series break here, so every line runs from {from} to {to} without a notch.",
     "everyone": "Everyone",
     "men": "Men",
-    "women": "Women",
-    "and": "and"
+    "women": "Women"
   },
   "compareForm": {
     "iLiveIn": "I live in",
@@ -162,7 +186,7 @@
   },
   "about": {
     "pageTitle": "About HumanAverage",
-    "pageDescription": "An independent project that compares European countries using figures their own statistical agencies publish, and says plainly what those figures cannot tell you.",
+    "pageDescription": "An independent project that compares European countries with official figures, and says plainly what those figures cannot tell you.",
     "about": "About",
     "aSmallProjectWith": "A small project with one rule",
     "hiIMSimeon": "Hi, I’m Simeon. I built HumanAverage on my own, around one rule: no number appears on this site unless it can be traced back to data somebody else published.",
@@ -398,7 +422,6 @@
     "theMethodPage": "the method page",
     "europeanUnion": "European Union",
     "eurostat": "Eurostat",
-    "everyCountry": "Every country",
     "whatTheNumbersSay": "What the numbers say",
     "notInDataset": "The United States, Canada and Australia are not in this dataset.",
     "downloadCsv": "Download this table (CSV)",

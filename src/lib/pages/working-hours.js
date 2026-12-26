@@ -31,6 +31,7 @@ import { andList, inWords } from '../articles.js';
 import { grammarOf } from '../grammar.js';
 import { pearson } from '../pairs.js';
 import { BIG_ECONOMIES, SOUTH_EAST } from '../eu.js';
+import { weekFacts } from '../full-time.js';
 import baseMetric from '../metrics/working-hours.js';
 import rawIndex from '../../../data/working-hours/index.json';
 import householdData from '../../../data/household-size/index.json';
@@ -121,6 +122,28 @@ export function workingHoursPage(lang) {
   const big = group(index, BIG_ECONOMIES);
   claim(big !== null && big.share >= 0.5, 'The big economies are spread across the list');
 
+  /**
+   * Bij de tweede tabel: waar de gemiddelde week uit bestaat, en waarom Eurostat in het
+   * nieuws een ander getal noemt dan deze pagina (zie weekFacts() in src/lib/full-time.js).
+   */
+  const w = weekFacts(lang);
+  claim(w.mostPartInEu, '… has the shortest average week and the most part-time workers in the EU');
+  const below = Math.round((w.eu.full - w.shortest.full) * 10) / 10;
+  claim(below > 0 && below < 2, 'A full-time week there is … fewer than in the EU');
+  claim(w.eu.actual < w.eu.all, 'the hours people actually worked: … fewer than usual');
+  const week = {
+    n: w.n,
+    full: fmt(w.eu.full),
+    part: fmt(w.eu.part),
+    share: fmt(w.eu.share),
+    actual: fmt(w.eu.actual),
+    fewer: amt(Math.round((w.eu.all - w.eu.actual) * 10) / 10),
+    shortest: g.withArticle(w.shortest.name, { capitalise: true }),
+    shortestShare: fmt(w.shortest.share),
+    shortestFull: fmt(w.shortest.full),
+    below: amt(below),
+  };
+
   const clientJson = JSON.stringify({
     decimals: metric.decimals,
     unit: metric.unit,
@@ -147,6 +170,7 @@ export function workingHoursPage(lang) {
     runnerUp: order[1],
     shortestLead: amt(order[1].total - order[0].total),
     longest: { count: inWords(longest.length, lang), names: andList(longest.map((c) => g.withArticle(c.name)), lang) },
+    week,
     clientJson,
   };
 }

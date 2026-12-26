@@ -35,6 +35,7 @@ const {
   lastMonth,
   fieldworkOf,
   money,
+  thousands,
   times,
   clientJson,
 } = wealthByAgePage(lang);
@@ -44,9 +45,8 @@ const venster = `${firstMonth} to ${lastMonth}`;
 
 const title = 'Net Wealth by Age in Europe, Country by Country';
 const description =
-  `In the euro area the middle household climbs from ${money(euroCurve.youngest.median)} under 35 to ` +
-  `${money(euroCurve.peak.median)} at ${euroCurve.peak.label}. Every country, six age groups, ` +
-  "median and average, from the ECB's household survey.";
+  `The middle household in the euro area goes from ${money(euroCurve.youngest.median)} under 35 to ` +
+  `${money(euroCurve.peak.median)} at ${euroCurve.peak.label}. ${countries.length} countries, six age groups, from the ECB's household survey.`;
 ---
 
 <BaseV2 title={title} description={description} canonical="/wealth/by-age/" hue={STAGES.money}>
@@ -111,8 +111,8 @@ const description =
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">Every country</p>
-        <h2 id="table-title">All {countries.length} countries, six age groups</h2>
+        <p class="eyebrow mono">All {countries.length} countries, six age groups</p>
+        <h2 id="table-title">Net worth by age and country</h2>
         <p>
           The age is that of the household's reference person. Switch between the middle household
           and the average — they are far apart, and the gap is widest among the young.
@@ -126,7 +126,7 @@ const description =
         </div>
 
         <div class="tablewrap" tabindex="0" role="region" aria-label="Net wealth by age and country" data-reveal>
-          <table data-age-table>
+          <table class="dense" data-age-table>
             <caption class="vh">
               Household net wealth by age of the reference person, {countries.length} countries,
               ECB survey wave {ageIndex.source.wave}.
@@ -135,7 +135,7 @@ const description =
               <tr>
                 <th scope="col">Country</th>
                 {bands.map((band) => <th scope="col" class="n">{band.code}</th>)}
-                <th scope="col">Peaks at</th>
+                <th scope="col" class="wide">Peaks at</th>
               </tr>
             </thead>
             <tbody>
@@ -145,10 +145,10 @@ const description =
                     <th scope="row">{country.name}</th>
                     {country.bands.map((band) => (
                       <td class:list={['n', { strong: band.code === country.peak }]} data-cell>
-                        {money(band.median, { compact: true })}
+                        {thousands(band.median)}
                       </td>
                     ))}
-                    <td class="peak mono">{country.peak}</td>
+                    <td class="peak mono wide">{country.peak}</td>
                   </tr>
                 ))
               }
@@ -156,10 +156,10 @@ const description =
                 <th scope="row">{euroArea.name}</th>
                 {euroArea.bands.map((band) => (
                   <td class:list={['n', { strong: band.code === euroArea.peak }]} data-cell>
-                    {money(band.median, { compact: true })}
+                    {thousands(band.median)}
                   </td>
                 ))}
-                <td class="peak mono">{euroArea.peak}</td>
+                <td class="peak mono wide">{euroArea.peak}</td>
               </tr>
             </tbody>
           </table>
@@ -354,10 +354,5 @@ const description =
     /* De bestandsnaam van de tabellen is één woord van vijftig tekens
        ("HFCS_Statistical_Tables_Wave_2023_October_2026.xlsx") en duwde op een telefoon
        de hele methodekolom breder dan het scherm. Hij mag breken. */
-    .source-list { list-style: none; padding: 0; overflow-wrap: anywhere; }
-    .source-list li { padding: .35rem 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
-    .source-list li:last-child { border-bottom: 0; }
-    .source-list strong { display: inline-block; min-width: 12rem; color: var(--text-2); font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-    @media (max-width: 540px) { .source-list strong { display: block; min-width: 0; } }
   </style>
 </BaseV2>

@@ -285,7 +285,7 @@
      zodat het eerste artikel op een laptop boven de vouw staat. */
   .hero--list { padding-bottom: clamp(32px, 4vw, 56px); }
   .hero--list .lead { margin-bottom: 36px; }
-  .notelist { display: grid; gap: 14px; }
+  .notelist { display: grid; gap: 14px; margin-top: 26px; }
   .noteitem { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "when go" "kop go" "tekst go"; gap: 6px 28px; align-items: start; padding: 26px 28px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); text-decoration: none; transition: transform .3s var(--ease), border-color .3s, box-shadow .3s; }
   .noteitem:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--glow) 55%, var(--line)); box-shadow: 0 26px 50px -30px color-mix(in oklab, var(--glow) 70%, transparent); text-decoration: none; }
   .noteitem .when { grid-area: when; font: 500 .7rem/1.2 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
@@ -427,6 +427,8 @@
   .sec-head { position: relative; display: grid; align-content: start; gap: 14px; max-width: 46rem; margin-bottom: clamp(24px, 4vw, 40px); }
   .sec-head h2 { font-size: clamp(2rem, 1.1rem + 3.4vw, 3.6rem); line-height: 1; letter-spacing: -.04em; }
   .sec-head p:not(.eyebrow) { color: var(--text-2); font-size: 1.1rem; max-width: 42ch; }
+  /* Twee alinea's uitleg boven een tabel: in de smalle maat werd dat een zuil van tien regels. */
+  .sec-head.long p:not(.eyebrow) { max-width: 68ch; }
 
   /* ---------- de bovenkant van een metriekpagina (StageMap) ----------
      Kop, antwoord, kaart en landkiezer in één donker vlak. Sinds 26 december 2026 is dit het
@@ -608,10 +610,16 @@
   /* position: relative hoort bij het schuiven. De tabel draagt onzichtbare tekst voor
      schermlezers (.vh, dus position: absolute), en zonder eigen ankerpunt glipt die uit het
      schuifvak. Daardoor was elke cijferpagina op een telefoon 609 punten breed op een scherm
-     van 390. */
-  .tablewrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+     van 390.
+
+     Het vak is ook een container: zijn breedte beslist hoe een tabel eruitziet, niet die van
+     het venster. De ruimte rond een cel loopt via variabelen, zodat de buitenste cellen en de
+     sorteerknoppen vanzelf meebewegen. */
+  .tablewrap { position: relative; container: tabel / inline-size; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
   table { width: 100%; font-size: .96rem; }
-  th, td { padding: 13px 18px; border-bottom: 1px solid var(--line); text-align: left; }
+  th, td { padding: var(--py, 10px) var(--pr, var(--px, 14px)) var(--py, 10px) var(--pl, var(--px, 14px)); border-bottom: 1px solid var(--line); text-align: left; }
+  tr > :first-child { --pl: var(--edge, 22px); }
+  tr > :last-child { --pr: var(--edge, 22px); }
   thead th { position: sticky; top: 0; background: var(--surface-2); font: 500 .7rem/1.2 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); white-space: nowrap; }
   thead th button { display: block; margin: -12px 0; border: 0; background: none; padding: 12px 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
   thead th button:hover { color: var(--text); }
@@ -621,16 +629,46 @@
   tbody th a { display: block; margin: -.55rem 0; padding: .55rem 0; }
   td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   td .spark { width: 120px; height: 26px; }
+  /* Past een tabel toch niet, dan schuift hij en blijft de eerste kolom staan. */
+  .tablewrap tr { background: var(--surface); }
+  .tablewrap thead tr, .tablewrap tbody tr:hover { background: var(--surface-2); }
+  .tablewrap tr > :first-child { position: sticky; left: 0; z-index: 1; background: inherit; }
+  @container tabel (max-width: 639px) {
+    table { --px: 6px; --py: 9px; --edge: 14px; font-size: .92rem; }
+    thead th { font-size: .64rem; letter-spacing: .03em; white-space: normal; vertical-align: bottom; }
+    .wide { display: none; }
+    tr > :nth-last-child(1 of :not(.trend, .wide)) { --pr: var(--edge); }
+    /* Veel kolommen, of lange bedragen. */
+    .dense { --px: 5px; --edge: 12px; font-size: .86rem; }
+    .dense thead th { font-size: .62rem; letter-spacing: 0; }
+    [data-age-table] { --px: 4px; }
+    [data-age-table] thead th { white-space: nowrap; }
+  }
+  @container tabel (max-width: 345px) {
+    table { --px: 4px; --edge: 10px; }
+    thead th { font-size: .6rem; letter-spacing: 0; }
+    .dense { --px: 3px; --edge: 10px; font-size: .82rem; }
+    [data-age-table] { --px: 2.5px; }
+  }
   .method-grid { align-items: start; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 72px); }
   .method-grid dl { display: grid; }
   .method-grid dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 18px; padding: 18px 0; border-top: 1px solid var(--line); }
   .method-grid dt { font: 500 .72rem/1.5 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
   .method-grid dd { color: var(--text); }
   .method-grid .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-  .source-list { display: grid; gap: 8px; }
-  .source-list li { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: .94rem; }
-  .source-list b { min-width: 11rem; font: 500 .72rem/1.6 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
+  /* De naam links, de rest ernaast. Het was een flexrij, en daarin is elk los stuk tekst een
+     eigen vakje: "Eurostat", de code, en dan een nieuwe regel die met een komma begon. */
+  .source-list { list-style: none; padding: 0; overflow-wrap: anywhere; }
+  .source-list li { display: flow-root; padding: 9px 0 9px calc(9rem + 18px); border-bottom: 1px solid var(--line); font-size: .94rem; }
+  .source-list li:last-child { border-bottom: 0; }
+  .source-list :is(b, strong) { float: left; width: 9rem; margin-left: calc(-9rem - 18px); font: 500 .72rem/2 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
+  @media (max-width: 540px) {
+    .source-list li { padding-left: 0; }
+    .source-list :is(b, strong) { float: none; display: block; width: auto; margin-left: 0; }
+  }
   .source-list code { font: 500 .88rem var(--font-mono); }
+  .method-grid dl + .source-list { border-top: 1px solid var(--line); }
+  .source-note { margin-top: 14px; color: var(--text-2); font-size: .9rem; max-width: 62ch; }
   .method-grid .legal { margin-top: 18px; color: var(--text-2); font-size: .9rem; max-width: 60ch; }
   .limits { margin-top: 22px; padding: 18px 22px; border-radius: var(--radius-md); border: 1px solid var(--line-strong); }
   .limits b { display: block; margin-bottom: 4px; }
@@ -908,13 +946,43 @@
   .tablewrap:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
   /* de hele kolomkop is de knop, zodat hij ook op een telefoon een ruim tikdoel heeft */
   thead th.sortable { padding: 0; }
-  thead th.sortable button { width: 100%; margin: 0; padding: 13px 18px; text-align: inherit; }
+  thead th.sortable button { width: 100%; margin: 0; padding: 13px var(--pr, var(--px, 14px)) 13px var(--pl, var(--px, 14px)); text-align: inherit; white-space: inherit; }
   thead th[aria-sort="ascending"] button::after { content: " ↑"; content: " ↑" / ""; }
   thead th[aria-sort="descending"] button::after { content: " ↓"; content: " ↓" / ""; }
   td.strong { color: var(--text); font-weight: 700; }
   .stale-year { margin-left: .55em; padding: .2em .55em; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text-2); font: 500 .7rem/1 var(--font-mono); font-variant-numeric: tabular-nums; vertical-align: .08em; }
   td.trend { white-space: nowrap; color: var(--data); }
   td.trend .spark { display: inline-block; vertical-align: middle; }
+
+  /* ---------- de landentabel (CountryTable.astro) ---------- */
+  .ctable-set { container: tabel / inline-size; }
+  .ctable .eu tr, .ctable .eu tr:hover { background: var(--surface-2); }
+  .ctable .eu tr > * { font-weight: 700; border-bottom: 1px solid var(--line-strong); }
+  .ctable thead .unit { text-transform: none; }
+  .ctable .trend { width: 1%; }
+  .ctable td.n { white-space: nowrap; }
+  .ctable tr.mine, .ctable tr.mine:hover { background: var(--data-tint); }
+  .ctable tr.mine > :first-child { box-shadow: inset 4px 0 0 var(--data); }
+
+  /* De plek op de schaal: een stip, een lichte balk tussen mannen en vrouwen, en de EU als
+     stippellijn die van rij op rij doorloopt. */
+  .ctable .pos { position: relative; width: 24%; min-width: 150px; padding-inline: 14px; }
+  .ctable.roomy .pos { width: 62%; min-width: 90px; }
+  .ctable thead .pos { white-space: nowrap; text-transform: none; }
+  .ctable thead .pos span:last-child { float: right; }
+  .ctable td.pos::before { content: ""; position: absolute; top: 0; bottom: -1px; left: calc(14px + var(--eu, -9) * (100% - 28px)); border-left: 1px dashed var(--line-strong); }
+  .ctable .pos i { position: absolute; inset: 0 14px; }
+  .ctable .pos i::before { content: ""; position: absolute; top: calc(50% - 2.5px); height: 5px; left: calc(var(--a, 0) * 100%); width: calc((var(--b, 0) - var(--a, 0)) * 100%); border-radius: 99px; background: color-mix(in oklab, var(--data) 28%, transparent); }
+  .ctable .pos i::after { content: ""; position: absolute; top: calc(50% - 6px); left: calc(var(--v) * 100% - 6px); width: 12px; height: 12px; border-radius: 50%; background: var(--data); }
+
+  @container tabel (max-width: 979px) {
+    .ctable:not(.roomy) .pos, .for-strip { display: none; }
+  }
+  @container tabel (max-width: 639px) {
+    .ctable .trend, .for-trend { display: none; }
+    .ctable.roomy .pos { width: 40%; }
+    .ctable .stale-year { margin-left: 0; }
+  }
 
   /* in de modus voor geforceerde kleuren houden de kaart, de legendabalk en de stip hun eigen kleuren: zonder zijn klassen is de kaart
      één egale vlek en de legenda leeg. Wat ingedrukt is krijgt de systeemkleur voor een selectie, want de achtergrond valt weg. */

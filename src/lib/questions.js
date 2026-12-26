@@ -37,7 +37,7 @@ import { DEFAULT_LOCALE } from './locales.js';
 import { unemploymentByAgePage } from './pages/unemployment-by-age.js';
 import { localise } from './country-names.js';
 import { retirementAge, age as legalAge } from './retirement-age.js';
-import { fullTimeFacts } from './full-time.js';
+import { weekFacts } from './full-time.js';
 import { homeIncomeFacts } from './home-income.js';
 import rawRetirement from '../../data/retirement-age/index.json';
 
@@ -315,12 +315,14 @@ function workingHours() {
   const low = end(rows, 'low');
   const high = end(rows, 'high');
   const hrs = ' hours';
+  /** Voltijd, deeltijd en de werkelijk gewerkte uren, uit src/lib/full-time.js. */
+  const ft = weekFacts('en');
   const out = [];
 
   if (h.eu) {
     out.push({
       q: 'What is the average working week in Europe?',
-      a: `${fmt(h.eu.total)} hours in the European Union in ${h.year}: the hours employed people aged 20 to 64 usually work in their main job, full-time and part-time together (Eurostat). Across ${h.countries} countries it runs ${range(low, high, fmt, hrs)}.`,
+      a: `${fmt(h.eu.total)} hours in the European Union in ${h.year}: the hours employed people aged 20 to 64 usually work in their main job, full-time and part-time together (Eurostat). Full-time workers usually work ${fmt(ft.eu.full)} hours. The hours people actually worked came to ${fmt(ft.eu.actual)}, the figure Eurostat puts in its news. Across ${h.countries} countries the usual week runs ${range(low, high, fmt, hrs)}.`,
     });
   }
   out.push({
@@ -337,7 +339,6 @@ function workingHours() {
    * src/lib/full-time.js. Eurostats eigen aandeel, en de voltijd- en deeltijdweek uit
    * dezelfde dataset als de pagina. Hier wijst ook het methodeblok van `lfsa_eppga` heen.
    */
-  const ft = fullTimeFacts('en');
   const asTotal = (key) => ft.rows.map((row) => ({ code: row.code, name: row.name, total: row[key] }));
   const shareLow = end(asTotal('share'), 'low');
   const shareHigh = end(asTotal('share'), 'high');
@@ -362,7 +363,7 @@ function workingHours() {
   }
   out.push({
     q: 'Does the figure include second jobs and unpaid work?',
-    a: 'No. It counts the hours someone usually works in their main job, and paid work only. Second jobs are left out, and so is unpaid work at home. It is also the usual week, not the hours actually worked in one particular week.',
+    a: `No. It counts the hours someone usually works in their main job, and paid work only. Second jobs are left out, and so is unpaid work at home. It is also the usual week. The hours people actually worked in the week of the survey were ${ft.eu.actual < ft.eu.all ? 'lower' : 'not lower'}: ${fmt(ft.eu.actual)} on average in the EU.`,
   });
   return out;
 }

@@ -78,8 +78,8 @@ claim(f.euN + missingEu.length === EU_MEMBERS.length, 'Een land doet mee als het
 
 const title = `Het rijkste vijfde van de EU woont ${pct}% groter dan het armste`;
 const description =
-  `De gemiddelde EU-woning is ${m2(eu.total)} (${sqft(eu.total)} vierkante voet). Het rijkste vijfde woont in ${m2(eu.richest)}, het armste in ` +
-  `${fmt(eu.poorest)}, en het verschil loopt van ${m2(narrowest.gap)} in ${W(narrowest.name)} tot ${fmt(widest.gap)} in ${W(widest.name)} (${year}).`;
+  `De gemiddelde EU-woning is ${m2(eu.total)}. Het rijkste vijfde woont in ${m2(eu.richest)}, het armste in ` +
+  `${fmt(eu.poorest)}. Het verschil is het grootst in ${W(widest.name)}: ${m2(widest.gap)} (${year}).`;
 /** "Ierland heeft geen gepubliceerd cijfer", of "Ierland en Malta hebben …". */
 const CapNames = (rows: any[]) => andList(rows.map((row, i) => (i === 0 ? Cap(row.name) : W(row.name))), LANG);
 ---

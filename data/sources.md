@@ -418,7 +418,8 @@ landenlijst, elk land draagt zijn eigen jaar, en nooit rekenen over een reeksbre
 | `une_rt_m` (`Y25-74`) | /unemployment/by-age/ | 2021-12–2026-11 | 2026-10 | 28 | 1 | 2023-11–2026-10 | ja |
 | `lfsa_ewhuis` (`FT`) | artikel over de voltijdweek | 1983–2025 | 2025 | 35 | 27 | **geen** | ja |
 | `lfsa_ewhuis` (`PT`) | artikel over de voltijdweek | 1983–2025 | 2025 | 35 | 27 | **geen** | ja |
-| `lfsa_eppga` | artikel over de voltijdweek, vraag op /working-hours/ | 1983–2025 | 2025 | 35 | 27 | **geen** | ja |
+| `lfsa_eppga` | artikel over de voltijdweek, tabel en vraag op /working-hours/ | 1983–2025 | 2025 | 35 | 27 | **geen** | ja |
+| `lfsa_ewhais` | tabel op /working-hours/, artikel over de voltijdweek | 1983–2025 | 2025 | 35 | 27 | **geen** | ja |
 | `ilc_lvho32` (`QU1`) | artikel over woninggrootte, vraag op /dwelling-size/ | 2023 | 2023 | 33 | 0 | **één jaar** | nee |
 | `ilc_lvho32` (`QU5`) | artikel over woninggrootte, vraag op /dwelling-size/ | 2023 | 2023 | 33 | 0 | **één jaar** | nee |
 | `ilc_lvho04` (`TOTAL`, `B_60`, `A_60`) | artikel over woninggrootte | 2003–2025 | 2025 | 31 | 12 | **geen** | nee |
@@ -441,6 +442,11 @@ passen. Met die uitgave heeft ook Montenegro een cijfer voor 2025, dus het zijn 
   deeltijdwerkers. Verder dezelfde doorsnede als het totaal op /working-hours/: 20 tot 64 jaar,
   werkenden (`EMP`), alle beroepen. Geen eigen metriek en geen methodeblok: dezelfde dataset,
   definitie, dekking en uitgave als het blok van `lfsa_ewhuis` op /method/.
+- **`lfsa_ewhais`** (`working-hours-actual`): de uren die mensen in de week van de enquête echt in
+  hun hoofdbaan hebben gewerkt, 20 tot 64 jaar, voltijd en deeltijd samen. Reeks 1983–2025,
+  35 landen op 2025, opgehaald op 26 december 2026. Overuren tellen mee, ziekte, vakantie en reistijd
+  niet: zo staat het in [Eurostats nieuwsbericht van 27 mei 2026](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260527-1),
+  dat dezelfde cijfers noemt. Staat in de tweede tabel op /working-hours/.
 - **`lfsa_eppga`** (`part-time-share`): het aandeel deeltijdwerkers in alle werkenden, in
   procenten, 20 tot 64 jaar. Eurostats eigen titel: "Persons in part-time employment by age - %
   of total employment". Wel een eigen blok op /method/, want het is een eigen dataset.
@@ -710,6 +716,7 @@ eigendomsvorm, en die hebben allebei een `TOTAL`. Daarmee is er geen doorsnede t
 - `lfso_23pens03` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/lfso_23_esms.htm)
 - `une_rt_m` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm)
 - `lfsa_eppga` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/lfsa_esms.htm) (dezelfde LFS-toelichting als `lfsa_ewhuis`)
+- `lfsa_ewhais` — idem
 - `ilc_lvho04` — [toelichting](https://ec.europa.eu/eurostat/cache/metadata/en/ilc_sieusilc.htm) (dezelfde EU-SILC-toelichting als `ilc_lvho32`)
 
 ---

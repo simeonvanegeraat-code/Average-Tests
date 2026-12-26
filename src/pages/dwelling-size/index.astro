@@ -35,6 +35,7 @@ const {
   space,
   euValue,
   squareFeet,
+  toSquareFeet,
   ratio,
   ratioArea,
   ratioPerson,
@@ -86,13 +87,12 @@ const description = `The average home in the EU measures ${euValue} m² (${squar
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.everyCountry}</p>
-        <h2 id="table-title">All {index.countries.length} countries, smallest to largest</h2>
-        <p>Sort by any column. This dataset has no breakdown by sex, so those columns are empty.</p>
+        <p class="eyebrow mono">All {index.countries.length} countries, smallest to largest</p>
+        <h2 id="table-title">Average house size by country</h2>
+        <p>The average floor area of a home, houses and flats together, in square metres and in square feet. Sort by country or by size.</p>
       </header>
       <div data-reveal>
-        <RankTable index={index} metric={metric} />
-        <p class="csv-line"><a href="/dwelling-size/data.csv" download="humanaverage-dwelling-size.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
+        <RankTable index={index} metric={metric} valueLabel="m²" extra={{ label: 'sq ft', text: toSquareFeet }} />
         <MapImage map="dwelling-size" />
       </div>
     </div>
@@ -301,10 +301,5 @@ const description = `The average home in the EU measures ${euValue} m² (${squar
     #per-person .tablewrap { margin-top: 28px; }
     /* .split komt van de vermogenspagina's; daar heeft de toelichting geen eigen regel. */
     .split-side .d { display: block; margin-top: 10px; color: var(--text-2); font-size: 0.86rem; line-height: 1.5; }
-    .source-list { list-style: none; padding: 0; }
-    .source-list li { padding: 0.35rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
-    .source-list li:last-child { border-bottom: 0; }
-    .source-list strong { display: inline-block; min-width: 12rem; color: var(--text-2); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-    @media (max-width: 540px) { .source-list strong { display: block; min-width: 0; } }
   </style>
 </BaseV2>

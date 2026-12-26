@@ -61,12 +61,12 @@ const description = `Vrouwen in de EU zijn gemiddeld ${euValue} als hun eerste k
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.everyCountry}</p>
-        <h2 id="table-title">Alle {index.countries.length} landen, van jongst naar oudst</h2>
-        <p>Sorteer op elke kolom. Deze dataset gaat alleen over moeders, dus de geslachtskolommen zijn leeg.</p>
+        <p class="eyebrow mono">Alle {index.countries.length} landen, van jongst naar oudst</p>
+        <h2 id="table-title">Gemiddelde leeftijd bij het eerste kind per land</h2>
+        <p>De gemiddelde leeftijd van vrouwen als hun eerste kind wordt geboren. Deze dataset gaat alleen over moeders. Sorteer op land of op leeftijd.</p>
       </header>
       <div data-reveal>
-        <RankTable index={index} metric={metric} />
+        <RankTable index={index} metric={metric} valueLabel="Leeftijd" />
         <MapImage map="first-child" />
       </div>
     </div>
@@ -165,10 +165,5 @@ const description = `Vrouwen in de EU zijn gemiddeld ${euValue} als hun eerste k
     .tile .meta { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
     .prose { margin-top: 28px; max-width: 70ch; color: var(--text-2); }
     .prose p { margin: 0; line-height: 1.7; }
-    .source-list { list-style: none; padding: 0; }
-    .source-list li { padding: 0.35rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
-    .source-list li:last-child { border-bottom: 0; }
-    .source-list strong { display: inline-block; min-width: 12rem; color: var(--text-2); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-    @media (max-width: 540px) { .source-list strong { display: block; min-width: 0; } }
   </style>
 </BaseV2>

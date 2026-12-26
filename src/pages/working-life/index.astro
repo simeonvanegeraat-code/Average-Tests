@@ -70,8 +70,8 @@ const description = `A working life in the EU lasts ${euValue} years (${h.year})
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.everyCountry}</p>
-        <h2 id="table-title">All {index.countries.length} countries, shortest to longest</h2>
+        <p class="eyebrow mono">All {index.countries.length} countries, shortest to longest</p>
+        <h2 id="table-title">Length of a working life by country</h2>
         <p>
           Sort by any column. The gap column is men minus women, so a positive number means men
           are expected to work longer.
@@ -80,7 +80,6 @@ const description = `A working life in the EU lasts ${euValue} years (${h.year})
 
       <div data-reveal>
         <RankTable index={index} metric={metric} />
-        <p class="csv-line"><a href="/working-life/data.csv" download="humanaverage-working-life.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
         <MapImage map="working-life" />
       </div>
     </div>
@@ -299,39 +298,6 @@ const description = `A working life in the EU lasts ${euValue} years (${h.year})
     .prose p {
       margin: 0;
       line-height: 1.7;
-    }
-
-
-    .source-list {
-      list-style: none;
-      padding: 0;
-    }
-
-    .source-list li {
-      padding: 0.35rem 0;
-      border-bottom: 1px solid var(--line);
-      font-size: 0.92rem;
-    }
-
-    .source-list li:last-child {
-      border-bottom: 0;
-    }
-
-    .source-list strong {
-      display: inline-block;
-      min-width: 12rem;
-      color: var(--text-2);
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    @media (max-width: 540px) {
-      .source-list strong {
-        display: block;
-        min-width: 0;
-      }
     }
   </style>
 </BaseV2>

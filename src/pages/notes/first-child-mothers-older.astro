@@ -21,8 +21,8 @@ const euBreaks = (idx.aggregates.find((a: any) => /^EU27/.test(a.code))?.breaks 
 
 const title = `First-time mothers got older in ${y.up.length} of ${y.rows.length} European countries`;
 const description =
-  `Women in the EU had their first child at ${fmt(h.eu.total)} on average in ${h.year}. In ${y.up.length} of ` +
-  `${y.rows.length} countries that age went up in a year; it ranges from ${fmt(h.earliest.total)} in ${W(h.earliest.name)} to ${fmt(h.latest.total)} in ${W(h.latest.name)}.`;
+  `Women in the EU had their first child at ${fmt(h.eu.total)} on average in ${h.year}, from ${fmt(h.earliest.total)} in ${W(h.earliest.name)} to ` +
+  `${fmt(h.latest.total)} in ${W(h.latest.name)}. In ${y.up.length} of ${y.rows.length} countries that age rose in a year.`;
 ---
 
 <ArticleShell

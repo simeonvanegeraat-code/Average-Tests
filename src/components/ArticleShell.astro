@@ -170,7 +170,7 @@ const sourceText = (s: Source) =>
       </div>
     </section>
 
-    <section class="block" aria-labelledby="art-next">
+    <section class="block art-next" aria-labelledby="art-next">
       <div class="wrap">
         {mapKeys.length > 0 && (
           <div class:list={['art-maps', mapKeys.length > 1 && 'art-maps--two']}>
@@ -222,12 +222,14 @@ const sourceText = (s: Source) =>
     .art-hero { padding-bottom: clamp(20px, 3vw, 36px); }
     /* .eyebrow is een flexrij zonder omslag; met twee metrieken erin brak hij op een telefoon in vier smalle kolommen. */
     .art-hero .eyebrow { flex-wrap: wrap; row-gap: .3em; }
+    /* De kop en het slot staan boven en onder de tekst, niet links ervan. */
+    .art-hero .wrap, .art-next .wrap { max-width: 68ch; }
     .art-hero h1 { max-width: 20ch; font-size: clamp(2.2rem, 1.3rem + 3.4vw, 4rem); }
     .art-lead { max-width: 62ch; }
     .art-lead p { margin: 0; }
     .art-byline { margin: 18px 0 0; color: var(--text-2); font-size: .92rem; }
     .art-byline a { color: var(--text); font-weight: 600; }
-    .art-maps--two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 clamp(20px, 3vw, 36px); }
+    .art-maps--two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 clamp(16px, 2vw, 24px); }
     .art-ctas { display: grid; gap: 14px; max-width: 46rem; }
     .art-ctas--two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); max-width: 60rem; }
     .art-body-wrap { padding-top: clamp(16px, 2vw, 32px); }

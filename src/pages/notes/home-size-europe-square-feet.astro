@@ -76,7 +76,7 @@ claim(f.euN + missingEu.length === EU_MEMBERS.length, 'A country is included if 
 const title = `The EU's richest fifth have homes ${pct}% bigger than its poorest`;
 const description =
   `The average EU home is ${m2(eu.total)} (${sqft(eu.total)} sq ft). The richest fifth live in ${m2(eu.richest)}, the poorest in ` +
-  `${fmt(eu.poorest)}, and the gap runs from ${m2(narrowest.gap)} in ${W(narrowest.name)} to ${fmt(widest.gap)} in ${W(widest.name)} (${year}).`;
+  `${fmt(eu.poorest)}. The gap is widest in ${W(widest.name)}, at ${m2(widest.gap)} (${year}).`;
 /** "Ireland has no published figure", of "Ireland and Malta have …". */
 const CapNames = (rows: any[]) => andList(rows.map((row, i) => (i === 0 ? Cap(row.name) : W(row.name))));
 ---

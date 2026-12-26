@@ -7,6 +7,7 @@ import Related from '../../components/Related.astro';
 import WealthCompare from '../../components/WealthCompare.astro';
 import MapImage from '../../components/MapImage.astro';
 import { STAGES } from '../../lib/hue.js';
+import { withArticle } from '../../lib/grammar.js';
 import { wealthIndexPage } from '../../lib/pages/wealth-index.js';
 
 /**
@@ -46,10 +47,11 @@ const {
   euroPeriod,
 } = wealthIndexPage(lang);
 
-const title = 'Where Does Your Household Stand? — European Wealth';
+/** De titel noemt het onderwerp: hier stond "Where Does Your Household Stand?", en dat zoekt niemand. */
+const title = 'Median Household Wealth by Country in Europe';
 const description =
-  'Enter what your household is worth, your age, and see where it sits among households in 21 ' +
-  'European countries, from figures the European Central Bank publishes.';
+  `The median household in the euro area owns ${money(euroArea.median)} (${euroPeriod}). Table of ${countries.length} countries, from ` +
+  `${money(poorest.median)} in ${withArticle(poorest.name)} to ${money(richest.median)} in ${withArticle(richest.name)}.`;
 const wealthHistory = wealthIndexRaw.euroArea.medianHistory;
 const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + wealthHistory[wealthHistory.length - 1].period : wealthIndexRaw.latestPeriod;
 ---
@@ -357,8 +359,8 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
   <section class="block" id="countries" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">Every country</p>
-        <h2 id="table-title">All {countries.length} countries</h2>
+        <p class="eyebrow mono">All {countries.length} countries, highest median first</p>
+        <h2 id="table-title">Household net wealth by country</h2>
         <p>
           Median net wealth per household, and the gap between owning and renting. Each country
           has its own page with the full breakdown.
@@ -366,7 +368,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
       </header>
 
       <div class="tablewrap" tabindex="0" role="region" aria-label="Household net wealth by country" data-reveal>
-        <table>
+        <table class="dense">
           <caption class="vh">Household net wealth, {period}</caption>
           <thead>
             <tr>

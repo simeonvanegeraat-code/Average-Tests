@@ -12,7 +12,7 @@ import RankTable from '../../components/RankTable.astro';
 import MetricPersonal from '../../components/MetricPersonal.astro';
 import RetirementChart from '../../components/RetirementChart.astro';
 import geo from '../../../data/geo/europe.json';
-import { count, withArticle } from '../../lib/metric.js';
+import { count, signed, withArticle } from '../../lib/metric.js';
 import { andList } from '../../lib/articles.js';
 import { isEuMember } from '../../lib/eu.js';
 import { age } from '../../lib/retirement-age.js';
@@ -288,13 +288,12 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.everyCountry}</p>
-        <h2 id="table-title">All {index.countries.length} countries, earliest to latest</h2>
-        <p>Sort by any column. Men and women are published separately and both are here.</p>
+        <p class="eyebrow mono">All {index.countries.length} countries, earliest to latest</p>
+        <h2 id="table-title">Age a pension started, by country</h2>
+        <p>Sort by any column. The gap is men minus women, so a positive number means men started later.</p>
       </header>
       <div data-reveal>
         <RankTable index={index} metric={metric} />
-        <p class="csv-line"><a href="/pension-age/data.csv" download="humanaverage-pension-age.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
         <MapImage map="pension-age" />
       </div>
     </div>
@@ -479,7 +478,7 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
                   <th scope="row">{row.name}</th>
                   <td class="n strong">{fmt(row.men)}</td>
                   <td class="n">{fmt(row.women)}</td>
-                  <td class="n">{amt(row.gap, { sign: true })}</td>
+                  <td class="n">{signed(row.gap, metric)}</td>
                   <td class="n">{row.year}</td>
                 </tr>
               ))}
@@ -488,7 +487,7 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
                   <th scope="row">{row.name}</th>
                   <td class="n strong">{fmt(row.men)}</td>
                   <td class="n">{fmt(row.women)}</td>
-                  <td class="n">{amt(row.gap, { sign: true })}</td>
+                  <td class="n">{signed(row.gap, metric)}</td>
                   <td class="n">{row.year}</td>
                 </tr>
               ))}
@@ -590,11 +589,5 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
     .ret-table .tablewrap { margin-top: 10px; }
     #statutory .table-note { margin-top: 16px; }
     .table-note { margin-top: 12px; max-width: 70ch; color: var(--text-2); font-size: 0.88rem; line-height: 1.6; }
-    .source-list { list-style: none; padding: 0; }
-    .source-list li { padding: 0.35rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
-    .source-list li:last-child { border-bottom: 0; }
-    .source-list strong { display: inline-block; min-width: 12rem; color: var(--text-2); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-    .source-list li span { word-break: break-word; }
-    @media (max-width: 540px) { .source-list strong { display: block; min-width: 0; } }
   </style>
 </BaseV2>

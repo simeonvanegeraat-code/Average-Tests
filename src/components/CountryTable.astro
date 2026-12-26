@@ -1,0 +1,194 @@
+---
+/**
+ * Eén landentabel voor elke pagina met een cijfer per land (26 december 2026).
+ *
+ * De tabel is de echte inhoud van een metriekpagina: hier staat elk cijfer, hier leest een
+ * zoekmachine de pagina, en hier komt wie zijn eigen land zoekt. Op een telefoon werkte hij
+ * niet. De kolom "Vrouwen" was half afgesneden, "Verschil" stond buiten beeld zonder dat
+ * iets dat verried, en een rij was 76 pixels hoog omdat "+8,3 uur" over drie regels brak.
+ * En op een breed scherm stond bij woninggrootte links een land, rechts een getal, en
+ * daartussen negenhonderd pixels niets.
+ *
+ * Wat vastligt, en waarom:
+ *
+ * 1. **Alles past op een telefoon.** Het trendlijntje en de kolommen met `wide` staan alleen
+ *    op een brede tabel; de rest is smal genoeg voor 360 pixels. Past een tabel toch niet, dan
+ *    schuift hij en blijft de landnaam staan. De breedte van de tabel zelf beslist
+ *    (container query), niet die van het venster.
+ * 2. **De EU staat bovenaan, apart.** Ze is geen land (CLAUDE.md, les 3), dus ze staat in een
+ *    eigen tbody, telt niet mee en verhuist niet bij het sorteren.
+ * 3. **De stip is een plek op een schaal, geen balk.** Een balk zou bij nul moeten beginnen, en
+ *    dan zijn 33 en 44 uur bijna even lang. De lichte balk loopt tussen twee cijfers uit
+ *    dezelfde rij (`from` en `to`, meestal mannen en vrouwen), de stippellijn is de EU. Dit is
+ *    beeld bij de cijfers ernaast: een schermlezer slaat het over.
+ * 4. **Sorteren gebeurt in de browser**, maar de tabel staat volledig en in een zinnige
+ *    volgorde in de HTML. Zonder JavaScript mis je alleen het sorteren.
+ * 5. **Het land dat een bezoeker in het formulier kiest, licht op** (`ha:country`).
+ *
+ * De cijfers komen klaar binnen, met hun tekst erbij: rekenen en opmaken hoort bij wie de
+ * tabel vraagt (RankTable, of een pagina zelf).
+ */
+import { localeOf } from '../lib/locales.js';
+import { ui } from '../lib/ui.js';
+import { sparkElements, SPARK_SIZES } from '../lib/sparkline.js';
+
+interface Column {
+  label: string;
+  /** Wat een schermlezer er nog achter hoort. */
+  spoken?: string;
+  /** De kolom waar de pagina over gaat. */
+  strong?: boolean;
+  /** Alleen op een brede tabel. */
+  wide?: boolean;
+  /** De kop is een eenheid: m², en dan geen hoofdletters. */
+  unit?: boolean;
+}
+
+interface Row {
+  code: string;
+  name: string;
+  /** Een klein label achter de naam: het jaar van een land dat achterloopt. */
+  tag?: string | null;
+  /** Per kolom de tekst, en de waarde om op te sorteren. */
+  cells: { text: string; value: number | null }[];
+  /** De plek op de schaal, 0 tot 1. */
+  at?: { dot: number; from: number; to: number } | null;
+  trend?: { spark: any; note: string } | null;
+}
+
+interface Props {
+  /** De naam van het schuifbare gebied, voor een schermlezer. */
+  label: string;
+  caption: string;
+  columns: Column[];
+  rows: Row[];
+  eu?: Row | null;
+  /** De kolom waar de rijen al op gesorteerd staan, van laag naar hoog. */
+  sorted?: number;
+  /** Andersom: van hoog naar laag. */
+  descending?: boolean;
+  /** De twee uiteinden van de schaal, als tekst. Zonder schaal geen stippen. */
+  scale?: { low: string; high: string } | null;
+  /** De kop boven de trendlijntjes. Zonder kop geen kolom. */
+  trendLabel?: string | null;
+  /** Kleiner op een telefoon: voor lange kolomkoppen of veel cijfers. */
+  dense?: boolean;
+}
+
+const { label, caption, columns, rows, eu = null, sorted = 0, descending = false, scale = null, trendLabel = null, dense = false } = Astro.props;
+
+const t = ui(localeOf(Astro.url.pathname)).rankTable;
+const hasStrip = scale !== null && rows.every((row) => row.at);
+/** Met vier kolommen ernaast is er op een smalle tabel geen plek voor de schaal. */
+const roomy = columns.length < 3;
+
+const place = (n: number) => String(Math.round(n * 1000) / 1000);
+const stripStyle = (at: NonNullable<Row['at']>) =>
+  at.from === at.to ? `--v:${place(at.dot)}` : `--v:${place(at.dot)};--a:${place(at.from)};--b:${place(at.to)}`;
+---
+
+<div class="tablewrap" tabindex="0" role="region" aria-label={label} data-reveal>
+  <table class:list={['ctable', { roomy, dense }]} style={hasStrip && eu?.at ? `--eu:${place(eu.at.dot)}` : undefined} data-country-table>
+    <caption class="vh">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="sortable" aria-sort="none">
+          <button type="button" data-sort="name">{t.country}</button>
+        </th>
+        {hasStrip && <th class="pos" aria-hidden="true"><span>{scale!.low}</span><span>{scale!.high}</span></th>}
+        {columns.map((column, i) => (
+          <th
+            scope="col"
+            class:list={['n', 'sortable', { wide: column.wide, unit: column.unit }]}
+            aria-sort={i === sorted ? (descending ? 'descending' : 'ascending') : 'none'}
+          >
+            <button type="button" data-sort={i}>{column.label}{column.spoken && <span class="vh">{' '}{column.spoken}</span>}</button>
+          </th>
+        ))}
+        {trendLabel && <th scope="col" class="trend">{trendLabel}</th>}
+      </tr>
+    </thead>
+    {[...(eu ? [{ rows: [eu], isEu: true }] : []), { rows, isEu: false }].map((part) => (
+      <tbody class:list={[{ eu: part.isEu }]} data-rows={part.isEu ? undefined : ''}>
+        {part.rows.map((row) => (
+          <tr data-code={row.code} data-s={part.isEu ? undefined : row.cells.map((cell) => cell.value ?? '').join('|')}>
+            <th scope="row">
+              {row.name}
+              {row.tag && <span class="stale-year">{row.tag}</span>}
+            </th>
+            {hasStrip && <td class="pos" aria-hidden="true">{row.at && <i style={stripStyle(row.at)}></i>}</td>}
+            {row.cells.map((cell, i) => (
+              <td class:list={['n', { strong: columns[i].strong, wide: columns[i].wide }]}>{cell.text}</td>
+            ))}
+            {trendLabel && (
+              <td class="trend">
+                {row.trend?.spark ? (
+                  <>
+                    <svg class="spark" viewBox={`0 0 ${SPARK_SIZES.row.width} ${SPARK_SIZES.row.height}`} preserveAspectRatio="none" aria-hidden="true">
+                      {sparkElements(row.trend.spark).map((item) => {
+                        const Tag = item.tag as any;
+                        return <Tag {...item.attrs} />;
+                      })}
+                    </svg>
+                    <span class="vh">{row.trend.note}</span>
+                  </>
+                ) : (
+                  '—'
+                )}
+              </td>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    ))}
+  </table>
+</div>
+
+<script>
+  /**
+   * Sorteren op de kolomknoppen, en het land van de bezoeker laten oplichten. Bewust geen
+   * bibliotheek: het is een tabel met 35 rijen en de waarden staan al op de rij.
+   */
+  for (const table of document.querySelectorAll<HTMLTableElement>('[data-country-table]')) {
+    const body = table.querySelector<HTMLTableSectionElement>('tbody[data-rows]');
+    if (!body) continue;
+
+    const nameOf = (row: HTMLTableRowElement) => row.cells[0].textContent?.trim() ?? '';
+    const valueOf = (row: HTMLTableRowElement, column: number) => (row.dataset.s ?? '').split('|')[column] ?? '';
+
+    for (const button of table.querySelectorAll<HTMLButtonElement>('th button[data-sort]')) {
+      button.addEventListener('click', () => {
+        const key = button.dataset.sort ?? '';
+        const header = button.closest('th');
+        const direction = header?.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+
+        for (const other of table.querySelectorAll('th[aria-sort]')) other.setAttribute('aria-sort', 'none');
+        header?.setAttribute('aria-sort', direction);
+
+        const rows = [...body.querySelectorAll<HTMLTableRowElement>('tr')];
+        rows.sort((a, b) => {
+          let result: number;
+          if (key === 'name') {
+            result = nameOf(a).localeCompare(nameOf(b), document.documentElement.lang);
+          } else {
+            const left = valueOf(a, Number(key));
+            const right = valueOf(b, Number(key));
+            // Rijen zonder waarde horen onderaan, in welke richting je ook sorteert.
+            if (left === '' && right === '') return 0;
+            if (left === '') return 1;
+            if (right === '') return -1;
+            result = Number(left) - Number(right);
+          }
+          return direction === 'ascending' ? result : -result;
+        });
+
+        for (const row of rows) body.appendChild(row);
+      });
+    }
+
+    document.addEventListener('ha:country', (event) => {
+      const code = (event as CustomEvent<{ code?: string }>).detail?.code;
+      for (const row of body.querySelectorAll<HTMLTableRowElement>('tr')) row.classList.toggle('mine', row.dataset.code === code);
+    });
+  }
+</script>

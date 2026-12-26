@@ -84,6 +84,15 @@ export function euro(value, { compact = false, locale } = {}) {
 }
 
 /**
+ * Een bedrag in duizenden euro's, zonder teken en zonder k. Voor een tabel met zes bedragen
+ * naast elkaar, waar de eenheid één keer in de tekst staat in plaats van in elke cel.
+ */
+export function thousands(value, { locale } = {}) {
+  if (value == null || !Number.isFinite(value)) return '—';
+  return `${value < 0 ? '−' : ''}${grouped(Math.round(Math.abs(value) / 1000), { locale })}`;
+}
+
+/**
  * Boven de tien geen decimaal, eronder één: "12×", "1.6×".
  *
  * Zonder duizendscheiding, ook boven de duizend. Dit getal komt uit een bedrag dat

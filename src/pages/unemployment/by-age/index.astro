@@ -6,6 +6,7 @@ import MapImage from '../../../components/MapImage.astro';
 import Questions from '../../../components/Questions.astro';
 import MetricSchema from '../../../components/MetricSchema.astro';
 import StageMap from '../../../components/StageMap.astro';
+import YouthTable from '../../../components/YouthTable.astro';
 import CountryWiring from '../../../components/CountryWiring.astro';
 import geo from '../../../../data/geo/europe.json';
 import { withArticle } from '../../../lib/metric.js';
@@ -23,6 +24,7 @@ import { pageTop } from '../../../lib/page-top.js';
 const lang = localeOf(Astro.url.pathname);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
+const page = unemploymentByAgePage(lang);
 const {
   youthIndex,
   metric,
@@ -42,7 +44,7 @@ const {
   worse,
   better,
   bigMovers,
-} = unemploymentByAgePage(lang);
+} = page;
 /** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
 const top = pageTop(youthIndex, metric, lang);
 
@@ -101,60 +103,18 @@ const description =
   <section class="block" id="table" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">Both age groups</p>
-        <h2 id="table-title">All {matched.length} countries, worst first for the under-25s</h2>
+        <p class="eyebrow mono">All {matched.length} countries, highest rate first</p>
+        <h2 id="table-title">Youth unemployment rate by country</h2>
         <p>
-          The last two columns are the same country's place in two different rankings
-          for {periodLabel(anchor, { locale: lang })}: by the overall rate, the measure
-          on <a href={linkTo('/unemployment/', lang)}>the main page</a>, and by the under-25 rate. They
-          disagree for {rank.unchanged === 0 ? 'every country' : `${rank.of - rank.unchanged} of the ${rank.of} countries`} here,
+          The last column is a country's place in two rankings for{' '}{periodLabel(anchor, { locale: lang })}:
+          first by the overall rate, the measure on <a href={linkTo('/unemployment/', lang)}>the main page</a>,
+          then by the under-25 rate. The two differ for {rank.unchanged === 0 ? 'every country' : `${rank.of - rank.unchanged} of the ${rank.of} countries`} here,
           and for {bigMovers} of them by five places or more.
         </p>
       </header>
 
       <div data-reveal>
-        <div class="tablewrap" tabindex="0" role="region" aria-label="Unemployment by age and country">
-          <table>
-            <caption class="vh">
-              Unemployment under 25 and from 25 to 74, {matched.length} countries,
-              {' '}{periodLabel(anchor, { locale: lang })}.
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Country</th>
-                <th scope="col" class="n">Under 25</th>
-                <th scope="col" class="n">25 to 74</th>
-                <th scope="col" class="n">Times</th>
-                <th scope="col" class="n">Rank overall</th>
-                <th scope="col" class="n">Rank under 25</th>
-              </tr>
-            </thead>
-            <tbody>
-              {
-                matched.map((row) => {
-                  const place = rank.shifts.find((shift) => shift.code === row.code);
-                  return (
-                    <tr>
-                      <th scope="row">
-                        {row.name}
-                        {row.period !== anchor && <span class="stale-year">{periodShort(row.period, { locale: lang })}</span>}
-                      </th>
-                      <td class="n strong">{fmt(row.youth)}</td>
-                      <td class="n">{fmt(row.older)}</td>
-                      <td class="n">{times(row.ratio)}</td>
-                      <td class="n muted">{place ? place.rankTotal : '—'}</td>
-                      <td class:list={['n', { up: place && place.shift > 0, down: place && place.shift < 0 }]}>
-                        {place ? place.rankYouth : '—'}
-                      </td>
-                    </tr>
-                  );
-                })
-              }
-            </tbody>
-          </table>
-        </div>
-
-        <p class="brk-foot">
+        <YouthTable page={page}>
           {behind.length > 0 && (
             <>A month next to a country means Eurostat has no {periodLabel(anchor, { locale: lang })} figure for it,
             and both of its columns are from that month instead. </>
@@ -167,8 +127,7 @@ const description =
               not a ratio.
             </>
           )}
-        </p>
-        <p class="csv-line"><a href="/unemployment/by-age/data.csv" download="humanaverage-youth-unemployment.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
+        </YouthTable>
         <MapImage map="unemployment-under25" />
       </div>
     </div>
@@ -368,16 +327,5 @@ const description =
 
     .prose { margin-top: 28px; max-width: 70ch; color: var(--text-2); }
     .prose p { margin: 0; line-height: 1.7; }
-
-    td.muted { color: var(--text-2); }
-    /* Hoger in de jeugdlijst dan in de totaallijst is slechter voor jongeren, en andersom. */
-    td.up { color: var(--data-on-tint, var(--text)); font-weight: 700; }
-    td.down { color: var(--text-2); }
-
-    .source-list { list-style: none; padding: 0; overflow-wrap: anywhere; }
-    .source-list li { padding: .35rem 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
-    .source-list li:last-child { border-bottom: 0; }
-    .source-list strong { display: inline-block; min-width: 12rem; color: var(--text-2); font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-    @media (max-width: 540px) { .source-list strong { display: block; min-width: 0; } }
   </style>
 </BaseV2>

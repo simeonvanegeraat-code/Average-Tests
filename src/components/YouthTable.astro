@@ -1,0 +1,59 @@
+---
+/**
+ * Werkloosheid onder de 25 naast die van 25 tot 74, op /unemployment/by-age/. De laatste kolom
+ * is de vondst van die pagina: de plaats van een land op het totale cijfer, en daarna op het
+ * cijfer voor jongeren. In één kolom, omdat het om de sprong gaat en niet om twee getallen.
+ */
+import CountryTable from './CountryTable.astro';
+import { localeOf } from '../lib/locales.js';
+import { ui, fill } from '../lib/ui.js';
+import { periodLabel, periodShort } from '../lib/period.js';
+
+interface Props {
+  /** Wat `unemploymentByAgePage()` teruggeeft. */
+  page: any;
+}
+
+const { matched, rank, eu, anchor, fmt, times } = Astro.props.page;
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang).youthTable;
+const shared = ui(lang).metricPage;
+
+/** De schaal loopt van het laagste cijfer boven de 25 tot het hoogste eronder. */
+const seen = [...matched, ...(eu ? [eu] : [])].flatMap((row: any) => [row.youth, row.older]);
+const low = Math.min(...seen);
+const high = Math.max(...seen);
+const at = (value: number) => (value - low) / (high - low || 1);
+
+const rowOf = (row: any) => {
+  const place = rank.shifts.find((shift: any) => shift.code === row.code);
+  return {
+    code: row.code,
+    name: row.name,
+    tag: row.period !== anchor ? periodShort(row.period, { locale: lang }) : null,
+    cells: [
+      { text: fmt(row.youth), value: row.youth },
+      { text: fmt(row.older), value: row.older },
+      { text: times(row.ratio), value: row.ratio },
+      { text: place ? `${place.rankTotal} → ${place.rankYouth}` : '—', value: place?.rankTotal ?? null },
+    ],
+    at: { dot: at(row.youth), from: at(Math.min(row.youth, row.older)), to: at(Math.max(row.youth, row.older)) },
+  };
+};
+---
+
+<div class="ctable-set">
+<CountryTable
+  label={t.label}
+  caption={fill(t.caption, { n: matched.length, period: periodLabel(anchor, { locale: lang }) })}
+  columns={[{ label: t.young, strong: true }, { label: t.older }, { label: t.times }, { label: t.place, spoken: t.placeSpoken }]}
+  rows={matched.map(rowOf)}
+  eu={eu ? { ...rowOf(eu), name: shared.europeanUnion } : null}
+  descending
+  scale={{ low: fmt(low), high: `${fmt(high)}%` }}
+/>
+<p class="brk-foot"><span class="for-strip">{t.strip}{' '}</span><slot /></p>
+<p class="csv-line">
+  <a href="/unemployment/by-age/data.csv" download="humanaverage-youth-unemployment.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}
+</p>
+</div>

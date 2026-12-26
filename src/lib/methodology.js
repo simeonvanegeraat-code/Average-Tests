@@ -41,6 +41,7 @@ import pensionAgeData from '../../data/pension-age/index.json';
 import unemploymentData from '../../data/unemployment/index.json';
 import unemploymentUnder25Data from '../../data/unemployment-under25/index.json';
 import partTimeShareData from '../../data/part-time-share/index.json';
+import actualHoursData from '../../data/working-hours-actual/index.json';
 import roomsData from '../../data/rooms-per-person/index.json';
 import exitAgeData from '../../data/exit-age/index.json';
 import retirementData from '../../data/retirement-age/index.json';
@@ -194,6 +195,31 @@ function partTimeShare(lang) {
     unit: lang === 'nl' ? 'procentpunt' : 'percentage points',
     unitOne: lang === 'nl' ? 'procentpunt' : 'percentage point',
     unitShort: '%',
+    decimals: 1,
+    lenses: [
+      { key: 'total', label: t.everyone },
+      { key: 'men', label: t.men },
+      { key: 'women', label: t.women },
+    ],
+  };
+}
+
+/**
+ * De werkelijk gewerkte uren, Eurostat `lfsa_ewhais` (26 december 2026): de zusterreeks van de
+ * gebruikelijke werkweek. Staat in de tweede tabel op /working-hours/ en in het artikel over de
+ * voltijdweek.
+ */
+function actualHours(lang) {
+  const nl = lang === 'nl';
+  const t = ui(lang).rankTable;
+  return {
+    key: 'working-hours-actual',
+    label: nl ? 'Werkelijk gewerkte uren' : 'Hours actually worked',
+    path: '/working-hours/',
+    hue: workingHours.hue,
+    unit: nl ? 'uur' : 'hours',
+    unitOne: nl ? 'uur' : 'hour',
+    unitShort: '',
     decimals: 1,
     lenses: [
       { key: 'total', label: t.everyone },
@@ -447,6 +473,7 @@ export function methodology(lang = DEFAULT_LOCALE) {
       eurostat(workingLife, workingLifeData, lang),
       eurostat(workingHours, workingHoursData, lang),
       eurostat(partTimeShare(lang), partTimeShareData, lang),
+      eurostat(actualHours(lang), actualHoursData, lang),
       eurostat(unemployment, unemploymentData, lang),
       eurostat(unemploymentUnder25, unemploymentUnder25Data, lang),
       eurostat(pensionAge, pensionAgeData, lang),

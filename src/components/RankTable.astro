@@ -1,45 +1,41 @@
 ---
 /**
- * De volledige tabel onder de kaart, in de nieuwe vormtaal. Vervangt in stap 4
- * CountryTable.astro op dezelfde plek; de kolommen, de volgorde en het sorteergedrag zijn
- * dezelfde, er komt een kolom bij: het trendlijntje.
+ * De landentabel van een metriekpagina: elk land met zijn cijfer, uit het gebouwde
+ * databestand. Tekenen en sorteren doet CountryTable; hier staat welke kolommen een
+ * dataset heeft en wat er onder de tabel gezegd moet worden.
  *
- * Dit is niet de "toegankelijke versie" van de kaart maar de echte inhoud: hier staat elk
- * cijfer, hier leest een zoekmachine de pagina, en hier komt iemand die zijn eigen land
- * zoekt in plaats van naar een plaatje te kijken. De kaart is de samenvatting; deze tabel
- * is het bewijs.
- *
- * Het lijntje breekt af bij elke reeksbreuk van Eurostat (src/lib/sparkline.js): een lijn
- * die over een breuk heen loopt toont een sprong die niets betekent. Het lijntje is
- * versiering voor wie ziet; wat een schermlezer hoort is het bereik en de breukjaren, en
- * uitdrukkelijk geen "gestegen" of "gedaald", want juist dat laat een breuk niet toe.
- *
- * Sorteren gebeurt in de browser, maar de tabel staat volledig en in een zinnige volgorde
- * (van vroeg naar laat) in de HTML. Zonder JavaScript mis je alleen het sorteren.
+ * Het trendlijntje breekt af bij elke reeksbreuk van Eurostat (src/lib/sparkline.js): een
+ * lijn die over een breuk heen loopt toont een sprong die niets betekent. Wat een
+ * schermlezer hoort is het bereik en de breukjaren, en uitdrukkelijk geen "gestegen" of
+ * "gedaald", want juist dat laat een breuk niet toe.
  */
-import { localeOf } from '../lib/locales.js';
+import CountryTable from './CountryTable.astro';
+import { linkTo, localeOf } from '../lib/locales.js';
 import { ui, fill } from '../lib/ui.js';
-import { formatAmount, formatValue } from '../lib/metric.js';
+import { euAggregate, formatValue, signed } from '../lib/metric.js';
 import { periodLabel, periodNumber, periodShort, periodUnit } from '../lib/period.js';
-import { sparkline, sparkElements, SPARK_SIZES } from '../lib/sparkline.js';
+import { sparkline, SPARK_SIZES } from '../lib/sparkline.js';
 
 /** De taal van deze pagina, en de vaste tekst erin. Zie src/lib/ui.js. */
 const lang = localeOf(Astro.url.pathname);
 const t = ui(lang).rankTable;
+const shared = ui(lang).metricPage;
 
 interface Props {
   /** Het gebouwde databestand van de metriek. */
   index: any;
   /** De beschrijving uit src/lib/metrics/: eenheid en decimalen. */
   metric: any;
+  /** De kop boven het cijfer zelf. Standaard "Iedereen", en dat past niet bij een woning. */
+  valueLabel?: string;
+  /** Een kolom erbij die uit dezelfde rij te rekenen is, zoals vierkante voet. */
+  extra?: { label: string; text: (value: number) => string };
 }
 
-const { index, metric } = Astro.props;
+const { index, metric, valueLabel, extra } = Astro.props;
 const latestYear: string = index.latestYear;
 const yearMin: string = index.years[0];
-const yearMax: string = latestYear;
 
-/** 'year' bij de jaarreeksen, 'month' bij werkloosheid. Bepaalt de woorden, niet de opmaak. */
 /**
  * Het woord voor de periode-eenheid, in de taal van deze pagina. periodUnit() geeft
  * een sleutel ('year' bij de jaarreeksen, 'month' bij werkloosheid) en ui.json geeft
@@ -48,71 +44,88 @@ const yearMax: string = latestYear;
  */
 const grain = ui(lang).periodUnits[periodUnit(latestYear)];
 
-const rows = [...(index.countries as any[])].sort((a, b) => a.total - b.total);
-const behind = rows.filter((row) => row.year !== latestYear).length;
+const countries = [...(index.countries as any[])].sort((a, b) => a.total - b.total);
+const eu = euAggregate(index);
+const behind = countries.filter((row) => row.year !== latestYear).length;
 
 /** De perioden waar het lijntje van een rij werkelijk een kerfje krijgt: alles ná de eerste waarneming. */
 const notchedIn = (row: any) => {
   const first = Math.min(...Object.keys(row.series).map(periodNumber));
-  return (row.breaks as string[]).filter((period) => periodNumber(period) > first);
+  return (row.breaks as string[]).filter((period) => periodNumber(period) > first && periodNumber(period) <= periodNumber(latestYear));
 };
 
 /**
- * Tellen op `index.lastBreak` was goed genoeg zolang elke dataset op één moment brak:
- * Eurostat herzag in 2021 de hele Labour Force Survey, dus vrijwel elk land had dezelfde
- * vlag. Werkloosheid breekt per land — Malta in januari 2025, Denemarken in oktober 2023 —
- * en dan zei deze voetnoot "1 van de 30" onder een tabel met twee kerfjes.
+ * Hoeveel landen een breuk hebben. Welke jaren dat zijn staat er niet meer bij: bij de
+ * werkuren waren het er zesentwintig, en een rij van zesentwintig jaartallen leest niemand.
+ * Per land staan ze in de tekst voor de schermlezer, en het laatste breukjaar bij de methode.
  */
-const broken = rows.filter((row) => notchedIn(row).length > 0).length;
-const breakPeriods = [...new Set(rows.flatMap(notchedIn))].sort(
-  (a, b) => periodNumber(a) - periodNumber(b),
-);
+const broken = countries.filter((row) => notchedIn(row).length > 0).length;
 
 /**
- * De voetnoot onder de tabel paste maar op één dataset.
- *
- * Hij beloofde "de gap is mannen min vrouwen" onder twee lege kolommen, schreef elke
- * breuk toe aan de Labour Force Survey (terwijl huishoudgrootte uit EU-SILC komt), en
- * bij een dataset zonder breuk werd het "in  the EU Labour Force Survey was
- * reorganized". Drie beweringen, drie keer onwaar op minstens één pagina. Nu zegt hij
- * alleen wat voor déze dataset geldt.
+ * In 2021 is de Labour Force Survey herzien, en in twee datasets kreeg vrijwel elk land dat jaar
+ * een breuk. Daar gaat een artikel over. De data beslist waar de link staat, niet een lijst.
  */
-const hasSexes = rows.some((row) => row.men !== null && row.women !== null);
+const in2021 = countries.filter((row) => notchedIn(row).includes('2021')).length;
 
-/**
- * Een trendkolom heeft alleen zin met meer dan één periode. Woninggrootte en
- * pensioenleeftijd hebben er één, en daar stond tot 20 november 2026 een kolom "Trend
- * 2023–2023" met in elke rij een streepje.
- */
-const hasTrend = (index.years ?? []).length > 1;
+/** Alleen als de bron mannen en vrouwen apart publiceert. */
+const hasSexes = countries.some((row) => row.men !== null && row.women !== null);
+
+/** Een trendkolom heeft alleen zin met meer dan één periode: woninggrootte heeft er één. */
 const oneYear = (index.years as string[]).length === 1;
 const publisher = index.source?.publisher ?? 'The publisher';
 
-const gapOf = (row: any) => (row.men !== null && row.women !== null ? row.men - row.women : null);
+const text = (value: number | null) => formatValue(value, metric);
+/** Een niveau met zijn eenheid: "47.9 hours", en bij werkloosheid "14.1%" in plaats van procentpunten. */
+const withUnit = (value: number) => (metric.unitShort ? `${text(value)}${metric.unitShort}` : `${text(value)} ${metric.unit}`);
 
-/** "A", "A and B", "A, B and C". */
-/** "a and b", "a, b and c" — het voegwoord komt uit het woordenbestand van de taal. */
-const list = (items: string[]) =>
-  items.length < 3
-    ? items.join(` ${t.and} `)
-    : `${items.slice(0, -1).join(', ')} ${t.and} ${items[items.length - 1]}`;
+/** De schaal loopt van de laagste tot de hoogste waarde in de tabel, mannen en vrouwen meegerekend. */
+const seen = [...countries, ...(eu ? [eu] : [])].flatMap((row) => [row.total, row.men, row.women]).filter((v) => typeof v === 'number');
+const low = Math.min(...seen);
+const high = Math.max(...seen);
+const at = (value: number) => (value - low) / (high - low || 1);
 
-const line = (row: any) => {
-  const spark = sparkline(row.series, row.breaks, { ...SPARK_SIZES.row, yearMin, yearMax });
-  const periods = Object.keys(row.series).sort((a, b) => periodNumber(a) - periodNumber(b));
+const rowOf = (row: any) => {
+  const gap = row.men !== null && row.women !== null ? row.men - row.women : null;
+  const sexes = gap === null ? [row.total] : [row.men, row.women];
+  const periods = Object.keys(row.series)
+    .filter((period) => periodNumber(period) <= periodNumber(latestYear))
+    .sort((a, b) => periodNumber(a) - periodNumber(b));
   const breaks = notchedIn(row);
   return {
-    spark,
-    note:
-      fill(t.trendFrom, {
-        from: periodLabel(periods[0], { locale: lang }),
-        to: periodLabel(periods[periods.length - 1], { locale: lang }),
-      }) +
-      (breaks.length
-        ? ` ${fill(t.breaksIn, { periods: breaks.map((p) => periodLabel(p, { locale: lang })).join(', ') })}`
-        : ''),
+    code: row.code,
+    name: row.name,
+    tag: row.year !== latestYear ? periodShort(row.year, { locale: lang }) : null,
+    cells: [
+      { text: text(row.total), value: row.total },
+      ...(extra ? [{ text: extra.text(row.total), value: row.total }] : []),
+      ...(hasSexes
+        ? [
+            { text: text(row.men), value: row.men },
+            { text: text(row.women), value: row.women },
+            { text: signed(gap, metric), value: gap },
+          ]
+        : []),
+    ],
+    at: { dot: at(row.total), from: at(Math.min(...sexes)), to: at(Math.max(...sexes)) },
+    trend: oneYear
+      ? null
+      : {
+          spark: sparkline(row.series, row.breaks, { ...SPARK_SIZES.row, yearMin, yearMax: latestYear }),
+          note:
+            fill(t.trendFrom, {
+              from: periodLabel(periods[0], { locale: lang }),
+              to: periodLabel(periods[periods.length - 1], { locale: lang }),
+            }) +
+            (breaks.length ? ` ${fill(t.breaksIn, { periods: breaks.map((p) => periodLabel(p, { locale: lang })).join(', ') })}` : ''),
+        },
   };
 };
+
+const columns = [
+  { label: valueLabel ?? t.everyone, strong: true, unit: valueLabel === metric.unit },
+  ...(extra ? [{ label: extra.label, unit: true }] : []),
+  ...(hasSexes ? [{ label: t.men }, { label: t.women }, { label: t.gap, spoken: t.gapBetween }] : []),
+];
 
 /**
  * De tabeltitel voor een schermlezer en voor een zoekmachine.
@@ -123,92 +136,24 @@ const line = (row: any) => {
  */
 const caption =
   `${metric.words.legend}. ${fill(t.captionAt, {
-    count: rows.length - behind,
+    count: countries.length - behind,
     period: periodLabel(latestYear, { locale: lang }),
   })}` + (behind > 0 ? `; ${fill(t.captionBehind, { count: behind, grain })}` : '.');
 ---
 
-<div class="tablewrap" tabindex="0" role="region" aria-label={t.everyCountrySortableTable} data-reveal>
-  <table data-rank-table>
-    <caption class="vh">{caption}</caption>
-    <thead>
-      <tr>
-        <th scope="col" class="sortable" aria-sort="none">
-          <button type="button" data-sort="name" data-type="text">{t.country}</button>
-        </th>
-        <th scope="col" class="n sortable" aria-sort="ascending">
-          <button type="button" data-sort="total" data-type="number">{t.everyone}</button>
-        </th>
-        {/*
-          Alleen als de bron mannen en vrouwen apart publiceert. Huishoudgrootte,
-          woninggrootte en leeftijd bij het eerste kind doen dat niet, en daar stonden tot
-          20 november 2026 drie kolommen met alleen streepjes.
-        */}
-        {hasSexes && (
-          <>
-            <th scope="col" class="n sortable" aria-sort="none">
-              <button type="button" data-sort="men" data-type="number">{t.men}</button>
-            </th>
-            <th scope="col" class="n sortable" aria-sort="none">
-              <button type="button" data-sort="women" data-type="number">{t.women}</button>
-            </th>
-            <th scope="col" class="n sortable" aria-sort="none">
-              <button type="button" data-sort="gap" data-type="number">{t.gap}<span class="vh">{' '}{t.gapBetween}</span></button>
-            </th>
-          </>
-        )}
-        {hasTrend && <th scope="col">{fill(t.trendColumn, { from: periodShort(yearMin, { locale: lang }), to: periodShort(yearMax, { locale: lang }) })}</th>}
-      </tr>
-    </thead>
-    <tbody>
-      {
-        rows.map((row) => {
-          const gap = gapOf(row);
-          const { spark, note } = line(row);
-          return (
-            <tr data-name={row.name} data-total={row.total} data-men={row.men ?? ''} data-women={row.women ?? ''} data-gap={gap ?? ''}>
-              <th scope="row">
-                {row.name}
-                {row.year !== latestYear && <span class="stale-year">{periodShort(row.year, { locale: lang })}</span>}
-              </th>
-              <td class="n strong">{formatValue(row.total, metric)}</td>
-              {hasSexes && <td class="n">{formatValue(row.men, metric)}</td>}
-              {hasSexes && <td class="n">{formatValue(row.women, metric)}</td>}
-              {hasSexes && <td class="n">{gap === null ? '—' : formatAmount(gap, metric, { sign: true })}</td>}
-              {hasTrend && <td class="trend">
-                {
-                  spark ? (
-                    <>
-                      <svg
-                        class="spark"
-                        viewBox={`0 0 ${SPARK_SIZES.row.width} ${SPARK_SIZES.row.height}`}
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                      >
-                        {
-                          sparkElements(spark).map((item) => {
-                            const Tag = item.tag as any;
-                            return <Tag {...item.attrs} />;
-                          })
-                        }
-                      </svg>
-                      <span class="vh">{note}</span>
-                    </>
-                  ) : (
-                    '—'
-                  )
-                }
-              </td>}
-            </tr>
-          );
-        })
-      }
-    </tbody>
-  </table>
-</div>
+<div class="ctable-set">
+<CountryTable
+  label={t.everyCountrySortableTable}
+  caption={caption}
+  columns={columns}
+  rows={countries.map(rowOf)}
+  eu={eu ? { ...rowOf(eu), name: shared.europeanUnion } : null}
+  scale={{ low: text(low), high: withUnit(high) }}
+  trendLabel={oneYear ? null : fill(t.trendColumn, { from: periodShort(yearMin, { locale: lang }), to: periodShort(latestYear, { locale: lang }) })}
+/>
 
 <p class="brk-foot">
-  {hasSexes && <>{t.gapExplained}{' '}</>}
+  <span class:list={[{ 'for-strip': hasSexes }]}>{hasSexes ? t.stripSexes : t.stripOne}{' '}</span>
   {behind > 0 && (
     <>
       {fill(t.behindExplained, {
@@ -218,56 +163,26 @@ const caption =
       })}{' '}
     </>
   )}
-  {oneYear
-    ? fill(t.oneYearOnly, { publisher, period: periodLabel(latestYear, { locale: lang }) })
-    : breakPeriods.length > 0
-      ? fill(t.breaksExplained, {
-          broken,
-          of: rows.length,
-          periods: list(breakPeriods.map((p) => periodLabel(p, { locale: lang }))),
-        })
-      : fill(t.noBreaks, {
-          publisher,
-          from: periodLabel(index.years[0], { locale: lang }),
-          to: periodLabel(latestYear, { locale: lang }),
-        })}
+  {oneYear ? (
+    fill(t.oneYearOnly, { publisher, period: periodLabel(latestYear, { locale: lang }) })
+  ) : (
+    <span class="for-trend">
+      {broken > 0
+        ? fill(t.breaksExplained, { broken, of: countries.length, publisher })
+        : fill(t.noBreaks, {
+            publisher,
+            from: periodLabel(index.years[0], { locale: lang }),
+            to: periodLabel(latestYear, { locale: lang }),
+          })}
+      {in2021 > countries.length / 2 && (
+        <>{' '}{fill(t.break2021, { n: in2021 })}{' '}<a href={linkTo('/notes/eurostat-2021-series-break/', lang)}>{t.break2021Link}</a>.</>
+      )}
+    </span>
+  )}
 </p>
 
-<script>
-  /**
-   * Sorteren op de kolomknoppen. Bewust geen bibliotheek: het is een tabel met 34 rijen en de
-   * waarden staan al als data-attributen op de rij.
-   */
-  for (const table of document.querySelectorAll<HTMLTableElement>('[data-rank-table]')) {
-    const body = table.querySelector('tbody');
-    if (!body) continue;
-
-    for (const button of table.querySelectorAll<HTMLButtonElement>('th button[data-sort]')) {
-      button.addEventListener('click', () => {
-        const key = button.dataset.sort ?? '';
-        const numeric = button.dataset.type === 'number';
-        const header = button.closest('th');
-        const direction = header?.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
-
-        for (const other of table.querySelectorAll('th[aria-sort]')) other.setAttribute('aria-sort', 'none');
-        header?.setAttribute('aria-sort', direction);
-
-        const rows = [...body.querySelectorAll<HTMLTableRowElement>('tr')];
-        rows.sort((a, b) => {
-          const left = a.dataset[key] ?? '';
-          const right = b.dataset[key] ?? '';
-
-          // Rijen zonder waarde horen onderaan, in welke richting je ook sorteert.
-          if (left === '' && right === '') return 0;
-          if (left === '') return 1;
-          if (right === '') return -1;
-
-          const result = numeric ? Number(left) - Number(right) : left.localeCompare(right);
-          return direction === 'ascending' ? result : -result;
-        });
-
-        for (const row of rows) body.appendChild(row);
-      });
-    }
-  }
-</script>
+{/* De CSV staat er alleen in het Engels: een bestand is voor een programma, niet voor een lezer. */}
+<p class="csv-line">
+  <a href={`${metric.path}data.csv`} download={`humanaverage-${metric.key}.csv`}>{shared.downloadCsv}</a>{' '}{shared.csvNote}
+</p>
+</div>
