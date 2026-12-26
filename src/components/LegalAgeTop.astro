@@ -1,0 +1,337 @@
+---
+/**
+ * De bovenkant van /retirement-age/: het antwoord, de kaart met de wettelijke pensioenleeftijd
+ * per land, en ernaast wat de bron over één land zegt.
+ *
+ * WAAROM NIET StageMap
+ *
+ * Die kaart hoort bij een cijfer met decimalen, een Europees cijfer en een reeks. Dit is een wet:
+ * jaren en maanden, geen Europees cijfer, geen verleden. En het paneel moet zinnen tonen ("66 jaar
+ * en 4 maanden, voor wie in 1960 geboren is") in plaats van een rang en een lijntje. Eén
+ * onderdeel voor allebei zou vooral uit uitzonderingen bestaan.
+ *
+ * Het uiterlijk is wel hetzelfde: dit gebruikt de klassen van StageMap uit public/css/ha.css. De
+ * regels die daarboven staan gelden hier ook: één keer op de server getekend, paden zijn niet
+ * focusbaar (de landkiezer en de knoppen eronder wel), klikken op de kaart verandert het paneel
+ * en nooit het land van de bezoeker, en niets verschijnt met een animatie.
+ *
+ * Wat er anders is:
+ *
+ * - **Maanden staan in een kleine tweede regel** onder het jaar. "66,3" op een kaart leest iemand
+ *   als 66 jaar en 3 maanden, en het zijn er 4.
+ * - **Mannen of vrouwen, geen "iedereen".** In een paar landen geeft de wet vrouwen een lagere
+ *   leeftijd, en een gemiddelde van die twee staat in geen enkele wet.
+ * - **Het paneel begint bij de leeftijd die het vaakst voorkomt**, want een Europees cijfer
+ *   bestaat niet.
+ *
+ * Gebeurtenissen: luistert naar `ha:country` { code }. Stuurt niets zelf.
+ * De gegevens voor de browser staan in `data-legal-data`; LegalAgePersonal leest ze ook.
+ */
+import { localeOf } from '../lib/locales.js';
+import { ui, fill } from '../lib/ui.js';
+import { tierOf } from '../lib/metric-map.js';
+import { countryNames } from '../lib/country-names.js';
+import { withArticle } from '../lib/grammar.js';
+import { andList } from '../lib/articles.js';
+import { BANDS, TICKS, WHO, bandFor, months } from '../lib/legal-age.js';
+import { legalCopy } from '../lib/legal-age-copy.js';
+
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang).stageMap;
+const copy = legalCopy(lang);
+
+interface Props {
+  geo: { w: number; h: number; countries: Record<string, any> };
+  /** De uitkomst van legalAgeFacts() uit src/lib/legal-age.js, met de landnamen van deze taal. */
+  facts: any;
+  /** De peildatum, uitgeschreven: "1 January 2026". */
+  date: string;
+  eyebrow: string;
+  title: string;
+}
+
+const { geo, facts, date, eyebrow, title } = Astro.props;
+
+const known = new Set(facts.rows.map((row: any) => row.code));
+const context = Object.entries(geo.countries).filter(([code]) => !known.has(code));
+/** Eurostat schrijft UK, het woordenbestand kent het land onder de code van de OECD. */
+const names = countryNames(lang);
+const missing = context
+  .filter(([, shape]) => shape.ctx !== 1)
+  .map(([code]) => names[code === 'UK' ? 'GBR' : code])
+  .sort((a, b) => a.localeCompare(b, lang))
+  .map((name) => withArticle(name, { lang }));
+
+const shapes = facts.rows
+  .map((row: any) => ({ row, shape: geo.countries[row.code] }))
+  .filter(({ shape }: any) => Boolean(shape))
+  // Grote landen eerst, zodat kleine buren erbovenop liggen en aantikbaar blijven.
+  .sort((a: any, b: any) => b.shape.area - a.shape.area);
+const labeled = shapes.filter(({ shape }: any) => tierOf(shape.lr) < 3);
+const chips = shapes
+  .filter(({ shape }: any) => tierOf(shape.lr) > 1)
+  .sort((a: any, b: any) => months(a.row.men) - months(b.row.men) || a.row.name.localeCompare(b.row.name, lang));
+
+const summary = (who: string) => copy.mapSummary({ who, year: facts.year, low: facts.low[who], high: facts.high[who] });
+const start = copy.start(facts);
+
+/** Per land: de twee leeftijden, wat het antwoord nodig heeft (geboortejaren, stap) en de zinnen. */
+const data = {
+  lang,
+  year: Number(facts.year),
+  common: facts.common.age,
+  start,
+  summary: Object.fromEntries(WHO.map((who) => [who, summary(who)])),
+  rows: facts.rows.map((row: any) => ({
+    code: row.code,
+    name: row.name,
+    men: row.men,
+    women: row.women,
+    born: row.born,
+    next: row.next,
+    notes: copy.notes(row),
+  })),
+};
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<section class="stage-sec stage-top" id="map-section" aria-labelledby="map-title" data-legal-map>
+  <div class="wrap">
+    <div class="stage-grid">
+      <header class="stage-head">
+        <p class="eyebrow mono">{eyebrow}</p>
+        <h1 id="map-title">{title}</h1>
+        <slot />
+      </header>
+
+      <figure class="mapcol">
+        <div class="map-tools">
+          <div class="seg lens" role="group" aria-label={t.showFiguresFor}>
+            {WHO.map((who, i) => <button type="button" data-lens={who} aria-pressed={i === 0 ? 'true' : 'false'}>{t[who]}</button>)}
+          </div>
+          <div class="legend" aria-hidden="true">
+            <div class="mono legend-title">{copy.legend}</div>
+            <div class="legend-bar">{BANDS.map((_, i) => <i style={`background:var(--r${i})`}></i>)}</div>
+            <div class="legend-ticks">{TICKS.map((tick) => <span>{tick}</span>)}</div>
+          </div>
+        </div>
+
+        <div class="mapwrap">
+          <svg class="stagemap" viewBox={`0 0 ${geo.w} ${geo.h}`} role="img" aria-label={summary('men')} data-map>
+            <g class="ctx" aria-hidden="true">
+              {context.map(([, shape]) => <path d={shape.d}></path>)}
+            </g>
+            <g class="land">
+              {shapes.map(({ row, shape }: any) => <path d={shape.d} class={`b${bandFor(row.men)}`} data-c={row.code}></path>)}
+            </g>
+            <g class="labels" aria-hidden="true">
+              {labeled.map(({ row, shape }: any) => (
+                <text x={shape.lx} y={shape.ly} class={`t${tierOf(shape.lr)} b${bandFor(row.men)}`} data-lc={row.code}><tspan x={shape.lx} dy={row.men[1] ? '-.34em' : 0}>{row.men[0]}</tspan><tspan class="la-mo" x={shape.lx} dy="1.42em">{row.men[1] ? copy.mapMonths(row.men[1]) : ''}</tspan></text>
+              ))}
+            </g>
+          </svg>
+          <div class="tip" data-map-tip aria-hidden="true">
+            <span data-tip-name></span>
+            <b data-tip-value></b>
+            <span data-tip-note></span>
+          </div>
+        </div>
+
+        <div class="smallchips">
+          <span>{t.notLabeledOnThe}</span>
+          {chips.map(({ row, shape }: any) => (
+            <button type="button" class={`smallchip t${tierOf(shape.lr)}`} data-c={row.code} aria-pressed="false">
+              <span>{row.name}</span>
+              <b data-chip-value>{copy.short(row.men)}</b>
+            </button>
+          ))}
+        </div>
+
+        <figcaption class="brk-foot">{copy.caption({ date, missing: andList(missing, lang) })}{' '}{t.everyFigureInTable}</figcaption>
+      </figure>
+
+      <aside class="inspect hued" aria-label={t.detailsForOneCountry} data-inspect>
+        <div class="picker">
+          <label class="mono" for="map-country">{t.lookUpACountry}</label>
+          <div class="select">
+            <select id="map-country" data-map-country>
+              <option value="" selected>{copy.europe}</option>
+              {facts.byName.map((row: any) => <option value={row.code}>{row.name}</option>)}
+            </select>
+          </div>
+        </div>
+        <p class="big">
+          <span data-f="years">{facts.common.age[0]}</span>
+          <small data-f="unit">{copy.bigUnit(facts.common.age[1])}</small>
+        </p>
+        <p class="rk" data-f="who">{start.who}</p>
+        <ul class="la-notes" data-f="notes">{start.notes.map((note: string) => <li>{note}</li>)}</ul>
+      </aside>
+
+      {Astro.slots.has('note') && <div class="stage-note"><slot name="note" /></div>}
+    </div>
+
+    {Astro.slots.has('yours') && (
+      <section class="yours" id="compare" aria-labelledby="compare-title">
+        <slot name="yours" />
+      </section>
+    )}
+
+    <p class="vh" role="status" aria-live="polite" data-map-announce></p>
+    <script type="application/json" data-legal-data set:html={json} />
+  </div>
+</section>
+
+<script>
+  import { BANDS, bandFor, lowerThan, months } from '../lib/legal-age.js';
+  import { legalCopy } from '../lib/legal-age-copy.js';
+
+  type Who = 'men' | 'women';
+
+  const root = document.querySelector<HTMLElement>('[data-legal-map]');
+  const raw = root?.querySelector('[data-legal-data]')?.textContent;
+  const svg = root?.querySelector<SVGSVGElement>('svg[data-map]');
+  const wrap = root?.querySelector<HTMLElement>('.mapwrap');
+  const picker = root?.querySelector<HTMLSelectElement>('[data-map-country]');
+
+  if (root && raw && svg && wrap && picker) {
+    const data = JSON.parse(raw);
+    const copy = legalCopy(data.lang);
+    const rows = new Map<string, any>(data.rows.map((row: any) => [row.code, row]));
+    const bandClasses = BANDS.map((_, i) => `b${i}`);
+    const byCode = <T extends HTMLElement | SVGElement>(selector: string, key: string) =>
+      new Map([...root.querySelectorAll<T>(selector)].map((element) => [element.dataset[key] ?? '', element] as const));
+    const paths = byCode<SVGPathElement>('.land path', 'c');
+    const labels = byCode<SVGTextElement>('text[data-lc]', 'lc');
+    const chips = byCode<HTMLButtonElement>('.smallchip', 'c');
+    const tip = root.querySelector<HTMLElement>('[data-map-tip]');
+    const announce = root.querySelector<HTMLElement>('[data-map-announce]');
+    const field = (name: string) => root.querySelector<HTMLElement>(`[data-f="${name}"]`)!;
+
+    let who: Who = 'men';
+    let selected = '';
+    let tipTimer = 0;
+
+    /** Waar dit land staat tussen de andere, voor de gekozen groep. */
+    function placeOf(row: any) {
+      const lower = lowerThan(data.rows, who, row[who]).length;
+      const same = data.rows.filter((other: any) => months(other[who]) === months(row[who])).length;
+      const others = data.rows.length - 1;
+      return copy.placeLine({ lower, higher: data.rows.length - lower - same, others });
+    }
+
+    function paint() {
+      for (const [code, row] of rows) {
+        const age = row[who];
+        for (const element of [paths.get(code), labels.get(code)]) {
+          element?.classList.remove(...bandClasses);
+          element?.classList.add(`b${bandFor(age)}`);
+        }
+        const [years, extra] = labels.get(code)?.querySelectorAll('tspan') ?? [];
+        if (years && extra) {
+          years.textContent = String(age[0]);
+          years.setAttribute('dy', age[1] ? '-.34em' : '0');
+          extra.textContent = age[1] ? copy.mapMonths(age[1]) : '';
+        }
+        const chip = chips.get(code)?.querySelector('[data-chip-value]');
+        if (chip) chip.textContent = copy.short(age);
+      }
+      svg!.setAttribute('aria-label', data.summary[who]);
+    }
+
+    function render() {
+      const row = rows.get(selected);
+      const [years, extra] = row ? row[who] : data.common;
+      field('years').textContent = String(years);
+      field('unit').textContent = copy.bigUnit(extra);
+      field('who').textContent = row ? copy.whoLine(row, who) : data.start.who;
+      const notes: string[] = row ? [...row.notes.map((note: any) => note.text), placeOf(row)] : data.start.notes;
+      field('notes').replaceChildren(
+        ...notes.map((text) => {
+          const item = document.createElement('li');
+          item.textContent = text;
+          return item;
+        }),
+      );
+    }
+
+    function select(code: string, { say = false } = {}) {
+      if (code && !rows.has(code)) return;
+      selected = code;
+      for (const [other, path] of paths) path.classList.toggle('sel', other === code);
+      // Het gekozen land bovenop, anders ligt de rand onder die van zijn buren.
+      const own = paths.get(code);
+      if (own) own.parentNode?.append(own);
+      for (const [other, chip] of chips) chip.setAttribute('aria-pressed', String(other === code));
+      if (picker!.value !== code) picker!.value = code;
+      render();
+      const row = rows.get(code);
+      if (say && announce && row) announce.textContent = `${row.name}: ${copy.age(row[who])}, ${copy.whoLine(row, who)}`;
+    }
+
+    function place(clientX: number, clientY: number) {
+      if (!tip) return;
+      const box = wrap!.getBoundingClientRect();
+      let x = clientX - box.left + 16;
+      let y = clientY - box.top + 16;
+      if (x > box.width - tip.offsetWidth - 8) x = clientX - box.left - tip.offsetWidth - 16;
+      y = Math.min(y, box.height - tip.offsetHeight - 4);
+      tip.style.left = `${Math.max(4, x)}px`;
+      tip.style.top = `${Math.max(4, y)}px`;
+    }
+
+    function showTip(code: string, clientX: number, clientY: number) {
+      const row = rows.get(code);
+      if (!row || !tip) return;
+      window.clearTimeout(tipTimer);
+      tip.querySelector('[data-tip-name]')!.textContent = row.name;
+      tip.querySelector('[data-tip-value]')!.textContent = copy.short(row[who]);
+      tip.querySelector('[data-tip-note]')!.textContent = copy.whoLine(row, who);
+      tip.classList.add('on');
+      place(clientX, clientY);
+    }
+    const hideTip = () => tip?.classList.remove('on');
+
+    for (const [code, path] of paths) {
+      path.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') showTip(code, event.clientX, event.clientY);
+      });
+      path.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'mouse') place(event.clientX, event.clientY);
+      });
+      path.addEventListener('pointerleave', hideTip);
+      path.addEventListener('click', (event) => {
+        select(code, { say: true });
+        // Een vinger heeft geen hover: dan laten we de toelichting even staan.
+        showTip(code, event.clientX, event.clientY);
+        window.clearTimeout(tipTimer);
+        tipTimer = window.setTimeout(hideTip, 3200);
+      });
+    }
+    for (const [code, chip] of chips) chip.addEventListener('click', () => select(code, { say: true }));
+    picker.addEventListener('change', () => select(picker.value, { say: true }));
+
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-lens]')) {
+      button.addEventListener('click', () => {
+        who = button.dataset.lens === 'women' ? 'women' : 'men';
+        for (const other of root.querySelectorAll('[data-lens]')) other.setAttribute('aria-pressed', String(other === button));
+        paint();
+        render();
+        if (announce) announce.textContent = data.summary[who];
+      });
+    }
+
+    // Het land uit het formulier of het opgeslagen profiel.
+    document.addEventListener('ha:country', (event) => {
+      const code = (event as CustomEvent<{ code?: string }>).detail?.code;
+      if (code) select(code);
+    });
+  }
+</script>
+
+<style>
+  /* De regels van StageMap staan in ha.css; dit is alleen wat daar niet bestaat. */
+  .la-mo { font-size: .68em; }
+  .la-notes { display: grid; gap: 8px; margin: 12px 0 0; padding: 14px 0 0; border-top: 1px solid var(--stage-line); list-style: none; font-size: .94rem; line-height: 1.5; }
+  .inspect .rk { min-height: 0; }
+</style>

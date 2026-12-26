@@ -1,18 +1,15 @@
 /**
  * Alles wat de pagina /pension-age/ uitrekent, los van de taal waarin hij het verwoordt.
  *
- * Achtste pagina in de vorm van 3 november 2026, en de enige met twee uitgevers. Sinds 5
- * december 2026 draagt hij drie maten:
+ * Achtste pagina in de vorm van 3 november 2026, met twee uitgevers en twee maten:
  *
  *   kop     Eurostat `lfso_23pens03` — de leeftijd waarop mensen een ouderdomspensioen
  *           zijn gaan ontvangen
- *   daarna  de OECD — de leeftijd waarop de wet een volledig pensioen geeft, nu en voor
- *           wie nu begint te werken (src/lib/retirement-age.js)
  *   onder   de OECD — de leeftijd waarop mensen de arbeidsmarkt verlaten
  *
- * Drie vragen, geen drie metingen van hetzelfde. De pagina zegt dat uitdrukkelijk en
- * trekt ze niet van elkaar af; zie `src/lib/exit-age.js`. Les 5 uit CLAUDE.md geldt hier
- * dubbel, want hier zijn het zelfs twee verschillende uitgevers.
+ * Twee vragen, geen twee metingen van hetzelfde. De pagina zegt dat uitdrukkelijk en
+ * trekt ze niet van elkaar af; zie `src/lib/exit-age.js`. Wat de wet zegt staat op
+ * /retirement-age/ (src/lib/pages/retirement-age.js).
  */
 import { localise } from '../country-names.js';
 import { localiseMetric } from '../metric-names.js';
@@ -28,7 +25,6 @@ import {
   staleCountries,
 } from '../metric.js';
 import { citation, exitAge, exitAgeRows } from '../exit-age.js';
-import { retirementAge, retirementCitation } from '../retirement-age.js';
 import { claim } from '../claim.js';
 import { andList, inWords } from '../articles.js';
 import { grammarOf } from '../grammar.js';
@@ -36,7 +32,6 @@ import { BIG_ECONOMIES } from '../eu.js';
 import baseMetric from '../metrics/pension-age.js';
 import rawIndex from '../../../data/pension-age/index.json';
 import rawExitIndex from '../../../data/exit-age/index.json';
-import rawRetirementIndex from '../../../data/retirement-age/index.json';
 
 
 export function pensionAgePage(lang) {
@@ -52,9 +47,6 @@ export function pensionAgePage(lang) {
   const exit = exitAge(exitIndex);
   const exitRows = exitAgeRows(exitIndex);
   const cite = citation(exitIndex);
-  const retIndex = localise(rawRetirementIndex, lang);
-  const ret = retirementAge(retIndex);
-  const retCite = retirementCitation(retIndex);
 
   /** Opmaak in de taal van deze pagina: `metric` draagt zijn locale. */
   const fmt = (value) => formatValue(value, metric);
@@ -75,17 +67,8 @@ export function pensionAgePage(lang) {
   const big = group(index, BIG_ECONOMIES);
   claim(big !== null && big.share >= 0.5, 'The big economies are spread across the list');
 
-  /**
-   * "In de meeste landen is de wettelijke leeftijd sindsdien gestegen" stond hier, zonder
-   * bron. De OECD-cijfers op deze pagina zeggen iets nauwers, en dat staat er nu: voor wie nu
-   * begint te werken ligt de normale pensioenleeftijd in de meeste van deze landen later dan
-   * vandaag.
-   */
   /** "Vrouwen begonnen later dan mannen in ...": een gelijke stand hoort daar niet bij. */
   claim((gender?.exceptions ?? []).every((c) => c.women > c.men), 'Women started later than men in these countries');
-
-  const laterFor = { men: ret.moves.men.up.length, women: ret.moves.women.up.length };
-  claim(laterFor.men * 2 > ret.of && laterFor.women * 2 > ret.of, 'For someone starting work now, the normal pension age is later than today in most of these countries');
 
   const clientJson = JSON.stringify({
     decimals: metric.decimals,
@@ -106,9 +89,6 @@ export function pensionAgePage(lang) {
     exit,
     exitRows,
     cite,
-    retIndex,
-    ret,
-    retCite,
     fmt,
     amt,
     names,
@@ -116,7 +96,6 @@ export function pensionAgePage(lang) {
     early: { count: inWords(early.length, lang), names: list(early) },
     late: { count: inWords(late.length, lang), names: list(late) },
     bigOnes: andList(big.rows.map((country) => `${country.name} ${fmt(country.total)}`), lang),
-    laterFor,
     /**
      * De landen waar vrouwen juist láter begonnen dan mannen: de helft van het verhaal
      * die niemand verwacht.

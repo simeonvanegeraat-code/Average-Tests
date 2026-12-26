@@ -1,0 +1,77 @@
+---
+/**
+ * Alle landen op naam, met wat de bron er verder over zegt.
+ *
+ * Uitklapbaar met `<details>`, dus zonder JavaScript: 31 landen met elk een paar zinnen is op een
+ * telefoon anders zes schermen. De leeftijd staat al op de dichte regel. Een land zonder extra
+ * zinnen klapt niet uit; daar valt niets te lezen en dat hoort de lezer vooraf te zien.
+ *
+ * Op een breed scherm drie lijsten naast elkaar, elk een derde van het alfabet, en geen
+ * CSS-kolommen: daarin schuiven landen naar een andere kolom zodra je er een openklapt.
+ */
+import { localeOf } from '../lib/locales.js';
+import { sameForBoth } from '../lib/legal-age.js';
+import { legalCopy } from '../lib/legal-age-copy.js';
+import { ui } from '../lib/ui.js';
+
+interface Props {
+  /** `byName` uit legalAgeFacts() in src/lib/legal-age.js. */
+  rows: any[];
+}
+
+const { rows } = Astro.props;
+const lang = localeOf(Astro.url.pathname);
+const copy = legalCopy(lang);
+const t = ui(lang).stageMap;
+const items = rows.map((row) => ({
+  code: row.code,
+  name: row.name,
+  ages: sameForBoth(row) ? [{ who: null, age: copy.age(row.men) }] : [{ who: t.men, age: copy.age(row.men) }, { who: t.women, age: copy.age(row.women) }],
+  notes: copy.notes(row).map((note: any) => note.text),
+}));
+const third = Math.ceil(items.length / 3);
+const lists = [0, 1, 2].map((n) => items.slice(n * third, (n + 1) * third));
+---
+
+<div class="la-list">
+  {lists.map((list) => (
+    <ul>
+      {list.map((item) => (
+        <li data-code={item.code}>
+          {item.notes.length ? (
+            <details>
+              <summary>
+                <h3>{item.name}</h3>
+                <span class="la-ages">{item.ages.map(({ who, age }) => <span>{who && <small>{who}{' '}</small>}{age}</span>)}</span>
+              </summary>
+              <div>{item.notes.map((note: string) => <p>{note}</p>)}</div>
+            </details>
+          ) : (
+            <div class="la-flat">
+              <h3>{item.name}</h3>
+              <span class="la-ages">{item.ages.map(({ who, age }) => <span>{who && <small>{who}{' '}</small>}{age}</span>)}</span>
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  ))}
+</div>
+
+<style>
+  .la-list { display: grid; }
+  .la-list ul { margin: 0; padding: 0; list-style: none; }
+  .la-list li { border-bottom: 1px solid var(--line); }
+  @media (min-width: 980px) { .la-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 36px; align-items: start; } }
+  .la-list summary, .la-flat { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; min-height: 48px; padding: 12px 22px 12px 0; position: relative; }
+  .la-list summary { cursor: pointer; list-style: none; }
+  .la-list summary::-webkit-details-marker { display: none; }
+  .la-list summary::after { content: ""; position: absolute; right: 4px; top: 21px; width: 7px; height: 7px; border: solid var(--data); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
+  .la-list details[open] summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+  .la-list summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  .la-list h3 { font: 600 1rem/1.4 var(--font-text); letter-spacing: 0; }
+  .la-ages { display: grid; justify-items: end; color: var(--text-2); font-size: .94rem; line-height: 1.4; font-variant-numeric: tabular-nums; text-align: right; }
+  .la-ages small { font-size: .84em; }
+  .la-list details p { margin: 0 0 8px; color: var(--text-2); font-size: .94rem; line-height: 1.55; }
+  .la-list details div { padding: 0 22px 8px 0; }
+</style>

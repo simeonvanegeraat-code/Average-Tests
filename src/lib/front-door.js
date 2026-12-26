@@ -25,6 +25,8 @@ import { withArticle, ordinal } from './grammar.js';
 import { ui, fill } from './ui.js';
 import { linkTo, DEFAULT_LOCALE } from './locales.js';
 import { STAGES } from './hue.js';
+import { legalAgeFacts, sameForBoth } from './legal-age.js';
+import { legalCopy, legalPageCopy } from './legal-age-copy.js';
 
 import leavingHome from './metrics/leaving-home.js';
 import householdSize from './metrics/household-size.js';
@@ -46,11 +48,12 @@ import pensionAgeData from '../../data/pension-age/index.json';
 import healthyYearsData from '../../data/healthy-years/index.json';
 import firstChildData from '../../data/first-child/index.json';
 import wealthData from '../../data/wealth/index.json';
+import legalData from '../../data/legal-retirement-age/index.json';
 
 /** De metrieken per levensfase, in de volgorde van een leven. */
 const PHASES = [
   { key: 'home', metrics: [[leavingHome, leavingHomeData], [householdSize, householdSizeData], [dwellingSize, dwellingSizeData]] },
-  { key: 'work', metrics: [[workingLife, workingLifeData], [workingHours, workingHoursData], [unemployment, unemploymentData], [pensionAge, pensionAgeData]] },
+  { key: 'work', metrics: [[workingLife, workingLifeData], [workingHours, workingHoursData], [unemployment, unemploymentData], ['legal', legalData], [pensionAge, pensionAgeData]] },
   { key: 'family', metrics: [[firstChild, firstChildData], [healthyYears, healthyYearsData]] },
   { key: 'money', metrics: [['wealth', wealthData]] },
 ];
@@ -137,6 +140,36 @@ function table(metric, data, lang) {
     };
   }
 
+  /**
+   * De wettelijke pensioenleeftijd: een wet, geen meting. Geen Europees cijfer, dus de leeftijd die
+   * het vaakst voorkomt, en geen rang, want zeven landen delen de hoogste. `note` zegt wat er staat.
+   */
+  if (metric === 'legal') {
+    const copy = legalCopy(lang);
+    const { card } = legalPageCopy(lang);
+    const f = legalAgeFacts(localise(data, lang));
+    return {
+      key: 'retirement-age',
+      label: copy.label,
+      path: '/retirement-age/',
+      hue: STAGES.legal,
+      format: (text) => text,
+      unit: '',
+      eu: { value: null, text: copy.short(f.common.age) },
+      euLabel: ui(lang).home.europe,
+      note: card.europe(f),
+      rows: new Map(
+        f.rows.map((row) => [
+          row.code,
+          { code: row.code, name: row.name, value: sameForBoth(row) ? copy.short(row.men) : `${copy.short(row.men)} / ${copy.short(row.women)}`, year: f.year, ranked: false, note: card.country(row) },
+        ]),
+      ),
+      low: null,
+      high: null,
+      year: f.year,
+    };
+  }
+
   const m = localiseMetric(metric, lang);
   const named = localise(data, lang);
   const current = currentCountries(named).sort((a, b) => a.total - b.total);
@@ -197,7 +230,8 @@ export function frontDoor(lang = DEFAULT_LOCALE) {
 
   /** Elk land dat in minstens één tabel staat, op naam in de taal van de pagina. */
   const names = new Map();
-  for (const x of all) for (const r of x.rows.values()) if (!names.has(r.code)) names.set(r.code, r.name);
+  /** Een land dat alleen in de pensioenwetten staat (Liechtenstein) zou een lege pagina kiezen zijn. */
+  for (const x of all) if (x.key !== 'retirement-age') for (const r of x.rows.values()) if (!names.has(r.code)) names.set(r.code, r.name);
   const codes = [...names.keys()].sort((a, b) => names.get(a).localeCompare(names.get(b), lang));
 
   /** Het Europese beeld, zoals de server het schrijft. */
@@ -213,7 +247,7 @@ export function frontDoor(lang = DEFAULT_LOCALE) {
         hue: x.hue,
         value: x.eu?.text ?? '—',
         unit: x.unit,
-        note: x.low && x.high ? fill(t.range, { low: x.low.name, lowValue: x.format(x.low.value), high: x.high.name, highValue: x.format(x.high.value) }) : '',
+        note: x.note ?? (x.low && x.high ? fill(t.range, { low: x.low.name, lowValue: x.format(x.low.value), high: x.high.name, highValue: x.format(x.high.value) }) : ''),
         who: x.euLabel,
       })),
     })),
@@ -251,7 +285,7 @@ export function frontDoor(lang = DEFAULT_LOCALE) {
         return {
           key: x.key,
           value: row ? x.format(row.value) : '—',
-          note: r ? r.text : row ? fill(t.notRanked, { year: row.year ?? row.period ?? '' }) : t.noFigure,
+          note: r ? r.text : row?.note ? row.note : row ? fill(t.notRanked, { year: row.year ?? row.period ?? '' }) : t.noFigure,
           path: row?.path ? linkTo(row.path, lang) : linkTo(x.path, lang),
           top: r ? r.place <= 3 : false,
           who: name,

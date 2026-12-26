@@ -196,7 +196,7 @@
     }
   },
   "pension-age": {
-    "label": "Pensioenleeftijd",
+    "label": "Begin van pensioen",
     "unit": "jaar",
     "unitOne": "jaar",
     "bands": [

@@ -9,11 +9,9 @@ import { STAGES } from '../../lib/hue.js';
  * discussie over de wettelijke pensioenleeftijd. Dit artikel zegt wat de gemeten leeftijd
  * wél is.
  *
- * Toen het geschreven werd (21 november 2026) stonden er geen wettelijke leeftijden in de
- * repo. Sinds 5 december wel: de OECD-dataset in data/retirement-age/, bovenaan
- * /pension-age/. Dit artikel noemt ze nog niet. Komen ze erin, dan in een eigen alinea met
- * de OECD als bron, en geen zin met een cijfer uit beide (les 5): de wet en de enquête
- * meten iets anders.
+ * De leeftijden uit de wet staan op /retirement-age/, en dit artikel verwijst daarheen zonder er
+ * een te noemen. Komen ze er ooit in, dan in een eigen alinea met een eigen bron, en geen zin met
+ * een cijfer uit beide (les 5): de wet en de enquête meten iets anders.
  */
 const { idx, h, a, g, exit, cite, source, fmt } = articleFacts('pension-age');
 
@@ -37,8 +35,8 @@ const description =
   hue={STAGES.pension}
   published="2026-11-21"
   metricPath="/pension-age/"
-  metricLabel="Pension age"
-  cta="See the pension age in every country"
+  metricLabel="Pension start"
+  cta="See when a pension starts in every country"
   source={source}
 >
   <p slot="lead">
@@ -49,8 +47,8 @@ const description =
 
   <h2>Not the age in the law</h2>
   <p>
-    Debates about pensions usually turn on the statutory pension age: the age the law names. This
-    figure is something else. It is the age at which people who receive an old-age pension say they
+    Debates about pensions usually turn on the statutory pension age: the age the law names. That one is
+    on <a href="/retirement-age/">the page about the legal retirement age</a>. This figure is something else. It is the age at which people who receive an old-age pension say they
     started receiving it. Early retirement, special schemes and the rules that applied when they
     retired are all in it.
   </p>
@@ -77,7 +75,7 @@ const description =
   </p>
 
   <p>
-    The pension age page puts every country on a map and in one table, so you can pick your own country
+    The page about when pensions start puts every country on a map and in one table, so you can pick your own country
     and see where it sits next to the others.
   </p>
 

@@ -70,10 +70,13 @@ export function oklchHex(L, C, hue) {
  * Werkloosheid krijgt 175, de ruimste plek die er nog was: 30 graden van zowel retire
  * (145) als healthy (205). Dat is ruim boven de werkelijke vloer, want die staat niet
  * meer op 62 — pension (280) en leave (262) liggen 18 uit elkaar, en dat is sinds de
- * pensioenpagina de kleinste afstand in deze lijst. Met tien tinten op de cirkel is
- * 175 de laatste grote opening; een elfde metriek zal onder de 30 moeten.
+ * pensioenpagina de kleinste afstand in deze lijst.
+ *
+ * De wettelijke pensioenleeftijd krijgt 80 (goud), 30 van child (50) en van money (110). Hier
+ * stond dat 175 de laatste grote opening was; dat klopte niet, tussen 50 en 110 zat er een van
+ * 60. De volgende die nog over is ligt rond 233, tussen healthy en leave.
  */
-export const STAGES = { leave: 262, child: 50, retire: 145, healthy: 205, household: 25, hours: 310, money: 110, pension: 280, dwelling: 350, jobless: 175 };
+export const STAGES = { leave: 262, child: 50, retire: 145, healthy: 205, household: 25, hours: 310, money: 110, pension: 280, dwelling: 350, jobless: 175, legal: 80 };
 
 /** Zes klassen, zelfde helderheids- en chromastappen voor elke tint, hue schuift licht mee. */
 const RAMP = {

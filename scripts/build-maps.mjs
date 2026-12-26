@@ -23,7 +23,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MAP_KEYS, MAP_WIDTH, MAP_HEIGHT, cardPath, mapImageCopy, mapSpec } from '../src/lib/map-images.js';
+import { MAP_KEYS, MAP_WIDTH, MAP_HEIGHT, cardIsMade, cardPath, mapImageCopy, mapSpec } from '../src/lib/map-images.js';
 import { rampFor, labelColors } from '../src/lib/hue.js';
 import { LOCALES } from '../src/lib/locales.js';
 
@@ -84,8 +84,20 @@ function mapSvg(spec, { small = false } = {}) {
     return px >= smallest ? px : 0;
   };
 
+  /** Een cijfer met een kleine tweede regel: "66" met "+4 mo." eronder. Zonder tweede regel gewoon het cijfer. */
+  const lines = ({ text, extra }, x) =>
+    extra
+      ? `<tspan x="${x}" dy="-.34em">${escape(text)}</tspan><tspan x="${x}" dy="1.36em" font-size=".56em">${escape(extra)}</tspan>`
+      : escape(text);
+
   const labels = shapes
     .map(({ row, shape }) => {
+      if (row.label) {
+        const px = Math.min(largest, shape.lr * (row.label.extra ? 0.92 : 1.05));
+        if (px >= smallest) return `<text x="${shape.lx}" y="${shape.ly}" font-size="${px.toFixed(1)}" fill="${ink[row.band]}">${lines(row.label, shape.lx)}</text>`;
+        const beside = small ? null : BESIDE[row.code];
+        return beside ? `<text x="${shape.lx + beside.dx}" y="${shape.ly + beside.dy}" font-size="12.5" fill="#e9ebf5" style="text-anchor:${beside.anchor}">${escape(row.label.text)}</text>` : '';
+      }
       const px = size(shape.lr, row.text, ink[row.band]);
       if (px) return `<text x="${shape.lx}" y="${shape.ly}" font-size="${px.toFixed(1)}" fill="${ink[row.band]}">${escape(row.text)}</text>`;
       const beside = small ? null : BESIDE[row.code];
@@ -195,7 +207,7 @@ function fullCard(spec) {
 function shareCard(spec) {
   const copy = mapImageCopy(spec.lang);
   const figure = spec.figure
-    ? { text: spec.figure.text, unit: spec.figure.unit, caption: `${spec.reference.name} · ${spec.period}` }
+    ? { text: spec.figure.text, unit: spec.figure.unit, caption: spec.figure.caption ?? `${spec.reference.name} · ${spec.period}` }
     : {
         text: `${spec.low.text} – ${spec.high.text}`,
         unit: '',
@@ -339,7 +351,7 @@ if (unknown.length) {
 
 const jobs = LOCALES.flatMap((lang) => MAP_KEYS.map((key) => mapSpec(key, lang)))
   .filter((spec) => !wanted.length || wanted.includes(spec.key))
-  .filter((spec) => !args.includes('--stale') || manifest.images[`${spec.lang}/${spec.key}`]?.signature !== spec.signature);
+  .filter((spec) => !args.includes('--stale') || manifest.images[`${spec.lang}/${spec.key}`]?.signature !== spec.signature || !cardIsMade(spec, manifest.images));
 
 if (!jobs.length) {
   console.log('Alle kaartafbeeldingen horen bij de huidige cijfers.');
@@ -370,12 +382,13 @@ await Promise.all(
       try {
         const image = await shoot(tab, fullCard(spec), { width: MAP_WIDTH, height: MAP_HEIGHT, format: 'jpeg', quality: 88 });
         await writeFile(join(ROOT, 'public/maps', spec.file), image);
+        manifest.images[name] = { file: spec.file, signature: spec.signature, bytes: image.length };
         const card = cardPath(spec.page, spec.lang);
         if (card.key === spec.key) {
           const jpg = await shoot(tab, shareCard(spec), { width: 1200, height: 630, format: 'jpeg', quality: 88 });
           await writeFile(join(ROOT, 'public', card.path), jpg);
+          manifest.images[name].card = { path: card.path, bytes: jpg.length };
         }
-        manifest.images[name] = { file: spec.file, signature: spec.signature, bytes: image.length };
         console.log(`  ${name.padEnd(26)} ${Math.round(image.length / 1024)} kB`);
       } catch (error) {
         failed.push(`${name}: ${error.message}`);

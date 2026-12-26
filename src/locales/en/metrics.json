@@ -196,7 +196,7 @@
     }
   },
   "pension-age": {
-    "label": "Pension age",
+    "label": "Pension start",
     "unit": "years",
     "unitOne": "year",
     "bands": [

@@ -3,122 +3,218 @@
     "en/dwelling-size": {
       "file": "average-house-size-europe.jpg",
       "signature": "d5bf2454df4e",
-      "bytes": 246968
+      "bytes": 246968,
+      "card": {
+        "path": "/og/dwelling-size.jpg",
+        "bytes": 85131
+      }
     },
     "en/first-child": {
       "file": "average-age-first-child-europe.jpg",
       "signature": "cc2ade70e2a6",
-      "bytes": 256486
+      "bytes": 256486,
+      "card": {
+        "path": "/og/first-child.jpg",
+        "bytes": 102370
+      }
     },
     "en/healthy-years": {
       "file": "healthy-life-years-europe.jpg",
       "signature": "4536699c4ec3",
-      "bytes": 230617
+      "bytes": 230617,
+      "card": {
+        "path": "/og/healthy-years.jpg",
+        "bytes": 84563
+      }
     },
     "en/household-size": {
       "file": "average-household-size-europe.jpg",
       "signature": "0d9727de7d06",
-      "bytes": 227120
+      "bytes": 227120,
+      "card": {
+        "path": "/og/household-size.jpg",
+        "bytes": 90287
+      }
     },
     "en/leaving-home": {
       "file": "age-leaving-home-europe.jpg",
       "signature": "0df889a30992",
-      "bytes": 252535
+      "bytes": 252535,
+      "card": {
+        "path": "/og/leaving-home.jpg",
+        "bytes": 92656
+      }
     },
     "en/pension-age": {
       "file": "age-pension-starts-europe.jpg",
       "signature": "b0ed4f6d8abe",
-      "bytes": 231484
+      "bytes": 231484,
+      "card": {
+        "path": "/og/pension-age.jpg",
+        "bytes": 87633
+      }
     },
     "en/retirement-age": {
       "file": "retirement-age-europe.jpg",
-      "signature": "56fd1f5ee2ae",
-      "bytes": 249672
+      "signature": "8a18ea2c7f65",
+      "bytes": 235912,
+      "card": {
+        "path": "/og/retirement-age.jpg",
+        "bytes": 89445
+      }
     },
     "en/unemployment": {
       "file": "unemployment-rate-europe.jpg",
       "signature": "1263fd42dc40",
-      "bytes": 247856
+      "bytes": 247856,
+      "card": {
+        "path": "/og/unemployment.jpg",
+        "bytes": 93934
+      }
     },
     "en/unemployment-under25": {
       "file": "youth-unemployment-europe.jpg",
       "signature": "8087c4a9aed0",
-      "bytes": 247230
+      "bytes": 247230,
+      "card": {
+        "path": "/og/unemployment-by-age.jpg",
+        "bytes": 94896
+      }
     },
     "en/wealth": {
       "file": "median-household-wealth-europe.jpg",
       "signature": "3792d835d767",
-      "bytes": 191877
+      "bytes": 191877,
+      "card": {
+        "path": "/og/wealth.jpg",
+        "bytes": 79906
+      }
     },
     "en/working-hours": {
       "file": "average-working-hours-europe.jpg",
       "signature": "39a4c61410e4",
-      "bytes": 232651
+      "bytes": 232651,
+      "card": {
+        "path": "/og/working-hours.jpg",
+        "bytes": 88395
+      }
     },
     "en/working-life": {
       "file": "working-life-years-europe.jpg",
       "signature": "b88cb8c15e53",
-      "bytes": 236026
+      "bytes": 236026,
+      "card": {
+        "path": "/og/working-life.jpg",
+        "bytes": 89574
+      }
     },
     "nl/dwelling-size": {
       "file": "gemiddelde-woninggrootte-europa.jpg",
       "signature": "05bfc9db7821",
-      "bytes": 244980
+      "bytes": 244980,
+      "card": {
+        "path": "/og/nl-dwelling-size.jpg",
+        "bytes": 90430
+      }
     },
     "nl/first-child": {
       "file": "leeftijd-eerste-kind-europa.jpg",
       "signature": "38bf9e7ba5c1",
-      "bytes": 264244
+      "bytes": 264244,
+      "card": {
+        "path": "/og/nl-first-child.jpg",
+        "bytes": 100518
+      }
     },
     "nl/healthy-years": {
       "file": "gezonde-levensjaren-europa.jpg",
       "signature": "7fa94a8cfb00",
-      "bytes": 241149
+      "bytes": 241149,
+      "card": {
+        "path": "/og/nl-healthy-years.jpg",
+        "bytes": 86629
+      }
     },
     "nl/household-size": {
       "file": "gemiddelde-huishoudgrootte-europa.jpg",
       "signature": "8606f0172e69",
-      "bytes": 235524
+      "bytes": 235524,
+      "card": {
+        "path": "/og/nl-household-size.jpg",
+        "bytes": 94306
+      }
     },
     "nl/leaving-home": {
       "file": "leeftijd-huis-uit-europa.jpg",
       "signature": "f37ba0e7f6dd",
-      "bytes": 261340
+      "bytes": 261340,
+      "card": {
+        "path": "/og/nl-leaving-home.jpg",
+        "bytes": 95550
+      }
     },
     "nl/pension-age": {
       "file": "leeftijd-pensioen-begint-europa.jpg",
       "signature": "8fc550fb25fb",
-      "bytes": 237126
+      "bytes": 237126,
+      "card": {
+        "path": "/og/nl-pension-age.jpg",
+        "bytes": 86881
+      }
     },
     "nl/retirement-age": {
       "file": "pensioenleeftijd-europa.jpg",
-      "signature": "540d09ecbb30",
-      "bytes": 254068
+      "signature": "92f8c0b95125",
+      "bytes": 250669,
+      "card": {
+        "path": "/og/nl-retirement-age.jpg",
+        "bytes": 89896
+      }
     },
     "nl/unemployment": {
       "file": "werkloosheid-europa.jpg",
       "signature": "9d9e5a83b494",
-      "bytes": 250828
+      "bytes": 250828,
+      "card": {
+        "path": "/og/nl-unemployment.jpg",
+        "bytes": 91185
+      }
     },
     "nl/unemployment-under25": {
       "file": "jeugdwerkloosheid-europa.jpg",
       "signature": "4e11a78a24e1",
-      "bytes": 247586
+      "bytes": 247586,
+      "card": {
+        "path": "/og/nl-unemployment-by-age.jpg",
+        "bytes": 91982
+      }
     },
     "nl/wealth": {
       "file": "vermogen-middelste-huishouden-europa.jpg",
       "signature": "5ad8474ae2fc",
-      "bytes": 199264
+      "bytes": 199264,
+      "card": {
+        "path": "/og/nl-wealth.jpg",
+        "bytes": 82535
+      }
     },
     "nl/working-hours": {
       "file": "gemiddelde-werkweek-europa.jpg",
       "signature": "39c7777a2762",
-      "bytes": 239938
+      "bytes": 239938,
+      "card": {
+        "path": "/og/nl-working-hours.jpg",
+        "bytes": 88421
+      }
     },
     "nl/working-life": {
       "file": "aantal-jaren-werken-europa.jpg",
       "signature": "488ad9e1609a",
-      "bytes": 239860
+      "bytes": 239860,
+      "card": {
+        "path": "/og/nl-working-life.jpg",
+        "bytes": 88887
+      }
     }
   }
 }

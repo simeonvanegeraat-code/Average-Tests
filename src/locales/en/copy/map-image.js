@@ -54,8 +54,8 @@ export default {
     'retirement-age': {
       file: 'retirement-age-europe',
       title: 'Retirement age in Europe',
-      sub: 'Age for a full pension after a career from age 22, under the rules of {period}. Men / women where the law differs.',
-      columns: ['Retiring now', 'Starting work now'],
+      sub: 'The legal age in years and months, under the rules of {period}. The map shows the age for men.',
+      columns: ['Men', 'Women'],
     },
     'pension-age': {
       file: 'age-pension-starts-europe',
@@ -83,7 +83,6 @@ export default {
   euroArea: 'Euro area',
   source: 'Source',
   olderYear: 'Hatched: latest figure is from an earlier period',
-  menWomen: 'men / women',
   range: ({ low, high }) => `${low} to ${high}`,
 
   /** `low` en `high` dragen elk land dat op dat uiterste staat: bij een gelijke stand zijn het er meer. */
@@ -96,7 +95,7 @@ export default {
   lead: 'Every figure on one image, for an article, a presentation or a post. Free to use, as long as you name HumanAverage and {publisher}.',
   terms: 'The conditions',
   /** Hoe de uitgever in een zin heet. */
-  publishers: { Eurostat: 'Eurostat', OECD: 'the OECD', ECB: 'the ECB' },
+  publishers: { Eurostat: 'Eurostat', ECB: 'the ECB', 'European Commission': 'the European Commission' },
   download: 'Download the image',
   embed: 'Copy code for your website',
   copied: 'Copied. Paste it into your page.',

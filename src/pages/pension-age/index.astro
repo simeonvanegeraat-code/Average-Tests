@@ -10,13 +10,9 @@ import StageMap from '../../components/StageMap.astro';
 import CompareForm from '../../components/CompareForm.astro';
 import RankTable from '../../components/RankTable.astro';
 import MetricPersonal from '../../components/MetricPersonal.astro';
-import RetirementChart from '../../components/RetirementChart.astro';
 import geo from '../../../data/geo/europe.json';
 import { count, signed, withArticle } from '../../lib/metric.js';
 import { andList } from '../../lib/articles.js';
-import { isEuMember } from '../../lib/eu.js';
-import { age } from '../../lib/retirement-age.js';
-import { retirementDatasetNode } from '../../lib/schema.js';
 import { pensionAgePage } from '../../lib/pages/pension-age.js';
 import { pageTop } from '../../lib/page-top.js';
 
@@ -24,15 +20,16 @@ import { pageTop } from '../../lib/page-top.js';
  * De Engelse /pension-age/.
  *
  * Eigen bestand per taal sinds 3 november 2026; `src/pages/nl/pension-age/index.astro`
- * is de Nederlandse. Het rekenwerk van alle drie de maten staat in
- * `src/lib/pages/pension-age.js`.
+ * is de Nederlandse. Het rekenwerk van beide maten staat in `src/lib/pages/pension-age.js`.
  *
- * Wat hier het meest misleidend kan zijn, staat in de kop: het grote getal is niet de
- * wettelijke pensioenleeftijd. Wie op "retirement age" zoekt bedoelt vaak wél die, en
- * Search Console liet zien dat de pagina daardoor van plek 1 naar ongeveer 26 zakte. Sinds
- * 5 december 2026 staat de wettelijke leeftijd van de OECD daarom direct onder de kop, in
- * een eigen paneel met een eigen bron (`#statutory`). De drie maten staan elk apart, en
- * geen zin bevat een cijfer uit twee ervan (les 5 in CLAUDE.md).
+ * Deze pagina gaat over wat er echt gebeurde: wanneer pensioenen begonnen (Eurostat) en wanneer
+ * mensen stopten met werken (OECD). Wat de wet zegt staat sinds 26 december 2026 op een eigen
+ * pagina, /retirement-age/. Drie weken stond dat hier als derde blok, en Google liet de pagina in
+ * die tijd van plaats 17 naar 60 zakken: ze antwoordde op drie vragen en op geen ervan als eerste.
+ *
+ * De link daarheen staat in het blok bovenaan en draagt `id="statutory"`, want van buiten en uit
+ * de artikelen wordt nog naar dat anker gelinkt. Geen zin bevat een cijfer uit twee bronnen
+ * (les 5 in CLAUDE.md).
  */
 const lang = localeOf(Astro.url.pathname);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
@@ -47,14 +44,10 @@ const {
   exit,
   exitRows,
   cite,
-  retIndex,
-  ret,
-  retCite,
   euValue,
   early,
   late,
   bigOnes,
-  laterFor,
   womenLater,
   names,
   fmt,
@@ -64,65 +57,10 @@ const {
 /** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
 const head = pageTop(index, metric, lang);
 
-/** Een leeftijd zoals de wet hem schrijft: "65", "64.8". Gemiddelden houden hun decimaal (fmt). */
-const a = (value: number) => age(value, lang);
-
-/** "65" als mannen en vrouwen gelijk zijn, anders "65 for men and 63.5 for women". */
-const pair = (p: { men: number; women: number }) =>
-  p.men === p.women ? a(p.men) : `${a(p.men)} for men and ${a(p.women)} for women`;
-
-/** Waar een uiterste valt, en voor wie: "in Denmark and Iceland", "for women in Türkiye". */
-const where = (hits: any[]) => {
-  const group = (who: string) => hits.filter((hit) => hit.who === who).map((hit) => withArticle(hit.country.name));
-  return [
-    group('both').length ? `in ${andList(group('both'))}` : null,
-    group('women').length ? `for women in ${andList(group('women'))}` : null,
-    group('men').length ? `for men in ${andList(group('men'))}` : null,
-  ]
-    .filter(Boolean)
-    .join(' and ');
-};
-
-const top = ret.highest.future;
-const topCountry = top.hits.length === 1 ? top.hits[0].country : null;
-/** Lager voor wie nu begint, voor mannen of voor vrouwen. */
-const goesDown = ret.countries.filter((c: any) => c.future.men < c.now.men || c.future.women < c.now.women);
-const widestWomen = ret.womenEarlier.now[0] ?? null;
-const outsideEu = ret.countries.filter((c: any) => !isEuMember(c.geo));
-
-/**
- * De zinnen van de drie tegels, hier opgebouwd in plaats van in de opmaak: een spatie naast
- * een element of in een fragment verdwijnt in Astro, en een zin met voorwaardelijke delen
- * is de plek waar dat gebeurt.
- */
-const topText =
-  `${where(top.hits)}, for someone who started work at 22 in ${ret.year}: the highest of the ${ret.of} countries.` +
-  (topCountry ? ` For people who retired that year it was ${pair(topCountry.now)}.` : '');
-
-const movesText =
-  `countries will give men who started work in ${ret.year} a full pension later than men who retired that year; ` +
-  `for women it is ${ret.moves.women.up.length}.` +
-  (goesDown.length === 0
-    ? ' In no country does it go down.'
-    : goesDown.length === 1
-      ? ` Only ${withArticle(goesDown[0].name)} goes the other way: people starting work there get a full pension at ${pair(goesDown[0].future)}, people who retired in ${ret.year} at ${pair(goesDown[0].now)}.`
-      : ` ${andList(goesDown.map((c: any, i: number) => withArticle(c.name, { capitalise: i === 0 })))} go the other way.`);
-
-const womenFuture = ret.womenEarlier.future;
-const womenText =
-  `countries where the law gives women a lower age than men: ${ret.womenEarlier.now.length} for people who retired in ${ret.year}, ` +
-  `${womenFuture.length} for people who started work that year` +
-  (womenFuture.length ? ` (${andList(womenFuture.map((c: any) => withArticle(c.name)))})` : '') +
-  '.' +
-  (widestWomen ? ` The widest gap now is in ${withArticle(widestWomen.name)}: ${a(widestWomen.now.women)} for women, ${a(widestWomen.now.men)} for men.` : '') +
-  (ret.womenLater.now.length === 0 && ret.womenLater.future.length === 0 ? ' In no country is it the other way round.' : '');
-const byName = [...ret.countries].sort((x: any, y: any) => x.name.localeCompare(y.name, lang));
-
-const title = 'Retirement Age by Country in Europe: Legal and Actual';
-const description = `The legal retirement age in ${ret.of} European countries, now and for people starting work today, and the age at which a pension really started: ${euValue} in the EU.`;
+const title = 'Average Retirement Age in Europe: When Pensions Really Start';
+const description = `In the European Union an old-age pension started at ${euValue} on average. See every country, men and women, and the age at which people really stop working.`;
 /** De Eurostat-dataset beschrijft alleen zichzelf: les 5 geldt ook voor structured data. */
 const eurostatDescription = `Across the European Union people started drawing an old-age pension at ${euValue} — ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)} and ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}. Not the statutory age, but the age it actually happened, for all ${h.countries} countries.`;
-const legalDescription = `The normal retirement age in ${ret.of} European countries according to the OECD: the age at which someone who started work at 22 gets a full pension without a penalty, for people who retired in ${ret.year} and for people who started work that year. Women and men separately.`;
 ---
 
 <BaseV2 title={title} description={description} canonical="/pension-age/" hue={metric.hue} stageTop>
@@ -134,23 +72,12 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
     variable="Average age at which the old-age pension started"
     index={index}
     csvPath="/pension-age/data.csv"
-    trail={[{ name: "Pension age", path: '/pension-age/' }]}
-    extra={[
-      retirementDatasetNode({
-        path: '/pension-age/',
-        lang,
-        site: Astro.site,
-        name: 'Normal retirement age by country in Europe, now and for people starting work',
-        description: legalDescription,
-        index: retIndex,
-        csvPath: '/pension-age/statutory.csv',
-      }),
-    ]}
+    trail={[{ name: metric.label, path: '/pension-age/' }]}
   />
 
-  <StageMap geo={geo} index={index} metric={metric} eyebrow={head.eyebrow} title="Retirement age in Europe">
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={head.eyebrow} title="Average retirement age in Europe">
     <p class="stage-answer">In {head.period} people in the European Union who draw an old-age pension said it had started at <b>{head.eu}</b> on average. That is earliest in {head.low.names}, at {head.low.value}, and latest in {head.high.names}, at {head.high.value}.</p>
-    <p class="stage-claim">This is when pensions really started, not the legal age. <a href="#statutory">The legal retirement age in each country is right below.</a></p>
+    <p class="stage-claim" id="statutory">This is when pensions really started, not what the law says. <a href={linkTo('/retirement-age/', lang)}>See the legal retirement age in every country</a>.</p>
     <p slot="note">Eurostat asked people aged 50 to 74 who receive an old-age pension how old they were when it started, so the figure looks back over decades of different rules rather than describing today's. A country that has raised its legal age will show that only as those cohorts retire.</p>
     <Fragment slot="yours">
       <header>
@@ -163,127 +90,6 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
       </div>
     </Fragment>
   </StageMap>
-
-  <section class="block" id="statutory" aria-labelledby="statutory-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">OECD · {ret.of} countries · rules of {ret.year}</p>
-        <h2 id="statutory-title">The legal retirement age, country by country</h2>
-        <p>
-          What the law says, as the OECD reads it: the age at which someone who started work at 22 and kept
-          working gets a full pension, without a penalty. Two ages for each country — for people who retired in
-          {' '}{ret.year}, and for people who started work that year, under the law as it then stood.
-        </p>
-      </header>
-
-      <div data-reveal>
-        <div class="bento">
-          {ret.eu && (
-            <div class="tile s4">
-              <div>
-                <b>{fmt(ret.eu.now.men)} / {fmt(ret.eu.now.women)}</b>
-                <p>
-                  for men and women retiring in the European Union in {ret.year}: an unweighted average of the{' '}
-                  {ret.members} member states, so each counts once, whatever its size. For people who started work
-                  that year it is {fmt(ret.eu.future.men)} and {fmt(ret.eu.future.women)}.
-                </p>
-              </div>
-              <span class="meta mono">the OECD's EU average</span>
-            </div>
-          )}
-          <div class="tile dark">
-            <div>
-              <b>{a(top.value)}</b>
-              <p>{topText}</p>
-            </div>
-            <span class="meta mono">the highest, for those starting now</span>
-          </div>
-        </div>
-
-        <div class="bento" style="margin-top:14px">
-          <div class="tile">
-            <div>
-              <b>{ret.moves.men.up.length} of {ret.of}</b>
-              <p>{movesText}</p>
-            </div>
-            <span class="meta mono">later for the next generation</span>
-          </div>
-          <div class="tile s4">
-            <div>
-              <b>{ret.womenEarlier.now.length} → {ret.womenEarlier.future.length}</b>
-              <p>{womenText}</p>
-            </div>
-            <span class="meta mono">women and men</span>
-          </div>
-        </div>
-
-        <RetirementChart facts={ret} />
-
-        <div class="limits">
-          <b>What this age is, and what it is not</b>
-          <p>
-            It is the OECD's reading of the law for one career: someone who started work at 22 and kept working. A
-            different career can mean a different age, and where the law gives a full pension earlier after a long
-            career, this is that earlier age. The age for people who started work in {ret.year} is the law of
-            {' '}{ret.year} carried forward, including the links to life expectancy written into it: a projection of
-            that law, not a forecast of what future governments will decide. And it is not the age at which people
-            actually stop working or start drawing a pension. Those are the other two figures on this page, and they
-            answer different questions.
-          </p>
-        </div>
-
-        <details class="ret-table">
-          <summary>All four ages in one table, A to Z</summary>
-          <div class="tablewrap" tabindex="0" role="region" aria-label="Normal retirement age by country">
-            <table>
-              <caption class="vh">Normal retirement age by country, for people who retired in {ret.year} and for people who started work at 22 in {ret.year}, women and men</caption>
-              <thead>
-                <tr>
-                  <th scope="col" rowspan="2">Country</th>
-                  <th scope="colgroup" colspan="2" class="n">Retired in {ret.year}</th>
-                  <th scope="colgroup" colspan="2" class="n">Started work in {ret.year}</th>
-                </tr>
-                <tr>
-                  <th scope="col" class="n">Women</th>
-                  <th scope="col" class="n">Men</th>
-                  <th scope="col" class="n">Women</th>
-                  <th scope="col" class="n">Men</th>
-                </tr>
-              </thead>
-              <tbody>
-                {byName.map((row: any) => (
-                  <tr>
-                    <th scope="row">{row.name}</th>
-                    <td class="n">{a(row.now.women)}</td>
-                    <td class="n">{a(row.now.men)}</td>
-                    <td class="n strong">{a(row.future.women)}</td>
-                    <td class="n strong">{a(row.future.men)}</td>
-                  </tr>
-                ))}
-                {retIndex.aggregates.map((row: any) => (
-                  <tr class="emphasis">
-                    <th scope="row">{row.name}</th>
-                    <td class="n">{fmt(row.now.women)}</td>
-                    <td class="n">{fmt(row.now.men)}</td>
-                    <td class="n strong">{fmt(row.future.women)}</td>
-                    <td class="n strong">{fmt(row.future.men)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
-
-        <p class="table-note">
-          Source: OECD, {retIndex.source.name}, measures <code>{retIndex.source.measures.now}</code> and
-          {' '}<code>{retIndex.source.measures.future}</code>, {ret.year}, retrieved {retIndex.source.fetchedOn.slice(0, 10)}.
-          {' '}The two averages are the OECD's own. {retCite.before}<a href={retCite.url} data-method-link>data-explorer.oecd.org</a>{retCite.after}.
-          {' '}<a href="/pension-age/statutory.csv" download="humanaverage-legal-retirement-age.csv">Download this table (CSV)</a>, free to reuse with that citation.
-        </p>
-        <MapImage map="retirement-age" />
-      </div>
-    </div>
-  </section>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
@@ -375,7 +181,7 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
 
         <div class="limits">
           <b>Why your own answer is hard to place</b>
-          <p>The country figures describe people who are already drawing a pension — mostly people who retired years ago, under rules that have since changed. If you have not retired yet, you are comparing your expectation against their history. For someone starting work now, <a href="#statutory">the OECD's normal pension age</a> is later than today's in {laterFor.men} of these {ret.of} countries for men and {laterFor.women} for women.</p>
+          <p>The country figures describe people who are already drawing a pension — mostly people who retired years ago, under rules that have since changed. If you have not retired yet, you are comparing your expectation against their history. For the age that applies to you, look up <a href={linkTo('/retirement-age/', lang)}>the legal retirement age in your country</a>.</p>
         </div>
       </div>
     </div>
@@ -511,22 +317,18 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
       <header class="sec-head" data-reveal style="margin: 0">
         <p class="eyebrow mono">{shared.method}</p>
         <h2 id="method-title">{shared.howMeasured}</h2>
-        <p>Two publishers, three questions. Nothing here is estimated on top of what they publish.</p>
+        <p>Two publishers, two questions. Nothing here is estimated on top of what they publish.</p>
       </header>
       <div data-reveal>
         <dl>
           <div><dt>What the figure at the top is</dt><dd>The average age at which a person started receiving an old-age pension, from the pension module of the EU Labour Force Survey, held in {h.year} among people aged 50 to 74. It is reported by the people drawing the pension, which is why it describes the past rather than current law. Eurostat also publishes a median; this page uses the mean.</dd></div>
-          <div><dt>{shared.whatItIsNot}</dt><dd>Not the statutory or legal pension age, which is <a href="#statutory">the OECD's legal age</a> near the top of this page; not the earliest age at which a pension can be claimed; and not the age at which people stop working, which is <a href="#exit-age">the OECD exit age</a> further up. It is also not a distribution: one number per country, so there is no percentile to be had, only which side of the average you fall on.</dd></div>
-          <div><dt>What the legal age is</dt><dd>The OECD's normal retirement age, from its {retIndex.source.name} database. In the OECD's own words it is "the eligibility age to pensions without penalty in all schemes combined after a full career from age 22". It is measured twice: for people who retired in {ret.year} (<code>{retIndex.source.measures.now}</code>) and for people who started work at 22 that year (<code>{retIndex.source.measures.future}</code>). The second carries the law of {ret.year} forward and assumes that the links to life expectancy written into it are applied. Men and women separately, never together.</dd></div>
-          <div><dt>What the OECD exit age is</dt><dd>The effective labour market exit age, from the same OECD database. The OECD derives it from the share of each age group that is in work, so it describes this year's labour market rather than individual histories, and it exists for men and for women only — never for both together.</dd></div>
+          <div><dt>{shared.whatItIsNot}</dt><dd>Not the statutory or legal retirement age, which <a href={linkTo('/retirement-age/', lang)}>has its own page</a>; not the earliest age at which a pension can be claimed; and not the age at which people stop working, which is <a href="#exit-age">the OECD exit age</a> further up. It is also not a distribution: one number per country, so there is no percentile to be had, only which side of the average you fall on.</dd></div>
+          <div><dt>What the OECD exit age is</dt><dd>The effective labour market exit age, from the OECD's Pensions at a Glance database. The OECD derives it from the share of each age group that is in work, so it describes this year's labour market rather than individual histories, and it exists for men and for women only — never for both together.</dd></div>
           <div>
             <dt>{shared.coverage}</dt>
             <dd>
               {h.countries} countries have a pension-start figure for {h.year}.
               {stale.length > 0 && (<> {stale.slice(0, 6).map((country: any) => `${country.name} (${country.year})`).join(', ')} are shown at their most recent year.</>)}
-              {' '}The legal age is shown for {ret.of} countries: the {ret.members} EU member states plus{' '}
-              {andList(outsideEu.map((c: any) => withArticle(c.name)))}. The OECD publishes it for{' '}
-              {ret.notShown} more, which this page leaves out.
               {' '}The exit-age series covers {exit.of} countries, {exit.beyond.length} of them outside Europe —
               {' '}{names(exit.beyond.slice(0, 4))} among them — and is the only figure on this site that
               reaches past Europe.
@@ -538,9 +340,7 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
               Eurostat flags none here, because a single year cannot break. The OECD flags none either:
               every observation it publishes for this measure carries the status "normal value", which is
               what lets this page talk about {exit.from} and {exit.until} in one sentence. The gate in{' '}
-              <code>scripts/validate-oecd.mjs</code> fails if that ever changes. The legal ages are for a
-              single year, so nothing can break there either; <code>scripts/validate-retirement.mjs</code>
-              checks every one of them against the OECD's own answer.
+              <code>scripts/validate-oecd.mjs</code> fails if that ever changes.
             </dd>
           </div>
         </dl>
@@ -557,18 +357,12 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
             <strong>OECD citation</strong>
             <span>{cite.before}<a href={cite.url} data-method-link>data-explorer.oecd.org</a>{cite.after}</span>
           </li>
-          <li><strong>Third dataset</strong> OECD <code>{retIndex.source.dataset}</code>, measures <code>{retIndex.source.measures.now}</code> and <code>{retIndex.source.measures.future}</code> — normal retirement age</li>
-          <li><strong>OECD legal age</strong>{' '}{ret.year}, retrieved {retIndex.source.fetchedOn.slice(0, 10)}</li>
-          <li>
-            <strong>OECD citation</strong>
-            <span>{retCite.before}<a href={retCite.url} data-method-link>data-explorer.oecd.org</a>{retCite.after}</span>
-          </li>
         </ul>
 
         <p class="source-note">
           Licences: Eurostat data may be reused, including commercially, with attribution. The OECD terms
-          allow the same — "even for commercial use" — on condition that the citations above are given; that
-          is why they are printed here and not only in our notes.
+          allow the same — "even for commercial use" — on condition that the citation above is given; that
+          is why it is printed here and not only in our notes.
           {cite.terms && (<> <a href={cite.terms} data-method-link>The OECD terms are here</a>.</>)}
           {' '}How we handle data is on <a href={linkTo('/method/', lang)}>{shared.theMethodPage}</a>.
         </p>
@@ -584,10 +378,6 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
     .prose { margin-top: 28px; max-width: 70ch; color: var(--text-2); }
     .prose p { margin: 0; line-height: 1.7; }
     #exit-age .tablewrap { margin-top: 22px; }
-    .ret-table { margin-top: 22px; }
-    .ret-table summary { cursor: pointer; padding: 6px 0; color: var(--data); font-weight: 600; }
-    .ret-table .tablewrap { margin-top: 10px; }
-    #statutory .table-note { margin-top: 16px; }
     .table-note { margin-top: 12px; max-width: 70ch; color: var(--text-2); font-size: 0.88rem; line-height: 1.6; }
   </style>
 </BaseV2>

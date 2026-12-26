@@ -9,9 +9,9 @@ import { STAGES } from '../../../lib/hue.js';
  * De aanleiding: de discussie over de wettelijke pensioenleeftijd. Dit artikel zegt wat
  * de gemeten leeftijd wél is.
  *
- * Net als het Engelse artikel noemt dit de wettelijke leeftijden uit de OECD-dataset nog
- * niet. Komen ze erin, dan in een eigen alinea met de OECD als bron, en geen zin met een
- * cijfer uit beide bronnen (les 5): de wet en de enquête meten iets anders.
+ * Net als het Engelse artikel verwijst dit voor de leeftijden uit de wet naar /retirement-age/,
+ * zonder er een te noemen. Komen ze er ooit in, dan in een eigen alinea met een eigen bron, en
+ * geen zin met een cijfer uit beide (les 5): de wet en de enquête meten iets anders.
  *
  * Eigen pagina, geen vertaling van de HTML: het rekenwerk komt uit
  * articleFacts('pension-age', 'nl'), de woorden staan hier.
@@ -51,8 +51,8 @@ const description =
   hue={STAGES.pension}
   published="2026-11-21"
   metricPath="/pension-age/"
-  metricLabel="Pensioenleeftijd"
-  cta="Bekijk de pensioenleeftijd in elk land"
+  metricLabel="Begin van pensioen"
+  cta="Bekijk wanneer het pensioen begint in elk land"
   source={source}
 >
   <p slot="lead">
@@ -64,7 +64,8 @@ const description =
   <h2>Niet de leeftijd uit de wet</h2>
   <p>
     Discussies over pensioen gaan meestal over de wettelijke pensioenleeftijd: de leeftijd die de wet
-    noemt. Dit cijfer is iets anders. Het is de leeftijd waarop mensen die een ouderdomspensioen
+    noemt. Die staat op <a href="/nl/retirement-age/">de pagina over de wettelijke pensioenleeftijd</a>.
+    Dit cijfer is iets anders. Het is de leeftijd waarop mensen die een ouderdomspensioen
     ontvangen, zeggen dat ze dat gingen ontvangen. Vervroegd pensioen, bijzondere regelingen en de
     regels die golden toen ze stopten, zitten er allemaal in.
   </p>
@@ -91,7 +92,7 @@ const description =
   </p>
 
   <p>
-    De pagina over de pensioenleeftijd zet elk land op een kaart en in één tabel, zodat je je eigen land
+    De pagina over het begin van het pensioen zet elk land op een kaart en in één tabel, zodat je je eigen land
     kunt kiezen en kunt zien waar het staat tussen de andere.
   </p>
 

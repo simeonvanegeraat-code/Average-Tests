@@ -4,6 +4,7 @@ import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import PageSchema from '../../../components/PageSchema.astro';
 import { periodLabel } from '../../../lib/period.js';
+import { noteDate } from '../../../lib/notes.js';
 import { methodPage } from '../../../lib/pages/method.js';
 
 /**
@@ -32,6 +33,7 @@ const {
   wealth,
   exitAge,
   retirement,
+  legal,
   wealthCheck,
   maxDeviation,
   h,
@@ -46,7 +48,7 @@ const {
 const title = 'Hoe we aan deze cijfers komen | HumanAverage';
 const description =
   'Waar elk cijfer op deze site vandaan komt, wat het wel en niet zegt, en welke controles het ' +
-  'doorstaat voordat het verschijnt. Data van Eurostat, de OESO en de ECB.';
+  'doorstaat. Elke dataset, met een link naar de bron.';
 ---
 
 <BaseV2 title={title} description={description} canonical="/method/">
@@ -102,7 +104,7 @@ const description =
         <p class="eyebrow mono">{t.sources}</p>
         <h2 id="source-title">{t.whereTheDataComes}</h2>
         <p>
-          {publishers.length} {publishers.length === 1 ? 'statistisch bureau' : 'statistische bureaus'},
+          {publishers.length} {publishers.length === 1 ? 'publieke instelling' : 'publieke instellingen'},
           allemaal openbaar publicerend, elk per dataset vastgelegd in de repository met zijn code,
           dekking, licentie en de datum waarop we hem ophaalden.
         </p>
@@ -140,12 +142,26 @@ const description =
               <b class="code">{exitAge.source.measure}</b> — {exitAge.source.label}, uit de database{' '}
               {exitAge.source.name}. Het verste bereik van alles hier: {exitAge.countries.length}{' '}
               landen, {exitAge.years[0]} tot {exitAge.years[exitAge.years.length - 1]}, en de enige
-              reeks die buiten Europa komt. Uit dezelfde database de wettelijke pensioenleeftijd
-              (<b class="code">{retirement.source.measures.now}</b>, <b class="code">{retirement.source.measures.future}</b>)
+              reeks die buiten Europa komt. Uit dezelfde database de leeftijd voor een volledig pensioen
+              na een loopbaan vanaf 22, voor wie nu met pensioen gaat en voor wie nu begint te werken
+              (<b class="code">{retirement.source.measures.now}</b>, <b class="code">{retirement.source.measures.future}</b>),
               voor {retirement.countries.length} Europese landen.
             </p>
           </div>
           <span class="meta mono">{t.menAndWomenNever}</span>
+        </div>
+
+        <div class="tile s4">
+          <div>
+            <h3>{t.europeanCommission}</h3>
+            <p class="broad">
+              <b class="code">MISSOC</b> — de tabellen waarin de Commissie de regels voor sociale zekerheid
+              in {legal.countries.length} landen naast elkaar zet. Daar staan zinnen in en geen cijfers. De
+              wettelijke pensioenleeftijd op deze site is uit die zinnen gelezen, en elke leeftijd bewaart de
+              zin waar hij uit komt.
+            </p>
+          </div>
+          <span class="meta mono">regels op {noteDate(legal.asOf, { locale: lang })}</span>
         </div>
 
         <div class="tile">
@@ -277,6 +293,13 @@ const description =
                           : ` ${unbroken.length} van onze ${METHODOLOGY.length} bronnen zijn van begin tot eind te lezen; de meeste niet.`}
                       </>
                     )}
+                    {set.comparability.kind === 'edition' && (
+                      <>
+                        Dit zijn de regels op {noteDate(set.comparability.asOf, { locale: lang })}, geen reeks. Er verschijnt ongeveer
+                        twee keer per jaar een nieuwe uitgave, en deze site leest alleen de laatste. Er is dus een lijst met landen
+                        en geen trend.
+                      </>
+                    )}
                     {set.comparability.kind === 'none' && (
                       <>Deze rekeningen dragen geen reeksbreuken; de ECB herziet in plaats daarvan de hele reeks.</>
                     )}
@@ -314,11 +337,12 @@ const description =
                     {set.doi && <>DOI <code>{set.doi}</code> · </>}
                     {set.metadata && (
                       <>
-                        <a href={set.metadata} rel="noopener" data-method-link>Metadata van de uitgever</a>
-                        {set.api && <> · </>}
+                        <a href={set.metadata} rel="noopener" data-method-link>{set.file ? 'De pagina van de uitgever' : 'Metadata van de uitgever'}</a>
+                        {(set.api || set.file) && <> · </>}
                       </>
                     )}
                     {set.api && <a href={set.api} rel="noopener" data-method-link>de exacte query die wij uitvoeren</a>}
+                    {set.file && <a href={set.file} rel="noopener" data-method-link>het rekenblad dat we lezen</a>}
                   </dd>
                 </div>
               </dl>
@@ -394,6 +418,13 @@ const description =
           code weigert de eerste versie te berekenen in plaats van hem met een voetnoot af te
           drukken, en het vergelijkbare venster begint in {leaving.comparableSince}.
         </p>
+        <p>
+          <b>Voor de wettelijke pensioenleeftijden</b> is de bron tekst, dus het gevaar is een verkeerde
+          lezing. Elke leeftijd, elk jaartal en elke uitzondering op de pagina draagt de letterlijke zin
+          waar hij uit komt. De poort zoekt die zin op in de bron en controleert of het cijfer erin
+          staat. Verandert de tekst van een land in een nieuwe uitgave, dan stopt de bouw tot die opnieuw
+          gelezen is.
+        </p>
       </div>
     </div>
   </section>
@@ -456,15 +487,15 @@ const description =
       <div class="prose" data-reveal>
         <p>
           <b>De kaartafbeeldingen zijn vrij te gebruiken.</b> Op een website, in een artikel, een les
-          of een presentatie, commercieel of niet. Er zijn twee voorwaarden: noem HumanAverage en het
-          statistiekbureau waarvan de cijfers zijn, en verander de cijfers niet. Beide namen staan al
+          of een presentatie, commercieel of niet. Er zijn twee voorwaarden: noem HumanAverage en de
+          instelling waarvan de cijfers zijn, en verander de cijfers niet. Beide namen staan al
           op de afbeelding. Een link naar de pagina waar de kaart vandaan komt is welkom, niet
           verplicht.
         </p>
         <p>
           <b>De tabellen zijn niet van ons, maar ook vrij te gebruiken.</b> De cijfers zijn van
-          Eurostat, de Europese Centrale Bank en de OECD, en die staan hergebruik alle drie toe zolang
-          je ze als bron noemt. Biedt een pagina haar tabel aan als CSV-bestand, dan staat de
+          Eurostat, de Europese Centrale Bank, de OESO en de Europese Commissie, en die staan hergebruik
+          alle vier toe zolang je ze als bron noemt. Biedt een pagina haar tabel aan als CSV-bestand, dan staat de
           bronvermelding ernaast.
         </p>
       </div>
@@ -476,6 +507,11 @@ const description =
   .tile h3 {
     margin: 0 0 10px;
     font-size: 1.15rem;
+  }
+
+  /** De brede tegel: 36 tekens per regel laat daar twee derde leeg. */
+  .tile .broad {
+    max-width: 62ch;
   }
 
   .tile .code {

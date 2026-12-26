@@ -64,6 +64,10 @@ export default {
       `Een lang werkzaam leven en een laat pensioen gaan samen: ${g.withArticle(e.high.name)} heeft ${show('working-life', e.high.from)} ` +
       `jaar op de arbeidsmarkt en een pensioen dat op ${show('pension-age', e.high.to)} begint; ${e.low.name} heeft ` +
       `${show('working-life', e.low.from)} jaar en ${show('pension-age', e.low.to)}.`,
+
+    'retirement-age': ({ law: { copy, facts } }) =>
+      `De wet bepaalt waar het kan eindigen. Voor mannen loopt de wettelijke leeftijd in ${facts.year} van ${copy.age(facts.low.men.age)} in ` +
+      `${copy.list(facts.low.men.rows.map((row) => row.name))} tot ${copy.age(facts.high.men.age)} in ${facts.high.men.rows.length} landen.`,
   },
 
   'working-hours': {
@@ -112,7 +116,24 @@ export default {
     },
   },
 
+  'retirement-age': {
+    'pension-age': ({ only, show, g }) =>
+      `De wet is één ding. Op de vraag wanneer hun ouderdomspensioen echt begon, zeiden mensen in de Europese Unie gemiddeld ${show('pension-age', only.eu)}: ` +
+      `van ${show('pension-age', only.low.total)} in ${g.withArticle(only.low.name)} tot ${show('pension-age', only.high.total)} in ${g.withArticle(only.high.name)}.`,
+
+    'working-life': ({ only, show, g }) =>
+      `De leeftijd aan het eind zegt niet hoeveel jaren eraan voorafgaan. Een 15-jarige in ${g.withArticle(only.high.name)} kan ` +
+      `${show('working-life', only.high.total)} jaar op de arbeidsmarkt verwachten, een in ${g.withArticle(only.low.name)} ${show('working-life', only.low.total)}.`,
+
+    'healthy-years': ({ only, show, g }) =>
+      `En hoe lang blijven mensen gezond? Een baby die in ${g.withArticle(only.high.name)} geboren wordt, kan ${show('healthy-years', only.high.total)} gezonde jaren verwachten, ` +
+      `een in ${g.withArticle(only.low.name)} ${show('healthy-years', only.low.total)}.`,
+  },
+
   'pension-age': {
+    'retirement-age': ({ law: { copy, facts } }) =>
+      `Wat zegt de wet? In ${facts.year} is ${copy.age(facts.common.age)} de meest voorkomende wettelijke leeftijd, en in ${facts.stepCount} van de ${facts.of} landen staat een hogere al in de regels.`,
+
     'healthy-years': ({ crossings, show, g }) => {
       const cross = crossings('healthy-years', 'pension-age');
       return (

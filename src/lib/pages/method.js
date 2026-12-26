@@ -16,9 +16,10 @@ import rawWealth from '../../../data/wealth/index.json';
 import wealthCheck from '../../../data/wealth-validation.json';
 import rawExitAge from '../../../data/exit-age/index.json';
 import rawRetirement from '../../../data/retirement-age/index.json';
+import rawLegal from '../../../data/legal-retirement-age/index.json';
 
 export function methodPage(lang) {
-  /** De veertien datasets in de taal van deze pagina. Zie src/lib/methodology.js. */
+  /** Elke dataset in de taal van deze pagina. Zie src/lib/methodology.js. */
   const sets = methodology(lang);
   const leaving = localise(rawLeaving, lang);
   const wealth = localise(rawWealth, lang);
@@ -31,6 +32,7 @@ export function methodPage(lang) {
     wealth,
     exitAge,
     retirement,
+    legal: rawLegal,
     wealthCheck,
     /**
      * De grootste afwijking van de balanscontrole, opgemaakt. Kwam als rúw getal uit het
@@ -43,7 +45,8 @@ export function methodPage(lang) {
      * Drie tellingen die vroeger vaste tekst waren. "This is the only one of our Eurostat
      * sources that is" klopte zolang alleen working-life een onafgebroken reeks had; met
      * de OECD-reeks erbij zijn het er twee, en met een derde zou de zin drie keer onwaar
-     * zijn. En het aantal uitgevers stond als "two statistical agencies" in de tekst.
+     * zijn. En het aantal uitgevers stond als "two statistical agencies" in de tekst. Sinds de
+     * Commissie erbij staat (26 december 2026) zijn het ook niet allemaal statistiekbureaus.
      */
     unbroken: sets.filter((set) => set.comparability.kind === 'unbroken'),
     definitions: sets.filter((set) => set.definition),

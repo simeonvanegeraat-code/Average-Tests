@@ -179,12 +179,46 @@ export function wealthDatasetNode({
 }
 
 /**
- * De normale pensioenleeftijd van de OECD als tweede `Dataset` op /pension-age/.
+ * De wettelijke pensioenleeftijd van de Europese Commissie als `Dataset` (/retirement-age/).
+ *
+ * De Commissie is de maker van de tekst, wij hebben er getallen van gemaakt. CC BY 4.0 vraagt om
+ * dat erbij te zeggen, dus het staat in `citation`, net als op de pagina.
+ */
+export function legalAgeDatasetNode({ path, lang, site, name, description, variable, index, csvPath }) {
+  const url = pageUrl(path, lang, site);
+  const identity = siteIdentity(lang, site);
+  const { source } = index;
+  const day = String(source.fetchedOn).slice(0, 10);
+
+  return {
+    '@type': 'Dataset',
+    '@id': `${url}#dataset`,
+    name,
+    description,
+    url,
+    inLanguage: lang,
+    isAccessibleForFree: true,
+    license: source.licenceUrl,
+    creator: { '@type': 'Organization', name: source.publisher, url: 'https://commission.europa.eu' },
+    publisher: identity.organisation,
+    isPartOf: identity.ref('website'),
+    isBasedOn: source.archive,
+    citation: `${source.publisher}, ${source.name}, ${source.topic}, situation on ${source.asOf} (retrieved ${day}). Ages read from the text by HumanAverage.`,
+    variableMeasured: variable,
+    temporalCoverage: index.asOf,
+    spatialCoverage: { '@type': 'Place', name: 'Europe' },
+    dateModified: day,
+    distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: pageUrl(csvPath, lang, site) }],
+  };
+}
+
+/**
+ * De normale pensioenleeftijd van de OECD als tweede `Dataset` op /retirement-age/.
  *
  * Een eigen knoop, omdat het een andere maker is met andere voorwaarden: de OECD staat
  * hergebruik toe, ook commercieel, mits de voorgeschreven bronvermelding erbij staat. Die
  * staat daarom in `citation`, in dezelfde vorm als op de pagina (src/lib/retirement-age.js).
- * Het `@id` verschilt van de Eurostat-dataset op dezelfde URL, anders zijn het voor een
+ * Het `@id` verschilt van de dataset van de Commissie op dezelfde URL, anders zijn het voor een
  * lezer van de graaf twee beschrijvingen van één ding.
  */
 export function retirementDatasetNode({ path, lang, site, name, description, index, csvPath }) {
@@ -195,7 +229,7 @@ export function retirementDatasetNode({ path, lang, site, name, description, ind
 
   return {
     '@type': 'Dataset',
-    '@id': `${url}#legal-age-dataset`,
+    '@id': `${url}#oecd-dataset`,
     name,
     description,
     url,
