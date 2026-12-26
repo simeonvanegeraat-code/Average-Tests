@@ -24,7 +24,7 @@
  *   mag dan een lijst zijn.
  */
 import BaseV2 from '../layouts/BaseV2.astro';
-import { siteIdentity, pageUrl } from '../lib/schema.js';
+import { siteIdentity, pageUrl, sourceNode } from '../lib/schema.js';
 import { localeOf, linkTo } from '../lib/locales.js';
 import { ui } from '../lib/ui.js';
 import { noteLanguages } from '../lib/notes.js';
@@ -106,12 +106,8 @@ const sources: Source[] = Array.isArray(source) ? source : [source];
 /** De schrijver. Zie de kop: de voornaam, zoals op /about/. */
 const author = { '@type': 'Person', name: 'Simeon', url: pageUrl('/about/', lang, Astro.site) };
 
-/** Waar het artikel over gaat: één dataset als object, zoals tot nu toe; twee als lijst. */
-const datasetNode = (s: Source) => ({
-  '@type': 'Dataset',
-  name: `${s.publisher}, ${s.dataset}`,
-  creator: { '@type': 'Organization', name: s.publisher },
-});
+/** Waar het artikel over gaat: één bron als object, twee als lijst. Zie sourceNode() in schema.js. */
+const about = sources.map(sourceNode);
 
 /** "Eurostat, lfsa_ewhuis, last updated by the publisher on 30 October 2026" */
 const sourceText = (s: Source) =>
@@ -135,7 +131,7 @@ const sourceText = (s: Source) =>
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
         author,
         publisher: site.organisation,
-        about: sources.length === 1 ? datasetNode(sources[0]) : sources.map(datasetNode),
+        about: about.length === 1 ? about[0] : about,
       })}
     />
   </Fragment>

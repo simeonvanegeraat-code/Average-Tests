@@ -4,10 +4,6 @@ import { localePaths, localeOf, linkTo } from '../../../lib/locales.js';
 import { siteIdentity, pageUrl } from '../../../lib/schema.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 
-const title = 'About HumanAverage';
-const description =
-  'An independent project that compares European countries using figures their own ' +
-  'statistical agencies publish, shows its working, and says plainly what it cannot know.';
 /** Eén pad per taal. Zolang LOCALES alleen Engels bevat is dat precies dit pad. */
 export function getStaticPaths() {
   return localePaths();
@@ -26,6 +22,13 @@ export function getStaticPaths() {
  */
 const lang = localeOf(Astro.url.pathname);
 const t = ui(lang).about;
+/**
+ * Titel en omschrijving stonden hier als Engelse tekst, dus /nl/about/ verscheen met een
+ * Engelse titel in de Nederlandse zoekresultaten. Zelfde fout als op /nl/privacy/ op 14
+ * december 2026; op /nl/contact/ en /nl/notes/ stond hij ook.
+ */
+const title = t.pageTitle;
+const description = t.pageDescription;
 const site = siteIdentity(lang, Astro.site);
 const url = pageUrl('/about/', lang, Astro.site);
 

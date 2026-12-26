@@ -25,6 +25,7 @@ import { hueStyle } from '../lib/hue.js';
 import { localeOf, prefixOf, alternatesOf, linkTo, languageName, DEFAULT_LOCALE } from '../lib/locales.js';
 import { catalogue } from '../lib/catalogue.js';
 import { notes, NOTES_LINK } from '../lib/notes.js';
+import { ADS_ON } from '../lib/ads.js';
 
 interface Props {
   title: string;
@@ -147,6 +148,12 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
       Nederlandse URL's komen hiermee vanzelf in de sitemap. Dat hoeft nergens anders.
     */}
     {noindex && <meta name="robots" content="noindex, follow" />}
+    {/*
+      Zonder deze regel mag Google bij een zoekresultaat en in Discover alleen een kleine
+      afbeelding tonen. Vanaf 1200 pixels breed mag hij met deze regel groot, en de
+      kaartafbeeldingen in public/maps/ zijn daarop gemaakt.
+    */}
+    {!noindex && <meta name="robots" content="max-image-preview:large" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -211,25 +218,17 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
     </style>
 
     {/*
-      Google AdSense. Dit script stond tot 27 juli 2026 in de kop en verdween bij de
-      rebuild; op 14 december 2026 staat het er weer, met hetzelfde publisher-ID dat
-      ook in ads.txt staat.
+      Google AdSense, achter de schakelaar in src/lib/ads.js. Hetzelfde publisher-ID staat
+      in ads.txt.
 
-      Het doet hier twee dingen, en het tweede is de reden dat het terugkomt: het
-      levert de cookiebanner. Die banner zit niet in deze repo en heeft er nooit in
-      gezeten — hij komt uit Privacy & messaging in het AdSense-account, waar het
-      bericht voor humanaverage.com sinds 22 oktober 2025 gepubliceerd staat. Script
-      weg betekende banner weg, en dat is bijna vijf maanden zo geweest.
-
-      Er is geen advertentieblok op de site: dit script toont uit zichzelf niets. De
-      site stond op 14 december nog op "niet klaar voor advertentieweergave" wegens
-      een openstaande beoordeling, dus advertenties komen er voorlopig ook niet uit.
-
-      /privacy/ en /nl/privacy/ zijn in dezelfde commit herschreven. Dat is geen
-      nette bijkomstigheid maar de voorwaarde: die pagina beloofde letterlijk dat ze
-      zou worden bijgewerkt vóórdat er advertentiecode live ging.
+      Het script levert ook de cookiebanner. Die zit niet in deze repo en heeft er nooit in
+      gezeten: hij komt uit Privacy & messaging in het AdSense-account. Script weg betekent
+      dus banner weg. Dat is van 27 juli tot 14 december 2026 per ongeluk zo geweest, en
+      sinds 26 december met opzet: ads.js legt uit waarom.
     */}
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9252617114074571" crossorigin="anonymous"></script>
+    {ADS_ON && (
+      <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9252617114074571" crossorigin="anonymous" is:inline></script>
+    )}
 
     <slot name="head" />
   </head>
@@ -484,9 +483,10 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
 
                 Hij staat standaard op hidden en gaat alleen aan als googlefc er is.
                 Buiten de EER toont Google geen venster, en dan zou dit een knop zijn
-                die niets doet.
+                die niets doet. Zonder advertentiecode is er helemaal geen venster en
+                staat hij er niet (src/lib/ads.js).
               */}
-              <button type="button" class="consent-link" id="consent-link" hidden>{t.consentSettings}</button>
+              {ADS_ON && <button type="button" class="consent-link" id="consent-link" hidden>{t.consentSettings}</button>}
               <a href={linkTo('/updates/', lang)}>{t.updates}</a>
               <a href={linkTo('/quiz/', lang)}>{t.quiz}</a>
               {NOTES.slice(0, 3).map((note) => <a href={linkTo(note.path, lang)}>{note.title}</a>)}
@@ -698,36 +698,38 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
       }
     </script>
 
-    <script is:inline>
-      /**
-       * De knop "Privacy- en cookie-instellingen" in de voettekst.
-       *
-       * Google's instemmingsvenster verwijst er zelf naar ("zoek onderaan deze pagina
-       * naar een link om uw toestemming te beheren of in te trekken"), dus hij hoort
-       * te bestaan. Intrekken moet net zo makkelijk zijn als geven.
-       *
-       * Hij staat op hidden tot googlefc er daadwerkelijk is. Buiten de EER toont
-       * Google geen venster en bestaat showRevocationMessage niet; dan blijft de knop
-       * weg in plaats van een knop te zijn die niets doet.
-       */
-      (function () {
-        var link = document.getElementById('consent-link');
-        if (!link) return;
-        function ready() {
-          return window.googlefc && typeof window.googlefc.showRevocationMessage === 'function';
-        }
-        function arm() { if (ready()) { link.hidden = false; return true; } return false; }
-        if (!arm()) {
-          window.googlefc = window.googlefc || {};
-          window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
-          window.googlefc.callbackQueue.push({ CONSENT_DATA_READY: arm });
-          /* Een vangnet: het script laadt asynchroon en die callback komt niet overal. */
-          setTimeout(arm, 4000);
-        }
-        link.addEventListener('click', function () {
-          if (ready()) window.googlefc.showRevocationMessage();
-        });
-      })();
-    </script>
+    {ADS_ON && (
+      <script is:inline>
+        /**
+         * De knop "Privacy- en cookie-instellingen" in de voettekst.
+         *
+         * Google's instemmingsvenster verwijst er zelf naar ("zoek onderaan deze pagina
+         * naar een link om uw toestemming te beheren of in te trekken"), dus hij hoort
+         * te bestaan. Intrekken moet net zo makkelijk zijn als geven.
+         *
+         * Hij staat op hidden tot googlefc er daadwerkelijk is. Buiten de EER toont
+         * Google geen venster en bestaat showRevocationMessage niet; dan blijft de knop
+         * weg in plaats van een knop te zijn die niets doet.
+         */
+        (function () {
+          var link = document.getElementById('consent-link');
+          if (!link) return;
+          function ready() {
+            return window.googlefc && typeof window.googlefc.showRevocationMessage === 'function';
+          }
+          function arm() { if (ready()) { link.hidden = false; return true; } return false; }
+          if (!arm()) {
+            window.googlefc = window.googlefc || {};
+            window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+            window.googlefc.callbackQueue.push({ CONSENT_DATA_READY: arm });
+            /* Een vangnet: het script laadt asynchroon en die callback komt niet overal. */
+            setTimeout(arm, 4000);
+          }
+          link.addEventListener('click', function () {
+            if (ready()) window.googlefc.showRevocationMessage();
+          });
+        })();
+      </script>
+    )}
   </body>
 </html>
