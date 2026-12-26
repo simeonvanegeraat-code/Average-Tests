@@ -55,9 +55,8 @@ const venster = `${firstMonth} tot ${lastMonth}`;
 
 const title = 'Nettovermogen naar leeftijd in Europa, land voor land';
 const description =
-  `In de eurozone klimt het middelste huishouden van ${money(euroCurve.youngest.median)} onder de 35 ` +
-  `naar ${money(euroCurve.peak.median)} bij ${euroCurve.peak.label}. Elk land, zes ` +
-  'leeftijdsgroepen, middelpunt en gemiddelde, uit de huishoudenquête van de ECB.';
+  `Het middelste huishouden in de eurozone gaat van ${money(euroCurve.youngest.median)} onder de 35 naar ` +
+  `${money(euroCurve.peak.median)} bij ${euroCurve.peak.label}. ${countries.length} landen, zes leeftijdsgroepen, uit de enquête van de ECB.`;
 ---
 
 <BaseV2 title={title} description={description} canonical="/wealth/by-age/" hue={STAGES.money}>

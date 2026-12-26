@@ -49,7 +49,7 @@ const MAP_PHRASE: Record<string, string> = {
 const g = grammarOf(lang);
 
 const title = `Gemiddelde werkweek per land in Europa (${h.year})`;
-const description = `De gebruikelijke werkweek in de EU is ${euValue} uur (${h.year}). Kaart en tabel van ${h.countries} landen, van ${fmt(h.earliest.total)} in ${g.withArticle(h.earliest.name)} tot ${fmt(h.latest.total)} in ${g.withArticle(h.latest.name)}, voor mannen en vrouwen.`;
+const description = `De gebruikelijke werkweek in de EU is ${euValue} uur, of ${week.full} voltijds (${h.year}). Kaart en tabel van ${h.countries} landen, van ${fmt(h.earliest.total)} in ${g.withArticle(h.earliest.name)} tot ${fmt(h.latest.total)} in ${g.withArticle(h.latest.name)}.`;
 ---
 
 <BaseV2 title={title} description={description} canonical="/working-hours/" hue={metric.hue} stageTop>

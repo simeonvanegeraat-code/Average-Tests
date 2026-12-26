@@ -41,7 +41,7 @@ const MAP_PHRASE: Record<string, string> = {
 };
 
 const title = `Average Weekly Working Hours by Country in Europe (${h.year})`;
-const description = `The usual working week in the EU is ${euValue} hours, ${week.full} for full-time workers (${h.year}). Map and table of ${h.countries} countries, from ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)} to ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}.`;
+const description = `The usual working week in the EU is ${euValue} hours, or ${week.full} full-time (${h.year}). Map and table of ${h.countries} countries, from ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)} to ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}.`;
 ---
 
 <BaseV2 title={title} description={description} canonical="/working-hours/" hue={metric.hue} stageTop>

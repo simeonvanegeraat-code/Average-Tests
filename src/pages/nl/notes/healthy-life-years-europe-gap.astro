@@ -39,7 +39,7 @@ const titleTag = `${fmt(h.gap)} gezonde jaren verschil binnen Europa`;
 const description =
   `Gezonde levensjaren bij de geboorte lopen van ${fmt(h.earliest.total)} in ${W(h.earliest.name)} tot ${fmt(h.latest.total)} in ${W(h.latest.name)} (${h.year}). ` +
   (lastStep.broken
-    ? `Het EU-cijfer was ${fmt(h.eu.total)}; Eurostat markeert een breuk in de Europese reeks in ${y.euBreak}.`
+    ? `De EU kwam op ${fmt(h.eu.total)}, na een breuk in de reeks in ${y.euBreak}.`
     : `Het EU-cijfer sprong naar ${fmt(h.eu.total)}; de data zegt niet waarom.`);
 ---
 

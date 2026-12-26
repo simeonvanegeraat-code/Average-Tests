@@ -51,7 +51,7 @@ const {
 const title = 'Median Household Wealth by Country in Europe';
 const description =
   `The median household in the euro area owns ${money(euroArea.median)} (${euroPeriod}). Table of ${countries.length} countries, from ` +
-  `${money(poorest.median)} in ${withArticle(poorest.name)} to ${money(richest.median)} in ${withArticle(richest.name)}, and where yours stands.`;
+  `${money(poorest.median)} in ${withArticle(poorest.name)} to ${money(richest.median)} in ${withArticle(richest.name)}.`;
 const wealthHistory = wealthIndexRaw.euroArea.medianHistory;
 const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + wealthHistory[wealthHistory.length - 1].period : wealthIndexRaw.latestPeriod;
 ---

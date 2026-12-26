@@ -45,9 +45,8 @@ const venster = `${firstMonth} to ${lastMonth}`;
 
 const title = 'Net Wealth by Age in Europe, Country by Country';
 const description =
-  `In the euro area the middle household climbs from ${money(euroCurve.youngest.median)} under 35 to ` +
-  `${money(euroCurve.peak.median)} at ${euroCurve.peak.label}. Every country, six age groups, ` +
-  "median and average, from the ECB's household survey.";
+  `The middle household in the euro area goes from ${money(euroCurve.youngest.median)} under 35 to ` +
+  `${money(euroCurve.peak.median)} at ${euroCurve.peak.label}. ${countries.length} countries, six age groups, from the ECB's household survey.`;
 ---
 
 <BaseV2 title={title} description={description} canonical="/wealth/by-age/" hue={STAGES.money}>

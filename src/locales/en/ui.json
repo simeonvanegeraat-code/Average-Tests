@@ -186,7 +186,7 @@
   },
   "about": {
     "pageTitle": "About HumanAverage",
-    "pageDescription": "An independent project that compares European countries using figures their own statistical agencies publish, and says plainly what those figures cannot tell you.",
+    "pageDescription": "An independent project that compares European countries with official figures, and says plainly what those figures cannot tell you.",
     "about": "About",
     "aSmallProjectWith": "A small project with one rule",
     "hiIMSimeon": "Hi, I’m Simeon. I built HumanAverage on my own, around one rule: no number appears on this site unless it can be traced back to data somebody else published.",
