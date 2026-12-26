@@ -25,6 +25,9 @@
  *    er omdat het breukjaar null was. Een lege plek in een zin leest als een zin.
  * 4. **Overloop.** Alles wat buiten het venster steekt en niet in een scrollbaar
  *    gebied zit.
+ * 5. **Verborgen dat er toch staat.** Een component gaf .result een eigen `display`, en
+ *    die won het van het hidden-attribuut: op elke metriekpagina stond een leeg vak onder
+ *    het formulier. In de HTML klopte het, op het scherm niet.
  */
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
@@ -254,6 +257,11 @@ const MEASURE = `(() => {
     .filter((element) => Number(getComputedStyle(element).opacity) < 0.95)
     .map((element) => (element.id || element.tagName.toLowerCase() + '.' + (typeof element.className === 'string' ? element.className.split(' ')[0] : '')) + ' @' + Math.round(element.getBoundingClientRect().top + window.scrollY));
 
+  /** Een element met het hidden-attribuut hoort geen plek in te nemen. */
+  const lek = [...document.querySelectorAll('body [hidden]')]
+    .filter((element) => element.getBoundingClientRect().height > 0)
+    .map(naam);
+
   const text = document.body.innerText;
   const rot = [
     ...(text.match(/NaN|undefined|Infinity|\\[object \\w+\\]/g) ?? []),
@@ -297,6 +305,7 @@ const MEASURE = `(() => {
         .map(naam);
     })(),
     hidden,
+    lek: [...new Set(lek)],
     rot: [...new Set(rot)].slice(0, 8),
     title: document.title,
     h1: document.querySelector('h1')?.textContent.trim() ?? null,
@@ -426,6 +435,7 @@ async function main() {
       process.stdout.write(`  ${where}\n`);
 
       if (seen.hidden.length) problems.push(`${where}: ${seen.hidden.length} blok(ken) blijven onzichtbaar — ${seen.hidden.join(', ')}`);
+      if (seen.lek.length) problems.push(`${where}: hoort verborgen te zijn maar neemt ruimte in — ${seen.lek.join(', ')}`);
       if (seen.overflow.length) problems.push(`${where}: steekt buiten het venster — ${seen.overflow.join(', ')}`);
       if (seen.scrolls) problems.push(`${where}: de pagina zelf schuift horizontaal (${seen.scrollWidth} in een venster van ${seen.clientWidth})${seen.widest ? ` — breedste: ${seen.widest.naam} tot ${seen.widest.right}` : ''}`);
       if (!seen.scrolls && seen.scrollWidth > seen.clientWidth + 1) {

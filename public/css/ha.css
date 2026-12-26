@@ -45,6 +45,14 @@
   button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
   img, svg { display: block; max-width: 100%; }
   table { border-collapse: collapse; }
+  /*
+   * Verborgen is verborgen. Zonder deze regel wint de `display` van een component het van
+   * het hidden-attribuut: Astro zet componentstijlen buiten de lagen, en die gaan altijd
+   * voor. Zo stond er tot 26 december 2026 onder elk invulformulier een leeg vak, want
+   * .result kreeg `display: block` mee. `!important` in een laag is het enige dat daar
+   * boven gaat, en hier is dat precies de bedoeling.
+   */
+  [hidden] { display: none !important; }
 }
 
 @layer tokens {
