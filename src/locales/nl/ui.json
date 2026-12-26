@@ -471,7 +471,7 @@
   "quiz": {
     "eyebrow": "Tien vragen",
     "title": "Hoe goed ken jij Europa?",
-    "intro": "Tien vragen, één voor elk onderwerp dat deze site meet. Elk antwoord is een gepubliceerd cijfer, en elk antwoord verwijst naar de tabel waar het vandaan komt.",
+    "intro": "Tien vragen, elk over een ander cijfer op deze site. Elk antwoord is een gepubliceerd cijfer, en elk antwoord verwijst naar de tabel waar het vandaan komt.",
     "start": "Begin de quiz",
     "of": "Vraag {n} van {total}",
     "correct": "Goed",

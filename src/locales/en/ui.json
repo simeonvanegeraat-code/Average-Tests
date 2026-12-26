@@ -471,7 +471,7 @@
   "quiz": {
     "eyebrow": "Ten questions",
     "title": "How well do you know Europe?",
-    "intro": "Ten questions, one for each thing this site measures. Every answer is a published figure, and every answer links to the table it comes from.",
+    "intro": "Ten questions, each about a different figure on this site. Every answer is a published figure, and every answer links to the table it comes from.",
     "start": "Start the quiz",
     "of": "Question {n} of {total}",
     "correct": "Correct",
