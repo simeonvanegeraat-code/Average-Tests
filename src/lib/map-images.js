@@ -36,8 +36,10 @@ import { grouped } from './format.js';
 import { euro } from './wealth.js';
 import { BANDS as LEGAL_BANDS, TICKS as LEGAL_TICKS, bandFor, legalAgeFacts, months } from './legal-age.js';
 import { legalCopy, legalPageCopy } from './legal-age-copy.js';
+import { legalRise } from './legal-rise.js';
+import { riseCopy } from './legal-rise-copy.js';
 import { SQUARE_FEET } from './units.js';
-import { STAGES } from './hue.js';
+import { STAGES, oklchHex } from './hue.js';
 import enCopy from '../locales/en/copy/map-image.js';
 import nlCopy from '../locales/nl/copy/map-image.js';
 
@@ -63,6 +65,7 @@ import pensionAgeData from '../../data/pension-age/index.json' with { type: 'jso
 import healthyYearsData from '../../data/healthy-years/index.json' with { type: 'json' };
 import firstChildData from '../../data/first-child/index.json' with { type: 'json' };
 import legalData from '../../data/legal-retirement-age/index.json' with { type: 'json' };
+import rise2027Data from '../../data/legal-retirement-age/2027.json' with { type: 'json' };
 import wealthData from '../../data/wealth/index.json' with { type: 'json' };
 import made from '../../data/map-images.json' with { type: 'json' };
 
@@ -156,6 +159,80 @@ const legal = {
   },
 };
 
+/**
+ * Waar de wettelijke leeftijd in één jaar omhooggaat, bij het artikel daarover. Een andere tekening
+ * dan de rest: de kleur is de stap in maanden, landen zonder stap zijn grijs (`band: null`), en de
+ * lijst ernaast zegt van welke leeftijd naar welke. Alles wat alleen op deze tekening staat zit in
+ * `steps`; scripts/build-maps.mjs kiest daaraan de vorm.
+ *
+ * Eigen kleuren, lichter dan de zes van de metriek. Hier is het nieuws wélke landen gekleurd zijn,
+ * en de donkerste twee van die zes vallen op het podium bijna weg.
+ */
+const STEP_SIZES = [1, 2, 3, 6, 12];
+const STEP_RAMP = [[0.62, 0.13, 66], [0.7, 0.145, 73], [0.78, 0.15, 81], [0.87, 0.14, 91], [0.95, 0.08, 100]].map((stop) => oklchHex(...stop));
+const rise = (data, page) => ({
+  page,
+  hue: STAGES.legal,
+  build(lang) {
+    const facts = legalRise(localise(data, lang));
+    const copy = legalCopy(lang);
+    const words = riseCopy(lang);
+    /** Hoe groter de stap, hoe lichter. */
+    const bandOfStep = (step) => {
+      const at = STEP_SIZES.indexOf(step);
+      if (at < 0) throw new Error(`De kaart van ${facts.year} heeft geen kleur voor een stap van ${step} maanden.`);
+      return at;
+    };
+    return {
+      period: String(facts.year),
+      figure: words.map.figure(facts),
+      caption: words.map.caption(facts),
+      ramp: STEP_RAMP,
+      ticks: STEP_SIZES.map(String),
+      classes: STEP_SIZES.length,
+      publisher: data.base.publisher,
+      sourceText: words.map.source(facts),
+      alt: words.map.alt(facts),
+      rows: facts.rows.map((row) => {
+        const sizes = [...new Set(row.lines.map((line) => line.step))].sort((a, b) => a - b);
+        const [first] = row.lines;
+        return {
+          code: row.code,
+          name: row.name,
+          value: row.step,
+          text: row.step ? `+${row.step}` : '',
+          second: null,
+          /** "+2", en bij een verhoging voor één groep klein eronder voor wie. */
+          label: row.step ? { text: `+${sizes.join('–')}`, extra: row.lines.length === 1 && first.who !== 'both' ? words.who[first.who] : '' } : null,
+          raw: [row.men, row.women, row.rise?.men ?? null, row.rise?.women ?? null],
+          band: row.step ? bandOfStep(row.step) : null,
+          older: null,
+        };
+      }),
+      reference: null,
+      steps: {
+        legend: words.map.legend,
+        legendSizes: STEP_SIZES.map((size) => ({ size, band: bandOfStep(size) })),
+        still: words.map.still,
+        outside: words.map.outside,
+        head: words.map.head(facts),
+        lines: facts.groups.flatMap(({ step, lines }) =>
+          lines.map((line) => ({
+            name: line.name,
+            who: words.who[line.who] ?? '',
+            from: copy.short(line.from),
+            to: copy.short(line.to),
+            step: `+${step}`,
+            band: bandOfStep(step),
+          })),
+        ),
+        restTitle: words.map.rest(facts),
+        rest: facts.still.map((row) => ({ name: row.name, age: words.pair(row.men, row.women) })),
+      },
+    };
+  },
+});
+
 /** De mediaan van de ECB. Klassen in euro's; de grenzen staan ook in de legenda. */
 const WEALTH_BANDS = [{ until: 75000 }, { until: 125000 }, { until: 175000 }, { until: 250000 }, { until: 400000 }, { until: Infinity }];
 const wealth = {
@@ -202,6 +279,7 @@ const MAPS = {
   unemployment: eurostat(unemployment, unemploymentData, '/unemployment/'),
   'unemployment-under25': eurostat(under25, under25Data, '/unemployment/by-age/'),
   'retirement-age': legal,
+  'retirement-age-2027': rise(rise2027Data, '/notes/retirement-age-2027/'),
   'pension-age': eurostat(pensionAge, pensionAgeData, '/pension-age/'),
   'healthy-years': eurostat(healthyYears, healthyYearsData, '/healthy-years/'),
   'first-child': eurostat(firstChild, firstChildData, '/first-child/'),
@@ -255,7 +333,10 @@ export function mapSpec(key, lang) {
   const drawn = (row) => (row ? [row.code ?? '', row.name, row.raw] : null);
   const signature = createHash('sha1')
     .update(
-      JSON.stringify([DESIGN, spec.file, spec.title, words.sub, spec.columns, spec.sourceText, map.hue, spec.ticks, spec.rows.map(drawn), drawn(spec.reference)]),
+      JSON.stringify([
+        DESIGN, spec.file, spec.title, words.sub, spec.columns, spec.sourceText, map.hue, spec.ticks, spec.rows.map(drawn), drawn(spec.reference),
+        ...(spec.steps ? [spec.steps, spec.ramp] : []),
+      ]),
     )
     .digest('hex')
     .slice(0, 12);

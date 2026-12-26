@@ -60,6 +60,7 @@ import { UI_LANGUAGES, uiRaw } from '../src/lib/ui.js';
 import { COPY_LANGUAGES as MAP_COPY } from '../src/lib/metric-map.js';
 import { COPY_LANGUAGES as HOME_COPY } from '../src/lib/leaving-home-copy.js';
 import { COPY_LANGUAGES as LEGAL_COPY, PAGE_COPY_LANGUAGES as LEGAL_PAGE_COPY } from '../src/lib/legal-age-copy.js';
+import { COPY_LANGUAGES as RISE_COPY } from '../src/lib/legal-rise-copy.js';
 import { noteLanguages } from '../src/lib/notes.js';
 import { join, relative, sep } from 'node:path';
 
@@ -253,6 +254,7 @@ for (const lang of LOCALES) {
     ['src/lib/leaving-home-copy.js', HOME_COPY, 'leaving-home'],
     ['src/lib/legal-age-copy.js', LEGAL_COPY, 'legal-age'],
     ['src/lib/legal-age-copy.js', LEGAL_PAGE_COPY, 'legal-age-page'],
+    ['src/lib/legal-rise-copy.js', RISE_COPY, 'legal-rise'],
   ];
 
   for (const [waar, talen, bestand] of modules) {

@@ -63,6 +63,15 @@
         "bytes": 89445
       }
     },
+    "en/retirement-age-2027": {
+      "file": "retirement-age-2027-europe.jpg",
+      "signature": "87920f181d6a",
+      "bytes": 240000,
+      "card": {
+        "path": "/og/notes-retirement-age-2027.jpg",
+        "bytes": 81307
+      }
+    },
     "en/unemployment": {
       "file": "unemployment-rate-europe.jpg",
       "signature": "1263fd42dc40",
@@ -169,6 +178,15 @@
       "card": {
         "path": "/og/nl-retirement-age.jpg",
         "bytes": 89896
+      }
+    },
+    "nl/retirement-age-2027": {
+      "file": "pensioenleeftijd-2027-europa.jpg",
+      "signature": "08c972a789ce",
+      "bytes": 259295,
+      "card": {
+        "path": "/og/nl-notes-retirement-age-2027.jpg",
+        "bytes": 85417
       }
     },
     "nl/unemployment": {

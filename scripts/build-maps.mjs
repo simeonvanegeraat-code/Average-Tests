@@ -24,7 +24,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MAP_KEYS, MAP_WIDTH, MAP_HEIGHT, cardIsMade, cardPath, mapImageCopy, mapSpec } from '../src/lib/map-images.js';
-import { rampFor, labelColors } from '../src/lib/hue.js';
+import { rampFor, labelColors, oklchHex } from '../src/lib/hue.js';
 import { LOCALES } from '../src/lib/locales.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -42,6 +42,11 @@ const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;
 
 /** Donker podium, gelijk aan --stage in ha.css, met de gloed van de metriek erop. */
 const STAGE = '#0b0f1c';
+/** Een land dat wel in de tabel staat maar geen klasse heeft: op de kaart van een verhoging, een land zonder. */
+const STILL = oklchHex(0.36, 0.035, 268);
+const OUTSIDE_FILL = '#171c2d';
+/** De zes kleuren van de metriek, of de eigen kleuren van een kaart die iets anders laat zien. */
+const rampOf = (spec) => spec.ramp ?? rampFor(spec.hue);
 
 /**
  * Landen waar het cijfer naast komt te staan als het er niet in past: in zee, dus zonder
@@ -63,8 +68,9 @@ const textWidth = (text, px) => px * [...text].reduce((sum, char) => sum + (/[\d
 
 /** De kaart zelf. `small` is de deelafbeelding: daar passen alleen de grote landen. */
 function mapSvg(spec, { small = false } = {}) {
-  const ramp = rampFor(spec.hue);
+  const ramp = rampOf(spec);
   const ink = labelColors(ramp);
+  const fill = (row) => (row.band === null ? STILL : ramp[row.band]);
   const shapes = spec.rows
     .map((row) => ({ row, shape: geo.countries[row.code] }))
     .filter(({ shape }) => shape)
@@ -92,9 +98,12 @@ function mapSvg(spec, { small = false } = {}) {
 
   const labels = shapes
     .map(({ row, shape }) => {
+      if (row.band === null) return '';
       if (row.label) {
-        const px = Math.min(largest, shape.lr * (row.label.extra ? 0.92 : 1.05));
-        if (px >= smallest) return `<text x="${shape.lx}" y="${shape.ly}" font-size="${px.toFixed(1)}" fill="${ink[row.band]}">${lines(row.label, shape.lx)}</text>`;
+        /** Op de kaart van een verhoging staat "women" onder het getal; in een klein land zou dat zes pixels hoog zijn. */
+        const label = spec.steps && shape.lr * 0.92 * 0.56 < 9 ? { ...row.label, extra: '' } : row.label;
+        const px = Math.min(largest, shape.lr * (label.extra ? 0.92 : 1.05));
+        if (px >= smallest) return `<text x="${shape.lx}" y="${shape.ly}" font-size="${px.toFixed(1)}" fill="${ink[row.band]}">${lines(label, shape.lx)}</text>`;
         const beside = small ? null : BESIDE[row.code];
         return beside ? `<text x="${shape.lx + beside.dx}" y="${shape.ly + beside.dy}" font-size="12.5" fill="#e9ebf5" style="text-anchor:${beside.anchor}">${escape(row.label.text)}</text>` : '';
       }
@@ -108,15 +117,15 @@ function mapSvg(spec, { small = false } = {}) {
 
   return `<svg viewBox="0 0 ${geo.w} ${geo.h}" class="map">
     <defs><pattern id="old" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="${STAGE}" stroke-opacity=".55" stroke-width="2.6"/></pattern></defs>
-    <g fill="#171c2d" stroke="${STAGE}" stroke-width=".8">${context.map(([, shape]) => `<path d="${shape.d}"/>`).join('')}</g>
-    <g stroke="${STAGE}" stroke-width="1.1" stroke-linejoin="round">${shapes.map(({ row, shape }) => `<path d="${shape.d}" fill="${ramp[row.band]}"/>`).join('')}</g>
+    <g fill="${OUTSIDE_FILL}" stroke="${STAGE}" stroke-width=".8">${context.map(([, shape]) => `<path d="${shape.d}"/>`).join('')}</g>
+    <g stroke="${STAGE}" stroke-width="1.1" stroke-linejoin="round">${shapes.map(({ row, shape }) => `<path d="${shape.d}" fill="${fill(row)}"/>`).join('')}</g>
     <g fill="url(#old)">${shapes.filter(({ row }) => row.older).map(({ shape }) => `<path d="${shape.d}"/>`).join('')}</g>
     <g class="labels">${labels}</g>
   </svg>`;
 }
 
 const legend = (spec) => {
-  const ramp = rampFor(spec.hue);
+  const ramp = rampOf(spec);
   return `<div class="legend"><div class="bar">${ramp.map((hex) => `<i style="background:${hex}"></i>`).join('')}</div>
     <div class="ticks">${spec.ticks.map((tick) => `<span>${escape(tick)}</span>`).join('')}<span></span></div></div>`;
 };
@@ -141,7 +150,7 @@ const BASE = (hue) => `${FONTS}
 /** De grote afbeelding: titel, kaart, legenda en de hele ranglijst. */
 function fullCard(spec) {
   const copy = mapImageCopy(spec.lang);
-  const ramp = rampFor(spec.hue);
+  const ramp = rampOf(spec);
   /**
    * Landen met een ouder cijfer staan onder de lijn: een ranglijst over verschillende jaren is
    * geen ranglijst (CLAUDE.md, les 4), en de tabellen op de site doen hetzelfde.
@@ -198,6 +207,71 @@ function fullCard(spec) {
             `<div class="row${row.reference ? ' ref' : ''}${behind.length && i === ranked.length ? ' behind' : ''}"><i style="background:${row.reference ? 'transparent' : ramp[row.band]}"></i><span class="n">${escape(row.name)}${row.older ? `<small>${escape(row.older)}</small>` : ''}</span><b>${escape(row.text)}</b>${row.second ? `<span class="s">${escape(row.second)}</span>` : ''}</div>`,
         )
         .join('')}
+    </div>
+    <div class="foot"><span>${escape(copy.source)}: ${escape(spec.sourceText)}</span><span class="brand"><i></i>HumanAverage<small>humanaverage.com</small></span></div>
+  </div>`;
+}
+
+/**
+ * De kaart van een verhoging: de stap in maanden op de kaart, ernaast van welke leeftijd naar welke,
+ * en daaronder de landen waar geen verhoging gevonden is. Wat erop staat zit in `spec.steps`.
+ */
+function stepsCard(spec) {
+  const copy = mapImageCopy(spec.lang);
+  const ramp = rampOf(spec);
+  const { steps } = spec;
+  const line = Math.min(37, 560 / steps.lines.length);
+  return `<style>${BASE(spec.hue)}
+    #card{width:${MAP_WIDTH}px;height:${MAP_HEIGHT}px;padding:52px 60px 0}
+    h1{font-size:${spec.title.length > 44 ? 58 : 66}px}
+    .sub{margin-top:16px;font-size:27px;line-height:1.3;color:#c3c9dc;max-width:1480px}
+    .map{position:absolute;left:6px;top:226px;width:980px}
+    .legend{position:absolute;left:606px;top:236px;width:330px}
+    .legend b{display:block;margin-bottom:10px;font-size:18px;font-weight:600}
+    .legend .bar{height:15px;grid-template-columns:repeat(${steps.legendSizes.length},1fr)}
+    .legend .ticks{margin-top:8px;font-size:18px;color:#dfe3f0;grid-template-columns:repeat(${steps.legendSizes.length},1fr)}
+    .legend .ticks span{text-align:center;transform:none}
+    .legend p{display:flex;align-items:center;gap:10px;margin-top:13px;font-size:17px;color:#c3c9dc}
+    .legend p i{width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.2)}
+    .list{position:absolute;right:60px;top:206px;width:536px;font-size:21px}
+    .row{display:flex;align-items:center;gap:.55em;height:${line}px;color:#dfe3f0}
+    .row i{width:.62em;height:.62em;border-radius:50%;flex:none}
+    .row .n{flex:1;min-width:0;white-space:nowrap;color:#fff;font-weight:600}
+    .row .n small{font-size:.8em;font-weight:400;color:#aeb5cc;margin-left:.4em}
+    .row span,.row b{flex:none;white-space:nowrap}
+    .row .f{width:5.7em;text-align:right;color:#aeb5cc}
+    .row .t{width:5.7em;text-align:right;color:#fff;font-weight:650}
+    .row b{width:2em;text-align:right;font-weight:750;color:oklch(0.85 0.13 ${spec.hue})}
+    .row.head{height:34px;font-size:17px;gap:.68em}
+    .row.head .f,.row.head .t{color:#98a0b9;font-weight:500;width:7.04em}
+    .row.head b{width:2.47em}
+    .rest{margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.2);font-size:19px;line-height:1.62;color:#aeb5cc}
+    .rest b{display:block;margin-bottom:4px;color:#dfe3f0;font-weight:600}
+    .rest span{white-space:nowrap}
+    .rest em{font-style:normal;color:#fff;font-weight:600}
+    .foot{position:absolute;left:60px;right:60px;bottom:30px;display:flex;justify-content:space-between;align-items:center;font-size:19px;color:#98a0b9}
+    .foot .brand{font-size:25px;color:#fff}
+    .foot .brand small{font:500 19px Text;letter-spacing:0;color:#98a0b9;margin-left:.3em}
+  </style>
+  <div id="card">
+    <h1>${escape(spec.title)}</h1>
+    <p class="sub">${escape(spec.sub)}</p>
+    ${mapSvg(spec)}
+    <div class="legend"><b>${escape(steps.legend)}</b>
+      <div class="bar">${steps.legendSizes.map(({ band }) => `<i style="background:${ramp[band]}"></i>`).join('')}</div>
+      <div class="ticks">${steps.legendSizes.map(({ size }) => `<span>+${size}</span>`).join('')}</div>
+      <p><i style="background:${STILL}"></i>${escape(steps.still)}</p>
+      <p><i style="background:${OUTSIDE_FILL}"></i>${escape(steps.outside)}</p>
+    </div>
+    <div class="list">
+      <div class="row head"><i></i><span class="n"></span><span class="f">${escape(steps.head.from)}</span><span class="t">${escape(steps.head.to)}</span><b></b></div>
+      ${steps.lines
+        .map(
+          (row) =>
+            `<div class="row"><i style="background:${ramp[row.band]}"></i><span class="n">${escape(row.name)}${row.who ? `<small>${escape(row.who)}</small>` : ''}</span><span class="f">${escape(row.from)}</span><span class="t">${escape(row.to)}</span><b>${escape(row.step)}</b></div>`,
+        )
+        .join('')}
+      <div class="rest"><b>${escape(steps.restTitle)}</b>${steps.rest.map((row) => `<span>${escape(row.name)} <em>${escape(row.age)}</em></span>`).join(' · ')}</div>
     </div>
     <div class="foot"><span>${escape(copy.source)}: ${escape(spec.sourceText)}</span><span class="brand"><i></i>HumanAverage<small>humanaverage.com</small></span></div>
   </div>`;
@@ -380,7 +454,7 @@ await Promise.all(
       const spec = queue.shift();
       const name = `${spec.lang}/${spec.key}`;
       try {
-        const image = await shoot(tab, fullCard(spec), { width: MAP_WIDTH, height: MAP_HEIGHT, format: 'jpeg', quality: 88 });
+        const image = await shoot(tab, (spec.steps ? stepsCard : fullCard)(spec), { width: MAP_WIDTH, height: MAP_HEIGHT, format: 'jpeg', quality: 88 });
         await writeFile(join(ROOT, 'public/maps', spec.file), image);
         manifest.images[name] = { file: spec.file, signature: spec.signature, bytes: image.length };
         const card = cardPath(spec.page, spec.lang);

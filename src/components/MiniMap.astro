@@ -17,12 +17,12 @@ interface Props {
 }
 
 const spec = mapSpec(Astro.props.map, localeOf(Astro.url.pathname));
-const ramp = rampFor(spec.hue);
+const ramp = spec.ramp ?? rampFor(spec.hue);
 ---
 
 <svg class="minimap" viewBox="10 20 850 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
   <use href="#mm-all" fill="oklch(0.265 0.036 268)" stroke="oklch(0.175 0.035 268)" stroke-width="1.4"></use>
-  {spec.rows.map((row: any) => <use href={`#mm-${row.code}`} fill={ramp[row.band]} stroke="oklch(0.175 0.035 268)" stroke-width="1.4"></use>)}
+  {spec.rows.map((row: any) => <use href={`#mm-${row.code}`} fill={row.band === null ? 'oklch(0.39 0.035 268)' : ramp[row.band]} stroke="oklch(0.175 0.035 268)" stroke-width="1.4"></use>)}
 </svg>
 
 <style>
