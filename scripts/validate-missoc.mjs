@@ -73,17 +73,18 @@ for (const [code, reading] of Object.entries(READINGS)) {
     check(text.includes(detail.quote), `${code} ${key}: citaat staat niet in de bron: "${detail.quote}"`);
 
     const ages = agesIn(detail.quote);
-    for (const field of ['age', 'after', 'from', 'least', 'both', 'men', 'women']) {
+    for (const field of ['age', 'after', 'from', 'least', 'less', 'both', 'men', 'women']) {
       if (Array.isArray(detail[field])) check(ages.has(detail[field].join('-')), `${code} ${key}.${field}: ${detail[field].join(' jaar en ')} maanden staat niet in "${detail.quote}"`);
     }
-    for (const field of ['year', 'born', 'bornAfter', 'from', 'to', 'after', 'until']) {
+    for (const field of ['year', 'born', 'bornAfter', 'from', 'to', 'after', 'until', 'frozenUntil']) {
       if (typeof detail[field] === 'number' && detail[field] > 1900) check(detail.quote.includes(String(detail[field])), `${code} ${key}.${field}: ${detail[field]} staat niet in "${detail.quote}"`);
     }
+    if (detail.loneMen) check(detail.quote.includes('men who have raised children alone'), `${code} ${key}: het citaat noemt geen mannen die alleen kinderen opvoedden.`);
     for (const field of ['month', 'toMonth']) {
       if (detail[field]) check(detail.quote.includes(MONTHS[detail[field] - 1]), `${code} ${key}.${field}: maand ${detail[field]} staat niet in "${detail.quote}"`);
     }
   }
-  if (reading.next) {
+  if (reading.next && built.next) {
     const now = reading.next.who === 'women' ? reading.women : reading.men;
     check(months(built.next.age) > months(now), `${code}: de volgende stap ligt niet hoger dan nu.`);
     check(reading.next.who === 'both' || months(reading.women) < months(reading.men), `${code}: een stap alleen voor vrouwen, terwijl hun leeftijd nu gelijk is.`);

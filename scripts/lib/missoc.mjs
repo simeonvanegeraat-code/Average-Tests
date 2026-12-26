@@ -101,5 +101,7 @@ export function agesIn(quote) {
     const extra = months ? (WORDS[months.toLowerCase()] ?? Number(months)) : decimal ? Math.round(Number(`0.${decimal}`) * 12) : 0;
     if (Number.isInteger(extra)) found.add(`${Number(years)}-${extra}`);
   }
+  /** Slowakije schrijft de aftrek voor kinderen uit. */
+  if (/\ba year and a half\b/i.test(quote)) found.add('1-6');
   return found;
 }

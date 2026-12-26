@@ -16,10 +16,10 @@
  *   born         voor wie die leeftijd geldt, als de tekst per geboortejaar gaat
  *   earlier      een lagere gewone leeftijd na genoeg jaren premie: { age, after, quote }
  *   insurance    de jaren premie die bij de leeftijd horen: { men, women, quote }
- *   children     de leeftijd hangt af van opgevoede kinderen: { from, least, quote }
+ *   children     de leeftijd hangt af van opgevoede kinderen: { from, least | less, loneMen?, quote }
  *   flexible     er is geen vaste leeftijd ('none') of alleen een aanbevolen ('recommended')
  *   next         een verhoging die al vastligt: { who, age, year | born | bornAfter | steps, quote }
- *   linked       de leeftijd volgt de levensverwachting: { from?, after?, born?, quote }
+ *   linked       de leeftijd volgt de levensverwachting: { from?, after?, born?, frozenUntil?, quote }
  *
  * Elk getal en elk jaartal staat letterlijk in het citaat ernaast. Daarom `bornAfter: 1963` en
  * niet `born: 1964`: het eerste staat er, het tweede is een omrekening. Eén uitzondering:
@@ -112,7 +112,7 @@ export const READINGS = {
   },
   IT: {
     hash: 'ced77fa0c0fa', men: [67, 0, 'The standard legal retirement age is 67 years for both men and women'], women: [67, 0, 'The standard legal retirement age is 67 years for both men and women'],
-    linked: { quote: 'The gradual increase in retirement age, based on life expectancy, has been frozen up to December 2026' },
+    linked: { frozenUntil: 2026, quote: 'The gradual increase in retirement age, based on life expectancy, has been frozen up to December 2026' },
   },
   LV: {
     hash: '89fa9c1d5727', men: [65, 0, '65 years'], women: [65, 0, '65 years'],
@@ -149,7 +149,7 @@ export const READINGS = {
   SK: {
     hash: '0da48ce9c161', men: [63, 6, 'born in March 1963 is 63 years and 6 months'], women: [63, 6, 'born in March 1963 is 63 years and 6 months'],
     born: { from: 1963, to: 1963, month: 3, childless: true, quote: 'retirement age for men and women without children born in March 1963 is 63 years and 6 months' },
-    children: { from: 1, less: [1, 6], quote: 'a year and a half for 3 or more children' },
+    children: { from: 1, less: [1, 6], loneMen: true, quote: 'For women who have raised children (or for men who have raised children alone), the retirement age is reduced by: * half a year for 1 child; * a year for 2 children and; * a year and a half for 3 or more children' },
     next: { who: 'both', age: [64, 0], steps: true, quote: 'with a maximum retirement age of 64 for both men and women without children' },
     linked: { born: 1967, quote: 'linked to the average life expectancy for insured persons born in 1967 and later' },
   },
