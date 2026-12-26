@@ -1,6 +1,6 @@
 ---
 import { localeOf, linkTo } from '../../../lib/locales.js';
-import { siteIdentity, pageUrl } from '../../../lib/schema.js';
+import { siteIdentity, pageUrl, sourceNode } from '../../../lib/schema.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import { STAGES } from '../../../lib/hue.js';
 import { noteBreakPage } from '../../../lib/pages/note-break.js';
@@ -85,12 +85,7 @@ const url = pageUrl(canonical, lang, Astro.site);
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
         author: site.organisation,
         publisher: site.organisation,
-        about: {
-          '@type': 'Dataset',
-          name: source.label ?? 'Eurostat yth_demo_030',
-          identifier: source.dataset ?? 'yth_demo_030',
-          creator: { '@type': 'Organization', name: 'Eurostat' },
-        },
+        about: sourceNode({ publisher: 'Eurostat', name: source.label, dataset: source.dataset }),
       })}
     />
   </Fragment>

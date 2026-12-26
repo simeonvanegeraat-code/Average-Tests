@@ -38,9 +38,13 @@ export const pageUrl = (path, lang, site) => new URL(`${prefixOf(lang)}${path}`,
  * De site en de organisatie als knopen met een `@id`.
  *
  * `website` en `organisation` zijn volledige beschrijvingen; `ref()` geeft alleen de
- * `@id`, voor een plek waar je naar de knoop wijst in plaats van hem te beschrijven
- * (een `publisher`, een `author`). Twee keer dezelfde knoop volledig beschrijven mag in
- * JSON-LD, maar dan staan er twee beschrijvingen die uiteen kunnen lopen.
+ * `@id`, voor een plek waar je naar de knoop wijst in plaats van hem te beschrijven.
+ * Twee keer dezelfde knoop volledig beschrijven mag in JSON-LD, maar dan staan er twee
+ * beschrijvingen die uiteen kunnen lopen.
+ *
+ * De uitgever van een dataset is de uitzondering: Google leest daar het type van het
+ * object en volgt de verwijzing niet. Met alleen een `@id` meldde Search Console op alle
+ * negen metriekpagina's "ongeldig objecttype voor publisher" (26 december 2026).
  */
 /**
  * Eurostat zelf, als maker van de data. Geen statistiek maar een adres: de licentietekst
@@ -81,7 +85,7 @@ export function datasetNode({ path, lang, site, name, description, variable, ind
     isAccessibleForFree: true,
     license: EUROSTAT_LICENCE,
     creator: EUROSTAT,
-    publisher: identity.ref('organisation'),
+    publisher: identity.organisation,
     isPartOf: identity.ref('website'),
     isBasedOn: source.doi ? `https://doi.org/${source.doi}` : undefined,
     citation: `${source.publisher ?? 'Eurostat'}, ${source.label} (${source.dataset})${source.doi ? `, doi:${source.doi}` : ''}`,
@@ -94,6 +98,22 @@ export function datasetNode({ path, lang, site, name, description, variable, ind
       : undefined,
   };
 }
+
+/**
+ * De bron waar een artikel over gaat.
+ *
+ * Een `CreativeWork` en geen `Dataset`, want het artikel ís geen dataset en biedt er ook
+ * geen aan: het wijst naar die van Eurostat of de ECB. Tot 26 december 2026 stond hier
+ * `Dataset`, en Search Console telde elk artikel daarom als een ongeldige dataset: Google
+ * verlangt dan een omschrijving en een licentie, en die horen bij de pagina van de
+ * uitgever, niet bij een artikel erover.
+ */
+export const sourceNode = ({ publisher, name, dataset }) => ({
+  '@type': 'CreativeWork',
+  name: name ?? `${publisher}, ${dataset}`,
+  identifier: dataset,
+  creator: { '@type': 'Organization', name: publisher },
+});
 
 const OECD = { '@type': 'Organization', name: 'OECD', url: 'https://www.oecd.org' };
 
@@ -148,7 +168,7 @@ export function wealthDatasetNode({
     isAccessibleForFree: true,
     license: ECB_LICENCE,
     creator: ECB,
-    publisher: identity.ref('organisation'),
+    publisher: identity.organisation,
     isPartOf: identity.ref('website'),
     citation,
     variableMeasured: variable,
@@ -183,7 +203,7 @@ export function retirementDatasetNode({ path, lang, site, name, description, ind
     isAccessibleForFree: true,
     license: source.terms,
     creator: OECD,
-    publisher: identity.ref('organisation'),
+    publisher: identity.organisation,
     isPartOf: identity.ref('website'),
     isBasedOn: source.explorer,
     citation: `OECD (${day.slice(0, 4)}), ${source.name ?? 'Pensions at a glance'}, OECD Data Explorer, ${source.explorer} (accessed on ${day})`,
