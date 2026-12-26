@@ -1,5 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
+import DumbbellChart from '../../components/DumbbellChart.astro';
 import { claim, articleFacts, named } from '../../lib/articles.js';
 import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
@@ -8,7 +9,7 @@ import { STAGES } from '../../lib/hue.js';
  * Artikel: duur van het werkzame leven. Het nieuws in de data: een reeks zonder breuk sinds
  * 2000, en het werkzame leven is in vrijwel elk land langer geworden.
  */
-const { h, a, u, g, y, source, fmt } = articleFacts('working-life');
+const { h, a, u, g, y, chart, source, fmt } = articleFacts('working-life');
 const yearTop = y?.rows.at(-1);
 const W = (name: string) => withArticle(name);
 const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -58,6 +59,21 @@ const description =
     rise of {fmt(top.change)} years.
     {y && <> Over the last year alone it rose in {y.up.length} of {y.rows.length} countries and fell in {y.down.length}.</>}
   </p>
+
+  <DumbbellChart
+    rows={chart.rows}
+    eu={{ name: 'European Union', ...chart.eu }}
+    aLabel={u.from}
+    bLabel={u.until}
+    aColumn={u.from}
+    bColumn={u.until}
+    axisTitle="Expected years of working life for a 15-year-old"
+    step={5}
+    note="In order of the change, biggest rise first."
+    label={`Chart of ${u.countries} European countries: the expected duration of working life in ${u.from} and in ${u.until}. It grew in ${u.rose.length} of them, most in ${W(top.name)}, from ${fmt(top.began)} to ${fmt(top.total)} years.`}
+    spoken={`{a} years in ${u.from}, {b} in ${u.until}`}
+    tableLabel={`All ${u.countries} countries as a table`}
+  />
 
   <h2>From {fmt(h.earliest.total)} to {fmt(h.latest.total)} years</h2>
   <p>

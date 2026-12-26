@@ -1,5 +1,6 @@
 ---
 import ArticleShell from '../../../components/ArticleShell.astro';
+import DumbbellChart from '../../../components/DumbbellChart.astro';
 import { claim, articleFacts, andList } from '../../../lib/articles.js';
 import { withArticle, count } from '../../../lib/grammar.js';
 import { euro } from '../../../lib/wealth.js';
@@ -24,7 +25,7 @@ import { STAGES } from '../../../lib/hue.js';
  * 'nl'), de woorden staan hier. Geen enkel getal staat hier met de hand.
  */
 const LANG = 'nl';
-const { window, growth, euroAreaGrowth, median, euroArea, rose, fell, shares, euroMix, owners, euroOwner, euroRenter, source, pct, fmt } = articleFacts('wealth', LANG);
+const { window, chart, growth, euroAreaGrowth, median, euroArea, rose, fell, shares, euroMix, owners, euroOwner, euroRenter, source, pct, fmt } = articleFacts('wealth', LANG);
 const W = (name: string) => withArticle(name, { lang: LANG });
 const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const landen = (n: number) => count(n, 'land', 'landen', { lang: LANG });
@@ -88,6 +89,23 @@ const description =
     eurozone als geheel is het middelste huishouden {money(euroArea.median)} waard. Een snelle stijging vanaf
     een laag niveau kan een land nog altijd ver achterlaten.
   </p>
+
+  <DumbbellChart
+    rows={chart.rows}
+    eu={chart.eu && { name: 'Eurozone', ...chart.eu }}
+    aLabel={q(window.from)}
+    bLabel={q(window.to)}
+    aColumn={`${q(window.from)} (× € 1.000)`}
+    bColumn={`${q(window.to)} (× € 1.000)`}
+    extraColumns={['Verandering (%)']}
+    axisTitle="Vermogen van het middelste huishouden, in duizenden euro's"
+    decimals={0}
+    step={100}
+    note={`Op volgorde van de verandering in procenten, de snelste groei bovenaan. De procenten staan in de tabel.${chart.eu ? '' : ' De eurozone staat er niet in: die cijfers lopen tot en met ' + q(euroAreaGrowth.to) + '.'}`}
+    label={`Grafiek van de ${growth.length} landen die de ECB meet: het vermogen van het middelste huishouden in ${q(window.from)} en in ${q(window.to)}, op volgorde van de groei. Het groeide het snelst in ${W(top.name)}, met ${pct(top.change)}%, en is het hoogst in ${W(median[0].name)}.`}
+    spoken={`{a} duizend euro in ${q(window.from)}, {b} duizend in ${q(window.to)}`}
+    tableLabel={`Alle ${growth.length} landen als tabel, met de verandering in procenten`}
+  />
 
   <h2>Wat het middelste huishouden bezit</h2>
   <p>

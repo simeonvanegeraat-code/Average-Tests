@@ -1,5 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
+import DumbbellChart from '../../components/DumbbellChart.astro';
 import { claim, articleFacts } from '../../lib/articles.js';
 import { withArticle } from '../../lib/grammar.js';
 import { euro } from '../../lib/wealth.js';
@@ -10,7 +11,7 @@ import { STAGES } from '../../lib/hue.js';
  * land op vooruit of achteruit ging over het venster dat elk land heeft, in nominale
  * euro's. Les 5: alleen de kwartaalrekeningen (DWA), niets uit de enquête.
  */
-const { window, growth, euroAreaGrowth, median, euroArea, rose, fell, shares, euroMix, owners, euroOwner, euroRenter, source, pct, fmt } = articleFacts('wealth');
+const { window, chart, growth, euroAreaGrowth, median, euroArea, rose, fell, shares, euroMix, owners, euroOwner, euroRenter, source, pct, fmt } = articleFacts('wealth');
 const shareList = (rows: any[]) => rows.map((r) => `${withArticle(r.name)} (${pct(r.share)}%)`).join(rows.length === 2 ? ' and ' : ', ').replace(/, ([^,]*)$/, ' and $1');
 
 // Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
@@ -72,6 +73,23 @@ const description =
     euro area the middle household is worth {money(euroArea.median)}. A fast rise from a low level can still
     leave a country far behind.
   </p>
+
+  <DumbbellChart
+    rows={chart.rows}
+    eu={chart.eu && { name: 'Euro area', ...chart.eu }}
+    aLabel={q(window.from)}
+    bLabel={q(window.to)}
+    aColumn={`${q(window.from)} (€ thousand)`}
+    bColumn={`${q(window.to)} (€ thousand)`}
+    extraColumns={['Change (%)']}
+    axisTitle="Wealth of the middle household, thousand euros"
+    decimals={0}
+    step={100}
+    note={`In order of the change in percent, fastest growth first. The percentages are in the table.${chart.eu ? '' : ' The euro area is not in the chart: its figures stop at ' + q(euroAreaGrowth.to) + '.'}`}
+    label={`Chart of the ${growth.length} countries the ECB measures: the wealth of the middle household in ${q(window.from)} and in ${q(window.to)}, in order of growth. It grew fastest in ${W(top.name)}, by ${pct(top.change)}%, and is highest in ${W(median[0].name)}.`}
+    spoken={`{a} thousand euros in ${q(window.from)}, {b} thousand in ${q(window.to)}`}
+    tableLabel={`All ${growth.length} countries as a table, with the change in percent`}
+  />
 
   <h2>What the middle household owns</h2>
   <p>

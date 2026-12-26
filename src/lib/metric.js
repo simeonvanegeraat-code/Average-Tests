@@ -325,6 +325,8 @@ export function unbrokenRun(index, { minimumMove = 0.5 } = {}) {
     from,
     until,
     countries: whole.length,
+    /** Alle landen met een hele reeks, van de grootste daling naar de grootste stijging. */
+    moved,
     excluded: current.filter(broken),
     fell: moved.filter((country) => country.change <= -minimumMove),
     rose: moved.filter((country) => country.change >= minimumMove).reverse(),

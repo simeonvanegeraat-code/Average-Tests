@@ -49,6 +49,25 @@ const fmt = (value, decimals = 1, lang = DEFAULT_LOCALE) => formatValue(value, {
 /** Het EU-cijfer van een eerdere periode, uit de reeks van het aggregaat. */
 const euAt = (index, period) => euAggregate(index)?.series?.[period] ?? null;
 
+/**
+ * De regels van de haltergrafiek (DumbbellChart) in een artikel: per land twee waarden, in de
+ * volgorde die de grafiek nodig heeft. `eu` krijgt dezelfde twee waarden, of is null.
+ *
+ * Sinds 26 december 2026. Zes artikelen beschreven een verschil per land in alleen zinnen; de
+ * grafiek staat nergens anders op de site, want de metriekpagina toont één cijfer per land.
+ */
+const twoPer = (rows, a, b, order) => {
+  const found = rows.map((row) => ({ code: row.code ?? row.area, name: row.name, a: a(row), b: b(row) }));
+  return order ? found.sort(order) : found;
+};
+const menWomen = (index, order) => {
+  const eu = euAggregate(index);
+  return {
+    rows: twoPer(currentCountries(index).filter((c) => c.men !== null && c.women !== null), (c) => c.men, (c) => c.women, order),
+    eu: { a: eu.men, b: eu.women },
+  };
+};
+
 /** De bron zoals hij onder elk artikel staat. */
 const sourceOf = (index) => ({
   publisher: index.source?.publisher ?? 'Eurostat',
@@ -198,13 +217,17 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
   switch (key) {
     case 'leaving-home': {
       const idx = L(leavingHomeData);
-      return { idx, a: around(idx), h: headline(idx), t: trend(idx), g: genderGap(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      const t = trend(idx);
+      /** Van laat naar vroeg in het eerste jaar: dan zie je de late landen eerder worden en de vroege later. */
+      const chart = { rows: twoPer(t.moved, (c) => c.series[t.since], (c) => c.series[t.until], (x, y) => y.a - x.a), eu: { a: t.euThen, b: t.euNow } };
+      return { idx, chart, a: around(idx), h: headline(idx), t, g: genderGap(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'household-size': {
       const idx = L(householdSizeData);
       const space = spacePerPerson(L(dwellingSizeData), idx);
       const lastBreakCount = currentCountries(idx).filter((c) => c.breaks.includes(idx.latestYear)).length;
-      return { idx, a: around(idx), h: headline(idx), space, lastBreakCount, u: unbrokenRun(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      const chart = space && { rows: twoPer(space.byPerson, (c) => c.m2, (c) => c.exact), eu: space.eu && { a: space.eu.m2, b: space.eu.per } };
+      return { idx, chart, a: around(idx), h: headline(idx), space, lastBreakCount, u: unbrokenRun(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'dwelling-size': {
       const idx = L(dwellingSizeData);
@@ -213,7 +236,10 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
     }
     case 'working-life': {
       const idx = L(workingLifeData);
-      return { idx, a: around(idx), h: headline(idx), u: unbrokenRun(idx, { minimumMove: 0.05 }), g: genderGap(idx), y: lastYearMoves(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      const u = unbrokenRun(idx, { minimumMove: 0.05 });
+      /** Van de grootste stijging naar de kleinste. */
+      const chart = { rows: twoPer(u.moved, (c) => c.began, (c) => c.total, (x, y) => y.b - y.a - (x.b - x.a)), eu: { a: u.euThen, b: u.euNow } };
+      return { idx, chart, a: around(idx), h: headline(idx), u, g: genderGap(idx), y: lastYearMoves(idx), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'working-hours': {
       const idx = L(workingHoursData);
@@ -226,7 +252,9 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
     }
     case 'pension-age': {
       const idx = L(pensionAgeData);
-      return { idx, a: around(idx), h: headline(idx), g: genderGap(idx), exit: exitAge(L(exitAgeData)), cite: citation(exitAgeData), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      /** Van het land waar vrouwen het meest eerder beginnen naar het land waar ze later beginnen. */
+      const chart = menWomen(idx, (x, y) => y.a - y.b - (x.a - x.b));
+      return { idx, chart, a: around(idx), h: headline(idx), g: genderGap(idx), exit: exitAge(L(exitAgeData)), cite: citation(exitAgeData), source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'healthy-years': {
       const idx = L(healthyYearsData);
@@ -242,7 +270,9 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
       const lastStep = steps.at(-1);
       const biggestBefore = steps.slice(0, -1).filter((s) => !s.broken).sort((a, b) => Math.abs(b.change) - Math.abs(a.change))[0];
       const flagged = currentCountries(idx).filter((c) => c.breaks.includes(idx.latestYear));
-      return { idx, a: around(idx), h: headline(idx), g: genderGap(idx), y: lastYearMoves(idx), lastStep, biggestBefore, flagged, first: periods[0], source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
+      /** Van het land waar vrouwen de meeste jaren vóórliggen naar het land waar mannen dat doen. */
+      const chart = menWomen(idx, (x, y) => y.b - y.a - (x.b - x.a));
+      return { idx, chart, a: around(idx), h: headline(idx), g: genderGap(idx), y: lastYearMoves(idx), lastStep, biggestBefore, flagged, first: periods[0], source: sourceOf(idx), fmt: (v) => fmt(v, 1, lang) };
     }
     case 'first-child': {
       const idx = L(firstChildData);
@@ -277,8 +307,26 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
         .map((r) => ({ ...r, ratio: r.owner / r.renter }))
         .sort((a, b) => b.ratio - a.ratio);
       const euroMix = propertyShare(euroAreaData);
+      /**
+       * De mediaan aan het begin en het eind van het venster, in duizenden euro's, op volgorde van
+       * de groei. De eurozone loopt meestal een kwartaal achter en staat er dan niet bij: een cijfer
+       * uit een ander kwartaal hoort niet in dezelfde kolom (CLAUDE.md, les 4).
+       */
+      const medianAt = (country, period) => {
+        const found = country.medianHistory.find((row) => row.period === period)?.value;
+        if (typeof found !== 'number') throw new Error(`articleFacts(wealth): ${country.area} heeft geen mediaan in ${period}.`);
+        return found / 1000;
+      };
+      const inFile = Object.fromEntries(WEALTH_COUNTRIES.map((c) => [c.area, c]));
+      const percent = (share) => `${share > 0 ? '+' : share < 0 ? '−' : ''}${fmt(Math.abs(share) * 100, 1, lang)}`;
+      const ends = (country) => ({ a: medianAt(country, window.from), b: medianAt(country, window.to) });
+      const chart = {
+        rows: growth.map((r) => ({ code: r.area, name: r.name, ...ends(inFile[r.area]), extra: [percent(r.change)] })),
+        eu: result.euroAreaGrowth?.behind === false ? { ...ends(euroAreaData), extra: [percent(result.euroAreaGrowth.value)] } : null,
+      };
       if (!result.euroAreaGrowth) throw new Error('articleFacts(wealth): geen groei voor de eurozone in dit venster.');
       return {
+        chart,
         shares,
         euroMix,
         owners,

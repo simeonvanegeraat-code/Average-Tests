@@ -38,8 +38,8 @@ interface Row {
   name: string;
   a: number;
   b: number;
-  /** Waarden voor de kolommen die alleen in de tabel staan, in de volgorde van `extraColumns`. */
-  extra?: (number | null)[];
+  /** Waarden voor de kolommen die alleen in de tabel staan, in de volgorde van `extraColumns`. Tekst blijft zoals hij is. */
+  extra?: (number | string | null)[];
 }
 
 interface Props {
@@ -89,7 +89,8 @@ const {
 
 const locale = localeOf(Astro.url.pathname);
 const words = ui(locale).charts;
-const show = (value: number | null | undefined) => (typeof value === 'number' ? formatValue(value, { decimals, locale }) : '–');
+const show = (value: number | string | null | undefined) =>
+  typeof value === 'number' ? formatValue(value, { decimals, locale }) : (value ?? '–');
 const say = (row: { a: number; b: number }) => spoken.replace('{a}', show(row.a)).replace('{b}', show(row.b));
 
 /**

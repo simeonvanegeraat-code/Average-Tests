@@ -1,5 +1,6 @@
 ---
 import ArticleShell from '../../../components/ArticleShell.astro';
+import DumbbellChart from '../../../components/DumbbellChart.astro';
 import { claim, articleFacts, andList, named } from '../../../lib/articles.js';
 import { withArticle, count } from '../../../lib/grammar.js';
 import { STAGES } from '../../../lib/hue.js';
@@ -18,7 +19,7 @@ import { STAGES } from '../../../lib/hue.js';
  * Geen enkel getal staat hier met de hand.
  */
 const LANG = 'nl';
-const { idx, h, a, g, y, lastStep, biggestBefore, flagged, first, source, fmt } = articleFacts('healthy-years', LANG);
+const { idx, h, a, g, y, chart, lastStep, biggestBefore, flagged, first, source, fmt } = articleFacts('healthy-years', LANG);
 claim(a.above < a.below, 'Er staan minder landen boven het EU-cijfer dan eronder');
 const W = (name: string) => withArticle(name, { lang: LANG });
 const landen = (n: number) => count(n, 'land', 'landen', { lang: LANG });
@@ -103,6 +104,21 @@ const description =
   <p>
     Voor de EU als geheel is het cijfer {fmt(a.euWomen)} jaar voor vrouwen en {fmt(a.euMen)} voor mannen.
   </p>
+
+  <DumbbellChart
+    rows={chart.rows}
+    eu={{ name: 'Europese Unie', ...chart.eu }}
+    aLabel="Mannen"
+    bLabel="Vrouwen"
+    aColumn="Mannen"
+    bColumn="Vrouwen"
+    axisTitle={`Gezonde levensjaren bij de geboorte, ${h.year}`}
+    step={5}
+    note="Op volgorde van het verschil. Bovenaan kunnen vrouwen de meeste extra gezonde jaren verwachten, onderaan mannen."
+    label={`Grafiek van ${g.of} Europese landen: gezonde levensjaren bij de geboorte in ${h.year}, voor mannen en voor vrouwen. Vrouwen kunnen er meer verwachten in ${landen(womenMore)} en mannen in ${g.womenLower}.`}
+    spoken="{a} jaar voor mannen, {b} voor vrouwen"
+    tableLabel={`Alle ${g.of} landen als tabel`}
+  />
 
   <h2>Hoogste en laagste</h2>
   <p>
