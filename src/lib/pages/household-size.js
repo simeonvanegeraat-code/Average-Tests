@@ -14,19 +14,22 @@ import { localiseMetric } from '../metric-names.js';
 import { decimal } from '../format.js';
 import {
   currentCountries,
+  edge,
   formatAmount,
   formatValue,
   genderGap,
+  group,
   headline,
   ranked,
   staleCountries,
   trend,
 } from '../metric.js';
+import { claim } from '../claim.js';
+import { andList, inWords } from '../articles.js';
+import { grammarOf } from '../grammar.js';
+import { BALTIC, BIG_ECONOMIES, NORDIC } from '../eu.js';
 import baseMetric from '../metrics/household-size.js';
 import rawIndex from '../../../data/household-size/index.json';
-
-/** De zes grote economieën die de alinea over het geografische patroon noemt. */
-const BIG = ['DE', 'FR', 'IT', 'ES', 'PL', 'NL'];
 
 export function householdSizePage(lang) {
   const index = localise(rawIndex, lang);
@@ -43,7 +46,27 @@ export function householdSizePage(lang) {
   const fmt = (value) => formatValue(value, metric);
   const amt = (value, options = {}) => formatAmount(value, metric, options);
 
-  const names = (list) => list.map((country) => country.name).join(', ');
+  const g = grammarOf(lang);
+  const names = (list) => andList(list.map((country) => g.withArticle(country.name)), lang);
+
+  /**
+   * De uitersten met gelijke waarden erbij. Er stond "de vijf kleinste", en Noorwegen stond
+   * daar niet bij terwijl het met Duitsland en Zweden op 2,0 stond.
+   */
+  const small = edge(index, 5, 'low');
+  const large = edge(index, 5, 'high');
+
+  /**
+   * "Huishoudens krimpen naar het noorden en westen" stond hier, met Ierland in de top vijf
+   * van de grootste. Wat de data wel zegt: de kleinste huishoudens zijn Noords of Baltisch.
+   */
+  const north = small.filter((country) => NORDIC.includes(country.code) || BALTIC.includes(country.code));
+  const notNorth = small.filter((country) => !north.includes(country));
+  claim(north.length * 2 > small.length, 'The north lives in the smallest households');
+
+  /** Hier stond dat de grote economieën "dicht bij elkaar in het midden" zaten; ze beslaan 62% van de lijst. */
+  const big = group(index, BIG_ECONOMIES);
+  claim(big !== null && big.share >= 0.5, 'The big economies are spread across the list');
 
   const clientJson = JSON.stringify({
     decimals: metric.decimals,
@@ -67,13 +90,17 @@ export function householdSizePage(lang) {
     amt,
     euValue: h.eu ? fmt(h.eu.total) : fmt(order[Math.floor(order.length / 2)].total),
     ratio: decimal(h.latest.total / h.earliest.total, 2, { locale: lang }),
-    small5: names(order.slice(0, 5)),
-    large5: names(order.slice(-5)),
-    bigOnes: current
-      .filter((country) => BIG.includes(country.code))
-      .sort((a, b) => a.total - b.total)
-      .map((country) => `${country.name} ${fmt(country.total)}`)
-      .join(', '),
+    small: { count: inWords(small.length, lang), names: names(small) },
+    large: { count: inWords(large.length, lang), names: names(large) },
+    /** Voor de zin over het noorden: alle kleinste landen, of zoveel van zoveel en de rest bij naam. */
+    north: {
+      all: notNorth.length === 0,
+      count: inWords(north.length, lang),
+      of: inWords(small.length, lang),
+      others: names(notNorth),
+      single: notNorth.length === 1,
+    },
+    bigOnes: andList(big.rows.map((country) => `${country.name} ${fmt(country.total)}`), lang),
     clientJson,
   };
 }

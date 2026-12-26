@@ -28,7 +28,7 @@ import { householdSizePage } from '../../lib/pages/household-size.js';
 const lang = localeOf(Astro.url.pathname);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
-const { index, metric, h, movement, stale, euValue, ratio, small5, large5, bigOnes, fmt, clientJson } =
+const { index, metric, h, movement, stale, euValue, ratio, small, large, north, bigOnes, fmt, clientJson } =
   householdSizePage(lang);
 
 const title = `Average Household Size by Country in Europe (${h.year})`;
@@ -51,10 +51,10 @@ const description = `The average European household holds ${euValue} people — 
     <div class="wrap">
       <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
       <h1 class="topic" data-reveal>Average household size in Europe</h1>
-      <p class="claim" data-reveal>The largest households in Europe hold nearly twice as many people as the smallest.</p>
+      <p class="claim" data-reveal>In one European country the average household is {ratio} times as large as in another.</p>
       <span class="giant num">{euValue}</span>
       <p class="unit mono">people per household · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">In {withArticle(h.earliest.name)} the average household is {fmt(h.earliest.total)} people. In {withArticle(h.latest.name)} it is {fmt(h.latest.total)}. Not a gap of a few percent — one is {ratio} times the other.</p>
+      <p class="lead">In {withArticle(h.earliest.name)} the average household is {fmt(h.earliest.total)} people. In {withArticle(h.latest.name)} it is {fmt(h.latest.total)}.</p>
       <div class="hero-cta">
         <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
         <span class="hint">{shared.nothingLeavesBrowser}</span>
@@ -77,7 +77,7 @@ const description = `The average European household holds ${euValue} people — 
         <MetricPersonal metric="household-size" />
         <div class="limits">
           <b>What a single household cannot tell you</b>
-          <p>Your household is one address; the country figure is an average over millions. Being above or below it says nothing about whether your household is unusual — plenty of countries average two people while most households hold one or three, and almost none hold exactly two.</p>
+          <p>Your household is one address; the country figure is an average over millions. Being above or below it says nothing about whether your household is unusual: people living alone and families of five go into the same average.</p>
         </div>
       </div>
     </div>
@@ -101,7 +101,7 @@ const description = `The average European household holds ${euValue} people — 
     <div class="wrap">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">{shared.whatTheNumbersSay}</p>
-        <h2 id="facts-title">A line runs from the north-west to the south-east</h2>
+        <h2 id="facts-title">The north lives in the smallest households</h2>
       </header>
       <div data-reveal>
           <div class="bento">
@@ -109,8 +109,8 @@ const description = `The average European household holds ${euValue} people — 
               <div>
                 <b>{ratio}×</b>
                 <p>
-                  the difference between the largest and the smallest average household. The five
-                  smallest are {small5}; the five largest are {large5}.
+                  the difference between the largest and the smallest average household. The{' '}
+                  {small.count} smallest are in {small.names}; the {large.count} largest in {large.names}.
                 </p>
               </div>
               <span class="meta mono">{h.year}</span>
@@ -126,7 +126,7 @@ const description = `The average European household holds ${euValue} people — 
               <span class="meta mono">why this page has no history</span>
             </div>
           </div>
-        <div class="prose"><p>The pattern is geographic before it is anything else. Households shrink as you move north and west and grow as you move south and east, and the big economies sit close together in the middle: {bigOnes}. Whatever drives the difference, it is not simply wealth.</p></div>
+        <div class="prose"><p>{north.all ? `All ${north.of} countries with the smallest households are Nordic or Baltic.` : `${north.count[0].toUpperCase()}${north.count.slice(1)} of the ${north.of} countries with the smallest households are Nordic or Baltic; the ${north.single ? 'other is' : 'others are'} ${north.others}.`} The big economies are spread across the list: {bigOnes}.</p></div>
       </div>
     </div>
   </section>
