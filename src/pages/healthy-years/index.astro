@@ -23,7 +23,7 @@ import { healthyYearsPage } from '../../lib/pages/healthy-years.js';
 const lang = localeOf(Astro.url.pathname);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
-const { index, metric, h, gender, movement, stale, euValue, bigOnes, fmt, amt, clientJson } =
+const { index, metric, h, gender, movement, stale, euValue, bigOnes, widest, otherWay, womenMore, menMore, fewest, fmt, amt, clientJson } =
   healthyYearsPage(lang);
 
 const title = `Healthy Life Years by Country in Europe (${h.year})`;
@@ -46,7 +46,7 @@ const description = `A newborn in ${withArticle(h.latest.name)} can expect ${fmt
     <div class="wrap">
       <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
       <h1 class="topic" data-reveal>Healthy life years in Europe</h1>
-      <p class="claim" data-reveal>Living longer and living well are not the same map.</p>
+      <p class="claim" data-reveal>Where you are born makes a bigger difference here than whether you are a man or a woman.</p>
       <span class="giant num">{euValue}</span>
       <p class="unit mono">healthy years at birth · <b>{shared.europeanUnion}</b> · {h.year}</p>
       <p class="lead">A newborn in {withArticle(h.latest.name)} can expect {fmt(h.latest.total)} years free of any limiting health problem. In {withArticle(h.earliest.name)} it is {fmt(h.earliest.total)}. That is {amt(h.gap)} of difference inside one continent.</p>
@@ -54,7 +54,7 @@ const description = `A newborn in ${withArticle(h.latest.name)} can expect ${fmt
         <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
         <span class="hint">{shared.nothingLeavesBrowser}</span>
       </div>
-      <p class="hero-note">This is not life expectancy. It counts only the years expected without a long-standing limitation in daily activity, so a country can add years of life without adding healthy ones. Several of the richest countries here sit below several of the poorest.</p>
+      <p class="hero-note">This is not life expectancy. It counts only the years expected without a long-standing limitation in daily activity, so a country can add years of life without adding healthy ones.</p>
     </div>
   </section>
 
@@ -96,30 +96,33 @@ const description = `A newborn in ${withArticle(h.latest.name)} can expect ${fmt
     <div class="wrap">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">{shared.whatTheNumbersSay}</p>
-        <h2 id="facts-title">The gap between the sexes almost closes here</h2>
+        <h2 id="facts-title">Women expect more healthy years in most countries, but not in all</h2>
       </header>
       <div data-reveal>
           <div class="bento">
             <div class="tile s4 dark">
               <div>
-                <h3>Women live longer. They do not clearly live healthier.</h3>
+                <h3>The difference runs both ways</h3>
                 <p>
-                  Across life expectancy women lead everywhere in Europe, often by years. Here the
-                  picture breaks down: men expect more healthy years in {gender?.womenLower} of {gender?.of} countries,
-                  and the average difference across all of them is under a year.
+                  Women expect more healthy years than men in {womenMore} of the {gender?.of} countries, and men
+                  in {menMore}{gender?.tied ? `; in ${gender.tied === 1 ? 'one' : gender.tied} the two are equal` : ''}.
                 </p>
               </div>
               <span class="meta mono">{h.year}</span>
             </div>
             <div class="tile">
               <div>
-                <b>{gender ? amt(Math.abs(gender.widestGap)) : ""}</b>
-                <p>the widest gap between men and women, in {gender ? withArticle(gender.widest.name) : ""}.</p>
+                <b>{amt(widest.gap)}</b>
+                <p>
+                  the widest gap between men and women, in {withArticle(widest.country.name)}, where{' '}
+                  {widest.side === 'women' ? 'women' : 'men'} expect more. The widest the other way is in{' '}
+                  {withArticle(otherWay.country.name)}, at {amt(otherWay.gap)}.
+                </p>
               </div>
               <span class="meta mono">largest difference</span>
             </div>
           </div>
-        <div class="prose"><p>Wealth does not order this list the way it orders life expectancy. The big economies land at {bigOnes} — several of them below countries with a fraction of their income per head. Whatever buys healthy years, it is not only money, and a figure that tracked only national income would not look like this.</p></div>
+        <div class="prose"><p>The big economies are spread across the list: {bigOnes}. The {fewest.count} countries with the fewest healthy years are {fewest.names}.</p></div>
       </div>
     </div>
   </section>
