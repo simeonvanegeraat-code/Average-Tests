@@ -5,6 +5,15 @@
  *   npm run check -- /pension-age/     alleen die pagina, alle breedtes en beide thema's
  *   npm run check -- --shots           plus een schermafdruk per combinatie in dist-shots/
  *
+ * Een lange lijst gaat sneller in delen naast elkaar, elk op zijn eigen poorten. Het menu
+ * is op elke pagina hetzelfde, dus dat hoeft maar één deel per taal te doen:
+ *
+ *   CHECK_PORT=8101 CHECK_DEBUG_PORT=9341 npm run check -- --menu wealth &
+ *   CHECK_PORT=8102 CHECK_DEBUG_PORT=9342 npm run check -- --no-menu wealth &
+ *   CHECK_PORT=8103 CHECK_DEBUG_PORT=9343 npm run check -- --no-menu pension-age &
+ *
+ * `--views=0,1,2` beperkt een deel tot die weergaven (de volgorde staat in DEEP).
+ *
  * Draait na `npm run build` en leest `dist/`. Geen dependency: Node serveert de map
  * zelf en praat met een headless Chrome over het debugprotocol. Zet CHROME als je
  * browser ergens anders staat dan de standaardplek op Windows.
@@ -37,10 +46,11 @@ import { extname, join } from 'node:path';
 
 const DIST = new URL('../dist/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const SHOT_DIR = new URL('../dist-shots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-const PROFILE = new URL('../dist-shots/.chrome/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PORT = Number(process.env.CHECK_PORT ?? 8099);
 const DEBUG = Number(process.env.CHECK_DEBUG_PORT ?? 9333);
+/** Een profielmap per debugpoort, zodat meerdere controles naast elkaar kunnen draaien. */
+const PROFILE = new URL(`../dist-shots/.chrome-${DEBUG}/`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -52,6 +62,11 @@ const TYPES = {
 
 const args = process.argv.slice(2);
 const shots = args.includes('--shots');
+/** `--menu`: alleen het menu, `--no-menu`: alles behalve het menu. Zonder vlag allebei. */
+const onlyMenu = args.includes('--menu');
+const skipMenu = args.includes('--no-menu');
+/** `--views=0,2,4`: alleen die weergaven uit de lijst hieronder. Zonder vlag allemaal. */
+const onlyViews = args.find((arg) => arg.startsWith('--views='))?.slice(8).split(',').map(Number);
 
 /**
  * Een pagina noem je zonder schuine strepen: `npm run check -- pension-age`.
@@ -386,13 +401,13 @@ async function main() {
   const { socket, send, evaluate, noise } = await connect(url);
   if (shots) await mkdir(SHOT_DIR, { recursive: true });
 
-  const views = wanted.length ? DEEP : BROAD;
+  const views = (wanted.length ? DEEP : BROAD).filter((_, i) => !onlyViews || onlyViews.includes(i));
   const problems = [];
   let checked = 0;
 
   console.log(`${list.length} pagina('s) × ${views.length} weergave(n) op poort ${PORT}`);
 
-  for (const path of list) {
+  for (const path of onlyMenu ? [] : list) {
     for (const view of views) {
       noise.length = 0;
       const where = `${path} ${view.width}px ${view.dark ? 'donker' : 'licht'}`;
@@ -467,7 +482,7 @@ async function main() {
    * de link belooft? Twee ingangen uit het paneel, twee uit de balk zelf — het
    * paneel ving ooit geen enkele klik, en de balk miste ooit de weg naar Notes.
    */
-  console.log('  het menu, met een echte muisklik');
+  if (!skipMenu) console.log('  het menu, met een echte muisklik');
   /*
    * De labels en de paden hangen van de taal van de pagina af. Ze stonden hier in het
    * Engels hard ingebakken, en daardoor faalde deze controle op elke /nl/-pagina op alle
@@ -491,7 +506,7 @@ async function main() {
     { label: uiText.method, panel: false },
     { label: uiText.quiz, panel: false },
   ];
-  for (const view of views) {
+  for (const view of skipMenu ? [] : views) {
     await send('Emulation.setDeviceMetricsOverride', {
       width: view.width, height: view.height, deviceScaleFactor: 1, mobile: view.width < 768,
     });
