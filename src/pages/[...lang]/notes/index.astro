@@ -36,10 +36,8 @@ const t = ui(lang).notes;
 const datasets = METHODOLOGY.length;
 const metBreuk = METHODOLOGY.filter((set) => set.comparability.kind !== 'unbroken' && set.comparability.kind !== 'none').length;
 
-const title = 'Notes | HumanAverage';
-const description =
-  'Short pieces about what the figures on this site can and cannot say: where a dataset ' +
-  'breaks, where a definition does not match its title, and what that changes.';
+const title = t.pageTitle;
+const description = t.pageDescription;
 /** Eén pad per taal. Zolang LOCALES alleen Engels bevat is dat precies dit pad. */
 export function getStaticPaths() {
   return localePaths();
@@ -65,7 +63,7 @@ export function getStaticPaths() {
       </p>
 
       <p class="unit mono" data-reveal>
-        {NOTES.length === 1 ? 'One piece' : `${NOTES.length} pieces`} so far
+        {NOTES.length === 1 ? t.onePiece : fill(t.piecesSoFar, { count: NOTES.length })}
       </p>
 
       <div class="notelist" data-reveal>

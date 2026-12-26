@@ -182,6 +182,8 @@
     "whatTheseFiguresCannot": "What these figures cannot tell you"
   },
   "about": {
+    "pageTitle": "About HumanAverage",
+    "pageDescription": "An independent project that compares European countries using figures their own statistical agencies publish, and says plainly what those figures cannot tell you.",
     "about": "About",
     "aSmallProjectWith": "A small project with one rule",
     "hiIMSimeon": "Hi, I’m Simeon. I built HumanAverage on my own, around one rule: no number appears on this site unless it can be traced back to data somebody else published.",
@@ -240,6 +242,8 @@
     "privacyDescription": "What HumanAverage does and does not collect. No accounts, no database, and nothing you type leaves your browser."
   },
   "contact": {
+    "pageTitle": "Contact — HumanAverage",
+    "pageDescription": "Questions, corrections and source suggestions for HumanAverage. Demonstrable errors are fixed and the correction is noted.",
     "contact": "Contact",
     "foundAMistakeTell": "Found a mistake? Tell me.",
     "aSiteBuiltOn": "A site built on a promise of traceable numbers only works if the numbers can be challenged. Corrections are welcome and get fixed.",
@@ -262,6 +266,10 @@
     "methodPageLink": "method page"
   },
   "notes": {
+    "pageTitle": "Notes on European Statistics | HumanAverage",
+    "pageDescription": "Short pieces about what the figures on this site can and cannot say: where a dataset breaks, where a definition does not match its title, and what that changes.",
+    "onePiece": "One piece so far",
+    "piecesSoFar": "{count} pieces so far",
     "notes": "Notes",
     "whatTheFiguresCannot": "What the figures cannot say",
     "theMetricPagesAnswer": "The metric pages answer one question each. These are the pieces that do not fit on them: where a dataset breaks, where a definition does not match its own title, and what that changes about the answer.",

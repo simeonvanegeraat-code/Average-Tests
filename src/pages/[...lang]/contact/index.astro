@@ -8,10 +8,8 @@ import PageSchema from '../../../components/PageSchema.astro';
 const lang = localeOf(Astro.url.pathname);
 const t = ui(lang).contact;
 
-const title = 'Contact — HumanAverage';
-const description =
-  'Questions, corrections and source suggestions for HumanAverage. Demonstrable errors are ' +
-  'fixed and the correction is noted.';
+const title = t.pageTitle;
+const description = t.pageDescription;
 /** Eén pad per taal. Zolang LOCALES alleen Engels bevat is dat precies dit pad. */
 export function getStaticPaths() {
   return localePaths();

@@ -182,6 +182,8 @@
     "whatTheseFiguresCannot": "Wat deze cijfers je niet kunnen vertellen"
   },
   "about": {
+    "pageTitle": "Over HumanAverage",
+    "pageDescription": "Een onafhankelijk project dat Europese landen vergelijkt met cijfers van hun eigen statistiekbureaus, en eerlijk zegt wat die cijfers je niet kunnen vertellen.",
     "about": "Over",
     "aSmallProjectWith": "Een klein project met één regel",
     "hiIMSimeon": "Hoi, ik ben Simeon. Ik heb HumanAverage alleen gebouwd, rond één regel: er komt geen getal op deze site tenzij het terug te leiden is naar data die iemand anders gepubliceerd heeft.",
@@ -240,6 +242,8 @@
     "privacyDescription": "Wat HumanAverage wel en niet verzamelt. Geen accounts, geen database, en niets van wat je intypt verlaat je browser."
   },
   "contact": {
+    "pageTitle": "Contact — HumanAverage",
+    "pageDescription": "Vragen, correcties en tips over bronnen voor HumanAverage. Aantoonbare fouten worden hersteld en de correctie wordt vermeld.",
     "contact": "Contact",
     "foundAMistakeTell": "Een fout gevonden? Laat het me weten.",
     "aSiteBuiltOn": "Een site die belooft dat elk cijfer te herleiden is, werkt alleen als die cijfers ook tegengesproken kunnen worden. Correcties zijn welkom en worden hersteld.",
@@ -262,6 +266,10 @@
     "methodPageLink": "methodepagina"
   },
   "notes": {
+    "pageTitle": "Artikelen over Europese cijfers | HumanAverage",
+    "pageDescription": "Korte stukken over wat de cijfers op deze site wel en niet kunnen zeggen: waar een dataset breekt, waar een definitie niet bij de titel past, en wat dat verandert.",
+    "onePiece": "Eén stuk tot nu toe",
+    "piecesSoFar": "{count} stukken tot nu toe",
     "notes": "Artikelen",
     "whatTheFiguresCannot": "Wat de cijfers niet kunnen zeggen",
     "theMetricPagesAnswer": "De cijferpagina's beantwoorden elk één vraag. Dit zijn de stukken die daar niet op passen: waar een dataset breekt, waar een definitie niet klopt met zijn eigen titel, en wat dat verandert aan het antwoord.",
