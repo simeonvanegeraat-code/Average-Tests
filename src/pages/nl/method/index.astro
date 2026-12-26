@@ -34,6 +34,7 @@ const {
   exitAge,
   retirement,
   legal,
+  ahead,
   wealthCheck,
   maxDeviation,
   h,
@@ -158,7 +159,9 @@ const description =
               <b class="code">MISSOC</b> — de tabellen waarin de Commissie de regels voor sociale zekerheid
               in {legal.countries.length} landen naast elkaar zet. Daar staan zinnen in en geen cijfers. De
               wettelijke pensioenleeftijd op deze site is uit die zinnen gelezen, en elke leeftijd bewaart de
-              zin waar hij uit komt.
+              zin waar hij uit komt.{ahead && <>{' '}Voor {ahead} geven ze maar van een deel van de landen
+              de leeftijd. Daarom lazen we die van dat jaar in de wetten en bij de pensioeninstituten van de landen zelf, en
+              {' '}<a href={linkTo('/notes/retirement-age-2027/', lang)}>het artikel erover</a> linkt naar elke bron.</>}
             </p>
           </div>
           <span class="meta mono">regels op {noteDate(legal.asOf, { locale: lang })}</span>

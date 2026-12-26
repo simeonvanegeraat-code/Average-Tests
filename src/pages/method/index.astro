@@ -27,6 +27,7 @@ const {
   exitAge,
   retirement,
   legal,
+  ahead,
   wealthCheck,
   maxDeviation,
   h,
@@ -149,7 +150,9 @@ const description =
               <b class="code">MISSOC</b> — the tables in which the Commission compares the rules for social
               protection in {legal.countries.length} countries. They hold sentences instead of figures. The legal
               retirement age on this site is read from those sentences, and each age keeps the sentence it
-              came from.
+              came from.{ahead && <>{' '}For {ahead} they give the age of only some countries. So we read
+              the ages for that year in the laws and at the pension authorities of the countries themselves, and
+              {' '}<a href={linkTo('/notes/retirement-age-2027/', lang)}>the note about them</a> links to every source.</>}
             </p>
           </div>
           <span class="meta mono">rules on {noteDate(legal.asOf, { locale: lang })}</span>

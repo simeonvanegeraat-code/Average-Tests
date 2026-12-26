@@ -17,6 +17,7 @@ import wealthCheck from '../../../data/wealth-validation.json';
 import rawExitAge from '../../../data/exit-age/index.json';
 import rawRetirement from '../../../data/retirement-age/index.json';
 import rawLegal from '../../../data/legal-retirement-age/index.json';
+import rawRise from '../../../data/legal-retirement-age/2027.json';
 
 export function methodPage(lang) {
   /** Elke dataset in de taal van deze pagina. Zie src/lib/methodology.js. */
@@ -33,6 +34,8 @@ export function methodPage(lang) {
     exitAge,
     retirement,
     legal: rawLegal,
+    /** Het jaar dat de Commissie nog niet heeft en wij uit de wetten zelf lazen; anders null. */
+    ahead: rawRise.year > rawLegal.latestYear ? rawRise.year : null,
     wealthCheck,
     /**
      * De grootste afwijking van de balanscontrole, opgemaakt. Kwam als rúw getal uit het
