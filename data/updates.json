@@ -3,6 +3,30 @@
  "since": "2026-10-01",
  "entries": [
   {
+   "sha": "c51778d",
+   "date": "2026-12-26",
+   "subject": "Add a page with the legal retirement age in 31 countries",
+   "kind": "page"
+  },
+  {
+   "sha": "331cdc9",
+   "date": "2026-12-26",
+   "subject": "Correct the number of datasets with a series break",
+   "kind": "correction"
+  },
+  {
+   "sha": "aa0ce06",
+   "date": "2026-12-26",
+   "subject": "Read what the table says about children and the freeze in Italy",
+   "kind": "data"
+  },
+  {
+   "sha": "b909ca7",
+   "date": "2026-12-26",
+   "subject": "Read the legal retirement age from the Commission's own table",
+   "kind": "data"
+  },
+  {
    "sha": "9b786d7",
    "date": "2026-12-26",
    "subject": "Fix the euro area's wealth growth, which read 0.0% instead of 13.8%",
@@ -403,12 +427,18 @@
  "firstDay": "2026-10-20",
  "lastDay": "2026-12-26",
  "counts": {
-  "correction": 34,
-  "data": 15,
-  "article": 6,
-  "page": 11
+  "page": 12,
+  "correction": 35,
+  "data": 17,
+  "article": 6
  },
  "sources": [
+  {
+   "publisher": "European Commission",
+   "datasets": 1,
+   "refreshed": "2026-12-26",
+   "coverage": "2026"
+  },
   {
    "publisher": "Eurostat",
    "datasets": 20,
