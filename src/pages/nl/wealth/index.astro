@@ -7,6 +7,7 @@ import Related from '../../../components/Related.astro';
 import WealthCompare from '../../../components/WealthCompare.astro';
 import MapImage from '../../../components/MapImage.astro';
 import { STAGES } from '../../../lib/hue.js';
+import { withArticle } from '../../../lib/grammar.js';
 import { wealthIndexPage } from '../../../lib/pages/wealth-index.js';
 
 /**
@@ -52,10 +53,11 @@ const {
   euroPeriod,
 } = wealthIndexPage(lang);
 
-const title = 'Waar staat jouw huishouden? — Vermogen in Europa';
+/** De titel noemt het onderwerp: hier stond "Waar staat jouw huishouden?", en dat zoekt niemand. */
+const title = 'Mediaan vermogen per huishouden in Europa, per land';
 const description =
-  'Vul in wat je huishouden waard is en hoe oud je bent, en zie waar dat ligt tussen de ' +
-  'huishoudens in 21 Europese landen, uit cijfers die de Europese Centrale Bank publiceert.';
+  `Het middelste huishouden in de eurozone bezit ${money(euroArea.median)} (${euroPeriod}). ${countries.length} landen vergeleken, van ` +
+  `${money(poorest.median)} in ${withArticle(poorest.name, { lang })} tot ${money(richest.median)} in ${withArticle(richest.name, { lang })}.`;
 const wealthHistory = wealthIndexRaw.euroArea.medianHistory;
 const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + wealthHistory[wealthHistory.length - 1].period : wealthIndexRaw.latestPeriod;
 ---
@@ -365,8 +367,8 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
   <section class="block" id="countries" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">Elk land</p>
-        <h2 id="table-title">Alle {countries.length} landen</h2>
+        <p class="eyebrow mono">Alle {countries.length} landen, hoogste mediaan eerst</p>
+        <h2 id="table-title">Nettovermogen van huishoudens per land</h2>
         <p>
           Mediaan nettovermogen per huishouden, en het verschil tussen koop en huur. Elk land
           heeft een eigen pagina met de volledige uitsplitsing.
@@ -374,7 +376,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
       </header>
 
       <div class="tablewrap" tabindex="0" role="region" aria-label="Nettovermogen van huishoudens per land" data-reveal>
-        <table>
+        <table class="dense">
           <caption class="vh">Nettovermogen van huishoudens, {period}</caption>
           <thead>
             <tr>

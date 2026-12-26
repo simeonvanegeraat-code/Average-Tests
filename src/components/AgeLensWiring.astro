@@ -14,7 +14,7 @@
  * `Uncaught ReferenceError: grouped is not defined`, en de knop zette wél zijn
  * `aria-pressed` op true. Hij zag er dus uit alsof hij werkte en deed niets.
  *
- * Het rekent nu niet zelf meer: `euro(value, { compact: true })` is precies de functie die
+ * Het rekent nu niet zelf meer: `thousands(value)` is precies de functie die
  * de server voor de begincellen gebruikt, dus de omgeschakelde cellen kunnen er niet meer
  * van afwijken. En die functie leest zijn taal uit `<html lang>` als er geen meegegeven
  * wordt, wat op de pagina de waarheid is.
@@ -27,7 +27,7 @@
 
 <script>
   import { track, EVENTS } from '../lib/analytics.js';
-  import { euro } from '../lib/wealth.js';
+  import { thousands } from '../lib/wealth.js';
 
   const holder = document.getElementById('age-table-data');
   const table = document.querySelector('[data-age-table]');
@@ -46,7 +46,7 @@
           const figures = byArea[row.dataset.area ?? '']?.[lens];
           if (!figures) continue;
           row.querySelectorAll<HTMLTableCellElement>('[data-cell]').forEach((cell, i) => {
-            cell.textContent = euro(figures[i], { compact: true });
+            cell.textContent = thousands(figures[i]);
           });
         }
         track(EVENTS.secondMetricOpened, { metric: 'wealth-by-age', lens });

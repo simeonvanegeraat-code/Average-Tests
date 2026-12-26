@@ -189,7 +189,7 @@ const owning = picks.some((p: any) => p.key === 'ownersToRenters')
   ? null
   : measures.find((m: any) => m.key === 'ownersToRenters');
 
-const title = `Household Wealth in ${Where} vs ${countryCount - 1} Countries`;
+const title = `Household Wealth in ${where} vs ${countryCount - 1} Countries`;
 const tags = picks.map((p: any) => WORDS[p.key].tag ?? WORDS[p.key].name);
 const description =
   `The median household in ${where} is worth ${money(c.median)}, ${rank} of ${ranked.length}. ` +
@@ -349,7 +349,7 @@ const signed = (v: number) => `${v >= 0 ? '+' : '−'}${pct(Math.abs(v) * 100)}%
       <div class="tablewrap" tabindex="0" role="region" aria-label="Net wealth by group" data-reveal>
         <table>
           <caption class="vh">
-            Average net wealth per household by group, and its share of all wealth, {Where}, {period}
+            Average net wealth per household by group, and its share of all wealth, {where}, {period}
           </caption>
           <thead>
             <tr>
