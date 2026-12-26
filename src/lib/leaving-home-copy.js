@@ -58,22 +58,6 @@ export function clientData(index, lang = DEFAULT_LOCALE) {
 }
 
 /**
- * De verandering van het Europese cijfer ten opzichte van het jaar ervoor, maar alleen
- * als die twee jaren vergelijkbaar zijn. Staat er een reeksbreuk op een van de twee jaren,
- * dan is er geen verschil om te tonen en geeft deze functie null. Ook op het jaar ervoor:
- * het breukjaar zelf is een overgangsjaar (les 2; 5 december 2026, zoals `lastYearMoves()`
- * in src/lib/articles.js). Op die dag veranderde dat hier niets, want de EU-reeks breekt
- * in 2021.
- */
-export function euChange(index) {
-  const eu = euAggregate(index);
-  if (!eu) return null;
-  const previous = String(Number(index.latestYear) - 1);
-  if (eu.breaks.includes(index.latestYear) || eu.breaks.includes(previous) || eu.series[previous] === undefined) return null;
-  return { delta: eu.total - eu.series[previous], previousYear: previous };
-}
-
-/**
  * Eigen leeftijd zoals ingevoerd: hele jaren zonder decimaal, halve jaren met één.
  *
  * Via de grens, want dit getal staat in een zin: `21,5` in het Nederlands en `21.5`
@@ -81,28 +65,6 @@ export function euChange(index) {
  */
 export const ownAge = (value, { locale } = {}) =>
   decimal(value, Number.isInteger(value) ? 0 : 1, { locale }) ?? '—';
-
-/**
- * De zin onder de landkiezer in de kop: waar het gekozen land staat ten opzichte van
- * het Europese cijfer. Null als het land niet in de gegevens zit.
- */
-export function youLine(data, code) {
-  const home = data.countries.find((country) => country.code === code);
-  if (!home) return null;
-
-  const copy = copyOf(data.lang);
-  const base = { name: home.name, value: age(home.total, { locale: data.lang }) };
-
-  if (data.eu === null) return copy.youLine({ ...base, eu: null });
-
-  const difference = home.total - data.eu;
-  if (Math.abs(difference) < 0.05) return copy.youLine({ ...base, eu: { equal: true } });
-
-  return copy.youLine({
-    ...base,
-    eu: { amount: years(Math.abs(difference), { locale: data.lang }), later: difference > 0 },
-  });
-}
 
 /**
  * De uitkomst van "waar pas jij". Geen percentiel: de gegevens kennen alleen het

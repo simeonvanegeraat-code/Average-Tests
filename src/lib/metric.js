@@ -11,7 +11,7 @@
  * geen klassegrenzen, geen zinnen. Dat zit in de beschrijving per metriek, in
  * `src/lib/metrics/`.
  *
- * Deze scheiding bestaat omdat de componenten (StageMap, RankTable, StatHero en de
+ * Deze scheiding bestaat omdat de componenten (StageMap, RankTable en de
  * rest) eerst rechtstreeks uit `leaving-home.js` importeerden. Dat werkte voor één
  * pagina en zou bij de tweede tot kopiëren hebben geleid.
  */

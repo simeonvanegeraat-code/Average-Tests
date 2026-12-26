@@ -126,7 +126,8 @@ export function inspectFacts(data, code, lens = 'total', cfg) {
   const row = isEu ? eu : rows.find((entry) => entry.code === code);
   if (!row) return null;
 
-  const { label } = lensOf(cfg, lens);
+  /** Met één lens valt er niets te kiezen, en dan is "2023 · Everyone" bij een woning onzin. */
+  const label = cfg.lenses.length > 1 ? lensOf(cfg, lens).label : null;
   const words = cfg.words;
   const copy = copyOf(cfg);
   const value = valueFor(row, lens);
@@ -191,7 +192,7 @@ export function inspectFacts(data, code, lens = 'total', cfg) {
     span: periods.length ? [periods[0], periods[periods.length - 1]] : null,
     /** De toelichting bij het trendlijntje: waarvoor het staat, en waar de lijn afbreekt en waarom. */
     sparkNote: copy.sparkNote({
-      lensLabel: cfg.lenses[0].label,
+      lensLabel: cfg.lenses.length > 1 ? cfg.lenses[0].label : null,
       from: periods.length > 1 ? periodLabel(periods[0], { locale: cfg.locale }) : null,
       to: periods.length > 1 ? periodLabel(periods[periods.length - 1], { locale: cfg.locale }) : null,
       breaks: breaks.map((p) => periodLabel(p, { locale: cfg.locale })),

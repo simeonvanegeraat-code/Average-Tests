@@ -12,6 +12,7 @@ import MetricPersonal from '../../../components/MetricPersonal.astro';
 import geo from '../../../../data/geo/europe.json';
 import { grammarOf } from '../../../lib/grammar.js';
 import { healthyYearsPage } from '../../../lib/pages/healthy-years.js';
+import { pageTop } from '../../../lib/page-top.js';
 
 /**
  * De Nederlandse /healthy-years/.
@@ -29,48 +30,31 @@ const lang = localeOf(Astro.url.pathname);
 const shared = ui(lang).metricPage;
 const { index, metric, h, gender, movement, stale, euValue, bigOnes, widest, otherWay, womenMore, menMore, fewest, fmt, amt, clientJson } =
   healthyYearsPage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 
 const g = grammarOf(lang);
 
 const title = `Gezonde levensjaren per land in Europa (${h.year})`;
-const description = `Een pasgeborene in ${g.withArticle(h.latest.name)} kan ${fmt(h.latest.total)} jaar verwachten zonder beperkend gezondheidsprobleem; in ${g.withArticle(h.earliest.name)} is dat ${fmt(h.earliest.total)}. Vergelijk alle ${h.countries} landen op de kaart en zie hoeveel jaar jij nog hebt.`;
+const description = `Een pasgeborene in de EU kan ${euValue} gezonde jaren verwachten (${h.year}). Kaart en tabel van ${h.countries} landen, van ${fmt(h.earliest.total)} in ${g.withArticle(h.earliest.name)} tot ${fmt(h.latest.total)} in ${g.withArticle(h.latest.name)}, voor mannen en vrouwen.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/healthy-years/" hue={metric.hue}>
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} landen · {h.year}</p>
-      <h1 data-reveal>Waar je geboren wordt, maakt hier meer uit dan of je een man of een vrouw bent.</h1>
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">gezonde jaren bij geboorte · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">Een pasgeborene in {g.withArticle(h.latest.name)} kan {fmt(h.latest.total)} jaar verwachten zonder enig beperkend gezondheidsprobleem. In {g.withArticle(h.earliest.name)} is dat {fmt(h.earliest.total)}. Dat is {amt(h.gap)} verschil binnen één werelddeel.</p>
-      <div class="hero-cta">
-        <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
-        <span class="hint">{shared.nothingLeavesBrowser}</span>
-      </div>
-      <p class="hero-note">Dit is geen levensverwachting. Het telt alleen de jaren die verwacht worden zonder langdurige beperking in het dagelijks leven, dus een land kan levensjaren winnen zonder gezonde jaren te winnen.</p>
-    </div>
-  </section>
-
-  <StageMap geo={geo} index={index} metric={metric} eyebrow={shared.theMap} title="Waar de gezonde jaren het meest en het minst zijn" lede={shared.tapACountry} />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.yourTurn}</p>
+<BaseV2 title={title} description={description} canonical="/healthy-years/" hue={metric.hue} stageTop>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="Gezonde levensjaren in Europa">
+    <p class="stage-answer">Een kind dat in {top.period} in de Europese Unie is geboren, kan <b>{top.eu} gezonde jaren</b> verwachten. Het cijfer is het laagst in {top.low.names}, met {top.low.value}, en het hoogst in {top.high.names}, met {top.high.value}.</p>
+    <p class="stage-claim">Waar je geboren wordt, maakt hier meer uit dan of je een man of een vrouw bent.</p>
+    <p slot="note">Dit is geen levensverwachting. Het telt alleen de jaren die verwacht worden zonder langdurige beperking in het dagelijks leven, dus een land kan levensjaren winnen zonder gezonde jaren te winnen.</p>
+    <Fragment slot="yours">
+      <header>
         <h2 id="compare-title">Hoeveel gezonde jaren heb je nog?</h2>
         <p>Vul je leeftijd in en we zetten die naast wat elk land bij geboorte verwacht.</p>
       </header>
-      <div data-reveal>
+      <div>
         <CompareForm index={index} metric={metric} />
         <MetricPersonal metric="healthy-years" />
-        <div class="limits">
-          <b>Dit is een verwachting bij geboorte, geen voorspelling voor jou</b>
-          <p>Het cijfer beschrijft een pasgeborene van vandaag onder de huidige omstandigheden. Je eigen leeftijd daarvan aftrekken is rekenen, geen voorspelling: je eigen gezondheid, het land zoals het was toen jij geboren werd, en alles daarna liggen buiten wat dit getal weet.</p>
-        </div>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
@@ -117,6 +101,11 @@ const description = `Een pasgeborene in ${g.withArticle(h.latest.name)} kan ${fm
             </div>
           </div>
         <div class="prose"><p>De grote economieën liggen verspreid over de lijst: {bigOnes}. De {fewest.count} landen met de minste gezonde jaren zijn {fewest.names}.</p></div>
+
+        <div class="limits">
+          <b>Dit is een verwachting bij geboorte, geen voorspelling voor jou</b>
+          <p>Het cijfer beschrijft een pasgeborene van vandaag onder de huidige omstandigheden. Je eigen leeftijd daarvan aftrekken is rekenen, geen voorspelling: je eigen gezondheid, het land zoals het was toen jij geboren werd, en alles daarna liggen buiten wat dit getal weet.</p>
+        </div>
       </div>
     </div>
   </section>

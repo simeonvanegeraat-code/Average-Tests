@@ -4,7 +4,6 @@ import { ui } from '../../lib/ui.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
 import Questions from '../../components/Questions.astro';
 import MetricSchema from '../../components/MetricSchema.astro';
-import StatHero from '../../components/StatHero.astro';
 import StageMap from '../../components/StageMap.astro';
 import MapImage from '../../components/MapImage.astro';
 import CompareForm from '../../components/CompareForm.astro';
@@ -17,6 +16,7 @@ import LeavingHomeWiring from '../../components/LeavingHomeWiring.astro';
 import geo from '../../../data/geo/europe.json';
 import { STAGES } from '../../lib/hue.js';
 import { leavingHomePage } from '../../lib/pages/leaving-home.js';
+import { pageTop } from '../../lib/page-top.js';
 import { age, years } from '../../lib/leaving-home.js';
 
 /**
@@ -37,19 +37,18 @@ import { age, years } from '../../lib/leaving-home.js';
  */
 const lang = localeOf(Astro.url.pathname);
 const { index, metric, h, movement, ends, clientJson, portugal } = leavingHomePage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
 
 const euValue = h.eu ? age(h.eu.total) : age(h.earliest.total);
 
 const title = `Average Age of Leaving Home by Country in Europe (${h.year})`;
-const description =
-  `Half of young Europeans have left the parental home by age ${euValue}. ` +
-  `Compare all ${h.countries} countries on a map, from ${h.earliest.name} at ` +
-  `${age(h.earliest.total)} to ${h.latest.name} at ${age(h.latest.total)}, and see where your own age fits.`;
+const description = `Half of young people in the EU have left home by age ${euValue}. Map and table of ${h.countries} countries, from ${h.earliest.name} (${age(h.earliest.total)}) to ${h.latest.name} (${age(h.latest.total)}). See where you fit.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/leaving-home/" hue={STAGES.leave}>
+<BaseV2 title={title} description={description} canonical="/leaving-home/" hue={STAGES.leave} stageTop>
   <MetricSchema
     slot="head"
     path="/leaving-home/"
@@ -61,38 +60,21 @@ const description =
     trail={[{ name: "Leaving home", path: "/leaving-home/" }]}
   />
 
-  <StatHero index={index} />
-
-  <StageMap geo={geo} index={index} metric={metric} title="Where is it earliest, where is it latest?" />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">Your turn</p>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="Age of leaving home in Europe">
+    <p class="stage-answer">In {top.period} half of the young people in the European Union had left their parents' home by the age of <b>{top.eu}</b>. That point comes earliest in {top.low.names}, at {top.low.value}, and latest in {top.high.names}, at {top.high.value}.</p>
+    <p class="stage-claim">That is a gap of {years(h.gap)} for the same step in life.</p>
+    <p slot="note">Searches usually call this the average age of leaving home. It is not quite an average: Eurostat measures the age by which half of young people no longer live with their parents. <a href="#method">How that changes the reading.</a></p>
+    <Fragment slot="yours">
+      <header>
         <h2 id="compare-title">Where do you fit?</h2>
-        <p>
-          Enter the age you left your parents' home. We will place it against the midpoint of
-          every country in the dataset.
-        </p>
+        <p>Enter the age you left your parents' home. We will place it against the midpoint of every country in the dataset.</p>
       </header>
-
-      <div data-reveal>
+      <div>
         <CompareForm index={index} metric={metric} />
         <ResultPanel index={index} />
-
-        <div class="limits">
-          <b>Why there is no percentile here</b>
-          <p>
-            A percentile needs the individual records — one row per person, thousands of them.
-            What Eurostat publishes here is one number per country: the age by which half have
-            left. That tells you which side of the midpoint you are on, and nothing about the
-            shape of the distribution around it. So we will not tell you that you are in the
-            30th percentile, because the data cannot support it.
-          </p>
-        </div>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
@@ -154,6 +136,17 @@ const description =
             </div>
           )
         }
+
+        <div class="limits">
+          <b>Why there is no percentile here</b>
+          <p>
+            A percentile needs the individual records — one row per person, thousands of them.
+            What Eurostat publishes here is one number per country: the age by which half have
+            left. That tells you which side of the midpoint you are on, and nothing about the
+            shape of the distribution around it. So we will not tell you that you are in the
+            30th percentile, because the data cannot support it.
+          </p>
+        </div>
       </div>
     </div>
   </section>

@@ -15,6 +15,7 @@ import { grammarOf } from '../../../lib/grammar.js';
 import { isEuMember } from '../../../lib/eu.js';
 import { age } from '../../../lib/retirement-age.js';
 import { pensionAgePage } from '../../../lib/pages/pension-age.js';
+import { pageTop } from '../../../lib/page-top.js';
 
 /**
  * De Nederlandse /pension-age/.
@@ -63,6 +64,8 @@ const {
   amt,
   clientJson,
 } = pensionAgePage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const head = pageTop(index, metric, lang);
 
 const g = grammarOf(lang);
 
@@ -125,24 +128,25 @@ const womenText =
 const byName = [...ret.countries].sort((x: any, y: any) => x.name.localeCompare(y.name, lang));
 
 const title = 'Pensioenleeftijd per land in Europa: wettelijk en werkelijk';
-const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen, voor wie nu met pensioen gaat en voor wie nu begint te werken (OECD, ${ret.year}). En de leeftijd waarop mensen werkelijk een ouderdomspensioen gingen ontvangen (Eurostat, ${h.year}).`;
+const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen, nu en voor wie nu begint te werken, en de leeftijd waarop een pensioen echt begon: ${euValue} in de EU.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/pension-age/" hue={metric.hue}>
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} landen · {h.year}</p>
-      <h1 data-reveal>Gemiddeld begint een pensioen in {g.withArticle(h.earliest.name)} {amt(h.gap)} eerder dan in {g.withArticle(h.latest.name)}.</h1>
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">leeftijd waarop een ouderdomspensioen begon · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">In {g.withArticle(h.earliest.name)} gingen mensen er een ontvangen op {fmt(h.earliest.total)}, in {g.withArticle(h.latest.name)} op {fmt(h.latest.total)} — {amt(h.gap)} verschil. Het Europese cijfer staat op {euValue}.</p>
-      <div class="hero-cta">
-        <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
-        <span class="hint">{shared.nothingLeavesBrowser}</span>
+<BaseV2 title={title} description={description} canonical="/pension-age/" hue={metric.hue} stageTop>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={head.eyebrow} title="Pensioenleeftijd in Europa">
+    <p class="stage-answer">In {head.period} zeiden mensen in de Europese Unie met een ouderdomspensioen dat het gemiddeld was begonnen toen ze <b>{head.eu} jaar</b> waren. Dat is het vroegst in {head.low.names}, op {head.low.value}, en het laatst in {head.high.names}, op {head.high.value}.</p>
+    <p class="stage-claim">Dit is de leeftijd waarop pensioenen echt ingingen, niet de wettelijke. <a href="#statutory">De wettelijke pensioenleeftijd per land staat direct hieronder.</a></p>
+    <p slot="note">Eurostat vroeg mensen van 50 tot 74 met een ouderdomspensioen hoe oud ze waren toen het begon, dus het cijfer kijkt terug over decennia van verschillende regels in plaats van die van nu te beschrijven. Een land dat zijn wettelijke leeftijd verhoogd heeft, ziet dat pas terug zodra die cohorten met pensioen gaan.</p>
+    <Fragment slot="yours">
+      <header>
+        <h2 id="compare-title">Wanneer begon het jouwe?</h2>
+        <p>Vul de leeftijd in waarop je ouderdomspensioen begon, of de leeftijd waarop je dat verwacht.</p>
+      </header>
+      <div>
+        <CompareForm index={index} metric={metric} />
+        <MetricPersonal metric="pension-age" />
       </div>
-      <p class="hero-note"><b>Dit is niet de wettelijke pensioenleeftijd.</b> Eurostat vroeg mensen die een ouderdomspensioen ontvangen hoe oud ze waren toen het begon, dus het cijfer kijkt terug over decennia van verschillende regels in plaats van die van nu te beschrijven. Een land dat zijn wettelijke leeftijd verhoogd heeft, ziet dat pas terug zodra die cohorten met pensioen gaan. <a href="#statutory">De wettelijke leeftijd per land staat direct hieronder.</a></p>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" id="statutory" aria-labelledby="statutory-title">
     <div class="wrap">
@@ -266,26 +270,6 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
     </div>
   </section>
 
-  <StageMap geo={geo} index={index} metric={metric} eyebrow={shared.theMap} title="Waar pensioenen het vroegst beginnen" lede={shared.tapACountry} />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.yourTurn}</p>
-        <h2 id="compare-title">Wanneer begon het jouwe?</h2>
-        <p>Vul de leeftijd in waarop je ouderdomspensioen begon, of de leeftijd waarop je dat verwacht.</p>
-      </header>
-      <div data-reveal>
-        <CompareForm index={index} metric={metric} />
-        <MetricPersonal metric="pension-age" />
-        <div class="limits">
-          <b>Waarom jouw eigen antwoord moeilijk te plaatsen is</b>
-          <p>De landcijfers beschrijven mensen die al een pensioen ontvangen — vooral mensen die jaren geleden stopten, onder regels die sindsdien veranderd zijn. Ben je nog niet met pensioen, dan vergelijk je jouw verwachting met hun geschiedenis. Voor wie nu begint te werken, ligt <a href="#statutory">de normale pensioenleeftijd van de OECD</a> later dan vandaag in {laterFor.men} van deze {ret.of} landen voor mannen en {laterFor.women} voor vrouwen.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
@@ -373,6 +357,11 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
           <p>
             De grote economieën liggen verspreid over de lijst: {bigOnes}.
           </p>
+        </div>
+
+        <div class="limits">
+          <b>Waarom jouw eigen antwoord moeilijk te plaatsen is</b>
+          <p>De landcijfers beschrijven mensen die al een pensioen ontvangen — vooral mensen die jaren geleden stopten, onder regels die sindsdien veranderd zijn. Ben je nog niet met pensioen, dan vergelijk je jouw verwachting met hun geschiedenis. Voor wie nu begint te werken, ligt <a href="#statutory">de normale pensioenleeftijd van de OECD</a> later dan vandaag in {laterFor.men} van deze {ret.of} landen voor mannen en {laterFor.women} voor vrouwen.</p>
         </div>
       </div>
     </div>
@@ -585,10 +574,6 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
     .ret-table summary { cursor: pointer; padding: 6px 0; color: var(--data); font-weight: 600; }
     .ret-table .tablewrap { margin-top: 10px; }
     #statutory .table-note { margin-top: 16px; }
-    /* Het kaartpaneel hieronder schuift 56px over het blok erboven (.stage-sec in ha.css), en een
-       .block heeft geen ondermarge. De kop maakt daar ruimte voor; deze sectie staat nu op die plek
-       en krijgt dezelfde ruimte, anders valt de bronregel onder het paneel. */
-    #statutory { padding-bottom: clamp(96px, 12vw, 168px); }
     .table-note { margin-top: 12px; max-width: 70ch; color: var(--text-2); font-size: 0.88rem; line-height: 1.6; }
     .source-list { list-style: none; padding: 0; }
     .source-list li { padding: 0.35rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }

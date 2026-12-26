@@ -12,6 +12,7 @@ import MetricPersonal from '../../../components/MetricPersonal.astro';
 import geo from '../../../../data/geo/europe.json';
 import { grammarOf } from '../../../lib/grammar.js';
 import { householdSizePage } from '../../../lib/pages/household-size.js';
+import { pageTop } from '../../../lib/page-top.js';
 
 /**
  * De Nederlandse /household-size/.
@@ -31,48 +32,31 @@ const lang = localeOf(Astro.url.pathname);
 const shared = ui(lang).metricPage;
 const { index, metric, h, movement, stale, euValue, ratio, small, large, north, bigOnes, fmt, clientJson } =
   householdSizePage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 
 const g = grammarOf(lang);
 
-const title = `Hoeveel mensen wonen er in één huishouden? Europa vergeleken (${h.year})`;
-const description = `Het gemiddelde Europese huishouden telt ${euValue} personen — ${fmt(h.earliest.total)} in ${g.withArticle(h.earliest.name)} en ${fmt(h.latest.total)} in ${g.withArticle(h.latest.name)}. Vergelijk alle ${h.countries} landen op de kaart en zie waar jouw eigen huishouden valt.`;
+const title = `Gemiddelde huishoudgrootte per land in Europa (${h.year})`;
+const description = `Een huishouden in de EU telt gemiddeld ${euValue} personen (${h.year}). Kaart en tabel van ${h.countries} landen, van ${fmt(h.earliest.total)} in ${g.withArticle(h.earliest.name)} tot ${fmt(h.latest.total)} in ${g.withArticle(h.latest.name)}. Vergelijk je eigen huishouden.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/household-size/" hue={metric.hue}>
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} landen · {h.year}</p>
-      <h1 data-reveal>In het ene Europese land wonen er {ratio} keer zo veel mensen onder één dak als in het andere.</h1>
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">personen per huishouden · <b>Europese Unie</b> · {h.year}</p>
-      <p class="lead">In {g.withArticle(h.earliest.name)} telt het gemiddelde huishouden {fmt(h.earliest.total)} personen. In {g.withArticle(h.latest.name)} is dat {fmt(h.latest.total)}.</p>
-      <div class="hero-cta">
-        <a class="btn" href="#compare">Vergelijk jezelf <span class="arr" aria-hidden="true">→</span></a>
-        <span class="hint">Niets van wat je typt verlaat je browser.</span>
-      </div>
-      <p class="hero-note">Een gemiddeld huishouden is geen gezin. Het telt iedereen die op één adres woont, dus een land vol alleenwonenden scoort laag — of dat studenten, gescheiden of weduwen zijn maakt niet uit. Het cijfer zegt hoeveel mensen een dak delen, en niets over wat ze voor elkaar zijn.</p>
-    </div>
-  </section>
-
-  <StageMap geo={geo} index={index} metric={metric} eyebrow={shared.theMap} title="Waar de huishoudens het grootst zijn" lede={shared.tapACountry} />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">Jouw beurt</p>
+<BaseV2 title={title} description={description} canonical="/household-size/" hue={metric.hue} stageTop>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="Gemiddelde huishoudgrootte in Europa">
+    <p class="stage-answer">In {top.period} telde een huishouden in de Europese Unie gemiddeld <b>{top.eu} personen</b>. Huishoudens zijn het kleinst in {top.low.names}, met {top.low.value}, en het grootst in {top.high.names}, met {top.high.value}.</p>
+    <p class="stage-claim">In het ene Europese land wonen er {ratio} keer zo veel mensen onder één dak als in het andere.</p>
+    <p slot="note">Een gemiddeld huishouden is geen gezin. Het telt iedereen die op één adres woont, dus een land vol alleenwonenden scoort laag — of dat studenten, gescheiden of weduwen zijn maakt niet uit. Het cijfer zegt hoeveel mensen een dak delen, en niets over wat ze voor elkaar zijn.</p>
+    <Fragment slot="yours">
+      <header>
         <h2 id="compare-title">Hoe groot is jouw huishouden?</h2>
         <p>Tel iedereen die op jouw adres woont, jezelf inbegrepen.</p>
       </header>
-      <div data-reveal>
+      <div>
         <CompareForm index={index} metric={metric} />
         <MetricPersonal metric="household-size" />
-        <div class="limits">
-          <b>Wat één huishouden je niet kan vertellen</b>
-          <p>Jouw huishouden is één adres; het landcijfer is een gemiddelde over miljoenen. Erboven of eronder zitten zegt niets over of jouw huishouden ongewoon is: alleenwonenden en gezinnen van vijf zitten in hetzelfde gemiddelde.</p>
-        </div>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
@@ -118,6 +102,11 @@ const description = `Het gemiddelde Europese huishouden telt ${euValue} personen
             </div>
           </div>
         <div class="prose"><p>{north.all ? `Alle ${north.of} landen met de kleinste huishoudens zijn Noords of Baltisch.` : `${north.count[0].toUpperCase()}${north.count.slice(1)} van de ${north.of} landen met de kleinste huishoudens zijn Noords of Baltisch; ${north.single ? 'het andere is' : 'de andere zijn'} ${north.others}.`} De grote economieën liggen verspreid over de lijst: {bigOnes}.</p></div>
+
+        <div class="limits">
+          <b>Wat één huishouden je niet kan vertellen</b>
+          <p>Jouw huishouden is één adres; het landcijfer is een gemiddelde over miljoenen. Erboven of eronder zitten zegt niets over of jouw huishouden ongewoon is: alleenwonenden en gezinnen van vijf zitten in hetzelfde gemiddelde.</p>
+        </div>
       </div>
     </div>
   </section>

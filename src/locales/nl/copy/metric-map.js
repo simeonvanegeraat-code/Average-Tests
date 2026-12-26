@@ -50,11 +50,11 @@ export default {
 
   noFigure: () => 'Geen cijfer voor deze groep.',
 
-  metaLine: ({ period, lensLabel }) => `${period} · ${lensLabel}`,
+  metaLine: ({ period, lensLabel }) => [period, lensLabel].filter(Boolean).join(' · '),
 
   sparkNote: ({ lensLabel, from, to, breaks, sourceName }) =>
     [
-      from && to ? `${lensLabel}, ${from}–${to}.` : '',
+      from && to ? `${lensLabel ? `${lensLabel}, ` : ''}${from}–${to}.` : '',
       breaks.length === 0
         ? ''
         : `De inkepingen markeren reeksbreuken van ${sourceName} (${breaks.join(', ')}). De lijn wordt er niet door getrokken.`,

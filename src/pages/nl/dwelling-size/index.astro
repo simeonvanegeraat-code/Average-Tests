@@ -12,6 +12,7 @@ import MetricPersonal from '../../../components/MetricPersonal.astro';
 import geo from '../../../../data/geo/europe.json';
 import { grammarOf } from '../../../lib/grammar.js';
 import { dwellingSizePage } from '../../../lib/pages/dwelling-size.js';
+import { pageTop } from '../../../lib/page-top.js';
 
 /**
  * De Nederlandse /dwelling-size/.
@@ -50,48 +51,31 @@ const {
   peopleValue,
   clientJson,
 } = dwellingSizePage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 
 const g = grammarOf(lang);
 
 const title = `Gemiddelde woninggrootte per land in Europa (${h.year})`;
-const description = `De gemiddelde woning in de Europese Unie is ${euValue} m² — ${fmt(h.earliest.total)} in ${g.withArticle(h.earliest.name)} en ${fmt(h.latest.total)} in ${g.withArticle(h.latest.name)}. Vergelijk alle ${h.countries} landen op de kaart, en zie waar mensen de meeste ruimte per persoon hebben.`;
+const description = `Een woning in de EU is gemiddeld ${euValue} m² groot (${h.year}). Kaart en tabel van ${h.countries} landen, van ${fmt(h.earliest.total)} m² in ${g.withArticle(h.earliest.name)} tot ${fmt(h.latest.total)} m² in ${g.withArticle(h.latest.name)}, en de ruimte per persoon.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/dwelling-size/" hue={metric.hue}>
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} landen · {h.year}</p>
-      <h1 data-reveal>De grootste woningen van Europa staan niet waar mensen de meeste ruimte hebben.</h1>
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">m² per woning · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">Een woning in {g.withArticle(h.latest.name)} is gemiddeld {fmt(h.latest.total)} m², {ratio} keer de {fmt(h.earliest.total)} m² van een woning in {g.withArticle(h.earliest.name)}. Deel door het aantal mensen dat erin woont en de rangorde verandert.</p>
-      <div class="hero-cta">
-        <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
-        <span class="hint">{shared.nothingLeavesBrowser}</span>
-      </div>
-      <p class="hero-note">Dit is vloeroppervlak, gemiddeld over elke soort woning: koop en huur, appartementen en huizen, elke inkomensgroep. Het is de grootte van de woning, niet van het perceel, en niet van nieuwbouw.</p>
-    </div>
-  </section>
-
-  <StageMap geo={geo} index={index} metric={metric} eyebrow={shared.theMap} title="Waar de woningen het grootst zijn" lede={shared.tapACountry} />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.yourTurn}</p>
+<BaseV2 title={title} description={description} canonical="/dwelling-size/" hue={metric.hue} stageTop>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="Gemiddelde woninggrootte in Europa">
+    <p class="stage-answer">In {top.period} was een woning in de Europese Unie gemiddeld <b>{top.eu} m²</b> groot, huizen en appartementen samen. Woningen zijn het kleinst in {top.low.names}, met {top.low.value} m², en het grootst in {top.high.names}, met {top.high.value} m².</p>
+    <p class="stage-claim">De grootste woningen van Europa staan niet waar mensen de meeste ruimte hebben. {space && <a href="#per-person">Bekijk de ruimte per persoon.</a>}</p>
+    <p slot="note">Dit is vloeroppervlak, gemiddeld over elke soort woning: koop en huur, appartementen en huizen, elke inkomensgroep. Het is de grootte van de woning, niet van het perceel, en niet van nieuwbouw.</p>
+    <Fragment slot="yours">
+      <header>
         <h2 id="compare-title">Hoe groot is jouw woning?</h2>
         <p>Vul het vloeroppervlak van je woning in vierkante meters in — de hele woning, niet één kamer.</p>
       </header>
-      <div data-reveal>
+      <div>
         <CompareForm index={index} metric={metric} />
         <MetricPersonal metric="dwelling-size" />
-        <div class="limits">
-          <b>Wat een vloeroppervlak niet zegt</b>
-          <p>Twee woningen van dezelfde grootte zijn niet dezelfde woning. Dit cijfer negeert hoeveel mensen er wonen, hoe de ruimte verdeeld is, of er buitenruimte is, en wat het kost. Een appartement van 90 m² in een hoofdstad en een huis van 90 m² in een dorp zijn hier hetzelfde getal en verder niets hetzelfde.</p>
-        </div>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
@@ -240,6 +224,11 @@ const description = `De gemiddelde woning in de Europese Unie is ${euValue} m² 
             {g.withArticle(cluster.apart.name, { capitalise: true })} zit er ver boven, op {fmt(cluster.apart.total)}.
             {space && ` En ${g.withArticle(space.biggest.name)}, met de grootste woningen van allemaal, staat per persoon op de ${g.ordinal(space.biggest.personRank)} plaats.`}
           </p>
+        </div>
+
+        <div class="limits">
+          <b>Wat een vloeroppervlak niet zegt</b>
+          <p>Twee woningen van dezelfde grootte zijn niet dezelfde woning. Dit cijfer negeert hoeveel mensen er wonen, hoe de ruimte verdeeld is, of er buitenruimte is, en wat het kost. Een appartement van 90 m² in een hoofdstad en een huis van 90 m² in een dorp zijn hier hetzelfde getal en verder niets hetzelfde.</p>
         </div>
       </div>
     </div>

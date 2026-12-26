@@ -14,6 +14,7 @@ import MetricPersonal from '../../components/MetricPersonal.astro';
 import geo from '../../../data/geo/europe.json';
 import { ordinal, withArticle } from '../../lib/metric.js';
 import { dwellingSizePage } from '../../lib/pages/dwelling-size.js';
+import { pageTop } from '../../lib/page-top.js';
 
 /**
  * De Engelse /dwelling-size/.
@@ -33,6 +34,7 @@ const {
   stale,
   space,
   euValue,
+  squareFeet,
   ratio,
   ratioArea,
   ratioPerson,
@@ -46,12 +48,14 @@ const {
   peopleValue,
   clientJson,
 } = dwellingSizePage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 
-const title = `Average Home Size by Country in Europe (${h.year})`;
-const description = `The average home in the European Union is ${euValue} m² — ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)} and ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}. Compare all ${h.countries} countries on a map, and see which countries have the most floor space per person.`;
+const title = `Average House Size by Country in Europe (${h.year})`;
+const description = `The average home in the EU measures ${euValue} m² (${squareFeet} sq ft). Map and table of ${h.countries} countries, from ${fmt(h.earliest.total)} m² in ${withArticle(h.earliest.name)} to ${fmt(h.latest.total)} m² in ${withArticle(h.latest.name)}, and space per person.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/dwelling-size/" hue={metric.hue}>
+<BaseV2 title={title} description={description} canonical="/dwelling-size/" hue={metric.hue} stageTop>
   <MetricSchema
     slot="head"
     path="/dwelling-size/"
@@ -63,41 +67,21 @@ const description = `The average home in the European Union is ${euValue} m² �
     trail={[{ name: "Home size", path: '/dwelling-size/' }]}
   />
 
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
-      <h1 class="topic" data-reveal>Average home size in Europe</h1>
-      <p class="claim" data-reveal>The largest homes in Europe are not where people have the most room.</p>
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">m² per home · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">A home in {withArticle(h.latest.name)} averages {fmt(h.latest.total)} m², {ratio} times the {fmt(h.earliest.total)} m² of one in {withArticle(h.earliest.name)}. Divide by the number of people living in them and the order changes.</p>
-      <div class="hero-cta">
-        <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
-        <span class="hint">{shared.nothingLeavesBrowser}</span>
-      </div>
-      <p class="hero-note">This is floor space, averaged over every kind of home: owned and rented, flats and houses, every income group. It is the size of the dwelling, not the size of the plot, and not the size of newly built homes.</p>
-    </div>
-  </section>
-
-  <StageMap geo={geo} index={index} metric={metric} eyebrow={shared.theMap} title="Where homes are largest" lede={shared.tapACountry} />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.yourTurn}</p>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="Average house size in Europe">
+    <p class="stage-answer">In {top.period} the average home in the European Union, houses and flats together, measured <b>{top.eu} m²</b>, or {squareFeet} square feet. Homes are smallest in {top.low.names}, at {top.low.value} m², and largest in {top.high.names}, at {top.high.value} m².</p>
+    <p class="stage-claim">The largest homes in Europe are not where people have the most room. {space && <a href="#per-person">See the space per person.</a>}</p>
+    <p slot="note">This is floor space, averaged over every kind of home: owned and rented, flats and houses, every income group. It is the size of the dwelling, not the size of the plot, and not the size of newly built homes.</p>
+    <Fragment slot="yours">
+      <header>
         <h2 id="compare-title">How big is your home?</h2>
         <p>Enter the floor area of your home in square metres — the whole dwelling, not one room.</p>
       </header>
-      <div data-reveal>
+      <div>
         <CompareForm index={index} metric={metric} />
         <MetricPersonal metric="dwelling-size" />
-        <div class="limits">
-          <b>What a floor area does not say</b>
-          <p>Two homes of the same size are not the same home. This figure ignores how many people live there, how the space is divided, whether there is outdoor space, and what it costs. A 90 m² flat in a capital city and a 90 m² house in a village are the same number here and nothing like each other.</p>
-        </div>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
@@ -246,6 +230,11 @@ const description = `The average home in the European Union is ${euValue} m² �
             {withArticle(cluster.apart.name, { capitalise: true })} is far above them, at {fmt(cluster.apart.total)}.
             {space && ` And ${withArticle(space.biggest.name)}, with the largest homes of all, is ${ordinal(space.biggest.personRank)} per person.`}
           </p>
+        </div>
+
+        <div class="limits">
+          <b>What a floor area does not say</b>
+          <p>Two homes of the same size are not the same home. This figure ignores how many people live there, how the space is divided, whether there is outdoor space, and what it costs. A 90 m² flat in a capital city and a 90 m² house in a village are the same number here and nothing like each other.</p>
         </div>
       </div>
     </div>

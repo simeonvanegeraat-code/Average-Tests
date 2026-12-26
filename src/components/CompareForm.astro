@@ -44,11 +44,15 @@ const options = [...currentCountries(index)].sort((a, b) => a.name.localeCompare
   class="madlib"
   data-compare
   data-problem={fill(t.problem, { noun: field.noun, min: field.min, max: field.max })}
+  data-no-country={t.countryFirst}
   novalidate
 >
   <label for="compare-country">{t.iLiveIn}</label>
   <span class="select">
     <select id="compare-country" name="country" data-compare-country required>
+      {/* Stond hier tot 26 december 2026 op het eerste land van het alfabet. Wie dat oversloeg
+          vergeleek zichzelf met Oostenrijk. */}
+      <option value="" selected disabled hidden>{t.chooseCountry}</option>
       {options.map((country) => <option value={country.code}>{country.name}</option>)}
     </select>
   </span>
@@ -94,11 +98,17 @@ const options = [...currentCountries(index)].sort((a, b) => a.name.localeCompare
 
     const send = (name: string, detail: object) => document.dispatchEvent(new CustomEvent(name, { detail }));
 
-    select.addEventListener('change', () => send('ha:country', { code: select.value, source: 'form' }));
+    select.addEventListener('change', () => {
+      problem.hidden = true;
+      send('ha:country', { code: select.value, source: 'form' });
+    });
 
     document.addEventListener('ha:country', (event) => {
       const code = (event as CustomEvent<{ code?: string }>).detail?.code;
-      if (code && select.value !== code) select.value = code;
+      if (!code || select.value === code) return;
+      select.value = code;
+      // Een bewaard land dat hier geen cijfer heeft laat het veld anders leeg.
+      if (select.selectedIndex < 0) select.value = '';
     });
 
     /**
@@ -121,10 +131,11 @@ const options = [...currentCountries(index)].sort((a, b) => a.name.localeCompare
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const value = input.valueAsNumber;
-      if (!select.value || !valid(value)) {
-        problem.textContent = form.dataset.problem ?? '';
+      const missing = !select.value ? select : valid(value) ? null : input;
+      if (missing) {
+        problem.textContent = (missing === select ? form.dataset.noCountry : form.dataset.problem) ?? '';
         problem.hidden = false;
-        input.focus();
+        missing.focus();
         return;
       }
       problem.hidden = true;

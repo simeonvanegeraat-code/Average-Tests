@@ -346,12 +346,7 @@
       radial-gradient(48% 52% at 84% 12%, var(--aurora-a), transparent 72%),
       radial-gradient(40% 44% at 2% 40%, var(--aurora-b), transparent 72%);
   }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
   .hero h1 { margin-top: 22px; font-size: clamp(2.25rem, 1.2rem + 4.4vw, 4.4rem); line-height: .98; letter-spacing: -.045em; max-width: 13ch; }
-  /* Een metriekpagina zet haar onderwerp in de h1 en de stelling eronder op kopformaat
-     (4 december 2026): de kop die je ziet is de bevinding, de h1 zegt waar de pagina over gaat. */
-  .hero h1.topic { margin-top: 18px; max-width: none; font-size: clamp(1.15rem, 1rem + .6vw, 1.5rem); line-height: 1.2; letter-spacing: -.015em; color: var(--data); }
-  .hero .claim { margin-top: 10px; font: 700 clamp(2.25rem, 1.2rem + 4.4vw, 4.4rem)/.98 var(--font-display); letter-spacing: -.045em; max-width: 13ch; text-wrap: balance; }
   .giant {
     display: block; width: max-content; max-width: none; min-width: min(4ch, 100%); margin-top: .06em; font-size: clamp(7rem, 3.4rem + 18vw, 14.5rem); line-height: .84; letter-spacing: -.07em; font-weight: 800; font-variant-numeric: tabular-nums;
     background: linear-gradient(168deg, var(--grad-a) 20%, var(--grad-b));
@@ -376,8 +371,6 @@
   .panel .select select option { color: oklch(0.2 0.03 268); background: oklch(0.97 0.006 265); }
   .picker { margin-top: 16px; display: grid; gap: 8px; }
   .picker label { color: var(--text-2); }
-  .you-line { min-height: 3.2em; margin-top: 14px; color: var(--text-2); font-size: .98rem; line-height: 1.45; }
-  .you-line b { color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
   /* ---------- de stippengrafiek (DotPlot): plek in procenten, grootte in pixels ---------- */
   .dp { --dot: 12px; --step: 14px; --axis: 34px; --lh: 26px; position: relative; margin-top: 12px; height: calc(var(--lrows) * var(--lh) + var(--rows) * var(--step) + var(--axis) + 14px); }
   .dp-plot { position: absolute; inset: 0; }
@@ -385,8 +378,6 @@
   .dp-axis span { position: absolute; top: 9px; left: calc(var(--x) * 1%); translate: -50% 0; color: var(--text-2); font: 500 .68rem/1 var(--font-mono); font-variant-numeric: tabular-nums; }
   .dp-axis span::before { content: ""; position: absolute; left: 50%; top: -11px; width: 2px; height: 6px; margin-left: -1px; background: var(--stage-line); }
   .dp-dot { position: absolute; left: calc(var(--x) * 1%); bottom: calc(var(--axis) + 6px + var(--row) * var(--step)); width: var(--dot); height: var(--dot); margin-left: calc(var(--dot) / -2); border-radius: 50%; background: var(--glow); opacity: .92; transition: transform .25s var(--ease), opacity .25s; }
-  .dp[data-mode="hero"] .dp-dot { cursor: pointer; }
-  .dp .is-covered { display: none; }
   .dp-dot:hover { transform: scale(1.25); opacity: 1; }
   .dp-dot.is-you { z-index: 2; background: #fff; box-shadow: 0 0 0 3.5px var(--glow); transform: scale(1.18); opacity: 1; }
   .dp-label { position: absolute; z-index: 3; left: calc(var(--x) * 1%); top: calc((var(--lrow, 0) + var(--extra)) * var(--lh)); translate: -50% 0; height: 22px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 11px; background: oklch(0.27 0.045 268); color: oklch(0.97 0.006 265); font: 600 .72rem/1 var(--font-mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -432,83 +423,95 @@
     .agebars .avg { grid-column: 2 / -1; text-align: left; }
   }
 
-  /* ---------- podium met de kaart ---------- */
-  .stage-sec { color-scheme: dark; position: relative; margin-top: -56px; padding: clamp(56px, 8vw, 104px) 0 clamp(48px, 7vw, 88px); background: var(--stage); color: oklch(0.97 0.006 265); border-radius: var(--radius-xl) var(--radius-xl) 0 0; border-top: 1px solid var(--stage-line); }
-  .stage-sec::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(70% 50% at 50% 0%, oklch(0.4 0.14 var(--h) / .28), transparent 72%); }
+  /* ---------- de kop van een sectie ---------- */
   .sec-head { position: relative; display: grid; align-content: start; gap: 14px; max-width: 46rem; margin-bottom: clamp(24px, 4vw, 40px); }
   .sec-head h2 { font-size: clamp(2rem, 1.1rem + 3.4vw, 3.6rem); line-height: 1; letter-spacing: -.04em; }
-  .sec-head p { color: var(--text-2); font-size: 1.1rem; max-width: 42ch; }
-  .controls { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-bottom: 20px; }
-  .timeline { display: flex; align-items: center; gap: 14px; flex: 1 1 300px; max-width: 560px; }
-  .play { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: oklch(1 0 0 / .1); cursor: pointer; transition: background-color .2s, transform .2s var(--ease); }
-  .play:hover { background: oklch(1 0 0 / .18); transform: scale(1.06); }
-  .yearout { min-width: 3.3ch; text-align: right; font: 700 1.9rem/1 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .sec-head p:not(.eyebrow) { color: var(--text-2); font-size: 1.1rem; max-width: 42ch; }
+
+  /* ---------- de bovenkant van een metriekpagina (StageMap) ----------
+     Kop, antwoord, kaart en landkiezer in één donker vlak. Sinds 26 december 2026 is dit het
+     eerste scherm; daarvoor stond er een lichte kop van een heel scherm boven. */
+  .stage-sec { color-scheme: dark; position: relative; margin-top: clamp(64px, 9vw, 120px); padding: clamp(40px, 6vw, 72px) 0 clamp(36px, 5vw, 64px); background: var(--stage); color: oklch(0.97 0.006 265); border-radius: var(--radius-xl); border-block: 1px solid var(--stage-line); }
+  .stage-sec::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(60% 55% at 78% 30%, oklch(0.42 0.15 var(--h) / .3), transparent 72%), radial-gradient(38% 34% at 4% 0%, oklch(0.42 0.12 calc(var(--h) + 58) / .22), transparent 72%); }
+  /* Als kop van de pagina loopt het vlak door achter de balk (12px lucht en 58px pil). */
+  .stage-sec.stage-top { margin-top: -70px; padding-top: calc(70px + clamp(20px, 2.4vw, 32px)); border-top: 0; border-radius: 0 0 var(--radius-xl) var(--radius-xl); }
+  .stage-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .stage-head { max-width: 40rem; }
+  .stage-head :is(h1, h2) { margin-top: 10px; font-size: clamp(2rem, 1.35rem + 2.3vw, 3.1rem); line-height: 1.02; letter-spacing: -.04em; }
+  /* Het antwoord op de zoekvraag, met het cijfer vet. Daaronder de bevinding. */
+  .stage-answer { margin-top: 14px; font-size: clamp(1.06rem, 1rem + .28vw, 1.2rem); line-height: 1.5; }
+  .stage-answer b { font-weight: 700; color: var(--data); }
+  .stage-claim { margin-top: 10px; color: var(--text-2); }
+  .stage-note { color: var(--text-2); font-size: .92rem; line-height: 1.55; max-width: 60ch; }
+  .stage-note em { font-style: normal; color: var(--text); }
+  .stage-note b { color: var(--text); font-weight: 600; }
+  .stage-sec .seg { background: oklch(1 0 0 / .08); }
+  .stage-sec .seg button[aria-pressed="true"] { background: oklch(0.97 0.006 265); color: oklch(0.2 0.03 268); }
+
+  /* De kaart, en ernaast het paneel van één land. */
+  .mapwrap { position: relative; min-width: 0; }
+  .stagemap { width: 100%; height: auto; }
+  .stagemap .land path { cursor: pointer; stroke: var(--stage); stroke-width: 1.1; stroke-linejoin: round; transition: fill .4s ease, filter .2s, opacity .2s; }
+  .stagemap .land path:hover { filter: brightness(1.18) saturate(1.1); stroke: oklch(0.97 0.006 265); stroke-width: 1.6; }
+  .stagemap .land path.sel { stroke: #fff; stroke-width: 2.6; filter: drop-shadow(0 0 14px color-mix(in oklab, var(--glow) 80%, transparent)); }
+  .stagemap .ctx path { fill: oklch(0.245 0.035 268); stroke: var(--stage); stroke-width: .8; }
+  .stagemap text { font-family: var(--font-text); font-weight: 650; text-anchor: middle; dominant-baseline: central; pointer-events: none; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .legend { display: grid; gap: 8px; margin-top: 14px; }
+  .legend-title { color: var(--text-2); line-height: 1.45; }
+  .legend-bar { display: grid; grid-template-columns: repeat(6, 1fr); height: 10px; border-radius: 99px; overflow: hidden; }
+  .legend-ticks { display: grid; grid-template-columns: repeat(6, 1fr); color: var(--text-2); font: 500 .72rem/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+  .legend-ticks span { position: relative; text-align: right; padding-right: 0; transform: translateX(50%); }
+  .legend-nodata { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: .82rem; line-height: 1.35; }
+  .legend-nodata i { flex: none; width: 22px; height: 10px; border-radius: 3px; background: repeating-linear-gradient(135deg, var(--r3) 0 3px, oklch(0.14 0.03 268 / .6) 3px 5px); }
+  .smallchips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; color: var(--text-2); font-size: .85rem; }
+  .smallchip { display: inline-flex; align-items: center; min-height: 38px; gap: .55em; padding: .5em .95em; border: 1px solid var(--stage-line); border-radius: 999px; background: oklch(1 0 0 / .05); color: var(--text-2); font: 500 .78rem/1 var(--font-mono); cursor: pointer; transition: background-color .2s, border-color .2s; }
+  .smallchip b { color: #fff; font-variant-numeric: tabular-nums; }
+  .smallchip span { white-space: nowrap; }
+  .smallchip:hover, .smallchip[aria-pressed="true"] { border-color: var(--glow); background: oklch(1 0 0 / .1); }
   .brk-foot { margin-top: 14px; max-width: 70ch; color: var(--text-2); font-size: .9rem; }
   /* De downloadregel onder een tabel (4 december 2026): klein, want hij is voor wie hem zoekt. */
   .csv-line { margin-top: 10px; max-width: 70ch; color: var(--text-2); font-size: .9rem; }
   .csv-line a { font-weight: 600; }
   .brkcap { margin-top: 6px; color: var(--text-2); font-size: .78rem; line-height: 1.45; }
-  input[type="range"] { --p: 100%; flex: 1; min-width: 0; height: 30px; margin: 0; background: transparent; appearance: none; cursor: pointer; }
-  input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(to right, var(--glow) var(--p), var(--stage-line) var(--p)); }
-  input[type="range"]::-moz-range-track { height: 6px; border-radius: 99px; background: var(--stage-line); }
-  input[type="range"]::-moz-range-progress { height: 6px; border-radius: 99px; background: var(--glow); }
-  input[type="range"]::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 0 0 5px color-mix(in oklab, var(--glow) 40%, transparent), 0 4px 12px rgb(0 0 0 / .4); transition: box-shadow .2s; }
-  input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 0 0 5px color-mix(in oklab, var(--glow) 40%, transparent), 0 4px 12px rgb(0 0 0 / .4); }
-  input[type="range"]:active::-webkit-slider-thumb { box-shadow: 0 0 0 9px color-mix(in oklab, var(--glow) 40%, transparent), 0 4px 12px rgb(0 0 0 / .4); }
-  .stage-sec .seg { background: oklch(1 0 0 / .08); }
-  .stage-sec .seg button[aria-pressed="true"] { background: oklch(0.97 0.006 265); color: oklch(0.2 0.03 268); }
-  .map-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, .9fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
-  .mapwrap { position: relative; min-width: 0; }
-  #map { width: 100%; height: auto; }
-  #map .land path { cursor: pointer; stroke: var(--stage); stroke-width: 1.1; stroke-linejoin: round; transition: fill .4s ease, filter .2s, opacity .2s; }
-  #map .land path:hover { filter: brightness(1.18) saturate(1.1); stroke: oklch(0.97 0.006 265); stroke-width: 1.6; }
-  #map .land path.sel { stroke: #fff; stroke-width: 2.6; filter: drop-shadow(0 0 14px color-mix(in oklab, var(--glow) 80%, transparent)); }
-  #map .land path:focus-visible { outline: none; stroke: #fff; stroke-width: 3; }
-  #map .ctx path { fill: oklch(0.215 0.035 268); stroke: var(--stage); stroke-width: .8; }
-  #map text { font-family: var(--font-text); font-weight: 650; text-anchor: middle; dominant-baseline: central; pointer-events: none; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-  .legend { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 28px; margin-top: 18px; }
-  .legend-scale { flex: 1 1 280px; max-width: 460px; }
-  .legend-bar { display: grid; grid-template-columns: repeat(6, 1fr); height: 10px; border-radius: 99px; overflow: hidden; }
-  .legend-ticks { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 6px; color: var(--text-2); font: 500 .72rem/1 var(--font-mono); font-variant-numeric: tabular-nums; }
-  .legend-ticks span { position: relative; text-align: right; padding-right: 0; transform: translateX(50%); }
-  .legend-nodata { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: .82rem; }
-  .legend-nodata i { width: 22px; height: 10px; border-radius: 3px; background: repeating-linear-gradient(135deg, var(--stage-2) 0 3px, var(--stage-line) 3px 5px); }
-  .smallchips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; color: var(--text-2); font-size: .85rem; }
-  .smallchip { display: inline-flex; align-items: center; min-height: 38px; gap: .55em; padding: .5em .95em; border: 1px solid var(--stage-line); border-radius: 999px; background: oklch(1 0 0 / .05); color: var(--text-2); font: 500 .78rem/1 var(--font-mono); cursor: pointer; transition: background-color .2s, border-color .2s; }
-  .smallchip b { color: #fff; font-variant-numeric: tabular-nums; }
-  .smallchip:hover, .smallchip[aria-pressed="true"] { border-color: var(--glow); background: oklch(1 0 0 / .1); }
-  .aside { min-width: 0; display: grid; gap: 16px; }
-  .inspect, .ranking { border: 1px solid var(--stage-line); border-radius: var(--radius-lg); background: color-mix(in oklab, var(--stage-2) 78%, transparent); }
-  .inspect { padding: 22px; }
-  .inspect .who { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-  .inspect h3 { font-size: 1.5rem; letter-spacing: -.03em; line-height: 1.1; }
-  .inspect .ctxl { color: var(--text-2); }
-  .inspect .big { margin: 10px 0 2px; font: 800 4.4rem/.9 var(--font-display); letter-spacing: -.06em; font-variant-numeric: tabular-nums; color: var(--data); }
-  .inspect .big small { margin-left: 8px; font: 500 .72rem/1 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
-  .inspect .rk { color: var(--text-2); font-size: .94rem; }
-  .inspect dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
-  .inspect dl div { padding: 10px 12px; border-radius: 14px; background: oklch(1 0 0 / .05); }
-  .inspect dt { font: 500 .66rem/1 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
-  .inspect dd { margin-top: 6px; font: 700 1.2rem/1 var(--font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .inspect .spark { width: 100%; height: 56px; margin-top: 14px; }
-  .inspect .go { display: inline-flex; margin-top: 4px; padding: 10px 0; font-weight: 600; font-size: .94rem; }
-  .ranking { overflow: hidden; }
-  .rankhead { display: flex; gap: 8px; padding: 14px 14px 8px; }
-  .rankhead input { flex: 1; min-width: 0; height: 42px; padding: 0 16px; border: 1px solid var(--stage-line); border-radius: 999px; background: oklch(1 0 0 / .05); }
-  .rankhead input::placeholder { color: var(--text-3); }
-  .rankhead button { height: 42px; padding: 0 16px; border: 1px solid var(--stage-line); border-radius: 999px; background: transparent; font-weight: 600; font-size: .85rem; white-space: nowrap; cursor: pointer; }
-  .rankhead button:hover { background: oklch(1 0 0 / .08); }
-  .ranklist { max-height: 440px; overflow-y: auto; padding: 4px 8px 10px; scrollbar-width: thin; scrollbar-color: var(--stage-line) transparent; }
-  .row { width: 100%; display: grid; grid-template-columns: 24px 38px minmax(0, 1fr) minmax(40px, 76px) 46px; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 14px; background: transparent; text-align: left; cursor: pointer; }
-  .row:hover { background: oklch(1 0 0 / .06); }
-  .row[aria-pressed="true"] { background: color-mix(in oklab, var(--glow) 18%, transparent); }
-  .row .rk { color: var(--text-2); text-align: right; font: 500 .74rem/1 var(--font-mono); }
-  .row .cc { padding: 4px 0; border-radius: 8px; background: oklch(1 0 0 / .08); text-align: center; font: 600 .7rem/1 var(--font-mono); letter-spacing: .04em; }
-  .row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: .94rem; }
-  .row .bar { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--r2), var(--r4)); }
-  .row .v { text-align: right; font: 700 1rem/1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .row[data-nodata="1"] .v { color: var(--text-2); font-weight: 500; }
-  .foot-note { padding: 0 18px 14px; color: var(--text-3); font-size: .78rem; }
+
+  .inspect { min-width: 0; padding: 18px 20px; border: 1px solid var(--stage-line); border-radius: var(--radius-lg); background: color-mix(in oklab, var(--stage-2) 78%, transparent); }
+  .inspect .picker { margin: 0; }
+  .inspect .select select { height: 48px; }
+  .inspect .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; margin: 14px 0 6px; }
+  .inspect .big span { font: 800 clamp(3.6rem, 2.9rem + 1.6vw, 4.5rem)/.9 var(--font-display); letter-spacing: -.06em; font-variant-numeric: tabular-nums; background: linear-gradient(168deg, var(--grad-a) 20%, var(--grad-b)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+  .inspect .big small { font: 500 .78rem/1.2 var(--font-mono); letter-spacing: .05em; color: var(--text); }
+  .inspect .big .when { margin-left: auto; color: var(--text-2); }
+  .inspect .rk { min-height: 3em; color: var(--text-2); font-size: .94rem; line-height: 1.5; }
+  .inspect dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .inspect dl div { display: flex; flex-direction: column; justify-content: space-between; padding: 9px 12px; border-radius: 14px; background: oklch(1 0 0 / .05); }
+  .inspect dt { font: 500 .66rem/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+  .inspect dd { margin-top: 5px; font: 700 1.15rem/1 var(--font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  /* de stip op het laatste jaar is een los element: een cirkel in de uitgerekte svg zou een ovaal worden */
+  .inspect .sparkwrap { position: relative; margin-top: 14px; color: var(--glow); }
+  .inspect .spark { width: 100%; height: 44px; }
+  .inspect .brkcap { min-height: 2.9em; }
+  .spark-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2.5px var(--glow); }
+
+  /* "Waar pas jij?", onder de kaart en in hetzelfde vlak: het land uit de kiezer staat er al in. */
+  .yours { position: relative; display: grid; gap: 16px; margin-top: clamp(24px, 4vw, 44px); padding-top: clamp(24px, 3.4vw, 36px); border-top: 1px solid var(--stage-line); }
+  .yours h2 { font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem); line-height: 1.05; letter-spacing: -.035em; }
+  .yours header p { margin-top: 8px; color: var(--text-2); }
+  .yours .madlib { font-size: clamp(1.3rem, 1.1rem + .7vw, 1.6rem); }
+  /* Zo breed als het gekozen land, niet als "Bosnia and Herzegovina". Kent de browser dit niet, dan is het veld gewoon breder. */
+  .yours .madlib .select select { field-sizing: content; }
+  .yours .madlib .btn { margin-left: 0; }
+  .yours .field-hint { margin-top: 14px; font-size: .88rem; }
+  .yours .result { margin-top: 22px; }
+  .yours .result h3 { font-size: clamp(1.4rem, 1.2rem + .9vw, 1.95rem); line-height: 1.15; letter-spacing: -.03em; }
+
+  @media (min-width: 1041px) {
+    .stage-grid { grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "head map" "card map" "note map"; gap: 22px clamp(28px, 4vw, 56px); }
+    .stage-head { grid-area: head; }
+    .mapcol { grid-area: map; }
+    .inspect { grid-area: card; }
+    .stage-note { grid-area: note; }
+    .yours { grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); }
+  }
 
   /* ---------- "waar pas jij?" ---------- */
   .fit { padding: clamp(64px, 9vw, 120px) 0 0; }
@@ -566,6 +569,11 @@
 
   /* ---------- feiten (bento), tabel, methode ---------- */
   .block { padding: clamp(64px, 9vw, 120px) 0 0; }
+  /* Onder de bovenkant van een metriekpagina: minder lucht, en tussenkoppen die kleiner zijn
+     dan de kop van de pagina. Daarvoor was de h2 groter dan de nieuwe h1. */
+  .stage-top ~ .block { padding-top: clamp(52px, 6.5vw, 92px); }
+  :is(.stage-top, .stage-top + script) + .block { padding-top: clamp(36px, 4.6vw, 60px); }
+  .stage-top ~ .block .sec-head h2 { font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.6rem); line-height: 1.04; }
 
   /*
    * Een korte kop, voor een pagina waar het ding zelf meteen moet beginnen.
@@ -644,11 +652,7 @@
 
   /* ---------- breakpoints ---------- */
   @media (max-width: 1040px) {
-    .hero-grid { grid-template-columns: 1fr; }
     .hero h1 { max-width: 16ch; }
-    .hero .claim { max-width: 16ch; }
-    .map-grid { grid-template-columns: 1fr; }
-    .ranklist { max-height: 380px; }
     .fit-grid { grid-template-columns: 1fr; }
     .sharebox { position: static; }
     .unlock { grid-template-columns: 1fr; }
@@ -690,15 +694,11 @@
   @media (max-width: 760px) {
     .nav { padding-left: 16px; }
     .seg { width: 100%; } .seg button { flex: 1; padding-inline: 8px; }
-    .timeline { max-width: none; flex-basis: 100%; }
-    .controls .btn { width: 100%; }
-    .row { grid-template-columns: 22px 36px minmax(0, 1fr) 46px; } .row .bar { display: none; }
     .madlib { font-size: 1.5rem; }
     .madlib .btn { width: 100%; margin: 6px 0 0; }
     .method-grid dl div { grid-template-columns: 1fr; gap: 6px; }
     .bento { grid-template-columns: 1fr; }
     .tile.s4, .tile { grid-column: span 1; min-height: 190px; }
-    .stage-sec { margin-top: -44px; }
   }
 }
 
@@ -830,7 +830,7 @@
     .cat-btn { padding-inline: 6px; }
     .lang-menu summary svg { display: none; }
     .btn { padding-inline: 18px; white-space: normal; line-height: 1.2; }
-    h1, h2, h3, .hero .claim { hyphens: auto; overflow-wrap: break-word; }
+    h1, h2, h3 { hyphens: auto; overflow-wrap: break-word; }
   }
   /* Zonder popover (Safari vóór 17, Firefox vóór 125) gaat het paneel niet open. Dan
      liever geen knop die niets doet: de voet noemt elke metriek, en dat is platte HTML. */
@@ -841,65 +841,68 @@
 
 @layer sections {
   /* ---------- kaart en tabel van de pagina: StageMap en RankTable ---------- */
-  .stage-sec .picker { margin: 0 0 16px; }
   .stage-sec .select select { background: oklch(1 0 0 / .07); border-color: var(--stage-line); }
   .stage-sec .select select:hover { background: oklch(1 0 0 / .11); }
   .stage-sec .select select option { color: oklch(0.2 0.03 268); background: oklch(0.97 0.006 265); }
+  .stage-sec .madlib .select select { background: var(--data-tint); border-color: var(--data); }
 
   /* kleur per klasse: --r0 t/m --r5 staan als variabelen op <html> (src/lib/hue.js), de tekst erop in --rt0 t/m --rt5 */
-  #map .land path.b0 { fill: var(--r0); }
-  #map .land path.b1 { fill: var(--r1); }
-  #map .land path.b2 { fill: var(--r2); }
-  #map .land path.b3 { fill: var(--r3); }
-  #map .land path.b4 { fill: var(--r4); }
-  #map .land path.b5 { fill: var(--r5); }
-  #map .land path.is-empty { fill: var(--stage-2); stroke: var(--stage-line); }
-  #map .hatches path { fill: url(#stale-hatch); pointer-events: none; }
-  #map pattern line { stroke: oklch(0.14 0.03 268 / .55); }
+  .stagemap .land path.b0 { fill: var(--r0); }
+  .stagemap .land path.b1 { fill: var(--r1); }
+  .stagemap .land path.b2 { fill: var(--r2); }
+  .stagemap .land path.b3 { fill: var(--r3); }
+  .stagemap .land path.b4 { fill: var(--r4); }
+  .stagemap .land path.b5 { fill: var(--r5); }
+  .stagemap .land path.is-empty { fill: var(--stage-2); stroke: var(--stage-line); }
+  .stagemap .hatches path { pointer-events: none; }
+  .stagemap pattern line { stroke: oklch(0.14 0.03 268 / .55); }
   /* het getal heeft een rand in de kleur van zijn eigen klasse: valt het deels buiten het land, dan blijft het leesbaar */
-  #map text { font-size: 15px; paint-order: stroke; stroke-width: 2.6px; stroke-linejoin: round; }
-  #map text.b0 { fill: var(--rt0); stroke: var(--r0); }
-  #map text.b1 { fill: var(--rt1); stroke: var(--r1); }
-  #map text.b2 { fill: var(--rt2); stroke: var(--r2); }
-  #map text.b3 { fill: var(--rt3); stroke: var(--r3); }
-  #map text.b4 { fill: var(--rt4); stroke: var(--r4); }
-  #map text.b5 { fill: var(--rt5); stroke: var(--r5); }
-  #map text.is-empty { fill: var(--text-2); stroke: none; }
+  .stagemap text { font-size: 15px; paint-order: stroke; stroke-width: 2.6px; stroke-linejoin: round; }
+  .stagemap text.b0 { fill: var(--rt0); stroke: var(--r0); }
+  .stagemap text.b1 { fill: var(--rt1); stroke: var(--r1); }
+  .stagemap text.b2 { fill: var(--rt2); stroke: var(--r2); }
+  .stagemap text.b3 { fill: var(--rt3); stroke: var(--r3); }
+  .stagemap text.b4 { fill: var(--rt4); stroke: var(--r4); }
+  .stagemap text.b5 { fill: var(--rt5); stroke: var(--r5); }
+  .stagemap text.is-empty { fill: var(--text-2); stroke: none; }
 
-  /* welke landen een getal op de kaart krijgen hangt af van de breedte van de kaart zelf (tierOf in leaving-home-map.js);
-     de rest staat als knop eronder. Een container query, dus het is er al bij de eerste verf en er verspringt niets. */
-  .mapcol { container: mapcol / inline-size; min-width: 0; }
-  #map text.t0 { font-size: 17px; }
-  #map text.t1 { font-size: 15px; }
-  #map text.t2 { font-size: 14px; }
+  /* welke landen een getal op de kaart krijgen hangt af van de breedte van de kaart zelf (tierOf in metric-map.js);
+     de rest staat als knop eronder. Een container query, dus het is er al bij de eerste verf en er verspringt niets.
+     `display: contents` maakt van de knoppen en de legenda twee losse regels: op een telefoon de knoppen boven de
+     kaart en de legenda eronder. Is de kaart breed, dan staan ze samen rechtsboven, waar Rusland niet getekend is. */
+  .mapcol { container: mapcol / inline-size; position: relative; min-width: 0; display: flex; flex-direction: column; }
+  .map-tools { display: contents; }
+  .lens { order: 0; margin-bottom: 12px; }
+  .lens button { flex: 1; }
+  .mapwrap { order: 1; }
+  .legend { order: 2; }
+  .smallchips { order: 3; }
+  .mapcol .brk-foot { order: 4; }
+  .stagemap text.t0 { font-size: 17px; }
+  .stagemap text.t1 { font-size: 15px; }
+  .stagemap text.t2 { font-size: 14px; }
   .smallchip.t2 { display: none; }
+  @container mapcol (min-width: 680px) {
+    .map-tools { position: absolute; top: 0; right: 0; z-index: 1; display: grid; gap: 16px; width: 36%; pointer-events: none; }
+    .lens { order: 1; margin: 0; pointer-events: auto; }
+    .lens button { padding: 8px 6px; font-size: .84rem; }
+    .legend { order: 0; margin: 0; }
+  }
   @container mapcol (max-width: 719px) {
-    #map text.t0 { font-size: 24px; }
-    #map text.t1 { font-size: 21px; }
-    #map text.t2 { display: none; }
+    .stagemap text.t0 { font-size: 24px; }
+    .stagemap text.t1 { font-size: 21px; }
+    .stagemap text.t2 { display: none; }
     .smallchip.t2 { display: inline-flex; }
   }
   @container mapcol (max-width: 479px) {
-    #map text.t0 { font-size: 35px; }
-    #map text.t1 { display: none; }
+    .stagemap text.t0 { font-size: 35px; }
+    .stagemap text.t1 { display: none; }
+    /* Veertien kleine landen zijn hier zeven rijen knoppen, en het paneel stond daardoor een
+       scherm onder de kaart. Eén rij die je opzij schuift, tot aan de rand van het scherm. */
+    .smallchips { flex-wrap: nowrap; margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter); overflow-x: auto; scrollbar-width: none; }
+    .smallchips::-webkit-scrollbar { display: none; }
+    .smallchips > * { flex: none; }
   }
-  .smallchips { align-items: center; }
-  .smallchip span { white-space: nowrap; }
-
-  .legend-title { margin-bottom: 10px; color: var(--text-2); }
-  .legend-nodata i.legend-stale { background: repeating-linear-gradient(135deg, var(--r3) 0 3px, oklch(0.14 0.03 268 / .6) 3px 5px); }
-  /* het jaar boven de naam in plaats van ernaast: een lange naam (Bosnia and Herzegovina) wordt zo niet twee regels,
-     en de hoogte van het paneel blijft hetzelfde voor elk land, dus er verspringt niets als het land wisselt */
-  .inspect .who { flex-direction: column-reverse; align-items: flex-start; gap: 6px; }
-  .inspect h3 { font-size: clamp(1.2rem, .75rem + 1.5vw, 1.5rem); }
-  .inspect .rk { min-height: 3.2em; }
-  .inspect .brkcap { min-height: 4.4em; }
-  @media (max-width: 360px) { .inspect .rk { min-height: 4.8em; } }
-  .inspect dl div { display: flex; flex-direction: column; justify-content: space-between; }
-  /* de stip op het laatste jaar is een los element: een cirkel in de uitgerekte svg zou een ovaal worden */
-  .inspect .sparkwrap { position: relative; margin-top: 14px; color: var(--glow); }
-  .inspect .sparkwrap .spark { margin-top: 0; }
-  .spark-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2.5px var(--glow); }
 
   /* tabel */
   .tablewrap:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }

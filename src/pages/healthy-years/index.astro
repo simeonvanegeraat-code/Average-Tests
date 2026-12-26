@@ -14,6 +14,7 @@ import MetricPersonal from '../../components/MetricPersonal.astro';
 import geo from '../../../data/geo/europe.json';
 import { withArticle } from '../../lib/metric.js';
 import { healthyYearsPage } from '../../lib/pages/healthy-years.js';
+import { pageTop } from '../../lib/page-top.js';
 
 /**
  * De Engelse /healthy-years/.
@@ -26,12 +27,14 @@ const lang = localeOf(Astro.url.pathname);
 const shared = ui(lang).metricPage;
 const { index, metric, h, gender, movement, stale, euValue, bigOnes, widest, otherWay, womenMore, menMore, fewest, fmt, amt, clientJson } =
   healthyYearsPage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 
 const title = `Healthy Life Years by Country in Europe (${h.year})`;
-const description = `A newborn in ${withArticle(h.latest.name)} can expect ${fmt(h.latest.total)} years without a limiting health problem; in ${withArticle(h.earliest.name)} it is ${fmt(h.earliest.total)}. Compare all ${h.countries} countries on a map and see how many you have left.`;
+const description = `A newborn in the EU can expect ${euValue} healthy years (${h.year}). Map and table of ${h.countries} countries, from ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)} to ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}, for men and women.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/healthy-years/" hue={metric.hue}>
+<BaseV2 title={title} description={description} canonical="/healthy-years/" hue={metric.hue} stageTop>
   <MetricSchema
     slot="head"
     path="/healthy-years/"
@@ -43,41 +46,21 @@ const description = `A newborn in ${withArticle(h.latest.name)} can expect ${fmt
     trail={[{ name: "Healthy years", path: '/healthy-years/' }]}
   />
 
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
-      <h1 class="topic" data-reveal>Healthy life years in Europe</h1>
-      <p class="claim" data-reveal>Where you are born makes a bigger difference here than whether you are a man or a woman.</p>
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">healthy years at birth · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">A newborn in {withArticle(h.latest.name)} can expect {fmt(h.latest.total)} years free of any limiting health problem. In {withArticle(h.earliest.name)} it is {fmt(h.earliest.total)}. That is {amt(h.gap)} of difference inside one continent.</p>
-      <div class="hero-cta">
-        <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
-        <span class="hint">{shared.nothingLeavesBrowser}</span>
-      </div>
-      <p class="hero-note">This is not life expectancy. It counts only the years expected without a long-standing limitation in daily activity, so a country can add years of life without adding healthy ones.</p>
-    </div>
-  </section>
-
-  <StageMap geo={geo} index={index} metric={metric} eyebrow={shared.theMap} title="Where healthy years are most and fewest" lede={shared.tapACountry} />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.yourTurn}</p>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="Healthy life years in Europe">
+    <p class="stage-answer">A child born in the European Union in {top.period} can expect <b>{top.eu} healthy years</b>. The figure is lowest in {top.low.names}, at {top.low.value}, and highest in {top.high.names}, at {top.high.value}.</p>
+    <p class="stage-claim">Where you are born makes a bigger difference here than whether you are a man or a woman.</p>
+    <p slot="note">This is not life expectancy. It counts only the years expected without a long-standing limitation in daily activity, so a country can add years of life without adding healthy ones.</p>
+    <Fragment slot="yours">
+      <header>
         <h2 id="compare-title">How many healthy years are left?</h2>
         <p>Enter your age and we will place it against what each country expects at birth.</p>
       </header>
-      <div data-reveal>
+      <div>
         <CompareForm index={index} metric={metric} />
         <MetricPersonal metric="healthy-years" />
-        <div class="limits">
-          <b>This is an expectation at birth, not a forecast for you</b>
-          <p>The figure describes a newborn today under current conditions. Subtracting your age from it is arithmetic, not a prediction: your own health, your country at the time you were born, and everything since all sit outside what this number knows.</p>
-        </div>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
@@ -125,6 +108,11 @@ const description = `A newborn in ${withArticle(h.latest.name)} can expect ${fmt
             </div>
           </div>
         <div class="prose"><p>The big economies are spread across the list: {bigOnes}. The {fewest.count} countries with the fewest healthy years are {fewest.names}.</p></div>
+
+        <div class="limits">
+          <b>This is an expectation at birth, not a forecast for you</b>
+          <p>The figure describes a newborn today under current conditions. Subtracting your age from it is arithmetic, not a prediction: your own health, your country at the time you were born, and everything since all sit outside what this number knows.</p>
+        </div>
       </div>
     </div>
   </section>

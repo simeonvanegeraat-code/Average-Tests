@@ -15,8 +15,8 @@
  *
  * De browser maakt van die stukken elementen met `textContent`, nooit met `innerHTML`.
  *
- * Dit bestand draait **alleen in de browser**: ResultPanel en StatHero importeren
- * `leaving-home-copy.js` in hun clientscript, de server rendert deze zinnen niet.
+ * Dit bestand draait **alleen in de browser**: ResultPanel importeert
+ * `leaving-home-copy.js` in zijn clientscript, de server rendert deze zinnen niet.
  */
 import { grammarOf } from '../../../lib/grammar.js';
 
@@ -27,24 +27,6 @@ const em = (text) => ({ em: text });
 
 export default {
   units: { one: 'year', many: 'years' },
-
-  /**
-   * De regel onder de landkiezer in de kop.
-   *
-   * `eu` is null als er geen Europees cijfer is, `{ equal: true }` als het verschil in
-   * de afronding verdwijnt, en anders `{ amount, later }`.
-   */
-  youLine: ({ name, value, eu }) => {
-    const lead = [`In ${g.withArticle(name)} half had left by `, strong(value)];
-    if (!eu) return [...lead, '.'];
-    if (eu.equal) return [...lead, ', right on the EU figure.'];
-    return [
-      ...lead,
-      ': ',
-      strong(`${eu.amount} ${eu.later ? 'later' : 'earlier'}`),
-      ' than the EU figure.',
-    ];
-  },
 
   /**
    * Waar je eigen leeftijd valt ten opzichte van de middelpunten.

@@ -9,6 +9,7 @@ import geo from '../../../../../data/geo/europe.json';
 import { grammarOf } from '../../../../lib/grammar.js';
 import { periodLabel, periodShort } from '../../../../lib/period.js';
 import { unemploymentByAgePage } from '../../../../lib/pages/unemployment-by-age.js';
+import { pageTop } from '../../../../lib/page-top.js';
 
 /**
  * De Nederlandse /unemployment/by-age/.
@@ -44,6 +45,8 @@ const {
   better,
   bigMovers,
 } = unemploymentByAgePage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(youthIndex, metric, lang);
 
 const g = grammarOf(lang);
 
@@ -71,63 +74,16 @@ const heading =
 
 const title = `Jeugdwerkloosheid per land in Europa (${periodLabel(anchor, { locale: lang })})`;
 const description =
-  `De werkloosheid onder de 25 is ${fmt(eu?.youth ?? null)}% in de Europese Unie, tegenover ` +
-  `${fmt(eu?.older ?? null)}% voor iedereen van 25 tot 74. Elk land, beide leeftijdsgroepen, ` +
-  'en hoe de ranglijst daardoor verandert.';
+  `De jeugdwerkloosheid in de EU was ${fmt(eu?.youth ?? null)}% in ${periodLabel(anchor, { locale: lang })}, tegenover ` +
+  `${fmt(eu?.older ?? null)}% voor mensen van 25 tot 74. Kaart en tabel van ${matched.length} landen, en wie van plaats wisselt.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/unemployment/by-age/" hue={metric.hue}>
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">
-        Eurostat · {matched.length} landen · {periodLabel(anchor, { locale: lang })}
-      </p>
-
-      <h1 data-reveal>{heading}</h1>
-
-      <span class="giant num">{times(eu?.ratio ?? null)}</span>
-      <p class="unit mono">
-        het cijfer onder de 25 tegen het cijfer van 25 tot 74 · <b>{shared.europeanUnion}</b> ·
-        {' '}{periodLabel(eu?.period ?? anchor, { locale: lang })}
-      </p>
-
-      <p class="lead">
-        {fmt(eu?.youth ?? null)}% van de onder-25'ers in de Europese beroepsbevolking is werkloos.
-        Voor iedereen van 25 tot 74 is dat {fmt(eu?.older ?? null)}%.
-        {wider && wider.countries.length > 0 && (
-          <>
-            {' '}Tussen landen is het hoogste totaalcijfer {spreadTimes} keer het laagste. In
-            {' '}{wider.countries.length} van deze {wider.of} landen is de stap tussen de twee
-            leeftijden groter dan dat.
-          </>
-        )}
-      </p>
-
-      <div class="hero-cta">
-        <a class="btn" href="#table">
-          Zoek jouw land{' '}<span class="arr" aria-hidden="true">→</span>
-        </a>
-        <span class="hint">Bijgewerkt zodra Eurostat publiceert, ongeveer een maand erna.</span>
-      </div>
-
-      <p class="hero-note">
-        Dit is een aandeel van de <em>beroepsbevolking</em>, niet van alle jongeren. De meeste
-        onder-25'ers volgen een opleiding en zoeken geen werk, dus die tellen in geen van beide
-        helften van deze breuk mee. Een jeugdwerkloosheid van {fmt(eu?.youth ?? null)}% betekent
-        niet dat {fmt(eu?.youth ?? null)}% van de Europese jongeren thuiszit — het betekent dat van
-        wie werkt of zoekt, dat aandeel het niet gevonden heeft.
-      </p>
-    </div>
-  </section>
-
-  <StageMap
-    geo={geo}
-    index={youthIndex}
-    metric={metric}
-    eyebrow={shared.theMap}
-    title="Waar het het moeilijkst is om te beginnen"
-    lede={shared.tapOrSwitch}
-  />
+<BaseV2 title={title} description={description} canonical="/unemployment/by-age/" hue={metric.hue} stageTop>
+  <StageMap geo={geo} index={youthIndex} metric={metric} eyebrow={top.eyebrow} title="Jeugdwerkloosheid in Europa">
+    <p class="stage-answer">In {top.period} was <b>{top.eu}%</b> van de beroepsbevolking onder de 25 in de Europese Unie werkloos, tegenover {fmt(eu?.older ?? null)}% van de mensen van 25 tot 74. De jeugdwerkloosheid is het laagst in {top.low.names}, met {top.low.value}%, en het hoogst in {top.high.names}, met {top.high.value}%.</p>
+    <p class="stage-claim">{heading}</p>
+    <p slot="note">Dit is een aandeel van de <em>beroepsbevolking</em>, niet van alle jongeren. De meeste onder-25'ers volgen een opleiding en zoeken geen werk, dus die tellen in geen van beide helften van deze breuk mee. Een jeugdwerkloosheid van {fmt(eu?.youth ?? null)}% betekent niet dat {fmt(eu?.youth ?? null)}% van de Europese jongeren thuiszit — het betekent dat van wie werkt of zoekt, dat aandeel het niet gevonden heeft. Bijgewerkt zodra Eurostat publiceert, ongeveer een maand erna.</p>
+  </StageMap>
 
   <section class="block" id="table" aria-labelledby="table-title">
     <div class="wrap">
@@ -209,6 +165,12 @@ const description =
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">{shared.whatTheNumbersSay}</p>
         <h2 id="facts-title">Hetzelfde land, twee verschillende plaatsen</h2>
+        {wider && wider.countries.length > 0 && (
+          <p>
+            Tussen landen is het hoogste totaalcijfer {spreadTimes} keer het laagste. In {wider.countries.length} van
+            deze {wider.of} landen is de stap tussen de twee leeftijden groter dan dat.
+          </p>
+        )}
       </header>
 
       <div data-reveal>

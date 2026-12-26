@@ -174,6 +174,11 @@ en elke pagina gebruikt die. De oude `style.css`, `Base.astro` en het Nederlands
 cluster zijn op 25 oktober 2026 verwijderd; de selector `html[lang="en"]` die beide
 uit elkaar hield staat er nog en mag blijven, maar scheidt niets meer.
 
+**De bovenkant van een metriekpagina is één onderdeel** (sinds 26 december 2026):
+`StageMap.astro`, met `stageTop` op `BaseV2`. Het onderwerp is de h1, daaronder één zin met
+het antwoord en ernaast de kaart, zodat een bezoeker beide ziet zonder te scrollen. De
+cijfers voor die zin komen uit `pageTop()` in `src/lib/page-top.js`. Zet er niets boven.
+
 Semantische HTML, toetsenbord werkt, skip-link en `aria-*` blijven. Vanilla JS, klein en
 leesbaar. Onderdelen praten via gebeurtenissen op `document` (`ha:country`, `ha:age`,
 `ha:submit`) en kennen elkaar verder niet.

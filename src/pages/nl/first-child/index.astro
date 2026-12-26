@@ -12,6 +12,7 @@ import MetricPersonal from '../../../components/MetricPersonal.astro';
 import geo from '../../../../data/geo/europe.json';
 import { grammarOf } from '../../../lib/grammar.js';
 import { firstChildPage } from '../../../lib/pages/first-child.js';
+import { pageTop } from '../../../lib/page-top.js';
 
 /**
  * De Nederlandse /first-child/.
@@ -29,50 +30,33 @@ import { firstChildPage } from '../../../lib/pages/first-child.js';
 const lang = localeOf(Astro.url.pathname);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
-const { index, metric, h, movement, stale, euValue, bigOnes, youngest, oldest, leavingGap, pensionGap, fmt, amt, clientJson } =
+const { index, metric, h, movement, stale, euValue, bigOnes, youngest, oldest, leavingGap, fmt, amt, clientJson } =
   firstChildPage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 
 const g = grammarOf(lang);
 
-const title = `Op welke leeftijd krijgen vrouwen hun eerste kind? Europa vergeleken (${h.year})`;
-const description = `Moeders in ${g.withArticle(h.latest.name)} zijn ${fmt(h.latest.total)} bij hun eerste kind; in ${g.withArticle(h.earliest.name)} ${fmt(h.earliest.total)}. Vergelijk alle ${h.countries} landen op de kaart en zie waar jouw eigen leeftijd valt.`;
+const title = `Leeftijd bij het eerste kind per land in Europa (${h.year})`;
+const description = `Vrouwen in de EU zijn gemiddeld ${euValue} als hun eerste kind komt (${h.year}). Kaart en tabel van ${h.countries} landen, van ${fmt(h.earliest.total)} in ${g.withArticle(h.earliest.name)} tot ${fmt(h.latest.total)} in ${g.withArticle(h.latest.name)}.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/first-child/" hue={metric.hue}>
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} landen · {h.year}</p>
-      <h1 data-reveal>Over deze leeftijd verschillen de landen minder dan over het huis uit gaan of het pensioen.</h1>
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">leeftijd van de moeder bij haar eerste kind · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">Van {fmt(h.earliest.total)} in {g.withArticle(h.earliest.name)} tot {fmt(h.latest.total)} in {g.withArticle(h.latest.name)}: het hele werelddeel past binnen {amt(h.gap)}. De leeftijd waarop de helft van de jongeren het huis uit is, spreidt over {leavingGap}, de leeftijd waarop een pensioen begint over {pensionGap}.</p>
-      <div class="hero-cta">
-        <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
-        <span class="hint">{shared.nothingLeavesBrowser}</span>
-      </div>
-      <p class="hero-note">Dit is de leeftijd van de moeder. Eurostat publiceert hier geen cijfer voor vaders, dus de pagina zegt moeders waar ze moeders bedoelt, in plaats van "ouders" over een gat in de data te schrijven.</p>
-    </div>
-  </section>
-
-  <StageMap geo={geo} index={index} metric={metric} eyebrow={shared.theMap} title="Waar het eerste kind het vroegst komt" lede={shared.tapACountry} />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.yourTurn}</p>
+<BaseV2 title={title} description={description} canonical="/first-child/" hue={metric.hue} stageTop>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="Leeftijd bij het eerste kind in Europa">
+    <p class="stage-answer">Vrouwen in de Europese Unie die in {top.period} hun eerste kind kregen, waren gemiddeld <b>{top.eu} jaar</b>. Ze zijn het jongst in {top.low.names}, met {top.low.value}, en het oudst in {top.high.names}, met {top.high.value}.</p>
+    <p class="stage-claim">Over deze leeftijd verschillen de landen minder dan over het huis uit gaan of het pensioen.</p>
+    <p slot="note">Dit is de leeftijd van de moeder. Eurostat publiceert hier geen cijfer voor vaders, dus de pagina zegt moeders waar ze moeders bedoelt, in plaats van "ouders" over een gat in de data te schrijven.</p>
+    <Fragment slot="yours">
+      <header>
         <h2 id="compare-title">Hoe oud was jij?</h2>
         <p>Vul in hoe oud je was toen je eerste kind geboren werd.</p>
       </header>
-      <div data-reveal>
+      <div>
         <CompareForm index={index} metric={metric} />
         <MetricPersonal metric="first-child" />
-        <div class="limits">
-          <b>Een gemiddelde leeftijd is geen deadline</b>
-          <p>Het cijfer is een gemiddelde over één jaar, geen schema dat iemand volgt. Het zegt niets over vrouwen zonder kinderen, en niets over de leeftijd bij een tweede kind.</p>
-        </div>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
@@ -119,6 +103,11 @@ const description = `Moeders in ${g.withArticle(h.latest.name)} zijn ${fmt(h.lat
             </div>
           </div>
         <div class="prose"><p>De {youngest.count} landen met de jongste moeders bij het eerste kind zijn {youngest.names}; de {oldest.count} met de oudste {oldest.names}. De grote economieën liggen verspreid over de lijst: {bigOnes}.</p></div>
+
+        <div class="limits">
+          <b>Een gemiddelde leeftijd is geen deadline</b>
+          <p>Het cijfer is een gemiddelde over één jaar, geen schema dat iemand volgt. Het zegt niets over vrouwen zonder kinderen, en niets over de leeftijd bij een tweede kind.</p>
+        </div>
       </div>
     </div>
   </section>

@@ -84,7 +84,6 @@ export function firstChildPage(lang) {
     oldest: { count: inWords(oldest.length, lang), names: names(oldest) },
     broken: { count: broken.length, names: names(broken) },
     leavingGap: amt(leaving.gap),
-    pensionGap: amt(pension.gap),
     clientJson,
   };
 }

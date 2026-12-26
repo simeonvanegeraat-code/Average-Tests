@@ -14,6 +14,7 @@ import MetricPersonal from '../../components/MetricPersonal.astro';
 import geo from '../../../data/geo/europe.json';
 import { withArticle } from '../../lib/metric.js';
 import { workingHoursPage } from '../../lib/pages/working-hours.js';
+import { pageTop } from '../../lib/page-top.js';
 
 /**
  * De Engelse /working-hours/.
@@ -26,6 +27,8 @@ const lang = localeOf(Astro.url.pathname);
 const shared = ui(lang).metricPage;
 const { index, metric, h, gender, movement, stale, euValue, bigOnes, closest, runnerUp, shortestLead, longest, fmt, amt, clientJson } =
   workingHoursPage(lang);
+/** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
+const top = pageTop(index, metric, lang);
 
 /** De kaart die het dichtst bij "overal dezelfde kant op" komt, in een zin. */
 const MAP_PHRASE: Record<string, string> = {
@@ -37,10 +40,10 @@ const MAP_PHRASE: Record<string, string> = {
 };
 
 const title = `Average Weekly Working Hours by Country in Europe (${h.year})`;
-const description = `A usual working week runs ${euValue} hours in the European Union — ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)} and ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}. Compare all ${h.countries} countries and see where your own week sits.`;
+const description = `The usual working week in the EU is ${euValue} hours (${h.year}). Map and table of ${h.countries} countries, from ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)} to ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}, for men and women.`;
 ---
 
-<BaseV2 title={title} description={description} canonical="/working-hours/" hue={metric.hue}>
+<BaseV2 title={title} description={description} canonical="/working-hours/" hue={metric.hue} stageTop>
   <MetricSchema
     slot="head"
     path="/working-hours/"
@@ -52,41 +55,21 @@ const description = `A usual working week runs ${euValue} hours in the European 
     trail={[{ name: "Working hours", path: '/working-hours/' }]}
   />
 
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
-      <h1 class="topic" data-reveal>Average working hours in Europe</h1>
-      <p class="claim" data-reveal>In every country measured, women work fewer paid hours than men.</p>
-      <span class="giant num">{euValue}</span>
-      <p class="unit mono">usual hours a week, main job · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">The usual week runs from {fmt(h.earliest.total)} hours in {withArticle(h.earliest.name)} to {fmt(h.latest.total)} in {withArticle(h.latest.name)}. And in all {gender?.of} countries, without a single exception, women's paid week is the shorter one. On every other map here that splits men and women, at least one country goes the other way.</p>
-      <div class="hero-cta">
-        <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
-        <span class="hint">{shared.nothingLeavesBrowser}</span>
-      </div>
-      <p class="hero-note">These are usual hours in the main job, paid work only. Second jobs are not counted, and unpaid work is not counted at all, which is exactly where a large part of the difference between men and women goes.</p>
-    </div>
-  </section>
-
-  <StageMap geo={geo} index={index} metric={metric} eyebrow={shared.theMap} title="Where the working week is longest" lede={shared.tapACountry} />
-
-  <section class="block" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.yourTurn}</p>
+  <StageMap geo={geo} index={index} metric={metric} eyebrow={top.eyebrow} title="Average working hours in Europe">
+    <p class="stage-answer">In {top.period} people in the European Union usually worked <b>{top.eu} hours a week</b> in their main job. The week is shortest in {top.low.names}, at {top.low.value} hours, and longest in {top.high.names}, at {top.high.value}.</p>
+    <p class="stage-claim">In every country measured, women work fewer paid hours than men.</p>
+    <p slot="note">These are usual hours in the main job, paid work only. Second jobs are not counted, and unpaid work is not counted at all, which is exactly where a large part of the difference between men and women goes.</p>
+    <Fragment slot="yours">
+      <header>
         <h2 id="compare-title">How long is your week?</h2>
         <p>Enter the hours you usually work in your main job.</p>
       </header>
-      <div data-reveal>
+      <div>
         <CompareForm index={index} metric={metric} />
         <MetricPersonal metric="working-hours" />
-        <div class="limits">
-          <b>Why the gap is not a gap in work</b>
-          <p>This counts paid hours in one job. Research on time use consistently finds the unpaid hours running the other way, so a smaller number here does not mean a lighter week. We do not have that data on this site, so we will not pretend to settle it.</p>
-        </div>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </StageMap>
 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
@@ -135,6 +118,11 @@ const description = `A usual working week runs ${euValue} hours in the European 
             </div>
           </div>
         <div class="prose"><p>The spread is {amt(h.gap)} from end to end. The {longest.count} longest weeks are all in south-eastern Europe: {longest.names}. Where the week is longer, households tend to be larger as well. The big economies are spread across the list: {bigOnes}.</p></div>
+
+        <div class="limits">
+          <b>Why the gap is not a gap in work</b>
+          <p>This counts paid hours in one job. Research on time use consistently finds the unpaid hours running the other way, so a smaller number here does not mean a lighter week. We do not have that data on this site, so we will not pretend to settle it.</p>
+        </div>
       </div>
     </div>
   </section>
