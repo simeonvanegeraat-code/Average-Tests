@@ -1068,6 +1068,79 @@ waar hij uit komt. `/method/` heeft een eigen blok (`#ds-legal-retirement-age`).
 
 ---
 
+## Wettelijke pensioenleeftijd in 2027 — veertien wetten en pensioeninstituten
+
+**Waarom een eigen dataset.** De tabellen van de Commissie hierboven geven de regels op 1 januari
+2026. Voor acht landen noemen ze de stap van 2027 ook, voor de rest niet. Rond de jaarwisseling
+zoekt men juist die, dus die is per land gelezen in de wet of bij het pensioeninstituut
+**Bestand** `data/legal-retirement-age/2027.json`, met de hand geschreven: per land de oude en de
+nieuwe leeftijd, het letterlijke stuk tekst, het adres en de taal
+**Gelezen** 2026-12-26
+**Licentie** Wetten en officiële bekendmakingen; wij nemen de leeftijd over en citeren er één zin of
+tabelregel bij. De leeftijden van 2026 komen van de Commissie (CC BY 4.0). Het Verenigd Koninkrijk:
+Open Government Licence v3.0 (gelezen op de pagina zelf)
+**Gebruikt voor** `/notes/retirement-age-2027/` en zijn Nederlandse tweeling, de kaart daarvan, de
+kolom "In 2027" en de zinnen over 2027 op `/retirement-age/`, en `/retirement-age/2027.csv`
+
+### Waar het staat
+
+| Land | Bron |
+|---|---|
+| Bulgarije | NSSI, de twee aankondigingen voor 2027 (mannen en vrouwen, PDF) |
+| Duitsland | § 235 SGB VI, de tabel per geboortejaar |
+| Estland | Riigi Teataja, de regeling over de pensioenleeftijd van 2027 |
+| Finland | ETK, het pensioeninstituut |
+| Italië | INPS, bericht van maart 2026 over 2027 en 2028 |
+| Kroatië | Narodne novine 96/2025 |
+| Malta | Social Security, het overzicht van de hervorming (PDF) |
+| Oostenrijk | Sozialministerium, de tabel per geboortedatum |
+| Portugal | Diário da República, Portaria 476/2025/1 |
+| Roemenië | Legea 360/2023, bijlage met de leeftijd per geboortemaand |
+| Slowakije | Zákon 461/2003, bijlage 3a (PDF van Slov-Lex) |
+| Spanje | Seguridad Social, de tabel per jaar |
+| Tsjechië | ČSSZ, de tabel per geboortejaar |
+| Zwitserland | BSV, de pagina over AHV 21 |
+| Verenigd Koninkrijk | GOV.UK, State Pension age timetable. Doet niet mee in de telling van 31 |
+| Griekenland | ministerie van Arbeid, bericht van 27 februari 2026: geen verhoging voor 2027 |
+
+De adressen staan in het bestand, en in de grafiek van het artikel achter elk land.
+
+### Wat er vergeleken wordt
+
+De leeftijd van de **laatste mensen die hem in 2027 bereiken**, tegen die van de laatsten daarvoor.
+Alleen zo zijn landen die elk kalenderjaar een leeftijd vaststellen te vergelijken met landen die
+hem aan het geboortejaar hangen. Twee leeftijden van 2026 wijken daardoor af van `/retirement-age/`,
+en het artikel zegt dat:
+
+- **Malta**: de Commissie noemt alleen wie vanaf 1962 geboren is (65). De groep daarvoor kon op 64,
+  en de laatsten daarvan werden dat in december 2025. In 2026 bereikt niemand er de leeftijd.
+- **Roemenië**: de Commissie geeft 62 jaar en 6 maanden, de leeftijd op 1 januari. Aan het eind van
+  2026 is die een maand hoger.
+
+**Voor de andere zeventien landen is geen verhoging gevonden, en zo staat het er ook.** Voor België,
+Frankrijk, Nederland en Zweden dekt de tekst van de Commissie 2027 letterlijk, voor Griekenland de
+uitspraak van het ministerie. Voor de overige twaalf is dat niet zo hard.
+
+### Validatie
+
+`npm run legal:validate` draait ook `scripts/validate-legal-2027.mjs`. Die leest elke leeftijd terug
+uit zijn eigen citaat, vergelijkt de leeftijden van 2026 en acht van de veertien stappen met de
+Commissie, en rekent na dat wie aan een geboortejaar hangt de leeftijd echt in 2027 bereikt.
+
+Of de citaten op de pagina's van de uitgevers staan, kan die poort niet nagaan: er zitten PDF's en
+een Word-bestand tussen, en twee pagina's laten zich niet door een script lezen. Op 26 december 2026 zijn alle 23
+citaten met een los script teruggezocht in de opgehaalde documenten (0 ontbraken), en zijn Estland en
+Portugal met de hand geopend.
+
+### Verversen
+
+Dit bestand gaat over één jaar en verandert daarna niet meer, behalve als een land zijn wet nog
+wijzigt. Verschijnt de editie van de Commissie van januari 2027, dan verdwijnt de kolom "In 2027" van
+`/retirement-age/` vanzelf; het artikel blijft staan. Controleer dan of de Commissie dezelfde
+leeftijden geeft: de poort slaat die vergelijking over zodra de edities verschillen, en zegt dat.
+
+---
+
 ## Natural Earth — landgrenzen voor de Europakaart
 
 **Uitgever** Natural Earth
