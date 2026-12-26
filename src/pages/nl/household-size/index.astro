@@ -1,5 +1,6 @@
 ---
 import { ui } from '../../../lib/ui.js';
+import { andList } from '../../../lib/articles.js';
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import Related from '../../../components/Related.astro';
@@ -27,7 +28,7 @@ import { householdSizePage } from '../../../lib/pages/household-size.js';
 const lang = localeOf(Astro.url.pathname);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
-const { index, metric, h, movement, stale, euValue, ratio, small5, large5, bigOnes, fmt, clientJson } =
+const { index, metric, h, movement, stale, euValue, ratio, small, large, north, bigOnes, fmt, clientJson } =
   householdSizePage(lang);
 
 const g = grammarOf(lang);
@@ -43,7 +44,7 @@ const description = `Het gemiddelde Europese huishouden telt ${euValue} personen
       <h1 data-reveal>In het ene Europese land wonen er {ratio} keer zo veel mensen onder één dak als in het andere.</h1>
       <span class="giant num">{euValue}</span>
       <p class="unit mono">personen per huishouden · <b>Europese Unie</b> · {h.year}</p>
-      <p class="lead">In {g.withArticle(h.earliest.name)} telt het gemiddelde huishouden {fmt(h.earliest.total)} personen. In {g.withArticle(h.latest.name)} is dat {fmt(h.latest.total)}. Geen verschil van een paar procent — het een is {ratio} keer het ander.</p>
+      <p class="lead">In {g.withArticle(h.earliest.name)} telt het gemiddelde huishouden {fmt(h.earliest.total)} personen. In {g.withArticle(h.latest.name)} is dat {fmt(h.latest.total)}.</p>
       <div class="hero-cta">
         <a class="btn" href="#compare">Vergelijk jezelf <span class="arr" aria-hidden="true">→</span></a>
         <span class="hint">Niets van wat je typt verlaat je browser.</span>
@@ -66,7 +67,7 @@ const description = `Het gemiddelde Europese huishouden telt ${euValue} personen
         <MetricPersonal metric="household-size" />
         <div class="limits">
           <b>Wat één huishouden je niet kan vertellen</b>
-          <p>Jouw huishouden is één adres; het landcijfer is een gemiddelde over miljoenen. Erboven of eronder zitten zegt niets over of jouw huishouden ongewoon is — er zijn genoeg landen met een gemiddelde van twee terwijl de meeste huishoudens er één of drie hebben, en bijna geen enkele precies twee.</p>
+          <p>Jouw huishouden is één adres; het landcijfer is een gemiddelde over miljoenen. Erboven of eronder zitten zegt niets over of jouw huishouden ongewoon is: alleenwonenden en gezinnen van vijf zitten in hetzelfde gemiddelde.</p>
         </div>
       </div>
     </div>
@@ -87,7 +88,7 @@ const description = `Het gemiddelde Europese huishouden telt ${euValue} personen
     <div class="wrap">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">Wat de cijfers zeggen</p>
-        <h2 id="facts-title">Er loopt een lijn van noordwest naar zuidoost</h2>
+        <h2 id="facts-title">Het noorden woont in de kleinste huishoudens</h2>
       </header>
       <div data-reveal>
           <div class="bento">
@@ -95,8 +96,8 @@ const description = `Het gemiddelde Europese huishouden telt ${euValue} personen
               <div>
                 <b>{ratio}×</b>
                 <p>
-                  het verschil tussen het grootste en het kleinste gemiddelde huishouden. De vijf
-                  kleinste zijn {small5}; de vijf grootste {large5}.
+                  het verschil tussen het grootste en het kleinste gemiddelde huishouden. De{' '}
+                  {small.count} kleinste staan in {small.names}; de {large.count} grootste in {large.names}.
                 </p>
               </div>
               <span class="meta mono">{h.year}</span>
@@ -112,7 +113,7 @@ const description = `Het gemiddelde Europese huishouden telt ${euValue} personen
               <span class="meta mono">waarom deze pagina geen historie heeft</span>
             </div>
           </div>
-        <div class="prose"><p>Het patroon is eerst geografisch en daarna al het andere. Huishoudens krimpen naar het noorden en het westen en groeien naar het zuiden en het oosten, en de grote economieën liggen dicht bij elkaar in het midden: {bigOnes}. Wat het verschil ook drijft, rijkdom alleen is het niet.</p></div>
+        <div class="prose"><p>{north.all ? `Alle ${north.of} landen met de kleinste huishoudens zijn Noords of Baltisch.` : `${north.count[0].toUpperCase()}${north.count.slice(1)} van de ${north.of} landen met de kleinste huishoudens zijn Noords of Baltisch; ${north.single ? 'het andere is' : 'de andere zijn'} ${north.others}.`} De grote economieën liggen verspreid over de lijst: {bigOnes}.</p></div>
       </div>
     </div>
   </section>
@@ -134,7 +135,7 @@ const description = `Het gemiddelde Europese huishouden telt ${euValue} personen
             <dt>Dekking</dt>
             <dd>
               {h.countries} landen hebben een cijfer voor {h.year}.
-              {stale.length > 0 && (<> {stale.slice(0, 6).map((country: any) => `${country.name} (${country.year})`).join(', ')} stopten eerder met rapporteren en staan op hun meest recente jaar, gearceerd op de kaart en benoemd in de tabel.</>)}
+              {stale.length > 0 && (<> {andList(stale.map((country: any) => `${country.name} (${country.year})`), lang)}{' '}{stale.length === 1 ? 'heeft' : 'hebben'} geen cijfer voor {h.year} en {stale.length === 1 ? 'staat' : 'staan'} op het laatste jaar dat er is, gearceerd op de kaart en benoemd in de tabel.</>)}
               {' '}{shared.notInDataset}
             </dd>
           </div>
@@ -143,7 +144,7 @@ const description = `Het gemiddelde Europese huishouden telt ${euValue} personen
             <dd>
               {movement
                 ? `Geen binnen het venster dat hier gebruikt wordt, ${movement.since} tot ${movement.until}.`
-                : `Eurostat markeert een breuk in ${index.lastBreak}, in of net vóór het laatste jaar, dus er staat op deze pagina geen vergelijking met het verleden. Een cijfer dat op een trend lijkt maar over een breuk heen loopt is erger dan geen trend.`}
+                : `Eurostat markeert een breuk in ${index.lastBreak}, in of net vóór het laatste jaar, dus deze pagina zet geen getal op de verandering door de tijd; de lijnen in de tabel stoppen bij elke breuk. Een cijfer dat op een trend lijkt maar over een breuk heen loopt is erger dan geen trend.`}
             </dd>
           </div>
         </dl>

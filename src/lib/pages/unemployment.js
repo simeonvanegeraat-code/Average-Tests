@@ -36,6 +36,7 @@ import {
 } from '../metric.js';
 import { aggregatePair, pairs, rankShift, sameMonth, widerThanSpread } from '../unemployment-age.js';
 import { periodNumber } from '../period.js';
+import { claim } from '../claim.js';
 import baseMetric from '../metrics/unemployment.js';
 import rawIndex from '../../../data/unemployment/index.json';
 import rawYouthIndex from '../../../data/unemployment-under25/index.json';
@@ -49,6 +50,15 @@ export function unemploymentPage(lang) {
 
   const h = headline(index);
   const gender = genderGap(index);
+  /**
+   * De tegel zegt dat dit land "het grootste verschil van de N" heeft, en noemt daarna het
+   * grootste de andere kant op. Dat klopt alleen zolang het eerste ook echt groter is. Op
+   * /healthy-years/ ging precies dat mis (20 december 2026), dus hier staat het slot erbij.
+   */
+  claim(
+    !gender?.widestOther || Math.abs(gender.widestOther.men - gender.widestOther.women) > gender.widestGap,
+    'has the widest gap between men and women of all countries',
+  );
   const movement = trend(index);
   const longer = unbrokenRun(index);
   const stale = staleCountries(index);

@@ -1,5 +1,6 @@
 ---
 import { ui } from '../../../lib/ui.js';
+import { andList } from '../../../lib/articles.js';
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import Related from '../../../components/Related.astro';
@@ -51,9 +52,10 @@ const {
   ret,
   retCite,
   euValue,
-  early5,
-  late5,
+  early,
+  late,
   bigOnes,
+  laterFor,
   womenLater,
   names,
   fmt,
@@ -276,7 +278,7 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
         <MetricPersonal metric="pension-age" />
         <div class="limits">
           <b>Waarom jouw eigen antwoord moeilijk te plaatsen is</b>
-          <p>De landcijfers beschrijven mensen die al een pensioen ontvangen — vooral mensen die jaren geleden stopten, onder regels die sindsdien veranderd zijn. Ben je nog niet met pensioen, dan vergelijk je jouw verwachting met hun geschiedenis, en in de meeste landen is de wettelijke leeftijd sindsdien gestegen.</p>
+          <p>De landcijfers beschrijven mensen die al een pensioen ontvangen — vooral mensen die jaren geleden stopten, onder regels die sindsdien veranderd zijn. Ben je nog niet met pensioen, dan vergelijk je jouw verwachting met hun geschiedenis. Voor wie nu begint te werken, ligt <a href="#statutory">de normale pensioenleeftijd van de OECD</a> later dan vandaag in {laterFor.men} van deze {ret.of} landen voor mannen en {laterFor.women} voor vrouwen.</p>
         </div>
       </div>
     </div>
@@ -306,8 +308,8 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
               <b>{amt(h.gap)}</b>
               <p>
                 scheidt het vroegste land van het laatste — {g.withArticle(h.earliest.name)} op{' '}
-                {fmt(h.earliest.total)} en {g.withArticle(h.latest.name)} op {fmt(h.latest.total)}. De vijf
-                vroegste zijn {early5}; de vijf laatste {late5}.
+                {fmt(h.earliest.total)} en {g.withArticle(h.latest.name)} op {fmt(h.latest.total)}. De{' '}
+                {early.count} vroegste staan in {early.names}; de {late.count} laatste in {late.names}.
               </p>
             </div>
             <span class="meta mono">{h.year}</span>
@@ -356,7 +358,7 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
                         'Een lagere wettelijke leeftijd voor vrouwen, waar die bestaat of bestond, is maar een deel van wat dit cijfer meet: het hangt er ook van af wie lang genoeg gewerkt heeft om überhaupt pensioen te krijgen, en wie eerder stopte dan nodig was.'}
                   </p>
                 </div>
-                <span class="meta mono">de helft die niemand verwacht</span>
+                <span class="meta mono">andersom</span>
               </div>
             </div>
           )
@@ -364,9 +366,7 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
 
         <div class="prose">
           <p>
-            De grote economieën zitten dicht bij elkaar in het midden: {bigOnes}. De spreiding zit aan de
-            randen — vroeg in het zuidoosten en in Oostenrijk, laat in de Noordse landen en{' '}
-            {g.withArticle(h.latest.name)}.
+            De grote economieën liggen verspreid over de lijst: {bigOnes}.
           </p>
         </div>
       </div>
@@ -489,7 +489,7 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
         </div>
         <p class="table-note">
           Elk land draagt zijn eigen meest recente jaar waarin zowel mannen als vrouwen gepubliceerd zijn.
-          {exit.stale.length > 0 && ` ${exit.stale.map((country: any) => `${country.name} (${country.year})`).join(', ')} stopten eerder.`}
+          {exit.stale.length > 0 && ` ${andList(exit.stale.map((country: any) => `${country.name} (${country.year})`), lang)} ${exit.stale.length === 1 ? 'heeft' : 'hebben'} geen cijfer voor ${exit.year}.`}
         </p>
       </div>
     </div>

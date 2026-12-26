@@ -1,5 +1,6 @@
 ---
 import { ui } from '../../lib/ui.js';
+import { andList } from '../../lib/articles.js';
 import { localeOf, linkTo } from '../../lib/locales.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
 import Questions from '../../components/Questions.astro';
@@ -28,7 +29,8 @@ import { firstChildPage } from '../../lib/pages/first-child.js';
 const lang = localeOf(Astro.url.pathname);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
-const { index, metric, h, movement, stale, euValue, bigOnes, fmt, amt, clientJson } = firstChildPage(lang);
+const { index, metric, h, movement, stale, euValue, bigOnes, youngest, oldest, broken, leavingGap, pensionGap, fmt, amt, clientJson } =
+  firstChildPage(lang);
 
 const title = `Average Age at First Child by Country in Europe (${h.year})`;
 const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest.total)} at their first child; in ${withArticle(h.earliest.name)} they are ${fmt(h.earliest.total)}. Compare all ${h.countries} countries on a map and see where your own age sits.`;
@@ -50,10 +52,10 @@ const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest
     <div class="wrap">
       <p class="eyebrow mono">Eurostat · {h.countries} countries · {h.year}</p>
       <h1 class="topic" data-reveal>Average age of first-time mothers in Europe</h1>
-      <p class="claim" data-reveal>Europe agrees about this more than about anything else measured here.</p>
+      <p class="claim" data-reveal>Countries differ less on this age than on when people leave home or start a pension.</p>
       <span class="giant num">{euValue}</span>
       <p class="unit mono">mother's age at first child · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">From {fmt(h.earliest.total)} in {withArticle(h.earliest.name)} to {fmt(h.latest.total)} in {withArticle(h.latest.name)}: the whole continent fits inside {amt(h.gap)}. Every other figure on this site spreads wider.</p>
+      <p class="lead">From {fmt(h.earliest.total)} in {withArticle(h.earliest.name)} to {fmt(h.latest.total)} in {withArticle(h.latest.name)}: the whole continent fits inside {amt(h.gap)}. The age at which half of young people have left home spreads over {leavingGap}, the age a pension starts over {pensionGap}.</p>
       <div class="hero-cta">
         <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
         <span class="hint">{shared.nothingLeavesBrowser}</span>
@@ -76,7 +78,7 @@ const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest
         <MetricPersonal metric="first-child" />
         <div class="limits">
           <b>An average age is not a deadline</b>
-          <p>The figure is where the middle of a cohort sits, not a schedule. It also moves with who has children at all: a country where fewer people become parents can show an older average without anyone changing their plans.</p>
+          <p>The figure is an average for one year, not a schedule anyone follows. It says nothing about women who have no children, or about the age at a second child.</p>
         </div>
       </div>
     </div>
@@ -100,7 +102,7 @@ const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest
     <div class="wrap">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">{shared.whatTheNumbersSay}</p>
-        <h2 id="facts-title">The tightest spread on the site</h2>
+        <h2 id="facts-title">Closer together than leaving home or the start of a pension</h2>
       </header>
       <div data-reveal>
           <div class="bento">
@@ -110,7 +112,7 @@ const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest
                 <p>
                   separates the youngest country from the oldest — {withArticle(h.earliest.name)} at {fmt(h.earliest.total)} and {withArticle(h.latest.name)}
                   at {fmt(h.latest.total)}. For comparison, the age at which half of young people have left home
-                  spreads more than twice as wide.
+                  spreads over {leavingGap}.
                 </p>
               </div>
               <span class="meta mono">{h.year}</span>
@@ -126,7 +128,7 @@ const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest
               <span class="meta mono">what is missing</span>
             </div>
           </div>
-        <div class="prose"><p>The large economies land close together at {bigOnes}, and the youngest countries sit in the east and south-east. A continent that disagrees by ten years about leaving home disagrees by about five about this.</p></div>
+        <div class="prose"><p>The {youngest.count} countries with the youngest first-time mothers are {youngest.names}; the {oldest.count} with the oldest are {oldest.names}. The big economies are spread across the list: {bigOnes}.</p></div>
       </div>
     </div>
   </section>
@@ -150,7 +152,7 @@ const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest
             <dt>{shared.coverage}</dt>
             <dd>
               {h.countries} countries have a figure for {h.year}.
-              {stale.length > 0 && (<> {stale.slice(0, 6).map((country: any) => `${country.name} (${country.year})`).join(', ')} stopped reporting earlier and are shown at their most recent year, hatched on the map and labelled in the table.</>)}
+              {stale.length > 0 && (<> {andList(stale.map((country: any) => `${country.name} (${country.year})`), lang)}{' '}{stale.length === 1 ? 'has' : 'have'} no figure for {h.year} and {stale.length === 1 ? 'is' : 'are'} shown at the latest year available, hatched on the map and labelled in the table.</>)}
               {' '}{shared.notInDataset}
             </dd>
           </div>
@@ -159,7 +161,7 @@ const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest
             <dd>
               {movement
                 ? `None inside the window used here, ${movement.since} to ${movement.until}.`
-                : `Eurostat flags a break in ${index.lastBreak}, in or just before the latest year, so no comparison with the past is shown on this page. A figure that looks like a trend across a break is worse than no trend at all.`}
+                : `Eurostat flags a break in ${index.lastBreak} for ${broken.names}, in or just before the latest year, so this page puts no number on the change over several years; the lines in the table stop at every break. A figure that looks like a trend across a break is worse than no trend at all. The short answer on whether mothers are getting older compares only the two latest years, and leaves out every country with a break in either.`}
             </dd>
           </div>
         </dl>

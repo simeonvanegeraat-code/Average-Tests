@@ -319,14 +319,11 @@ export function andList(items, lang = DEFAULT_LOCALE) {
 
 /**
  * Een bewering in een artikel die niet uit één getal volgt: een kop als "The gap between
- * countries is closing" of "A jump in the European figure". De getallen in een artikel
- * schuiven mee als de bron bijwerkt; zo'n zin niet. Klopt hij niet meer, dan stopt de
- * build hier, met de zin erbij, in plaats van dat de pagina iets beweert wat de data
- * tegenspreekt. Dan moet het artikel herschreven worden; dat is de bedoeling.
+ * countries is closing" of "A jump in the European figure". Staat sinds 20 december 2026 in
+ * claim.js, omdat de metriekpagina's hem ook nodig hebben; hier doorgegeven zodat elk
+ * artikel dat hem uit articles.js haalt ongewijzigd blijft.
  */
-export function claim(holds, sentence) {
-  if (!holds) throw new Error(`Artikel klopt niet meer met de data: "${sentence}". Herschrijf de zin of het artikel.`);
-}
+export { claim } from './claim.js';
 
 /**
  * Landen met hun waarde in een zin: "the Netherlands (33.0), Germany (34.1) and Austria

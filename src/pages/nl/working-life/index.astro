@@ -1,5 +1,6 @@
 ---
 import { ui } from '../../../lib/ui.js';
+import { andList } from '../../../lib/articles.js';
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import Related from '../../../components/Related.astro';
@@ -27,7 +28,7 @@ import { workingLifePage } from '../../../lib/pages/working-life.js';
 const lang = localeOf(Astro.url.pathname);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
-const { index, metric, h, gender, movement, stale, euValue, exceptions, fmt, amt, clientJson } =
+const { index, metric, h, gender, movement, stale, euValue, exceptions, exceptionNames, start, largestGains, fmt, amt, clientJson } =
   workingLifePage(lang);
 
 const g = grammarOf(lang);
@@ -143,12 +144,7 @@ const description =
                   <b>{movement.later.length}</b>
                   <p>
                     van de {movement.countries} landen deden er minstens {amt(movement.minimumMove)} bij
-                    tussen {movement.since} en {movement.until}. De grootste winst zat in{' '}
-                    {movement.later
-                      .slice(0, 3)
-                      .map((country: any) => `${country.name} (${amt(country.change, { sign: true })})`)
-                      .join(', ')}
-                    .
+                    tussen {movement.since} en {movement.until}. De grootste winst zat in {largestGains}.
                   </p>
                 </div>
                 <span class="meta mono">{movement.since}–{movement.until}, geen reeksbreuk</span>
@@ -188,7 +184,7 @@ const description =
                   <h3>
                     {exceptions.length === 0
                       ? 'Geen land draait het patroon om'
-                      : `${exceptions.map((c: any) => c.name).join(', ')} draaien het om`}
+                      : `${exceptionNames.charAt(0).toUpperCase()}${exceptionNames.slice(1)} draaien het om`}
                   </h3>
                   <p>
                     {
@@ -209,13 +205,14 @@ const description =
           movement && (
             <div class="prose">
               <p>
-                De spreiding tussen het kortste en het langste werkzame leven kromp van{' '}
-                {amt(movement.spreadThen)} naar {amt(movement.spreadNow)} in die {
-                  Number(movement.until) - Number(movement.since)
-                } jaar. Landen groeien niet naar één gedeeld getal toe; het zijn de achterblijvers
-                die inhalen: {movement.stable === 0
-                  ? 'geen enkel land bleef binnen een half jaar van waar het begon'
-                  : `${movement.stable} bleven binnen ${amt(movement.minimumMove)} van waar ze begonnen`}.
+                In deze {movement.countries} landen kromp de spreiding tussen het kortste en het langste
+                werkzame leven van {amt(movement.spreadThen)} naar {amt(movement.spreadNow)} in die{' '}
+                {Number(movement.until) - Number(movement.since)} jaar. De {start.low.count} landen die in{' '}
+                {movement.since} met het kortste werkzame leven begonnen, kwamen er gemiddeld {start.low.gain} bij;
+                de {start.high.count} met het langste {start.high.gain}.{' '}
+                {movement.stable === 0
+                  ? 'Geen enkel land bleef binnen een half jaar van waar het begon.'
+                  : `${movement.stable} bleven binnen ${amt(movement.minimumMove)} van waar ze begonnen.`}
               </p>
             </div>
           )
@@ -262,9 +259,9 @@ const description =
                 stale.length > 0 && (
                   <>
                     {' '}
-                    {stale.map((country: any) => `${country.name} (${country.year})`).join(', ')} stopten
-                    eerder met rapporteren en staan op hun meest recente jaar, gearceerd op de kaart
-                    en benoemd in de tabel.
+                    {andList(stale.map((country: any) => `${country.name} (${country.year})`), lang)}{' '}
+                    {stale.length === 1 ? 'heeft' : 'hebben'} geen cijfer voor {h.year} en {stale.length === 1 ? 'staat' : 'staan'} op
+                    het laatste jaar dat er is, gearceerd op de kaart en benoemd in de tabel.
                   </>
                 )
               }{' '}
@@ -276,7 +273,7 @@ const description =
             <dd>
               {
                 movement
-                  ? `Geen. Dit is de enige Eurostat-reeks achter deze site met een ononderbroken verloop — ${index.years[0]} tot ${index.latestYear} — en daarom kan deze pagina laten zien hoe het veranderde en de andere niet.`
+                  ? `Geen. De reeks loopt zonder breuk van ${index.years[0]} tot ${index.latestYear}, en daarom kan deze pagina de verandering over ${Number(index.latestYear) - Number(index.years[0])} jaar volgen.`
                   : `Eurostat markeert een breuk in ${index.lastBreak}, dus cijfers van vóór ${index.comparableSince} zijn niet vergelijkbaar met vandaag en er staat geen verandering over tijd.`
               }
             </dd>

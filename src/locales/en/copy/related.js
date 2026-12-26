@@ -15,17 +15,23 @@
  *
  * Er staat geen getal met de hand in. Elk cijfer komt door `show()`, dus in de notatie
  * van deze taal.
+ *
+ * Zegt een zin dat twee cijfers samen op- of juist tegen elkaar in lopen, dan staat die
+ * richting in DIRECTION in src/lib/related.js en stopt de bouw als de landen het anders
+ * laten zien. Tot 20 december 2026 bestond dat niet, en begon een kaartje met "Leaving late
+ * does not mean working less" boven een voorbeeld waarin precies dat wel zo was.
  */
+import { claim } from '../../../lib/claim.js';
 
 export default {
   'leaving-home': {
     'household-size': ({ e, show, g }) =>
-      `Where people leave latest, households are fullest: ${g.withArticle(e.high.name, { capitalise: true })} at ${show('leaving-home', e.high.from)} ` +
+      `Where people leave home later, households tend to be larger: ${g.withArticle(e.high.name, { capitalise: true })} at ${show('leaving-home', e.high.from)} ` +
       `has ${show('household-size', e.high.to)} people per household, against ${show('household-size', e.low.to)} in ` +
       `${e.low.name}, where half have left by ${show('leaving-home', e.low.from)}.`,
 
     'working-life': ({ e, show, g }) =>
-      `Leaving late does not mean working less: ${g.withArticle(e.low.name, { capitalise: true })} combines the earliest exit from home ` +
+      `Where young people leave home early, working lives tend to be longer: ${g.withArticle(e.low.name, { capitalise: true })} combines the earliest exit from home ` +
       `(${show('leaving-home', e.low.from)}) with ${show('working-life', e.low.to)} years in the labour market, while ` +
       `${e.high.name} pairs ${show('leaving-home', e.high.from)} with ${show('working-life', e.high.to)}.`,
   },
@@ -47,19 +53,19 @@ export default {
       `${show('dwelling-size', e.high.from)} m² and ${show('household-size', e.high.to)} people in them.`,
 
     wealth: ({ e, show }) =>
-      `Property is the largest holding of most European households, and it shows: ${e.high.name} pairs ` +
+      `Where homes are larger, households tend to own more: ${e.high.name} pairs ` +
       `${show('dwelling-size', e.high.from)} m² with a median household worth ${show('wealth', e.high.to)}, against ` +
       `${show('dwelling-size', e.low.from)} m² and ${show('wealth', e.low.to)} in ${e.low.name}.`,
 
     'first-child': ({ e, show }) =>
-      `Bigger homes and later first children sit on the same side of Europe: ${e.high.name} averages ` +
+      `Bigger homes and later first children tend to go together: ${e.high.name} averages ` +
       `${show('dwelling-size', e.high.from)} m² and a first child at ${show('first-child', e.high.to)}, against ` +
       `${show('dwelling-size', e.low.from)} m² and ${show('first-child', e.low.to)} in ${e.low.name}.`,
   },
 
   'working-life': {
     'working-hours': ({ e, show, g }) =>
-      `The longest career has the shortest week: ${g.withArticle(e.high.name)} expects ${show('working-life', e.high.from)} ` +
+      `Long careers tend to go with short weeks: ${g.withArticle(e.high.name, { capitalise: true })} expects ${show('working-life', e.high.from)} ` +
       `years in the labour market and a ${show('working-hours', e.high.to)}-hour week, while ${g.withArticle(e.low.name)} expects ` +
       `${show('working-life', e.low.from)} years and ${show('working-hours', e.low.to)} hours.`,
 
@@ -70,14 +76,19 @@ export default {
   },
 
   'working-hours': {
-    'working-life': ({ e, show, g }) =>
-      `Short weeks do not mean short careers. ${g.withArticle(e.low.name, { capitalise: true })} works ${show('working-hours', e.low.from)} hours ` +
-      `and still expects ${show('working-life', e.low.to)} years in the labour market — more than ${e.high.name}, ` +
-      `where the week runs ${show('working-hours', e.high.from)} hours.`,
+    'working-life': ({ e, show, g }) => {
+      claim(e.low.to > e.high.to, 'more than the country where the week runs longest');
+      return (
+        `Short weeks do not mean short careers. ${g.withArticle(e.low.name, { capitalise: true })} works ${show('working-hours', e.low.from)} hours ` +
+        `and still expects ${show('working-life', e.low.to)} years in the labour market — more than ${g.withArticle(e.high.name)}, ` +
+        `where the week runs ${show('working-hours', e.high.from)} hours.`
+      );
+    },
 
-    'leaving-home': ({ e, show }) =>
-      `The countries with the longest weeks are also the ones where people leave home latest: ${e.high.name} at ` +
-      `${show('working-hours', e.high.from)} hours and ${show('leaving-home', e.high.to)}.`,
+    'leaving-home': ({ e, show, g }) =>
+      `Where the week is longer, young people tend to leave home later: ${g.withArticle(e.high.name, { capitalise: true })} pairs ` +
+      `${show('working-hours', e.high.from)} hours with ${show('leaving-home', e.high.to)}, ${g.withArticle(e.low.name)} ` +
+      `${show('working-hours', e.low.from)} with ${show('leaving-home', e.low.to)}.`,
   },
 
   unemployment: {
@@ -88,7 +99,7 @@ export default {
       return (
         `A hard job market is supposed to keep young people at home, and across these ${cross.of} ` +
         `countries it does not show up at all. ${g.withArticle(early.name, { capitalise: true })} has the ` +
-        `earliest departure in Europe, ${show('leaving-home', early.b)}, with ` +
+        `earliest departure of them, ${show('leaving-home', early.b)}, with ` +
         `${show('unemployment', early.a)}% unemployment; ${late.name} has the latest, ` +
         `${show('leaving-home', late.b)}, with ${show('unemployment', late.a)}%.`
       );
@@ -121,8 +132,9 @@ export default {
     },
 
     'working-life': ({ e, show, g }) =>
-      `The later the pension, the longer the working life behind it: ${g.withArticle(e.high.name)} starts at ` +
-      `${show('pension-age', e.high.from)} after ${show('working-life', e.high.to)} years in the labour market.`,
+      `Later pensions and longer working lives go together: ${g.withArticle(e.high.name, { capitalise: true })} pairs a pension that starts at ` +
+      `${show('pension-age', e.high.from)} with ${show('working-life', e.high.to)} years in the labour market, ` +
+      `${g.withArticle(e.low.name)} ${show('pension-age', e.low.from)} with ${show('working-life', e.low.to)}.`,
   },
 
   'healthy-years': {
@@ -134,31 +146,42 @@ export default {
       );
     },
 
-    'working-life': ({ e, show, g }) =>
-      `${g.withArticle(e.high.name, { capitalise: true })} has the most healthy years (${show('healthy-years', e.high.from)}) and one of the ` +
-      `shortest working lives (${show('working-life', e.high.to)} years); ${e.low.name} has the fewest ` +
-      `(${show('healthy-years', e.low.from)}) and spends ${show('working-life', e.low.to)} years at work.`,
+    'working-life': ({ e, cross, show, g }) => {
+      /** "Een van de kortste": bij de drie kortste van de landen die in allebei staan. */
+      claim(cross.rows.filter((row) => row.b < e.high.to).length < 3, 'one of the shortest working lives');
+      return (
+        `${g.withArticle(e.high.name, { capitalise: true })} has the most healthy years (${show('healthy-years', e.high.from)}) and one of the ` +
+        `shortest working lives (${show('working-life', e.high.to)} years); ${g.withArticle(e.low.name)} has the fewest ` +
+        `(${show('healthy-years', e.low.from)}) and expects ${show('working-life', e.low.to)} years in the labour market.`
+      );
+    },
   },
 
   'first-child': {
     'leaving-home': ({ crossings, show, g }) => {
       const cross = crossings('first-child', 'leaving-home');
       return (
-        `In ${cross.under} of these ${cross.of} countries the first child arrives before the parental home is left. ` +
+        `In ${cross.under} of these ${cross.of} countries the average age at a first child is below the age by which half of young people have left home. ` +
         `${g.withArticle(cross.widest.name, { capitalise: true })} is the furthest: a first child at ` +
         `${show('first-child', cross.widest.a)}, the midpoint for leaving home at ${show('leaving-home', cross.widest.b)}.`
       );
     },
 
-    'dwelling-size': ({ e, show }) =>
-      `Later first children and larger homes sit on the same side of Europe: ${e.high.name} at ` +
-      `${show('first-child', e.high.from)} and ${show('dwelling-size', e.high.to)} m².`,
+    'dwelling-size': ({ e, show, g }) => {
+      claim(e.high.to > e.low.to, 'Later first children and larger homes tend to go together');
+      return (
+        `Later first children and larger homes tend to go together: ${g.withArticle(e.high.name, { capitalise: true })} pairs ` +
+        `${show('first-child', e.high.from)} with ${show('dwelling-size', e.high.to)} m², ${g.withArticle(e.low.name)} ` +
+        `${show('first-child', e.low.from)} with ${show('dwelling-size', e.low.to)} m².`
+      );
+    },
   },
 
   wealth: {
     'dwelling-size': ({ e, show }) =>
-      `Most of that wealth is the home it is measured in: ${e.high.name}, with a median household worth ` +
-      `${show('wealth', e.high.from)}, averages ${show('dwelling-size', e.high.to)} m² of floor space.`,
+      `Where the median household owns more, homes tend to be larger: ${e.high.name}, with a median household worth ` +
+      `${show('wealth', e.high.from)}, averages ${show('dwelling-size', e.high.to)} m² of floor space; ${e.low.name}, ` +
+      `at ${show('wealth', e.low.from)}, ${show('dwelling-size', e.low.to)} m².`,
 
     'household-size': ({ e, show }) =>
       `Wealth is counted per household, so household size is part of the answer: ${e.high.name} has ` +

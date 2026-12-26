@@ -96,6 +96,40 @@ export function ranked(index) {
 }
 
 /**
+ * De landen aan één uiteinde van de ranglijst, met gelijke waarden erbij.
+ *
+ * "De vijf vroegste zijn A, B, C, D en E" laat een land weg als het zesde precies gelijk is
+ * aan het vijfde, en dan maakt de sorteervolgorde een bewering. Op /pension-age/ stond Polen
+ * bij de vijf vroegste en Slowakije, ook op 60,0, niet. Hier loopt de groep door tot de
+ * waarde verandert, dus het kunnen er meer zijn dan `n`. Vanaf het hoge uiteinde komen ze
+ * van hoog naar laag.
+ */
+export function edge(index, n, side = 'low') {
+  const order = side === 'high' ? [...ranked(index)].reverse() : ranked(index);
+  if (order.length <= n) return order;
+  const cut = order[n - 1].total;
+  return order.filter((country, i) => i < n || country.total === cut);
+}
+
+/**
+ * Een vaste groep landen, van laag naar hoog, en welk deel van de afstand tussen het laagste
+ * en het hoogste land ze samen beslaan.
+ *
+ * Voor zinnen over "de grote economieën". Op zes pagina's stond tot 20 december 2026 dat die
+ * dicht bij elkaar in het midden zaten; op vijf ervan besloegen ze 58 tot 67% van de lijst.
+ * Met `share` kan een zin daarover zichzelf controleren.
+ */
+export function group(index, codes) {
+  const order = ranked(index);
+  const rows = order.filter((country) => codes.includes(country.code));
+  if (rows.length < 2) return null;
+  const range = order[order.length - 1].total - order[0].total;
+  const first = rows[0];
+  const last = rows[rows.length - 1];
+  return { rows, first, last, share: range > 0 ? (last.total - first.total) / range : 0 };
+}
+
+/**
  * De kerncijfers voor de kop: het EU-cijfer en de twee uitersten, berekend over
  * één jaar zodat de kloof een echte vergelijking is.
  *

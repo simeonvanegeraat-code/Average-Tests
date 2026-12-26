@@ -22,6 +22,7 @@
  * live. Dit onderdeel staat op precies één paginapaar.
  */
 import { ui, fill } from '../lib/ui.js';
+import { andList } from '../lib/articles.js';
 import { localeOf, linkTo } from '../lib/locales.js';
 import { staleCountries, headline } from '../lib/leaving-home.js';
 
@@ -71,10 +72,12 @@ const lastYear = index.years[index.years.length - 1];
               stale.length > 0 && (
                 <>
                   {' '}
-                  {fill(t.coverageStale, {
-                    names: stale
-                      .map((country: { name: string; year: string }) => `${country.name} (${country.year})`)
-                      .join(', '),
+                  {fill(stale.length === 1 ? t.coverageStaleOne : t.coverageStale, {
+                    names: andList(
+                      stale.map((country: { name: string; year: string }) => `${country.name} (${country.year})`),
+                      lang,
+                    ),
+                    year: h.year,
                   })}
                 </>
               )

@@ -29,6 +29,9 @@ import { localise } from './country-names.js';
 import { localiseMetric } from './metric-names.js';
 import { grammarOf } from './grammar.js';
 import { ui } from './ui.js';
+import { claim } from './claim.js';
+import { pearson } from './pairs.js';
+import { decimal } from './format.js';
 
 import leavingHome from './metrics/leaving-home.js';
 import householdSize from './metrics/household-size.js';
@@ -123,6 +126,34 @@ const NEIGHBOURS = {
 };
 
 /**
+ * Welke kant de zin op een kaartje zegt dat het verband op loopt: `same` (samen omhoog),
+ * `opposite` (de een omhoog, de ander omlaag) of `none` (geen patroon). Een paar zonder
+ * regel hier beweert geen richting, alleen twee landen met hun cijfers.
+ *
+ * Tot 20 december 2026 controleerde niets dit. Het kaartje van thuis wonen naar werkzaam
+ * leven begon met "Leaving late does not mean working less", boven een voorbeeld waarin
+ * Kroatië laat vertrekt en korter werkt, bij een r van −0,73. Nu stopt de bouw als de
+ * landen het anders laten zien: `same` vraagt r ≥ 0,4, `opposite` r ≤ −0,4, `none` |r| < 0,3.
+ * Het getal komt nog steeds niet op de pagina (zie bovenaan); het bewaakt alleen de zin.
+ */
+const DIRECTION = {
+  'leaving-home>household-size': 'same',
+  'leaving-home>working-life': 'opposite',
+  'household-size>leaving-home': 'same',
+  'dwelling-size>wealth': 'same',
+  'dwelling-size>first-child': 'same',
+  'working-life>working-hours': 'opposite',
+  'working-life>pension-age': 'same',
+  'working-hours>working-life': 'opposite',
+  'working-hours>leaving-home': 'same',
+  'unemployment>leaving-home': 'none',
+  'pension-age>working-life': 'same',
+  'healthy-years>pension-age': 'none',
+  'first-child>dwelling-size': 'same',
+  'wealth>dwelling-size': 'same',
+};
+
+/**
  * Alles wat van de taal afhangt, één keer per taal.
  *
  * Dit was moduleniveau, en dat is precies waarom de Nederlandse pagina's Engelse namen
@@ -212,6 +243,17 @@ function contextFor(lang) {
     return { of: rows.length, under: rows.filter((r) => r.gap < 0).length, widest: rows[0], rows };
   }
 
+  /** De samenhang over de landen die in allebei staan; alleen voor DIRECTION. */
+  function together(a, b) {
+    const right = valuesOf(b);
+    const points = [];
+    for (const [code, x] of valuesOf(a)) {
+      const y = right.get(code);
+      if (y) points.push({ x: x.value, y: y.value });
+    }
+    return pearson(points);
+  }
+
   found = {
     metrics,
     show,
@@ -219,6 +261,7 @@ function contextFor(lang) {
     path,
     ends,
     crossings,
+    together,
     g: grammarOf(lang),
     copy: COPY[lang] ?? COPY[DEFAULT_LOCALE],
   };
@@ -242,6 +285,14 @@ export function related(key, lang = DEFAULT_LOCALE) {
 
       const write = ctx.copy[key]?.[to];
       if (!write) return null;
+
+      const direction = DIRECTION[`${key}>${to}`];
+      if (direction) {
+        const r = ctx.together(key, to);
+        const holds =
+          r !== null && (direction === 'same' ? r >= 0.4 : direction === 'opposite' ? r <= -0.4 : Math.abs(r) < 0.3);
+        claim(holds, `${key} > ${to}: the card says "${direction}", the countries give r = ${decimal(r, 2) ?? 'none'}`);
+      }
 
       const cross = ctx.crossings(key, to);
       const line = write({ e, cross, show: ctx.show, g: ctx.g, crossings: ctx.crossings });

@@ -35,7 +35,7 @@ import { age, years } from '../../lib/leaving-home.js';
  * wel op "average age", dus die formulering staat in de title.
  */
 const lang = localeOf(Astro.url.pathname);
-const { index, metric, h, movement, clientJson, portugal } = leavingHomePage(lang);
+const { index, metric, h, movement, ends, clientJson, portugal } = leavingHomePage(lang);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
 
@@ -128,8 +128,10 @@ const description =
                 Between {movement.since} and {movement.until} the European Union figure barely
                 moved, from {age(movement.euThen)} to {age(movement.euNow)}. That flat line hides
                 the actual change: the spread between the earliest and latest country narrowed
-                from {years(movement.spreadThen)} to {years(movement.spreadNow)}. The countries
-                that leave latest are closing the distance; the Nordics are drifting the other way.
+                from {years(movement.spreadThen)} to {years(movement.spreadNow)}. The biggest moves
+                came from the two ends: {ends.drop.Name}, among the latest, went from {age(ends.drop.then)} to{' '}
+                {age(ends.drop.now)}, and {ends.rise.name}, among the earliest, from {age(ends.rise.then)} to{' '}
+                {age(ends.rise.now)}.
               </p>
               <p>
                 The comparison starts at {movement.since} and not earlier, and that is not a

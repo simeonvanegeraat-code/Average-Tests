@@ -49,9 +49,10 @@ const {
   ret,
   retCite,
   euValue,
-  early5,
-  late5,
+  early,
+  late,
   bigOnes,
+  laterFor,
   womenLater,
   names,
   fmt,
@@ -293,7 +294,7 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
         <MetricPersonal metric="pension-age" />
         <div class="limits">
           <b>Why your own answer is hard to place</b>
-          <p>The country figures describe people who are already drawing a pension — mostly people who retired years ago, under rules that have since changed. If you have not retired yet, you are comparing your expectation against their history, and in most countries the legal age has gone up since.</p>
+          <p>The country figures describe people who are already drawing a pension — mostly people who retired years ago, under rules that have since changed. If you have not retired yet, you are comparing your expectation against their history. For someone starting work now, <a href="#statutory">the OECD's normal pension age</a> is later than today's in {laterFor.men} of these {ret.of} countries for men and {laterFor.women} for women.</p>
         </div>
       </div>
     </div>
@@ -326,8 +327,8 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
               <b>{amt(h.gap)}</b>
               <p>
                 separates the earliest country from the latest — {withArticle(h.earliest.name)} at{' '}
-                {fmt(h.earliest.total)} and {withArticle(h.latest.name)} at {fmt(h.latest.total)}. The five
-                earliest are {early5}; the five latest are {late5}.
+                {fmt(h.earliest.total)} and {withArticle(h.latest.name)} at {fmt(h.latest.total)}. The{' '}
+                {early.count} earliest are {early.names}; the {late.count} latest {late.names}.
               </p>
             </div>
             <span class="meta mono">{h.year}</span>
@@ -375,7 +376,7 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
                         'A lower statutory age for women, where it exists or existed, is only part of what this figure measures: it also depends on who worked long enough to draw a pension at all, and on who retired before they had to.'}
                   </p>
                 </div>
-                <span class="meta mono">the half nobody expects</span>
+                <span class="meta mono">the other way round</span>
               </div>
             </div>
           )
@@ -383,8 +384,7 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
 
         <div class="prose">
           <p>
-            The large economies sit close together in the middle: {bigOnes}. The spread is at the edges —
-            early in the south-east and in Austria, late in the Nordics and {withArticle(h.latest.name)}.
+            The big economies are spread across the list: {bigOnes}.
           </p>
         </div>
       </div>
@@ -506,7 +506,7 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
         </div>
         <p class="table-note">
           Each country carries its own latest year in which both men and women are published.
-          {exit.stale.length > 0 && ` ${exit.stale.map((country: any) => `${country.name} (${country.year})`).join(', ')} stopped earlier.`}
+          {exit.stale.length > 0 && ` ${andList(exit.stale.map((country: any) => `${country.name} (${country.year})`), lang)} ${exit.stale.length === 1 ? 'has' : 'have'} no figure for ${exit.year}.`}
         </p>
       </div>
     </div>

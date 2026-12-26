@@ -16,20 +16,23 @@ import { localiseMetric } from '../metric-names.js';
 import { decimal, upTo } from '../format.js';
 import {
   currentCountries,
+  edge,
   formatAmount,
   formatValue,
+  group,
   headline,
   ranked,
   staleCountries,
 } from '../metric.js';
+import { claim } from '../claim.js';
+import { andList, inWords } from '../articles.js';
+import { grammarOf } from '../grammar.js';
+import { BIG_ECONOMIES } from '../eu.js';
 import { spacePerPerson } from '../space-per-person.js';
 import baseMetric from '../metrics/dwelling-size.js';
 import baseHouseholdMetric from '../metrics/household-size.js';
 import rawIndex from '../../../data/dwelling-size/index.json';
 import rawHouseholdData from '../../../data/household-size/index.json';
-
-/** De zes grote economieën die de alinea over rijkdom noemt. */
-const BIG = ['DE', 'FR', 'IT', 'ES', 'PL', 'NL'];
 
 export function dwellingSizePage(lang) {
   const index = localise(rawIndex, lang);
@@ -49,7 +52,34 @@ export function dwellingSizePage(lang) {
   const people = (value) => formatAmount(value, householdMetric);
   const peopleValue = (value) => formatValue(value, householdMetric);
 
-  const names = (list) => list.map((country) => country.name).join(', ');
+  const g = grammarOf(lang);
+  const names = (list) => andList(list.map((country) => g.withArticle(country.name)), lang);
+
+  /** De kop: de grootste woningen staan niet waar mensen per persoon de meeste ruimte hebben. */
+  claim(!space || space.biggest.code !== space.mostSpace.code, 'The largest homes in Europe are not where people have the most room');
+  /** "De spreiding wordt groter als je dit doet." */
+  claim(!space || space.ratioPerson > space.ratioArea, 'The spread widens when you do this');
+
+  /**
+   * "Rijkdom verklaart hier minder dan je zou denken" stond boven deze alinea, terwijl het
+   * kaartje over vermogen verderop terecht zegt dat grotere woningen met meer vermogen
+   * samengaan (r = 0,71 over 20 landen). Wat de grote economieën wél laten zien: vijf van de
+   * zes liggen binnen een paar vierkante meter van elkaar, en één ver daarboven.
+   */
+  const big = group(index, BIG_ECONOMIES);
+  const cluster = big ? big.rows.slice(0, -1) : [];
+  const apart = big ? big.last : null;
+  const clusterSpread = cluster.length > 1 ? cluster[cluster.length - 1].total - cluster[0].total : null;
+  claim(
+    big !== null &&
+      clusterSpread <= 0.1 * h.gap &&
+      apart.total - cluster[cluster.length - 1].total >= 0.2 * h.gap,
+    'Five of the big economies are within a few square metres of each other, and one is far above them',
+  );
+
+  /** De uitersten met gelijke waarden erbij; zie edge() in metric.js. */
+  const small = edge(index, 5, 'low');
+  const large = edge(index, 5, 'high');
 
   const clientJson = JSON.stringify({
     decimals: metric.decimals,
@@ -87,13 +117,14 @@ export function dwellingSizePage(lang) {
     peopleValue,
     euValue: h.eu ? fmt(h.eu.total) : fmt(order[Math.floor(order.length / 2)].total),
     ratio: decimal(h.latest.total / h.earliest.total, 2, { locale: lang }),
-    small5: names(order.slice(0, 5)),
-    large5: names(order.slice(-5).reverse()),
-    bigOnes: current
-      .filter((country) => BIG.includes(country.code))
-      .sort((a, b) => a.total - b.total)
-      .map((country) => `${country.name} ${fmt(country.total)}`)
-      .join(', '),
+    small: { count: inWords(small.length, lang), names: names(small) },
+    large: { count: inWords(large.length, lang), names: names(large) },
+    cluster: {
+      count: inWords(cluster.length, lang),
+      spread: clusterSpread === null ? null : amt(clusterSpread),
+      list: andList(cluster.map((country) => `${country.name} ${fmt(country.total)}`), lang),
+      apart,
+    },
     /** De landen die het meest van plaats veranderen zodra je door de huishoudgrootte deelt. */
     movers: space
       ? [...space.byArea]
