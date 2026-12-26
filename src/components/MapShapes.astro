@@ -1,0 +1,17 @@
+---
+/**
+ * De vormen van de landen, één keer per pagina, voor alle kaartjes van MiniMap (26 december
+ * 2026). Veertien kaartjes met elk hun eigen vormen zouden de pagina een halve megabyte groter
+ * maken; nu verwijst elk kaartje hiernaar en zet het alleen de kleur.
+ */
+import geo from '../../data/geo/europe.json';
+
+const shapes = Object.entries(geo.countries as Record<string, { d: string }>);
+---
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    {shapes.map(([code, shape]) => <path id={`mm-${code}`} d={shape.d}></path>)}
+    <g id="mm-all">{shapes.map(([code]) => <use href={`#mm-${code}`}></use>)}</g>
+  </defs>
+</svg>

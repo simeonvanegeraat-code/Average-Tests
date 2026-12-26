@@ -38,8 +38,8 @@ interface Row {
   name: string;
   a: number;
   b: number;
-  /** Waarden voor de kolommen die alleen in de tabel staan, in de volgorde van `extraColumns`. */
-  extra?: (number | null)[];
+  /** Waarden voor de kolommen die alleen in de tabel staan, in de volgorde van `extraColumns`. Tekst blijft zoals hij is. */
+  extra?: (number | string | null)[];
 }
 
 interface Props {
@@ -89,8 +89,21 @@ const {
 
 const locale = localeOf(Astro.url.pathname);
 const words = ui(locale).charts;
-const show = (value: number | null | undefined) => (typeof value === 'number' ? formatValue(value, { decimals, locale }) : '–');
+const show = (value: number | string | null | undefined) =>
+  typeof value === 'number' ? formatValue(value, { decimals, locale }) : (value ?? '–');
 const say = (row: { a: number; b: number }) => spoken.replace('{a}', show(row.a)).replace('{b}', show(row.b));
+
+/**
+ * Een ontbrekend cijfer is geen nul, dus een regel zonder beide waarden hoort hier niet.
+ * `Math.min(null, 37.5)` is 0, en zo tekende deze grafiek de EU op nul jaar werkzaam leven in
+ * 2000, een jaar waarvoor Eurostat geen EU-cijfer heeft (gezien op 26 december 2026, voordat het
+ * live ging). De build stopt nu, met de naam van de regel.
+ */
+for (const row of [...rows, ...(eu ? [eu] : [])]) {
+  if (![row.a, row.b].every((value) => typeof value === 'number' && Number.isFinite(value))) {
+    throw new Error(`DumbbellChart: ${row.name} mist een waarde (${row.a} en ${row.b}).`);
+  }
+}
 
 /**
  * Een as over hele stappen met een kwart stap lucht aan beide kanten, zodat geen stip

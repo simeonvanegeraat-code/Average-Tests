@@ -1,5 +1,6 @@
 ---
 import ArticleShell from '../../../components/ArticleShell.astro';
+import DumbbellChart from '../../../components/DumbbellChart.astro';
 import { claim, articleFacts, named, andList } from '../../../lib/articles.js';
 import { withArticle, count } from '../../../lib/grammar.js';
 import { STAGES } from '../../../lib/hue.js';
@@ -24,7 +25,7 @@ import { STAGES } from '../../../lib/hue.js';
  * Geen enkel getal staat hier met de hand.
  */
 const LANG = 'nl';
-const { h, a, t, g, source, fmt } = articleFacts('leaving-home', LANG);
+const { h, a, t, g, chart, source, fmt } = articleFacts('leaving-home', LANG);
 const W = (name: string) => withArticle(name, { lang: LANG });
 const landen = (n: number) => count(n, 'land', 'landen', { lang: LANG });
 const first = t.moved[0];
@@ -73,6 +74,20 @@ const description =
     Europees cijfer dat stilstaat kan precies dit verbergen: landen waar jongeren laat vertrekken die een
     beetje eerder vertrekken, en landen waar ze vroeg vertrekken die een beetje later vertrekken.
   </p>
+
+  <DumbbellChart
+    rows={chart.rows}
+    eu={chart.eu && { name: 'Europese Unie', ...chart.eu }}
+    aLabel={t.since}
+    bLabel={t.until}
+    aColumn={t.since}
+    bColumn={t.until}
+    axisTitle="Leeftijd waarop de helft van de jongeren het huis uit was"
+    note={`Op volgorde van het cijfer van ${t.since}, de late landen bovenaan. Staat de ring links van de stip, dan gaan jongeren nu eerder het huis uit.`}
+    label={`Grafiek van ${t.countries} Europese landen: de leeftijd waarop de helft van de jongeren het huis uit was in ${t.since} en in ${t.until}. Het vroegste en het laatste land lagen in ${t.since} ${fmt(t.spreadThen)} jaar uit elkaar en in ${t.until} ${fmt(t.spreadNow)}.`}
+    spoken={`{a} in ${t.since}, {b} in ${t.until}`}
+    tableLabel={`Alle ${t.countries} landen als tabel`}
+  />
 
   <h2>Nog altijd {fmt(h.gap)} jaar tussen het vroegste en het laatste land</h2>
   <p>

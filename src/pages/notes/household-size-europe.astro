@@ -1,5 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
+import DumbbellChart from '../../components/DumbbellChart.astro';
 import { articleFacts, named, claim } from '../../lib/articles.js';
 import { withArticle, ordinal } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
@@ -8,7 +9,7 @@ import { STAGES } from '../../lib/hue.js';
  * Artikel: huishoudgrootte. Wat dit toevoegt aan de metriekpagina: de koppeling met
  * woninggrootte, zodat zichtbaar wordt hoeveel ruimte er per persoon overblijft.
  */
-const { idx, h, a, space, source, fmt } = articleFacts('household-size');
+const { idx, h, a, space, chart, source, fmt } = articleFacts('household-size');
 const level = a.of - a.above - a.below;
 
 // Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
@@ -65,6 +66,21 @@ const description =
         against {fmt(space.ratioArea)} times for the size of the home itself. {space.moved} of the {space.of}
         {' '}countries change places once you divide by the number of people.
       </p>
+
+      <DumbbellChart
+        rows={chart.rows}
+        eu={chart.eu && { name: 'European Union', ...chart.eu }}
+        aLabel="The whole home"
+        bLabel="Per person"
+        aColumn="Home (m²)"
+        bColumn="Per person (m²)"
+        axisTitle={`Floor space in square metres, ${space.year}`}
+        step={20}
+        note="In order of the space per person, most first. That figure is the average home divided by the average household, not a measurement of its own."
+        label={`Chart of ${space.of} European countries in ${space.year}: the average home in square metres, and the floor space per person. People have the most room in ${W(space.mostSpace.name)}, at ${fmt(space.mostSpace.per)} square metres each, and the least in ${W(space.leastSpace.name)}, at ${fmt(space.leastSpace.per)}.`}
+        spoken="a home of {a} m², {b} m² per person"
+        tableLabel={`All ${space.of} countries as a table`}
+      />
     </>
   )}
 

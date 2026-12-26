@@ -1,6 +1,7 @@
 ---
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
+import NoteStrip from '../../../components/NoteStrip.astro';
 import WealthSchema from '../../../components/WealthSchema.astro';
 import rawIndex from '../../../../data/wealth/index.json';
 import { grammarOf } from '../../../lib/grammar.js';
@@ -326,6 +327,7 @@ const signed = (v: number) => `${v >= 0 ? '+' : '−'}${pct(Math.abs(v) * 100)}%
               {line.growth !== null && <>{Where}: {signed(line.growth)}.{' '}</>}{line.euroAreaGrowth && <>Eurozone: {signed(line.euroAreaGrowth.value)}{line.euroAreaGrowth.behind && <>, tot en met {quarter(line.euroAreaGrowth.to)}, het laatste kwartaal dat er is</>}.</>}
             </figcaption>
           </figure>
+          <NoteStrip metric="wealth" />
         </div>
       </section>
     )

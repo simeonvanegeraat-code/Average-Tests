@@ -1,0 +1,33 @@
+---
+/**
+ * Eén regel onder een tabel met het artikel over dit cijfer (26 december 2026).
+ *
+ * Het artikel stond al onderaan elke metriekpagina, bij "Waar dit cijfer aan vastzit". Wie de
+ * tabel bekijkt is er het dichtst bij en scrolt vaak niet tot daar. Zonder artikel in deze taal
+ * staat er niets.
+ */
+import { localeOf, linkTo } from '../lib/locales.js';
+import { ui } from '../lib/ui.js';
+import { noteForMetric } from '../lib/notes.js';
+
+interface Props {
+  /** De sleutel van de metriek, zoals in src/lib/metrics/. */
+  metric: string;
+}
+
+const lang = localeOf(Astro.url.pathname);
+const note = noteForMetric(Astro.props.metric, lang);
+---
+
+{note && (
+  <p class="nstrip">
+    <span class="nstrip-k mono">{ui(lang).article.note}</span>
+    <a href={linkTo(note.path, lang)}>{note.title}<span aria-hidden="true">{' '}→</span></a>
+  </p>
+)}
+
+<style>
+  .nstrip { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .nstrip-k { font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
+  .nstrip a { font-weight: 600; }
+</style>

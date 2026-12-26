@@ -1,5 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
+import DumbbellChart from '../../components/DumbbellChart.astro';
 import { articleFacts, named, claim } from '../../lib/articles.js';
 import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
@@ -13,7 +14,7 @@ import { STAGES } from '../../lib/hue.js';
  * een te noemen. Komen ze er ooit in, dan in een eigen alinea met een eigen bron, en geen zin met
  * een cijfer uit beide (les 5): de wet en de enquête meten iets anders.
  */
-const { idx, h, a, g, exit, cite, source, fmt } = articleFacts('pension-age');
+const { idx, h, a, g, chart, exit, cite, source, fmt } = articleFacts('pension-age');
 
 // Zinnen die niet uit één getal volgen; zie claim() in src/lib/articles.js.
 claim(exit.eu.low.fell > 0 && exit.eu.low.risen > 0, 'For men in the EU the exit age fell, then rose');
@@ -67,6 +68,20 @@ const description =
   <p>
     Across the EU as a whole, women started drawing their pension at {fmt(a.euWomen)} and men at {fmt(a.euMen)}.
   </p>
+
+  <DumbbellChart
+    rows={chart.rows}
+    eu={chart.eu && { name: 'European Union', ...chart.eu }}
+    aLabel="Men"
+    bLabel="Women"
+    aColumn="Men"
+    bColumn="Women"
+    axisTitle={`Average age at which people started receiving an old-age pension, ${h.year}`}
+    note="In order of the difference. At the top women started the most years earlier than men."
+    label={`Chart of ${g.of} European countries: the average age at which men and women started receiving an old-age pension, in ${h.year}. Women started earlier in ${g.womenLower} countries and later in ${womenLater}.`}
+    spoken="men at {a}, women at {b}"
+    tableLabel={`All ${g.of} countries as a table`}
+  />
 
   <h2>The earliest and the latest</h2>
   <p>

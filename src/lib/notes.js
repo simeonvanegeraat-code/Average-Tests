@@ -11,7 +11,8 @@
  * De cijfers staan in het artikel zelf, waar ze uit `break-story.js` komen.
  *
  * Nieuw artikel toevoegen: een regel hier en een bestand in `src/pages/notes/`.
- * De nieuwste bovenaan.
+ * De nieuwste bovenaan. Geef hem drie vervolgartikelen in `next`, en zet hem zelf bij minstens
+ * twee andere in dat lijstje; anders stopt de build (zie nextNotes() onderaan).
  */
 
 import { monthName } from './period.js';
@@ -40,6 +41,7 @@ const ENTRIES = [
      */
     slug: 'pension-later-working-life-longer',
     path: '/notes/pension-later-working-life-longer/',
+    next: ['pension-age-europe', 'working-life-longer-europe', 'shorter-working-week-longer-working-life'],
     pair: ['working-life', 'pension-age'],
     hue: 280,
     published: '2026-12-15',
@@ -68,6 +70,7 @@ const ENTRIES = [
   {
     slug: 'leaving-home-early-longer-working-life',
     path: '/notes/leaving-home-early-longer-working-life/',
+    next: ['leaving-home-europe-converging', 'pension-later-working-life-longer', 'first-child-mothers-older'],
     pair: ['leaving-home', 'working-life'],
     hue: 262,
     published: '2026-12-05',
@@ -91,6 +94,7 @@ const ENTRIES = [
   {
     slug: 'shorter-working-week-longer-working-life',
     path: '/notes/shorter-working-week-longer-working-life/',
+    next: ['working-week-usual-actual-hours', 'leaving-home-early-longer-working-life', 'working-life-longer-europe'],
     pair: ['working-hours', 'working-life'],
     hue: 310,
     published: '2026-12-05',
@@ -119,6 +123,7 @@ const ENTRIES = [
   {
     slug: 'leaving-home-europe-converging',
     path: '/notes/leaving-home-europe-converging/',
+    next: ['eurostat-2021-series-break', 'leaving-home-early-longer-working-life', 'household-size-europe'],
     /** De metriek waar het over gaat; de metriekpagina toont er een kaartje naar. */
     metric: 'leaving-home',
     hue: 262,
@@ -144,6 +149,7 @@ const ENTRIES = [
   {
     slug: 'household-size-europe',
     path: '/notes/household-size-europe/',
+    next: ['home-size-europe-square-feet', 'leaving-home-europe-converging', 'first-child-mothers-older'],
     /** De metriek waar het over gaat; de metriekpagina toont er een kaartje naar. */
     metric: 'household-size',
     hue: 25,
@@ -169,6 +175,7 @@ const ENTRIES = [
   {
     slug: 'home-size-europe-square-feet',
     path: '/notes/home-size-europe-square-feet/',
+    next: ['household-size-europe', 'household-wealth-growth-europe', 'first-child-mothers-older'],
     /** De metriek waar het over gaat; de metriekpagina toont er een kaartje naar. */
     metric: 'dwelling-size',
     hue: 350,
@@ -194,6 +201,7 @@ const ENTRIES = [
   {
     slug: 'working-life-longer-europe',
     path: '/notes/working-life-longer-europe/',
+    next: ['pension-later-working-life-longer', 'healthy-life-years-europe-gap', 'shorter-working-week-longer-working-life'],
     /** De metriek waar het over gaat; de metriekpagina toont er een kaartje naar. */
     metric: 'working-life',
     hue: 145,
@@ -219,6 +227,7 @@ const ENTRIES = [
   {
     slug: 'working-week-usual-actual-hours',
     path: '/notes/working-week-usual-actual-hours/',
+    next: ['shorter-working-week-longer-working-life', 'unemployment-highest-rate-europe', 'eurostat-2021-series-break'],
     /** De metriek waar het over gaat; de metriekpagina toont er een kaartje naar. */
     metric: 'working-hours',
     hue: 310,
@@ -244,6 +253,7 @@ const ENTRIES = [
   {
     slug: 'unemployment-highest-rate-europe',
     path: '/notes/unemployment-highest-rate-europe/',
+    next: ['working-week-usual-actual-hours', 'working-life-longer-europe', 'household-wealth-growth-europe'],
     /** De metriek waar het over gaat; de metriekpagina toont er een kaartje naar. */
     metric: 'unemployment',
     hue: 175,
@@ -269,8 +279,11 @@ const ENTRIES = [
   {
     slug: 'pension-age-europe',
     path: '/notes/pension-age-europe/',
+    next: ['pension-later-working-life-longer', 'healthy-life-years-europe-gap', 'household-wealth-growth-europe'],
     /** De metriek waar het over gaat; de metriekpagina toont er een kaartje naar. */
     metric: 'pension-age',
+    /** Ook bij de wettelijke leeftijd: dit artikel zegt juist wat daar het verschil mee is. */
+    alsoOn: ['retirement-age'],
     hue: 280,
     published: '2026-11-21',
     /** Engels en Nederlands; zie availableIn() hieronder. */
@@ -294,6 +307,7 @@ const ENTRIES = [
   {
     slug: 'healthy-life-years-europe-gap',
     path: '/notes/healthy-life-years-europe-gap/',
+    next: ['pension-age-europe', 'working-life-longer-europe', 'first-child-mothers-older'],
     /** De metriek waar het over gaat; de metriekpagina toont er een kaartje naar. */
     metric: 'healthy-years',
     hue: 205,
@@ -319,6 +333,7 @@ const ENTRIES = [
   {
     slug: 'first-child-mothers-older',
     path: '/notes/first-child-mothers-older/',
+    next: ['leaving-home-europe-converging', 'household-size-europe', 'healthy-life-years-europe-gap'],
     /** De metriek waar het over gaat; de metriekpagina toont er een kaartje naar. */
     metric: 'first-child',
     hue: 50,
@@ -344,6 +359,7 @@ const ENTRIES = [
   {
     slug: 'household-wealth-growth-europe',
     path: '/notes/household-wealth-growth-europe/',
+    next: ['home-size-europe-square-feet', 'unemployment-highest-rate-europe', 'pension-age-europe'],
     /** De metriek waar het over gaat; de metriekpagina toont er een kaartje naar. */
     metric: 'wealth',
     hue: 110,
@@ -369,6 +385,7 @@ const ENTRIES = [
   {
     slug: 'eurostat-2021-series-break',
     path: '/notes/eurostat-2021-series-break/',
+    next: ['leaving-home-europe-converging', 'working-week-usual-actual-hours', 'unemployment-highest-rate-europe'],
     /** De tint van de metriek waar het artikel over gaat, uit STAGES in hue.js. */
     hue: 262,
     published: '2026-10-25',
@@ -427,7 +444,7 @@ export function notes(lang = DEFAULT_LOCALE) {
 
 /** Het artikel over één metriek, in deze taal, of null. Voor het kaartje op de metriekpagina. */
 export function noteForMetric(key, lang = DEFAULT_LOCALE) {
-  return notes(lang).find((note) => note.metric === key) ?? null;
+  return notes(lang).find((note) => note.metric === key || note.alsoOn?.includes(key)) ?? null;
 }
 
 /**
@@ -437,6 +454,34 @@ export function noteForMetric(key, lang = DEFAULT_LOCALE) {
 export function pairNotesFor(key, lang = DEFAULT_LOCALE) {
   return notes(lang).filter((note) => note.pair?.includes(key));
 }
+
+/**
+ * Drie artikelen om hierna te lezen, in de taal van de pagina (26 december 2026).
+ *
+ * Tot dan eindigde elk artikel zonder weg naar een volgend artikel. De keuze is met de hand
+ * gemaakt (`next`): welk stuk een goed vervolg is, weet een redacteur beter dan een formule. De
+ * controle hieronder bewaakt wat een mens vergeet: een naam die niet bestaat, een artikel dat
+ * naar zichzelf wijst, en een artikel waar bijna niemand naar wijst.
+ */
+export function nextNotes(path, lang = DEFAULT_LOCALE) {
+  const here = ENTRIES.find((entry) => entry.path === path);
+  const all = notes(lang);
+  return (here?.next ?? []).map((slug) => all.find((note) => note.slug === slug)).filter(Boolean);
+}
+
+for (const { slug, next = [] } of ENTRIES) {
+  const unknown = next.filter((to) => to === slug || !ENTRIES.some((entry) => entry.slug === to));
+  const linkedFrom = ENTRIES.filter((entry) => entry.next?.includes(slug)).length;
+  if (next.length !== 3 || unknown.length > 0 || linkedFrom < 2) {
+    throw new Error(
+      `src/lib/notes.js, "${slug}": drie vervolgartikelen nodig (nu ${next.length}), onbekend of zichzelf: ` +
+        `${unknown.join(', ') || 'geen'}, en minstens twee andere artikelen moeten hierheen wijzen (nu ${linkedFrom}).`,
+    );
+  }
+}
+
+/** Waar een artikel over gaat, als labels: één metriek, twee, of geen (dan gaat het over de methode). */
+export const noteMetrics = (note) => note.pair ?? (note.metric ? [note.metric] : []);
 
 /** De talen waarin het artikel op dit pad bestaat, voor de taalkiezer en hreflang. */
 export function noteLanguages(path) {

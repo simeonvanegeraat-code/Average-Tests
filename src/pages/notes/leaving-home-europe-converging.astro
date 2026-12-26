@@ -1,5 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
+import DumbbellChart from '../../components/DumbbellChart.astro';
 import { claim, articleFacts, named, andList } from '../../lib/articles.js';
 import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
@@ -9,7 +10,7 @@ import { STAGES } from '../../lib/hue.js';
  * Europese cijfer staat stil sinds de reeksbreuk, maar de landen kruipen naar elkaar toe.
  * Alle getallen uit src/lib/articles.js; schrijfregels in research/writing-rules.md.
  */
-const { h, a, t, g, source, fmt } = articleFacts('leaving-home');
+const { h, a, t, g, chart, source, fmt } = articleFacts('leaving-home');
 const W = (name: string) => withArticle(name);
 const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const first = t.moved[0];
@@ -57,6 +58,20 @@ const description =
     European figure that stands still can hide exactly this: countries that leave late leaving a
     little earlier, and countries that leave early leaving a little later.
   </p>
+
+  <DumbbellChart
+    rows={chart.rows}
+    eu={chart.eu && { name: 'European Union', ...chart.eu }}
+    aLabel={t.since}
+    bLabel={t.until}
+    aColumn={t.since}
+    bColumn={t.until}
+    axisTitle="Age by which half of young people had left home"
+    note={`In order of the ${t.since} figure, latest first. A ring to the left of its dot means young people now leave earlier.`}
+    label={`Chart of ${t.countries} European countries: the age by which half of young people had left home in ${t.since} and in ${t.until}. The earliest and the latest country were ${fmt(t.spreadThen)} years apart in ${t.since} and ${fmt(t.spreadNow)} in ${t.until}.`}
+    spoken={`{a} in ${t.since}, {b} in ${t.until}`}
+    tableLabel={`All ${t.countries} countries as a table`}
+  />
 
   <h2>Still {fmt(h.gap)} years between the earliest and the latest country</h2>
   <p>

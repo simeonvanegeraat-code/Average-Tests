@@ -22,9 +22,15 @@
  * - **`also`**, een tweede metriek, voor artikelen die twee datasets combineren
  *   (src/lib/pairs.js): de kop linkt naar beide, onderaan staan twee wegen, en `source`
  *   mag dan een lijst zijn.
+ *
+ * Sinds 26 december 2026 staat de kaart bij een artikel over één metriek meteen onder de opening.
+ * Tot dan stond hij onder de tekst, en was het eerste scherm van elk artikel alleen letters. Een
+ * artikel over twee metrieken heeft zijn eigen grafiek in de tekst; daar blijven de twee kaarten
+ * onderaan. Onder elk artikel staan drie vervolgartikelen (MoreNotes).
  */
 import BaseV2 from '../layouts/BaseV2.astro';
 import MapImage from './MapImage.astro';
+import MoreNotes from './MoreNotes.astro';
 import { MAP_KEYS, mapPath, mapSpec } from '../lib/map-images.js';
 import { siteIdentity, pageUrl, sourceNode } from '../lib/schema.js';
 import { localeOf, linkTo } from '../lib/locales.js';
@@ -164,6 +170,10 @@ const sourceText = (s: Source) =>
       </div>
     </section>
 
+    {mapKeys.length === 1 && (
+      <div class="wrap art-opening" data-reveal><MapImage map={mapKeys[0]} compact first /></div>
+    )}
+
     <section class="block art-body-wrap">
       <div class="wrap prose art-body" data-reveal>
         <slot />
@@ -172,8 +182,8 @@ const sourceText = (s: Source) =>
 
     <section class="block art-next" aria-labelledby="art-next">
       <div class="wrap">
-        {mapKeys.length > 0 && (
-          <div class:list={['art-maps', mapKeys.length > 1 && 'art-maps--two']}>
+        {mapKeys.length > 1 && (
+          <div class="art-maps--two">
             {mapKeys.map((key) => <MapImage map={key} compact />)}
           </div>
         )}
@@ -212,6 +222,7 @@ const sourceText = (s: Source) =>
           )}
           {' '}<a href={linkTo('/method/', lang)}>{t.howWeWork}</a>.
         </p>
+        <MoreNotes path={path} />
       </div>
     </section>
   </article>
@@ -223,7 +234,7 @@ const sourceText = (s: Source) =>
     /* .eyebrow is een flexrij zonder omslag; met twee metrieken erin brak hij op een telefoon in vier smalle kolommen. */
     .art-hero .eyebrow { flex-wrap: wrap; row-gap: .3em; }
     /* De kop en het slot staan boven en onder de tekst, niet links ervan. */
-    .art-hero .wrap, .art-next .wrap { max-width: 68ch; }
+    .art-hero .wrap, .art-next .wrap, .art-opening { max-width: 68ch; }
     .art-hero h1 { max-width: 20ch; font-size: clamp(2.2rem, 1.3rem + 3.4vw, 4rem); }
     .art-lead { max-width: 62ch; }
     .art-lead p { margin: 0; }

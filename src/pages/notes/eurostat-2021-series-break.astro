@@ -2,6 +2,7 @@
 import { localeOf, linkTo } from '../../lib/locales.js';
 import { siteIdentity, pageUrl, sourceNode } from '../../lib/schema.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
+import MoreNotes from '../../components/MoreNotes.astro';
 import { STAGES } from '../../lib/hue.js';
 import { noteBreakPage } from '../../lib/pages/note-break.js';
 
@@ -373,6 +374,7 @@ const url = pageUrl(canonical, lang, Astro.site);
             </span>
           </li>
         </ul>
+        <MoreNotes path={canonical} />
       </div>
     </div>
   </section>

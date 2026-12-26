@@ -271,19 +271,19 @@
   },
   "notes": {
     "pageTitle": "Notes on European Statistics | HumanAverage",
-    "pageDescription": "Short pieces about what the figures on this site can and cannot say: where a dataset breaks, where a definition does not match its title, and what that changes.",
-    "onePiece": "One piece so far",
-    "piecesSoFar": "{count} pieces so far",
+    "pageDescription": "Which European countries stand out, what changed, and what the numbers cannot tell you. Short notes built on figures from Eurostat, the ECB and the OECD.",
+    "onePiece": "One note so far",
+    "piecesSoFar": "{count} notes, newest first",
     "notes": "Notes",
-    "whatTheFiguresCannot": "What the figures cannot say",
-    "theMetricPagesAnswer": "The metric pages answer one question each. These are the pieces that do not fit on them: where a dataset breaks, where a definition does not match its own title, and what that changes about the answer.",
+    "whatTheFiguresCannot": "What stands out in Europe's figures",
+    "theMetricPagesAnswer": "Which countries stand out, what changed, and what the numbers cannot tell you. One or two figures per note, all from the datasets on this site.",
     "theRule": "The rule",
-    "whenSomethingGetsWritten": "When something gets written here",
-    "aPieceAppearsHere": "A piece appears here when a dataset does something that its own page cannot fully carry. The metric pages have room for a method section, not for an argument. When the argument is the interesting part, it moves here.",
-    "whatDoesNotAppear": "What does not appear here: anything the data cannot carry. No round-ups of other people's reporting, no predictions, and no sentence with a number in it that was typed by hand. Every figure in every piece is computed from the same files the metric pages use, at build time, so a piece cannot quietly go stale when a source publishes again.",
+    "howANoteIsMade": "How a note is made",
+    "everyFigure": "Every figure in a note is calculated from the same files the metric pages use, at the moment the site is built. When a source publishes again, the figures move with it. The main claims are checked against the new figures too: if one no longer holds, the site does not build until the text is right.",
+    "whatDoesNotAppear": "What you will not find here: predictions, round-ups of other people's reporting, or a reason the data does not give.",
     "theMethodPage": "The method page",
-    "listsThoseFiles": "lists those files per dataset.",
-    "ofTheDatasets": "Of the {datasets} datasets behind this site, {broken} carry a series break that the code refuses to measure across. That is the kind of thing worth a piece: it is invisible on the chart, it reverses a conclusion, and almost nobody checks for it."
+    "listsThoseFiles": "lists the source of every dataset.",
+    "ofTheDatasets": "Of the {datasets} datasets behind this site, {broken} carry a series break: a year in which the way of measuring changed. The code refuses to compare across one, because a change in the survey would look like a change in people."
   },
   "home": {
     "eyebrow": "Official figures · {count} questions",
@@ -519,7 +519,8 @@
     "fromTwo": "Every number in this note is calculated from the same data as the {a} and {b} pages, when the site is built, so it moves when the sources publish again.",
     "fromDatasets": "Every number in this note is calculated from these datasets when the site is built, so it moves when the sources publish again.",
     "howWeWork": "How we work",
-    "pairName": "{label}"
+    "pairName": "{label}",
+    "more": "More notes"
   },
   "wealthCard": {
     "label": "Wealth",

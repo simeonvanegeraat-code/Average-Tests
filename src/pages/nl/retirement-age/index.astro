@@ -9,6 +9,7 @@ import LegalAgeCountries from '../../../components/LegalAgeCountries.astro';
 import CompareForm from '../../../components/CompareForm.astro';
 import CountryTable from '../../../components/CountryTable.astro';
 import MapImage from '../../../components/MapImage.astro';
+import NoteStrip from '../../../components/NoteStrip.astro';
 import RetirementChart from '../../../components/RetirementChart.astro';
 import Questions from '../../../components/Questions.astro';
 import Related from '../../../components/Related.astro';
@@ -121,6 +122,7 @@ const oecdMovesText =
             <span class="for-trend">Een streepje betekent dat de bron geen volgende stap noemt, niet dat er geen plan is.</span>
           </p>
           <p class="csv-line"><a href="/retirement-age/data.csv" download="humanaverage-retirement-age.csv">{shared.downloadCsv}</a>, in het Engels, met bij elke leeftijd de zin uit de bron. Vrij te hergebruiken, ook commercieel, als je de Europese Commissie en HumanAverage noemt.</p>
+          <NoteStrip metric="retirement-age" />
         </div>
         <MapImage map="retirement-age" />
       </div>

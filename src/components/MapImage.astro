@@ -7,7 +7,8 @@
  * die je niet kunt opslaan deelt niemand.
  *
  * Twee vormen. Op een metriekpagina hoort hij onder de tabel, met de knoppen erbij. In een
- * artikel (`compact`) is het de illustratie onder de tekst, met alleen een onderschrift.
+ * artikel (`compact`) is het de illustratie, met alleen een onderschrift. Staat hij daar bovenaan
+ * (`first`), dan laadt hij meteen in plaats van pas bij het scrollen.
  *
  * `madeImage()` gooit een fout als de afbeelding bij oudere cijfers hoort dan de pagina. Dan
  * is `npm run maps` nodig; daarna bouwt hij weer.
@@ -20,9 +21,10 @@ interface Props {
   /** Een sleutel uit src/lib/map-images.js: "working-hours", "retirement-age". */
   map: string;
   compact?: boolean;
+  first?: boolean;
 }
 
-const { map, compact = false } = Astro.props;
+const { map, compact = false, first = false } = Astro.props;
 const lang = localeOf(Astro.url.pathname);
 const copy = mapImageCopy(lang);
 const spec = mapSpec(map, lang);
@@ -59,7 +61,7 @@ const id = `mapimg-${spec.key}`;
 
 <figure class:list={['mapimg', compact && 'mapimg--compact']}>
   <a class="mapimg-pic" href={image.path}>
-    <img src={image.path} alt={spec.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+    <img src={image.path} alt={spec.alt} width={image.width} height={image.height} loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} decoding="async" />
   </a>
   {compact ? (
     <figcaption class="mapimg-line">

@@ -1,5 +1,6 @@
 ---
 import ArticleShell from '../../components/ArticleShell.astro';
+import DumbbellChart from '../../components/DumbbellChart.astro';
 import { claim, articleFacts, andList, named } from '../../lib/articles.js';
 import { withArticle } from '../../lib/grammar.js';
 import { STAGES } from '../../lib/hue.js';
@@ -8,7 +9,7 @@ import { STAGES } from '../../lib/hue.js';
  * Artikel: gezonde levensjaren. Het nieuws in de data: twintig jaar verschil tussen landen,
  * en een sprong in het Europese cijfer waarvan de data niet zegt waar hij vandaan komt.
  */
-const { idx, h, a, g, y, lastStep, biggestBefore, flagged, first, source, fmt } = articleFacts('healthy-years');
+const { idx, h, a, g, y, chart, lastStep, biggestBefore, flagged, first, source, fmt } = articleFacts('healthy-years');
 claim(a.above < a.below, 'Fewer countries are above the EU figure than below it');
 const W = (name: string) => withArticle(name);
 const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -92,6 +93,21 @@ const description =
   <p>
     For the EU as a whole, the figure is {fmt(a.euWomen)} years for women and {fmt(a.euMen)} for men.
   </p>
+
+  <DumbbellChart
+    rows={chart.rows}
+    eu={chart.eu && { name: 'European Union', ...chart.eu }}
+    aLabel="Men"
+    bLabel="Women"
+    aColumn="Men"
+    bColumn="Women"
+    axisTitle={`Healthy life years at birth, ${h.year}`}
+    step={5}
+    note="In order of the difference. At the top women can expect the most extra healthy years; at the bottom men can."
+    label={`Chart of ${g.of} European countries: healthy life years at birth in ${h.year}, for men and for women. Women can expect more in ${womenMore} countries and men in ${g.womenLower}.`}
+    spoken="{a} years for men, {b} for women"
+    tableLabel={`All ${g.of} countries as a table`}
+  />
 
   <h2>Highest and lowest</h2>
   <p>

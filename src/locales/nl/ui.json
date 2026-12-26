@@ -271,19 +271,19 @@
   },
   "notes": {
     "pageTitle": "Artikelen over Europese cijfers | HumanAverage",
-    "pageDescription": "Korte stukken over wat de cijfers op deze site wel en niet zeggen: waar een reeks breekt, en waar een definitie niet bij de titel past.",
-    "onePiece": "Eén stuk tot nu toe",
-    "piecesSoFar": "{count} stukken tot nu toe",
+    "pageDescription": "Welke Europese landen opvallen, wat er veranderde, en wat de cijfers niet zeggen. Korte artikelen met cijfers van Eurostat, de ECB en de OESO.",
+    "onePiece": "Eén artikel tot nu toe",
+    "piecesSoFar": "{count} artikelen, nieuwste eerst",
     "notes": "Artikelen",
-    "whatTheFiguresCannot": "Wat de cijfers niet kunnen zeggen",
-    "theMetricPagesAnswer": "De cijferpagina's beantwoorden elk één vraag. Dit zijn de stukken die daar niet op passen: waar een dataset breekt, waar een definitie niet klopt met zijn eigen titel, en wat dat verandert aan het antwoord.",
+    "whatTheFiguresCannot": "Wat opvalt in de cijfers van Europa",
+    "theMetricPagesAnswer": "Welke landen opvallen, wat er veranderde, en wat de cijfers niet kunnen zeggen. Eén of twee cijfers per artikel, allemaal uit de datasets van deze site.",
     "theRule": "De regel",
-    "whenSomethingGetsWritten": "Wanneer hier iets geschreven wordt",
-    "aPieceAppearsHere": "Een stuk komt hier wanneer een dataset iets doet dat zijn eigen pagina niet helemaal kan dragen. De cijferpagina's hebben ruimte voor een methodesectie, niet voor een betoog. Als het betoog het interessante deel is, verhuist het hierheen.",
-    "whatDoesNotAppear": "Wat hier niet komt: alles wat de data niet kan dragen. Geen samenvattingen van wat anderen schreven, geen voorspellingen, en geen zin met een getal erin dat met de hand is ingetypt. Elk cijfer in elk stuk wordt tijdens de build berekend uit dezelfde bestanden die de cijferpagina's gebruiken, zodat een stuk niet stil kan verouderen als een bron opnieuw publiceert.",
+    "howANoteIsMade": "Hoe een artikel ontstaat",
+    "everyFigure": "Elk cijfer in een artikel wordt berekend uit dezelfde bestanden als op de cijferpagina's, op het moment dat de site wordt gebouwd. Publiceert een bron opnieuw, dan schuiven de cijfers mee. Ook de belangrijkste beweringen worden dan nagerekend: klopt er een niet meer, dan bouwt de site pas weer als de tekst is aangepast.",
+    "whatDoesNotAppear": "Wat je hier niet vindt: voorspellingen, samenvattingen van wat anderen schreven, of een reden die de data niet geeft.",
     "theMethodPage": "De methodepagina",
-    "listsThoseFiles": "noemt die bestanden per dataset.",
-    "ofTheDatasets": "Van de {datasets} datasets achter deze site dragen {broken} een reeksbreuk waar de code niet over heen wil rekenen. Dat is het soort ding dat een stuk waard is: op de grafiek is er niets van te zien, het draait een conclusie om, en bijna niemand controleert erop."
+    "listsThoseFiles": "noemt de bron van elke dataset.",
+    "ofTheDatasets": "Van de {datasets} datasets achter deze site hebben er {broken} een reeksbreuk: een jaar waarin de manier van meten veranderde. De code weigert daaroverheen te vergelijken, want dan lijkt een verandering in de enquête een verandering bij mensen."
   },
   "home": {
     "eyebrow": "Officiële cijfers · {count} vragen",
@@ -519,7 +519,8 @@
     "fromTwo": "Elk cijfer in dit artikel wordt bij het bouwen van de site berekend uit dezelfde data als de {a} en de {b}, dus het schuift mee zodra de bronnen opnieuw publiceren.",
     "fromDatasets": "Elk cijfer in dit artikel wordt bij het bouwen van de site uit deze datasets berekend, dus het schuift mee zodra de bronnen opnieuw publiceren.",
     "howWeWork": "Hoe we werken",
-    "pairName": "pagina {label}"
+    "pairName": "pagina {label}",
+    "more": "Meer artikelen"
   },
   "wealthCard": {
     "label": "Vermogen",
