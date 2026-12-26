@@ -35,7 +35,7 @@ import { age, years } from '../../../lib/leaving-home.js';
  * meteen wat het cijfer wél is.
  */
 const lang = localeOf(Astro.url.pathname);
-const { index, metric, h, movement, clientJson, portugal } = leavingHomePage(lang);
+const { index, metric, h, movement, ends, clientJson, portugal } = leavingHomePage(lang);
 
 const nl = { locale: lang };
 const euValue = h.eu ? age(h.eu.total, nl) : age(h.earliest.total, nl);
@@ -116,8 +116,10 @@ const description =
                 Unie nauwelijks: van {age(movement.euThen, nl)} naar {age(movement.euNow, nl)}. Die
                 vlakke lijn verbergt wat er wél gebeurde, want de afstand tussen het vroegste en
                 het laatste land kromp van {years(movement.spreadThen, nl)} naar{' '}
-                {years(movement.spreadNow, nl)}. De landen waar jongeren het laatst vertrekken
-                lopen in; de Noordse landen bewegen de andere kant op.
+                {years(movement.spreadNow, nl)}. De grootste verschuivingen kwamen van de twee
+                uiteinden: {ends.drop.Name}, bij de laatste, ging van {age(ends.drop.then, nl)} naar{' '}
+                {age(ends.drop.now, nl)}, en {ends.rise.name}, bij de vroegste, van {age(ends.rise.then, nl)} naar{' '}
+                {age(ends.rise.now, nl)}.
               </p>
               <p>
                 De vergelijking begint bij {movement.since} en niet eerder, en dat is geen
