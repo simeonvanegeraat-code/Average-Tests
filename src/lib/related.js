@@ -31,6 +31,7 @@ import { grammarOf } from './grammar.js';
 import { ui } from './ui.js';
 import { claim } from './claim.js';
 import { pearson } from './pairs.js';
+import { decimal } from './format.js';
 
 import leavingHome from './metrics/leaving-home.js';
 import householdSize from './metrics/household-size.js';
@@ -290,7 +291,7 @@ export function related(key, lang = DEFAULT_LOCALE) {
         const r = ctx.together(key, to);
         const holds =
           r !== null && (direction === 'same' ? r >= 0.4 : direction === 'opposite' ? r <= -0.4 : Math.abs(r) < 0.3);
-        claim(holds, `${key} > ${to}: the card says "${direction}", the countries give r = ${r === null ? 'none' : r.toFixed(2)}`);
+        claim(holds, `${key} > ${to}: the card says "${direction}", the countries give r = ${decimal(r, 2) ?? 'none'}`);
       }
 
       const cross = ctx.crossings(key, to);
