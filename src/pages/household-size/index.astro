@@ -1,5 +1,6 @@
 ---
 import { ui } from '../../lib/ui.js';
+import { andList } from '../../lib/articles.js';
 import { localeOf, linkTo } from '../../lib/locales.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
 import Questions from '../../components/Questions.astro';
@@ -149,7 +150,7 @@ const description = `The average European household holds ${euValue} people — 
             <dt>{shared.coverage}</dt>
             <dd>
               {h.countries} countries have a figure for {h.year}.
-              {stale.length > 0 && (<> {stale.slice(0, 6).map((country: any) => `${country.name} (${country.year})`).join(', ')} stopped reporting earlier and are shown at their most recent year, hatched on the map and labelled in the table.</>)}
+              {stale.length > 0 && (<> {andList(stale.map((country: any) => `${country.name} (${country.year})`), lang)}{' '}{stale.length === 1 ? 'has' : 'have'} no figure for {h.year} and {stale.length === 1 ? 'is' : 'are'} shown at the latest year available, hatched on the map and labelled in the table.</>)}
               {' '}{shared.notInDataset}
             </dd>
           </div>

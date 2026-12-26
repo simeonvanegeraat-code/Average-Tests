@@ -506,7 +506,7 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
         </div>
         <p class="table-note">
           Each country carries its own latest year in which both men and women are published.
-          {exit.stale.length > 0 && ` ${exit.stale.map((country: any) => `${country.name} (${country.year})`).join(', ')} stopped earlier.`}
+          {exit.stale.length > 0 && ` ${andList(exit.stale.map((country: any) => `${country.name} (${country.year})`), lang)} ${exit.stale.length === 1 ? 'has' : 'have'} no figure for ${exit.year}.`}
         </p>
       </div>
     </div>

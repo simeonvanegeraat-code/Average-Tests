@@ -1,5 +1,6 @@
 ---
 import { ui } from '../../../lib/ui.js';
+import { andList } from '../../../lib/articles.js';
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import Related from '../../../components/Related.astro';
@@ -489,7 +490,7 @@ const description = `De wettelijke pensioenleeftijd in ${ret.of} Europese landen
         </div>
         <p class="table-note">
           Elk land draagt zijn eigen meest recente jaar waarin zowel mannen als vrouwen gepubliceerd zijn.
-          {exit.stale.length > 0 && ` ${exit.stale.map((country: any) => `${country.name} (${country.year})`).join(', ')} stopten eerder.`}
+          {exit.stale.length > 0 && ` ${andList(exit.stale.map((country: any) => `${country.name} (${country.year})`), lang)} ${exit.stale.length === 1 ? 'heeft' : 'hebben'} geen cijfer voor ${exit.year}.`}
         </p>
       </div>
     </div>

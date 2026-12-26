@@ -1,5 +1,6 @@
 ---
 import { ui } from '../../../lib/ui.js';
+import { andList } from '../../../lib/articles.js';
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import Related from '../../../components/Related.astro';
@@ -262,9 +263,9 @@ const description =
                 stale.length > 0 && (
                   <>
                     {' '}
-                    {stale.map((country: any) => `${country.name} (${country.year})`).join(', ')} stopten
-                    eerder met rapporteren en staan op hun meest recente jaar, gearceerd op de kaart
-                    en benoemd in de tabel.
+                    {andList(stale.map((country: any) => `${country.name} (${country.year})`), lang)}{' '}
+                    {stale.length === 1 ? 'heeft' : 'hebben'} geen cijfer voor {h.year} en {stale.length === 1 ? 'staat' : 'staan'} op
+                    het laatste jaar dat er is, gearceerd op de kaart en benoemd in de tabel.
                   </>
                 )
               }{' '}
