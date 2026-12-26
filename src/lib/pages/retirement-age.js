@@ -12,6 +12,14 @@
  * staan ze in gescheiden panelen, elk met een eigen bronregel, en bevat geen zin een cijfer uit
  * allebei (les 5 in CLAUDE.md). Wanneer mensen hun pensioen echt krijgen staat op /pension-age/.
  *
+ * HET JAAR ERNA
+ *
+ * De editie van de Commissie loopt achter: rond 1 januari zoekt iedereen de leeftijd van het nieuwe
+ * jaar, en die editie is dan van het oude. `ahead` is dat nieuwe jaar, gelezen in de wetten van de
+ * landen zelf (data/legal-retirement-age/2027.json, met een eigen poort). Het staat in een eigen
+ * kolom en in eigen zinnen. Komt de Commissie met een editie van datzelfde jaar, dan is `ahead`
+ * null en verdwijnt het vanzelf; het artikel erover blijft staan.
+ *
  * Het stuk van de OECD stond van 5 tot 26 december 2026 op /pension-age/, onder een cijfer dat
  * iets anders meet. Wie op "retirement age" zocht, kreeg daar het verkeerde getal als eerste.
  */
@@ -24,7 +32,10 @@ import { legalAgeFacts, legalCitation, months, sameForBoth } from '../legal-age.
 import { legalCopy, legalPageCopy } from '../legal-age-copy.js';
 import { age, retirementAge, retirementCitation } from '../retirement-age.js';
 import { isEuMember } from '../eu.js';
+import { legalRise } from '../legal-rise.js';
+import { riseCopy } from '../legal-rise-copy.js';
 import rawLegal from '../../../data/legal-retirement-age/index.json';
+import rawRise from '../../../data/legal-retirement-age/2027.json';
 import rawOecd from '../../../data/retirement-age/index.json';
 
 const perLang = new Map();
@@ -34,7 +45,17 @@ export function retirementAgePage(lang = DEFAULT_LOCALE) {
 
   const copy = legalCopy(lang);
   const words = legalPageCopy(lang);
-  const index = localise(rawLegal, lang);
+  const base = localise(rawLegal, lang);
+  const rise = legalRise(localise(rawRise, lang));
+  const ahead = rise.year > base.latestYear ? rise : null;
+  /** `soon`: wat er in dat jaar voor dit land verandert. De zinnen per land lezen het mee. */
+  const index = {
+    ...base,
+    countries: base.countries.map((other) => {
+      const { lines = [], group } = ahead?.row(other.code) ?? {};
+      return lines.length ? { ...other, soon: { year: ahead.year, lines, group } } : other;
+    }),
+  };
   const facts = legalAgeFacts(index);
   const row = (code) => facts.rows.find((other) => other.code === code);
   const cite = legalCitation(index);
@@ -56,6 +77,7 @@ export function retirementAgePage(lang = DEFAULT_LOCALE) {
       cells: [
         { text: copy.short(other.men), value: months(other.men) },
         { text: copy.short(other.women), value: months(other.women) },
+        ...(ahead ? [{ text: other.soon ? riseCopy(lang).cell(other.soon.lines) : '—', value: other.soon ? months(other.soon.lines[0].to) : null }] : []),
         { text: other.next ? copy.nextShort(other.next) : '—', value: other.next ? months(other.next.age) : null },
       ],
     })),
@@ -66,6 +88,11 @@ export function retirementAgePage(lang = DEFAULT_LOCALE) {
   const open = facts.womenEarlier.filter((other) => !facts.closing.includes(other));
   claim(facts.steps.length > 0 && facts.stepCount * 3 > facts.of, 'And it is rising: many countries have a higher age in their rules already');
   claim(facts.linked.length > 0, 'In some countries the age follows life expectancy');
+  if (ahead) {
+    const further = ahead.rising.filter((other) => row(other.code).next && row(other.code).next.year !== ahead.year);
+    claim(further.length > 0, 'Some go on rising after that');
+    claim(ahead.rising.some((other) => !row(other.code).next), 'Not all the same countries');
+  }
 
   /* ---------- de OECD: wie nu begint ---------- */
   const oecdIndex = localise(rawOecd, lang);
@@ -81,7 +108,7 @@ export function retirementAgePage(lang = DEFAULT_LOCALE) {
   const topCountry = top.hits.length === 1 ? top.hits[0].country : null;
 
   const questions = words
-    .questions(facts, row, { year: oecd.year, of: oecd.of, up: { men: oecd.moves.men.up.length, women: oecd.moves.women.up.length }, highest: top, show })
+    .questions(facts, row, { year: oecd.year, of: oecd.of, up: { men: oecd.moves.men.up.length, women: oecd.moves.women.up.length }, highest: top, show }, ahead)
     .filter((item) => item.needs !== false)
     .map(({ q, a }) => ({ q, a }));
 
@@ -95,6 +122,7 @@ export function retirementAgePage(lang = DEFAULT_LOCALE) {
     date,
     table,
     open,
+    ahead,
     sameCount: facts.rows.filter(sameForBoth).length,
     oecd,
     oecdIndex,

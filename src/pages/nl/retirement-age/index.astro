@@ -16,6 +16,7 @@ import Related from '../../../components/Related.astro';
 import geo from '../../../../data/geo/europe.json';
 import { STAGES } from '../../../lib/hue.js';
 import { inWords } from '../../../lib/articles.js';
+import { noteDate } from '../../../lib/notes.js';
 import { breadcrumbNode, legalAgeDatasetNode, retirementDatasetNode } from '../../../lib/schema.js';
 import { retirementAgePage } from '../../../lib/pages/retirement-age.js';
 
@@ -30,15 +31,15 @@ import { retirementAgePage } from '../../../lib/pages/retirement-age.js';
 const lang = localeOf(Astro.url.pathname);
 const shared = ui(lang).metricPage;
 const {
-  copy, words, facts, cite, date, table, open, index,
+  copy, words, facts, cite, date, table, open, index, ahead,
   oecd, oecdIndex, oecdCite, oecdTop, oecdDown, oecdOutsideEu, oecdByName, onlyOecd, show, average, questions,
 } = retirementAgePage(lang);
 const { age, list, upper } = copy;
 const names = (rows: any[]) => list(rows.map((row) => row.name));
 
-const title = `Pensioenleeftijd in Europa per land (${facts.year})`;
-const description = `De wettelijke pensioenleeftijd in ${facts.of} Europese landen in ${facts.year}, voor mannen en vrouwen. Zie hoe lang jij nog moet, en waar de leeftijd stijgt.`;
-const datasetDescription = `De wettelijke pensioenleeftijd in ${facts.of} Europese landen op ${date}, in jaren en maanden, voor mannen en vrouwen apart, met de volgende stap die al in de regels staat. Gelezen uit de MISSOC-tabellen van de Europese Commissie.`;
+const title = `Pensioenleeftijd in Europa per land (${facts.year}${ahead ? ` en ${ahead.year}` : ''})`;
+const description = `De wettelijke pensioenleeftijd in ${facts.of} Europese landen in ${facts.year}, voor mannen en vrouwen. Zie hoe lang jij nog moet, en waar de leeftijd ${ahead ? `in ${ahead.year} ` : ''}stijgt.`;
+const datasetDescription = `De wettelijke pensioenleeftijd in ${facts.of} Europese landen op ${date}, in jaren en maanden, voor mannen en vrouwen apart, met de hogere leeftijd die al in de regels staat. Gelezen uit de MISSOC-tabellen van de Europese Commissie.`;
 const oecdDescription = `De normale pensioenleeftijd in ${oecd.of} Europese landen volgens de OECD: de leeftijd waarop iemand die op zijn 22e begon te werken een volledig pensioen krijgt zonder korting, voor wie in ${oecd.year} met pensioen ging en voor wie dat jaar begon te werken. Vrouwen en mannen apart.`;
 
 const graph = {
@@ -85,7 +86,7 @@ const oecdMovesText =
 
   <LegalAgeTop geo={geo} facts={facts} date={date} eyebrow={`Europese Commissie · ${facts.of} landen · ${date}`} title="Pensioenleeftijd in Europa">
     <p class="stage-answer">In {facts.year} loopt de wettelijke pensioenleeftijd voor mannen van <b>{age(facts.low.men.age)}</b> in {names(facts.low.men.rows)} tot <b>{age(facts.high.men.age)}</b> in {inWords(facts.high.men.rows.length, lang)} landen. De meest voorkomende leeftijd is <b>{age(facts.common.age)}</b>.</p>
-    <p class="stage-claim">In {inWords(facts.womenEarlier.length, lang)} landen mogen vrouwen eerder, in {names(facts.low.women.rows)} al vanaf {age(facts.low.women.age)}. En de leeftijd stijgt: in {facts.stepCount} van de {facts.of} landen staat een hogere al in de regels.</p>
+    <p class="stage-claim">In {inWords(facts.womenEarlier.length, lang)} landen mogen vrouwen eerder, in {names(facts.low.women.rows)} al vanaf {age(facts.low.women.age)}.{ahead ? <>{' '}In {ahead.year} gaat de leeftijd omhoog in {ahead.count} van de {ahead.of} landen: <a href={linkTo('/notes/retirement-age-2027/', lang)}>bekijk waar</a>.</> : ` En de leeftijd stijgt: in ${facts.stepCount} van de ${facts.of} landen staat een hogere al in de regels.`}</p>
     <p slot="note">Dit is de leeftijd in de wet. Veel mensen stoppen eerder of later: <a href={linkTo('/pension-age/', lang)}>bekijk wanneer pensioenen echt ingaan</a>.</p>
     <Fragment slot="yours">
       <header>
@@ -110,8 +111,8 @@ const oecdMovesText =
         <div class="ctable-set">
           <CountryTable
             label="Wettelijke pensioenleeftijd per land, sorteerbare tabel"
-            caption={`Wettelijke pensioenleeftijd voor mannen en vrouwen in ${facts.of} Europese landen op ${date}, met de volgende stap in de regels`}
-            columns={[{ label: 'Mannen', strong: true }, { label: 'Vrouwen' }, { label: 'Volgende stap', wide: true }]}
+            caption={`Wettelijke pensioenleeftijd voor mannen en vrouwen in ${facts.of} Europese landen op ${date}, met ${ahead ? `de leeftijd in ${ahead.year} waar hij stijgt, en ` : ''}de hogere leeftijd die al in de regels staat`}
+            columns={[{ label: 'Mannen', strong: true }, { label: 'Vrouwen' }, ...(ahead ? [{ label: `In ${ahead.year}`, wide: true }] : []), { label: 'Stijgt naar', wide: true }]}
             rows={table.rows}
             scale={table.scale}
             sorted={0}
@@ -119,9 +120,9 @@ const oecdMovesText =
           />
           <p class="brk-foot">
             <span class="for-strip">De stip is de leeftijd voor mannen, de balk begint bij de leeftijd voor vrouwen.{' '}</span>
-            <span class="for-trend">Een streepje betekent dat de bron geen volgende stap noemt, niet dat er geen plan is.</span>
+            <span class="for-trend">{ahead && `Een streepje onder ${ahead.year} betekent dat we geen verhoging vonden. `}Een streepje {ahead && 'in de laatste kolom '}betekent dat de bron geen hogere leeftijd noemt, niet dat er geen plan is.</span>
           </p>
-          <p class="csv-line"><a href="/retirement-age/data.csv" download="humanaverage-retirement-age.csv">{shared.downloadCsv}</a>, in het Engels, met bij elke leeftijd de zin uit de bron. Vrij te hergebruiken, ook commercieel, als je de Europese Commissie en HumanAverage noemt.</p>
+          <p class="csv-line"><a href="/retirement-age/data.csv" download="humanaverage-retirement-age.csv">{shared.downloadCsv}</a>, in het Engels, met bij elke leeftijd de zin uit de bron. Vrij te hergebruiken, ook commercieel, als je de Europese Commissie en HumanAverage noemt.{ahead && <>{' '}De leeftijden van {ahead.year} komen uit de wetten en van de pensioeninstituten van de landen zelf: <a href="/retirement-age/2027.csv" download={`humanaverage-retirement-age-${ahead.year}.csv`}>download ze met link en wettekst (CSV)</a>.</>}</p>
           <NoteStrip metric="retirement-age" />
         </div>
         <MapImage map="retirement-age" />
@@ -134,7 +135,8 @@ const oecdMovesText =
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">Dit staat al in de regels</p>
         <h2 id="rising-title">Waar de pensioenleeftijd omhoog gaat</h2>
-        <p>In {facts.stepCount} van de {facts.of} landen is de volgende stap bekend. Hier staan ze op volgorde van wanneer ze komen.</p>
+        {ahead && <p>In {ahead.year} stijgt de leeftijd in {ahead.count} van de {ahead.of} landen. <a href={linkTo('/notes/retirement-age-2027/', lang)}>Wat er in {ahead.year} verandert, land voor land</a>.</p>}
+        <p>{ahead ? `In een deel daarvan stijgt hij daarna verder. Voor ${facts.stepCount} landen, niet allemaal dezelfde,` : `Voor ${facts.stepCount} van de ${facts.of} landen`} noemt de Commissie een hogere leeftijd die al in de regels staat. Hier staan ze op volgorde van wanneer ze die bereiken.</p>
       </header>
       <div data-reveal>
         <LegalAgeSteps steps={facts.steps} />
@@ -269,7 +271,7 @@ const oecdMovesText =
           <div><dt>{shared.whatTheFigureIs}</dt><dd>De leeftijd waarop de wet het ouderdomspensioen laat ingaan, op {date}. Voor Nederland is dat de AOW-leeftijd. Hij komt uit MISSOC, de tabellen waarin de Commissie de sociale zekerheid in Europa vergelijkt. Het gaat om de tabel <span lang="en">{cite.topic}</span>.</dd></div>
           <div><dt>Hoe wij het lezen</dt><dd>MISSOC geeft zinnen, geen getallen. Wij lezen de leeftijd uit de zin en bewaren die twee bij elkaar. Een script controleert daarna of de zin in de bron staat en of de leeftijd in de zin staat. Hangt de leeftijd af van je geboortejaar, dan staat in de tabel de leeftijd die in {facts.year} geldt. Alle zinnen staan in het CSV-bestand.</dd></div>
           <div><dt>{shared.whatItIsNot}</dt><dd>Niet de leeftijd waarop mensen stoppen met werken of hun pensioen krijgen: <a href={linkTo('/pension-age/', lang)}>dat is een ander cijfer</a>. En niet alles wat de wet vraagt: hoeveel verzekerde jaren je nodig hebt, vervroegd pensioen en zwaar werk zijn aparte rijen in de bron, en die staan niet op deze pagina.</dd></div>
-          <div><dt>Wat de volgende stap is</dt><dd>Alleen een verhoging die de bron zelf noemt. Een land kan er een hebben aangenomen die nog niet in deze uitgave staat.</dd></div>
+          <div><dt>Waar de leeftijd naartoe stijgt</dt><dd>Alleen een hogere leeftijd die de bron zelf noemt. Een land kan er een hebben aangenomen die nog niet in deze uitgave staat.{ahead && ` De leeftijden van ${ahead.year} zijn de uitzondering: die lazen we op ${noteDate(ahead.readOn, { locale: lang })} in de wetten en bij de pensioeninstituten van de landen zelf.`}</dd></div>
           <div><dt>Wat de leeftijd van de OECD is</dt><dd>De normale pensioenleeftijd van de OECD. In zijn eigen woorden: <span lang="en">"the eligibility age to pensions without penalty in all schemes combined after a full career from age 22"</span>, de leeftijd waarop je na een volledige loopbaan vanaf je 22e in alle regelingen samen zonder korting met pensioen kunt. Mannen en vrouwen apart, nooit samen.</dd></div>
           <div><dt>{shared.coverage}</dt><dd>De tabel van de Commissie telt {facts.of} landen: de {oecd.members} lidstaten van de EU, IJsland, Liechtenstein, Noorwegen en Zwitserland. Die van de OECD telt er {oecd.of}: de lidstaten plus {names(oecdOutsideEu)}.</dd></div>
         </dl>

@@ -10,6 +10,7 @@
 import { grammarOf } from '../../../lib/grammar.js';
 import { monthName } from '../../../lib/period.js';
 import copy from './legal-age.js';
+import riseCopy from './legal-rise.js';
 
 const g = grammarOf('en');
 const W = (name) => g.withArticle(name);
@@ -30,7 +31,7 @@ const where = (hits) => {
   return [group('both', 'in'), group('women', 'for women in'), group('men', 'for men in')].filter(Boolean).join(' and ');
 };
 
-const questions = (f, row, later) => {
+const questions = (f, row, later, ahead) => {
   const [nl, de, fr, dk] = ['NL', 'DE', 'FR', 'DK'].map(row);
   const flexible = f.high.men.rows
     .filter((r) => r.flexible)
@@ -56,6 +57,11 @@ const questions = (f, row, later) => {
     {
       q: 'Is the retirement age going up in Europe?',
       a: `Yes. In ${f.stepCount} of the ${f.of} countries a rise is already part of the rules, and in ${f.linked.length} the age follows life expectancy or will do so. ${dk.next ? `${Cap(dk.name)} goes to ${target(dk.next)}.` : ''}`.trim(),
+    },
+    {
+      q: `Where does the retirement age go up in ${ahead?.year}?`,
+      a: ahead && `In ${ahead.count} of the ${ahead.of} countries, according to their own laws and pension authorities: ${riseCopy.sentence(ahead)}. In ${names(ahead.womenOnly)} it rises only for women.`,
+      needs: Boolean(ahead),
     },
     {
       q: 'Do women retire earlier than men?',
