@@ -214,12 +214,26 @@ const PAD = { l: 8, r: 64, t: 14, b: 26 };
 const allValues = [...line.country, ...line.euroArea].map((p: any) => p.value);
 const lo = Math.min(...allValues, 100) - 2;
 const hi = Math.max(...allValues, 100) + 2;
-const xs = (i: number, n: number) => PAD.l + (i / Math.max(n - 1, 1)) * (W - PAD.l - PAD.r);
+/**
+ * De plek op de lijn is het kwartaal, niet het volgnummer. De eurozone heeft twee kwartalen
+ * minder dan de landen, en werd tot 26 december 2026 over de volle breedte uitgerekt.
+ */
+const quarterNumber = (p: string) => {
+  const [year, q] = p.split('-Q').map(Number);
+  return year * 4 + q;
+};
+const firstQuarter = quarterNumber(line.window.from);
+const quarters = Math.max(quarterNumber(line.window.to) - firstQuarter, 1);
+const xs = (p: string) => PAD.l + ((quarterNumber(p) - firstQuarter) / quarters) * (W - PAD.l - PAD.r);
 const ys = (v: number) => PAD.t + ((hi - v) / (hi - lo || 1)) * (H - PAD.t - PAD.b);
 const pathOf = (series: any[]) =>
-  series.map((p, i) => `${i ? 'L' : 'M'}${xs(i, series.length).toFixed(1)} ${ys(p.value).toFixed(1)}`).join('');
+  series.map((p, i) => `${i ? 'L' : 'M'}${xs(p.period).toFixed(1)} ${ys(p.value).toFixed(1)}`).join('');
 const countryEnd = line.country.at(-1);
 const euroEnd = line.euroArea.at(-1);
+/** Stopt de eurozone eerder, dan staat haar label bij het einde van haar eigen lijn, aan de vrije kant. */
+const euroStops = euroEnd && euroEnd.period !== line.window.to;
+const countryThere = euroEnd ? line.country.find((p: any) => p.period === euroEnd.period)?.value ?? 0 : 0;
+const euroLabelY = euroEnd ? ys(euroEnd.value) + (euroStops ? (countryThere > euroEnd.value ? 18 : -9) : 4) : 0;
 const signed = (v: number) => `${v >= 0 ? '+' : '−'}${pct(Math.abs(v) * 100)}%`;
 ---
 
@@ -304,12 +318,12 @@ const signed = (v: number) => `${v >= 0 ? '+' : '−'}${pct(Math.abs(v) * 100)}%
               <path d={pathOf(line.euroArea)} class="ea" />
               <path d={pathOf(line.country)} class="own" />
               <text x={W - PAD.r + 6} y={ys(countryEnd.value) + 4} class="own-t">{c.area} {Math.round(countryEnd.value)}</text>
-              <text x={W - PAD.r + 6} y={ys(euroEnd.value) + 4} class="ea-t">EZ {Math.round(euroEnd.value)}</text>
+              <text x={euroStops ? xs(euroEnd.period) - 4 : W - PAD.r + 6} y={euroLabelY} class="ea-t">EZ {Math.round(euroEnd.value)}</text>
               <text x={PAD.l} y={H - 6} class="ax">{fromLabel}</text>
               <text x={W - PAD.r} y={H - 6} class="ax" text-anchor="end">{toLabel}</text>
             </svg>
             <figcaption id="wline-cap">
-              {line.growth !== null && <>{Where}: {signed(line.growth)}.{' '}</>}{line.euroAreaGrowth !== null && <>Eurozone: {signed(line.euroAreaGrowth)}.</>}
+              {line.growth !== null && <>{Where}: {signed(line.growth)}.{' '}</>}{line.euroAreaGrowth && <>Eurozone: {signed(line.euroAreaGrowth.value)}{line.euroAreaGrowth.behind && <>, tot en met {quarter(line.euroAreaGrowth.to)}, het laatste kwartaal dat er is</>}.</>}
             </figcaption>
           </figure>
         </div>

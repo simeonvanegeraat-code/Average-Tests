@@ -29,7 +29,7 @@ claim(median[0].name !== top.name, 'The level is a different story: the fastest 
 const title = `Since ${q(window.from)}, the middle household got richer fastest in ${W(top.name)}`;
 const description =
   `From ${q(window.from)} to ${q(window.to)} the median household's wealth rose ${pct(top.change)}% in ${W(top.name)} and ` +
-  `${bottom.change < 0 ? `fell ${pct(bottom.change)}%` : `rose ${pct(bottom.change)}%`} in ${W(bottom.name)}. Euro area: ${euroAreaGrowth >= 0 ? '+' : '−'}${pct(euroAreaGrowth)}%.`;
+  `${bottom.change < 0 ? `fell ${pct(bottom.change)}%` : `rose ${pct(bottom.change)}%`} in ${W(bottom.name)}. Euro area: ${euroAreaGrowth.value >= 0 ? '+' : '−'}${pct(euroAreaGrowth.value)}%${euroAreaGrowth.behind ? ` up to ${q(euroAreaGrowth.to)}` : ''}.`;
 ---
 
 <ArticleShell
@@ -38,6 +38,7 @@ const description =
   path="/notes/household-wealth-growth-europe/"
   hue={STAGES.money}
   published="2026-11-21"
+  updated="2026-12-26"
   metricPath="/wealth/"
   metricLabel="Wealth"
   cta="See the middle household in every country, and place your own"
@@ -46,8 +47,9 @@ const description =
   <p slot="lead">
     The wealth of the middle household in {W(top.name)} grew by <b>{pct(top.change)}%</b> between {q(window.from)}
     {' '}and {q(window.to)}, according to the European Central Bank. That is the fastest of the {growth.length}
-    {' '}countries the ECB measures. Across the euro area the middle household's wealth
-    {' '}{euroAreaGrowth >= 0 ? 'grew' : 'fell'} by {pct(euroAreaGrowth)}%.
+    {' '}countries the ECB measures. {euroAreaGrowth.behind
+      ? <>The euro area as a whole has figures up to {q(euroAreaGrowth.to)}. By then the wealth of its middle household had {euroAreaGrowth.value >= 0 ? 'grown' : 'fallen'} by {pct(euroAreaGrowth.value)}%.</>
+      : <>Across the euro area the middle household's wealth {euroAreaGrowth.value >= 0 ? 'grew' : 'fell'} by {pct(euroAreaGrowth.value)}%.</>}
   </p>
 
   <h2>{fell > 0 ? `Up in ${rose} countries, down in ${fell}` : `Up in all ${rose} countries`}</h2>
