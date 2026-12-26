@@ -71,6 +71,8 @@ npm run geo:build            # Europakaart uit Natural Earth
 npm run maps                 # de kaartafbeeldingen, na elke verversing (vraagt Chrome)
 npm run og                   # de deelafbeeldingen van pagina's zonder kaart (vraagt Chrome)
 npm run check -- pension-age # een gebouwde pagina nalopen in zeven weergaven
+npm run check:all            # hetzelfde voor de hele site, veel tegelijk (een paar minuten)
+npm run check:clicks         # echt klikken en typen, op een laptop en een telefoon (een halve minuut)
 
 npm run dates                # wanneer elke pagina voor het laatst veranderde, voor de sitemap
 npm run indexnow -- --dry    # welke pagina's Bing te horen zou krijgen; zonder --dry gaat het echt
@@ -80,6 +82,10 @@ npm run indexnow -- --dry    # welke pagina's Bing te horen zou krijgen; zonder 
 `data/page-dates.json`, en de sitemap maakt daar de `<lastmod>` van. Google plant daarmee
 wanneer het een pagina ophaalt die het al kende, maar alleen zolang de datums kloppen. Vergeet
 je het, dan laat de sitemap de datum van de veranderde pagina's weg en zegt de build dat.
+
+**Bouw niet terwijl een `check` loopt.** Hij leest `dist/`, en een nieuwe build haalt de bestanden
+onder hem weg. `check` kijkt of een pagina klopt zolang je er niets aan doet, `check:clicks` of hij
+het doet als je hem gebruikt. Draai ze allebei voor elke PR die de site verandert.
 
 **Na een verversing hoort `npm run maps`.** De kaarten in `public/maps/` zijn kopieën van de
 cijfers. Vergeet je het, dan stopt `npm run build` met de naam van de kaart die achterloopt.
