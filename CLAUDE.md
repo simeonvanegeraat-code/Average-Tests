@@ -71,7 +71,15 @@ npm run geo:build            # Europakaart uit Natural Earth
 npm run maps                 # de kaartafbeeldingen, na elke verversing (vraagt Chrome)
 npm run og                   # de deelafbeeldingen van pagina's zonder kaart (vraagt Chrome)
 npm run check -- pension-age # een gebouwde pagina nalopen in zeven weergaven
+
+npm run dates                # wanneer elke pagina voor het laatst veranderde, voor de sitemap
+npm run indexnow -- --dry    # welke pagina's Bing te horen zou krijgen; zonder --dry gaat het echt
 ```
+
+**Vlak voor het samenvoegen hoort `npm run build && npm run dates`.** Het schrijft
+`data/page-dates.json`, en de sitemap maakt daar de `<lastmod>` van. Google plant daarmee
+wanneer het een pagina ophaalt die het al kende, maar alleen zolang de datums kloppen. Vergeet
+je het, dan laat de sitemap de datum van de veranderde pagina's weg en zegt de build dat.
 
 **Na een verversing hoort `npm run maps`.** De kaarten in `public/maps/` zijn kopieÃ«n van de
 cijfers. Vergeet je het, dan stopt `npm run build` met de naam van de kaart die achterloopt.
@@ -84,7 +92,8 @@ Elke bron heeft drie losse stappen (`:fetch`, `:build`, `:validate`) als je er Ã
 wilt draaien. `npm run build` draait de validatie **niet** mee; dat doe je zelf.
 
 `public/` bevat nu alleen nog statische bestanden: `css/ha.css`, de lettertypen, het
-favicon, `robots.txt` en `ads.txt`. Elke pagina komt uit `src/pages/`.
+favicon, de kaarten, `robots.txt`, `ads.txt` en de sleutel van IndexNow (32 tekens, `.txt`).
+Elke pagina komt uit `src/pages/`.
 
 ## Dataregels
 
@@ -194,6 +203,14 @@ maanden, zonder reeks en zonder EU-cijfer, passen niet in het model van de ander
 
 **De landentabel van een metriekpagina is `CountryTable.astro`**, met sorteerknoppen in de kop
 en de CSV eronder.
+
+**Een artikel staat in `src/lib/notes.js`**, met drie vervolgartikelen in `next`. De build stopt
+als een artikel er geen drie heeft of door minder dan twee andere wordt genoemd.
+
+**Een grafiek krijgt nooit een ontbrekend cijfer.** `Math.min(null, 37.5)` en `Math.abs(null)`
+zijn 0, en dat ging in december 2026 twee keer mis: 0,0% groei voor de eurozone in een artikel
+dat live stond, en de EU op nul jaar werkzaam leven in een voorbeeldversie. Laat een onderdeel
+weigeren, zoals `DumbbellChart.astro` doet, in plaats van het te tekenen.
 
 Semantische HTML, toetsenbord werkt, skip-link en `aria-*` blijven. Vanilla JS, klein en
 leesbaar. Onderdelen praten via gebeurtenissen op `document` (`ha:country`, `ha:age`,
