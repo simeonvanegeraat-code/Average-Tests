@@ -23,8 +23,17 @@ import { workingHoursPage } from '../../lib/pages/working-hours.js';
 const lang = localeOf(Astro.url.pathname);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
-const { index, metric, h, gender, movement, stale, euValue, bigOnes, fmt, amt, clientJson } =
+const { index, metric, h, gender, movement, stale, euValue, bigOnes, closest, runnerUp, shortestLead, longest, fmt, amt, clientJson } =
   workingHoursPage(lang);
+
+/** De kaart die het dichtst bij "overal dezelfde kant op" komt, in een zin. */
+const MAP_PHRASE: Record<string, string> = {
+  'leaving-home': 'leaving home',
+  'working-life': 'the length of a working life',
+  'pension-age': 'the age a pension starts',
+  'healthy-years': 'healthy years',
+  unemployment: 'unemployment',
+};
 
 const title = `Average Weekly Working Hours by Country in Europe (${h.year})`;
 const description = `A usual working week runs ${euValue} hours in the European Union — ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)} and ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}. Compare all ${h.countries} countries and see where your own week sits.`;
@@ -49,7 +58,7 @@ const description = `A usual working week runs ${euValue} hours in the European 
       <p class="claim" data-reveal>In every country measured, women work fewer paid hours than men.</p>
       <span class="giant num">{euValue}</span>
       <p class="unit mono">usual hours a week, main job · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">The usual week runs from {fmt(h.earliest.total)} hours in {withArticle(h.earliest.name)} to {fmt(h.latest.total)} in {withArticle(h.latest.name)}. And in all {gender?.of} countries, without a single exception, women's paid week is the shorter one — which is not true of any other figure on this site.</p>
+      <p class="lead">The usual week runs from {fmt(h.earliest.total)} hours in {withArticle(h.earliest.name)} to {fmt(h.latest.total)} in {withArticle(h.latest.name)}. And in all {gender?.of} countries, without a single exception, women's paid week is the shorter one. On every other map here that splits men and women, at least one country goes the other way.</p>
       <div class="hero-cta">
         <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
         <span class="hint">{shared.nothingLeavesBrowser}</span>
@@ -105,8 +114,9 @@ const description = `A usual working week runs ${euValue} hours in the European 
                 <h3>{gender?.of} out of {gender?.of}</h3>
                 <p>
                   Every country in the dataset reports a shorter usual week for women than for men,
-                  by {gender ? amt(Math.abs(gender.mean)) : ""} on average. The widest is {gender ? withArticle(gender.widest.name) : ""} at {gender ? amt(Math.abs(gender.widestGap)) : ""}. No other breakdown
-                  on this site runs one way everywhere.
+                  by {gender ? amt(Math.abs(gender.mean)) : ""} on average. The widest is {gender ? withArticle(gender.widest.name) : ""} at {gender ? amt(Math.abs(gender.widestGap)) : ""}. The
+                  closest any other map comes is {MAP_PHRASE[closest.key]}, where only {closest.names}{' '}
+                  {closest.count === 1 ? 'goes' : 'go'} the other way.
                 </p>
               </div>
               <span class="meta mono">{h.year}</span>
@@ -115,14 +125,14 @@ const description = `A usual working week runs ${euValue} hours in the European 
               <div>
                 <b>{fmt(h.earliest.total)}</b>
                 <p>
-                  hours in {withArticle(h.earliest.name)}, the shortest week in Europe and more than an hour below the
-                  next country.
+                  hours in {withArticle(h.earliest.name)}, the shortest week in Europe and {shortestLead} below the
+                  next country, {withArticle(runnerUp.name)}.
                 </p>
               </div>
               <span class="meta mono">the outlier</span>
             </div>
           </div>
-        <div class="prose"><p>The spread is {amt(h.gap)} from end to end, and it does not follow wealth either: the big economies sit at {bigOnes}. The longest weeks are in the south-east, the shortest in the north-west, which is the same line that runs through household size — pointing the other way.</p></div>
+        <div class="prose"><p>The spread is {amt(h.gap)} from end to end. The {longest.count} longest weeks are all in south-eastern Europe: {longest.names}. Where the week is longer, households tend to be larger as well. The big economies are spread across the list: {bigOnes}.</p></div>
       </div>
     </div>
   </section>
