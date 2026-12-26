@@ -5,6 +5,7 @@
  * cijfer voor jongeren. In één kolom, omdat het om de sprong gaat en niet om twee getallen.
  */
 import CountryTable from './CountryTable.astro';
+import NoteStrip from './NoteStrip.astro';
 import { localeOf } from '../lib/locales.js';
 import { ui, fill } from '../lib/ui.js';
 import { periodLabel, periodShort } from '../lib/period.js';
@@ -56,4 +57,5 @@ const rowOf = (row: any) => {
 <p class="csv-line">
   <a href="/unemployment/by-age/data.csv" download="humanaverage-youth-unemployment.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}
 </p>
+<NoteStrip metric="unemployment" />
 </div>

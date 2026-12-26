@@ -9,6 +9,7 @@ import LegalAgeCountries from '../../components/LegalAgeCountries.astro';
 import CompareForm from '../../components/CompareForm.astro';
 import CountryTable from '../../components/CountryTable.astro';
 import MapImage from '../../components/MapImage.astro';
+import NoteStrip from '../../components/NoteStrip.astro';
 import RetirementChart from '../../components/RetirementChart.astro';
 import Questions from '../../components/Questions.astro';
 import Related from '../../components/Related.astro';
@@ -127,6 +128,7 @@ const oecdMovesText =
             <span class="for-trend">A dash means the source names no next step, not that none is planned.</span>
           </p>
           <p class="csv-line"><a href="/retirement-age/data.csv" download="humanaverage-retirement-age.csv">{shared.downloadCsv}</a>, with the sentence from the source next to every age. Free to reuse, also commercially, with credit to the {cite.publisher} and HumanAverage.</p>
+          <NoteStrip metric="retirement-age" />
         </div>
         <MapImage map="retirement-age" />
       </div>

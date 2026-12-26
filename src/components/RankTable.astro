@@ -10,6 +10,7 @@
  * "gedaald", want juist dat laat een breuk niet toe.
  */
 import CountryTable from './CountryTable.astro';
+import NoteStrip from './NoteStrip.astro';
 import { linkTo, localeOf } from '../lib/locales.js';
 import { ui, fill } from '../lib/ui.js';
 import { euAggregate, formatValue, signed } from '../lib/metric.js';
@@ -185,4 +186,5 @@ const caption =
 <p class="csv-line">
   <a href={`${metric.path}data.csv`} download={`humanaverage-${metric.key}.csv`}>{shared.downloadCsv}</a>{' '}{shared.csvNote}
 </p>
+<NoteStrip metric={metric.key} />
 </div>
