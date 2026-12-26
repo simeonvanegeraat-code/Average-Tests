@@ -35,9 +35,9 @@ const {
   ratio,
   ratioArea,
   ratioPerson,
-  small5,
-  large5,
-  bigOnes,
+  small,
+  large,
+  cluster,
   movers,
   fmt,
   amt,
@@ -69,12 +69,12 @@ const description = `The average home in the European Union is ${euValue} m² �
       <p class="claim" data-reveal>The largest homes in Europe are not where people have the most room.</p>
       <span class="giant num">{euValue}</span>
       <p class="unit mono">m² per home · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">A home in {withArticle(h.latest.name)} averages {fmt(h.latest.total)} m² and one in {withArticle(h.earliest.name)} {fmt(h.earliest.total)} — {ratio} times the difference. Divide by the number of people living in them and the order changes.</p>
+      <p class="lead">A home in {withArticle(h.latest.name)} averages {fmt(h.latest.total)} m², {ratio} times the {fmt(h.earliest.total)} m² of one in {withArticle(h.earliest.name)}. Divide by the number of people living in them and the order changes.</p>
       <div class="hero-cta">
         <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
         <span class="hint">{shared.nothingLeavesBrowser}</span>
       </div>
-      <p class="hero-note">This is floor space, averaged over every kind of home: owned and rented, flats and houses, every income group. It is the size of the dwelling, not the size of the plot, and not the size of newly built homes — those are younger and larger almost everywhere.</p>
+      <p class="hero-note">This is floor space, averaged over every kind of home: owned and rented, flats and houses, every income group. It is the size of the dwelling, not the size of the plot, and not the size of newly built homes.</p>
     </div>
   </section>
 
@@ -151,7 +151,7 @@ const description = `The average home in the European Union is ${euValue} m² �
               <p>
                 The spread widens when you do this. Measured by floor area the largest country is{' '}
                 {ratioArea} times the smallest; measured per person it is {ratioPerson} times.
-                Countries with large homes tend to have large households, and the two partly cancel out:
+                The biggest moves:
                 {movers.map((row, i) => (
                   <>
                     {i === 0 ? ' ' : i === movers.length - 1 ? ' and ' : ', '}
@@ -212,7 +212,7 @@ const description = `The average home in the European Union is ${euValue} m² �
     <div class="wrap">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">{shared.whatTheNumbersSay}</p>
-        <h2 id="facts-title">Wealth explains less of this than you would think</h2>
+        <h2 id="facts-title">The big economies, bar one, have homes of almost the same size</h2>
       </header>
       <div data-reveal>
         <div class="bento">
@@ -222,7 +222,7 @@ const description = `The average home in the European Union is ${euValue} m² �
               <p>
                 separates the largest homes from the smallest — {withArticle(h.latest.name)} at{' '}
                 {fmt(h.latest.total)} m² and {withArticle(h.earliest.name)} at {fmt(h.earliest.total)} m², a
-                gap of {amt(h.gap)}. The five largest are {large5}; the five smallest are {small5}.
+                gap of {amt(h.gap)}. The {large.count} largest are in {large.names}; the {small.count} smallest in {small.names}.
               </p>
             </div>
             <span class="meta mono">{h.year}</span>
@@ -240,9 +240,9 @@ const description = `The average home in the European Union is ${euValue} m² �
         </div>
         <div class="prose">
           <p>
-            The big economies sit in the middle and close together: {bigOnes}. Above them are small rich
-            countries and the Mediterranean; below them is central and eastern Europe. But the richest
-            countries are not at the top, and {space ? `${space.biggest.name}, with the largest homes of all, is ${ordinal(space.biggest.personRank)} per person` : 'the order shifts once household size is taken into account'}.
+            Of the big economies, {cluster.count} are within {cluster.spread} of each other: {cluster.list}.{' '}
+            {withArticle(cluster.apart.name, { capitalise: true })} is far above them, at {fmt(cluster.apart.total)}.
+            {space && ` And ${withArticle(space.biggest.name)}, with the largest homes of all, is ${ordinal(space.biggest.personRank)} per person.`}
           </p>
         </div>
       </div>

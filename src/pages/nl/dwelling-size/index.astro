@@ -39,9 +39,9 @@ const {
   ratio,
   ratioArea,
   ratioPerson,
-  small5,
-  large5,
-  bigOnes,
+  small,
+  large,
+  cluster,
   movers,
   fmt,
   amt,
@@ -63,12 +63,12 @@ const description = `De gemiddelde woning in de Europese Unie is ${euValue} m² 
       <h1 data-reveal>De grootste woningen van Europa staan niet waar mensen de meeste ruimte hebben.</h1>
       <span class="giant num">{euValue}</span>
       <p class="unit mono">m² per woning · <b>{shared.europeanUnion}</b> · {h.year}</p>
-      <p class="lead">Een woning in {g.withArticle(h.latest.name)} is gemiddeld {fmt(h.latest.total)} m² en een in {g.withArticle(h.earliest.name)} {fmt(h.earliest.total)} — {ratio} keer het verschil. Deel door het aantal mensen dat erin woont en de rangorde verandert.</p>
+      <p class="lead">Een woning in {g.withArticle(h.latest.name)} is gemiddeld {fmt(h.latest.total)} m², {ratio} keer de {fmt(h.earliest.total)} m² van een woning in {g.withArticle(h.earliest.name)}. Deel door het aantal mensen dat erin woont en de rangorde verandert.</p>
       <div class="hero-cta">
         <a class="btn" href="#compare">{shared.compareYourself}{' '}<span class="arr" aria-hidden="true">→</span></a>
         <span class="hint">{shared.nothingLeavesBrowser}</span>
       </div>
-      <p class="hero-note">Dit is vloeroppervlak, gemiddeld over elke soort woning: koop en huur, appartementen en huizen, elke inkomensgroep. Het is de grootte van de woning, niet van het perceel, en niet van nieuwbouw — die is jonger en groter, bijna overal.</p>
+      <p class="hero-note">Dit is vloeroppervlak, gemiddeld over elke soort woning: koop en huur, appartementen en huizen, elke inkomensgroep. Het is de grootte van de woning, niet van het perceel, en niet van nieuwbouw.</p>
     </div>
   </section>
 
@@ -142,8 +142,7 @@ const description = `De gemiddelde woning in de Europese Unie is ${euValue} m² 
               <p>
                 De spreiding wordt hier groter. Gemeten naar vloeroppervlak is het grootste land{' '}
                 {ratioArea} keer het kleinste; per persoon is het {ratioPerson} keer.
-                Landen met grote woningen hebben vaak grote huishoudens, en die twee heffen elkaar
-                deels op:
+                De grootste verschuivingen:
                 {movers.map((row, i) => (
                   <>
                     {i === 0 ? ' ' : i === movers.length - 1 ? ' en ' : ', '}
@@ -205,7 +204,7 @@ const description = `De gemiddelde woning in de Europese Unie is ${euValue} m² 
     <div class="wrap">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">{shared.whatTheNumbersSay}</p>
-        <h2 id="facts-title">Rijkdom verklaart hier minder dan je zou denken</h2>
+        <h2 id="facts-title">De grote economieën hebben, op één na, bijna even grote woningen</h2>
       </header>
       <div data-reveal>
         <div class="bento">
@@ -215,7 +214,7 @@ const description = `De gemiddelde woning in de Europese Unie is ${euValue} m² 
               <p>
                 scheidt de grootste woningen van de kleinste — {g.withArticle(h.latest.name)} op{' '}
                 {fmt(h.latest.total)} m² en {g.withArticle(h.earliest.name)} op {fmt(h.earliest.total)} m², een
-                verschil van {amt(h.gap)}. De vijf grootste zijn {large5}; de vijf kleinste {small5}.
+                verschil van {amt(h.gap)}. De {large.count} grootste staan in {large.names}; de {small.count} kleinste in {small.names}.
               </p>
             </div>
             <span class="meta mono">{h.year}</span>
@@ -233,9 +232,9 @@ const description = `De gemiddelde woning in de Europese Unie is ${euValue} m² 
         </div>
         <div class="prose">
           <p>
-            De grote economieën zitten in het midden en dicht bij elkaar: {bigOnes}. Erboven staan
-            kleine rijke landen en de Middellandse Zee; eronder Midden- en Oost-Europa. Maar de
-            rijkste landen staan niet bovenaan, en {space ? `${space.biggest.name}, met de grootste woningen van allemaal, staat per persoon op de ${g.ordinal(space.biggest.personRank)} plaats` : 'de rangorde verschuift zodra je de huishoudgrootte meeneemt'}.
+            Van de grote economieën liggen er {cluster.count} binnen {cluster.spread} van elkaar: {cluster.list}.{' '}
+            {g.withArticle(cluster.apart.name, { capitalise: true })} zit er ver boven, op {fmt(cluster.apart.total)}.
+            {space && ` En ${g.withArticle(space.biggest.name)}, met de grootste woningen van allemaal, staat per persoon op de ${g.ordinal(space.biggest.personRank)} plaats.`}
           </p>
         </div>
       </div>
