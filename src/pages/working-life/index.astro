@@ -23,7 +23,7 @@ import { workingLifePage } from '../../lib/pages/working-life.js';
 const lang = localeOf(Astro.url.pathname);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
-const { index, metric, h, gender, movement, stale, euValue, exceptions, fmt, amt, clientJson } =
+const { index, metric, h, gender, movement, stale, euValue, exceptions, exceptionNames, start, largestGains, fmt, amt, clientJson } =
   workingLifePage(lang);
 
 const title = `How Many Years Europeans Work, by Country (${h.year})`;
@@ -156,12 +156,7 @@ const description =
                   <p>
                     of {movement.countries} countries added at least {amt(movement.minimumMove)} to
                     their working life between {movement.since} and {movement.until}. The largest
-                    gains were in{' '}
-                    {movement.later
-                      .slice(0, 3)
-                      .map((country: any) => `${country.name} (${amt(country.change, { sign: true })})`)
-                      .join(', ')}
-                    .
+                    gains were in {largestGains}.
                   </p>
                 </div>
                 <span class="meta mono">{movement.since}–{movement.until}, no series break</span>
@@ -201,7 +196,7 @@ const description =
                   <h3>
                     {exceptions.length === 0
                       ? 'No country reverses the pattern'
-                      : `${exceptions.map((c: any) => c.name).join(', ')} reverse it`}
+                      : `${exceptionNames.charAt(0).toUpperCase()}${exceptionNames.slice(1)} reverse it`}
                   </h3>
                   <p>
                     {
@@ -222,13 +217,14 @@ const description =
           movement && (
             <div class="prose">
               <p>
-                The spread between the shortest and the longest working life narrowed from{' '}
-                {amt(movement.spreadThen)} to {amt(movement.spreadNow)} over those {
-                  Number(movement.until) - Number(movement.since)
-                } years. Countries are not converging on a shared number so much as the slowest
-                ones are catching up: {movement.stable === 0
-                  ? 'not one country stayed within half a year of where it started'
-                  : `${movement.stable} stayed within ${amt(movement.minimumMove)} of where they started`}.
+                In these {movement.countries} countries, the spread between the shortest and the longest
+                working life narrowed from {amt(movement.spreadThen)} to {amt(movement.spreadNow)} over those{' '}
+                {Number(movement.until) - Number(movement.since)} years. The {start.low.count} countries that
+                started with the shortest working lives in {movement.since} added {start.low.gain} on average;
+                the {start.high.count} that started with the longest added {start.high.gain}.{' '}
+                {movement.stable === 0
+                  ? 'Not one country stayed within half a year of where it started.'
+                  : `${movement.stable} stayed within ${amt(movement.minimumMove)} of where they started.`}
               </p>
             </div>
           )
@@ -290,7 +286,7 @@ const description =
             <dd>
               {
                 movement
-                  ? `None. This is the only Eurostat series behind this site with an unbroken run — ${index.years[0]} to ${index.latestYear} — which is why this page can show how things changed and the others cannot.`
+                  ? `None. The series runs without a break from ${index.years[0]} to ${index.latestYear}, which is why this page can follow the change over ${Number(index.latestYear) - Number(index.years[0])} years.`
                   : `Eurostat flags a break in ${index.lastBreak}, so figures before ${index.comparableSince} are not comparable with today and no change over time is shown.`
               }
             </dd>
