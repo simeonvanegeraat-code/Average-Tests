@@ -6,6 +6,7 @@ import Questions from '../../components/Questions.astro';
 import MetricSchema from '../../components/MetricSchema.astro';
 import StatHero from '../../components/StatHero.astro';
 import StageMap from '../../components/StageMap.astro';
+import MapImage from '../../components/MapImage.astro';
 import CompareForm from '../../components/CompareForm.astro';
 import ResultPanel from '../../components/ResultPanel.astro';
 import FactsBento from '../../components/FactsBento.astro';
@@ -107,6 +108,7 @@ const description =
       <div data-reveal>
         <RankTable index={index} metric={metric} />
         <p class="csv-line"><a href="/leaving-home/data.csv" download="humanaverage-leaving-home.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
+        <MapImage map="leaving-home" />
       </div>
     </div>
   </section>

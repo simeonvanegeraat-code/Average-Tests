@@ -6,6 +6,7 @@ import BaseV2 from '../../layouts/BaseV2.astro';
 import Questions from '../../components/Questions.astro';
 import MetricSchema from '../../components/MetricSchema.astro';
 import Related from '../../components/Related.astro';
+import MapImage from '../../components/MapImage.astro';
 import StageMap from '../../components/StageMap.astro';
 import CompareForm from '../../components/CompareForm.astro';
 import RankTable from '../../components/RankTable.astro';
@@ -135,6 +136,7 @@ const description =
       <div data-reveal>
         <RankTable index={index} metric={metric} />
         <p class="csv-line"><a href="/working-life/data.csv" download="humanaverage-working-life.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
+        <MapImage map="working-life" />
       </div>
     </div>
   </section>

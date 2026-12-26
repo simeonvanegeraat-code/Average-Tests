@@ -6,6 +6,7 @@ import BaseV2 from '../../layouts/BaseV2.astro';
 import Questions from '../../components/Questions.astro';
 import MetricSchema from '../../components/MetricSchema.astro';
 import Related from '../../components/Related.astro';
+import MapImage from '../../components/MapImage.astro';
 import StageMap from '../../components/StageMap.astro';
 import CompareForm from '../../components/CompareForm.astro';
 import RankTable from '../../components/RankTable.astro';
@@ -94,6 +95,7 @@ const description = `Mothers in ${withArticle(h.latest.name)} are ${fmt(h.latest
       <div data-reveal>
         <RankTable index={index} metric={metric} />
         <p class="csv-line"><a href="/first-child/data.csv" download="humanaverage-first-child.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
+        <MapImage map="first-child" />
       </div>
     </div>
   </section>

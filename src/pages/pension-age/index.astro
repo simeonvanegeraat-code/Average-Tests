@@ -5,6 +5,7 @@ import BaseV2 from '../../layouts/BaseV2.astro';
 import Questions from '../../components/Questions.astro';
 import MetricSchema from '../../components/MetricSchema.astro';
 import Related from '../../components/Related.astro';
+import MapImage from '../../components/MapImage.astro';
 import StageMap from '../../components/StageMap.astro';
 import CompareForm from '../../components/CompareForm.astro';
 import RankTable from '../../components/RankTable.astro';
@@ -276,6 +277,7 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
           {' '}The two averages are the OECD's own. {retCite.before}<a href={retCite.url} data-method-link>data-explorer.oecd.org</a>{retCite.after}.
           {' '}<a href="/pension-age/statutory.csv" download="humanaverage-legal-retirement-age.csv">Download this table (CSV)</a>, free to reuse with that citation.
         </p>
+        <MapImage map="retirement-age" />
       </div>
     </div>
   </section>
@@ -310,6 +312,7 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
       <div data-reveal>
         <RankTable index={index} metric={metric} />
         <p class="csv-line"><a href="/pension-age/data.csv" download="humanaverage-pension-age.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
+        <MapImage map="pension-age" />
       </div>
     </div>
   </section>

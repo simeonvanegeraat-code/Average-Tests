@@ -4,6 +4,7 @@ import { andList } from '../../../lib/articles.js';
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import Related from '../../../components/Related.astro';
+import MapImage from '../../../components/MapImage.astro';
 import StageMap from '../../../components/StageMap.astro';
 import CompareForm from '../../../components/CompareForm.astro';
 import RankTable from '../../../components/RankTable.astro';
@@ -90,7 +91,10 @@ const description = `Een gebruikelijke werkweek duurt ${euValue} uur in de Europ
         <h2 id="table-title">Alle {index.countries.length} landen, van kortst naar langst</h2>
         <p>Sorteer op elke kolom. De verschilkolom is mannen min vrouwen, en die is in elke rij positief.</p>
       </header>
-      <div data-reveal><RankTable index={index} metric={metric} /></div>
+      <div data-reveal>
+        <RankTable index={index} metric={metric} />
+        <MapImage map="working-hours" />
+      </div>
     </div>
   </section>
 

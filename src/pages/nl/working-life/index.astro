@@ -4,6 +4,7 @@ import { andList } from '../../../lib/articles.js';
 import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import Related from '../../../components/Related.astro';
+import MapImage from '../../../components/MapImage.astro';
 import StageMap from '../../../components/StageMap.astro';
 import CompareForm from '../../../components/CompareForm.astro';
 import RankTable from '../../../components/RankTable.astro';
@@ -124,6 +125,7 @@ const description =
 
       <div data-reveal>
         <RankTable index={index} metric={metric} />
+        <MapImage map="working-life" />
       </div>
     </div>
   </section>

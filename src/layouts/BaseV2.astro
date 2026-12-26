@@ -26,6 +26,7 @@ import { localeOf, prefixOf, alternatesOf, linkTo, languageName, DEFAULT_LOCALE 
 import { catalogue } from '../lib/catalogue.js';
 import { notes, NOTES_LINK } from '../lib/notes.js';
 import { ADS_ON } from '../lib/ads.js';
+import { cardPath } from '../lib/map-images.js';
 
 interface Props {
   title: string;
@@ -79,10 +80,11 @@ const alternates = allAlternates.length > 1 ? allAlternates : [];
  * voor datzelfde pad schrijft. Het script en deze regel moeten dus dezelfde naam maken
  * — vandaar dat de regel hieronder letterlijk gelijk is aan `slug()` daar.
  *
- * Een pagina mag hem nog steeds zelf opgeven met `ogImage`.
+ * Een pagina met een kaartafbeelding krijgt die kaart, in haar eigen taal
+ * (scripts/build-maps.mjs). Een pagina mag hem nog steeds zelf opgeven met `ogImage`.
  */
 const ogSlug = canonical === '/' ? 'home' : canonical.replace(/^\/|\/$/g, '').replace(/\//g, '-');
-const ogImageUrl = new URL(ogImage ?? `/og/${ogSlug}.jpg`, Astro.site).href;
+const ogImageUrl = new URL(ogImage ?? cardPath(canonical, lang)?.path ?? `/og/${ogSlug}.jpg`, Astro.site).href;
 
 /**
  * Zonder taalvoorvoegsel, want de navigatie vergelijkt dit met paden als "/wealth/"
@@ -159,8 +161,10 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
-    {ogImageUrl && <meta name="twitter:card" content="summary_large_image" />}
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9fafd" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#050815" />

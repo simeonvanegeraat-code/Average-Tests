@@ -5,6 +5,7 @@ import WealthSchema from '../../components/WealthSchema.astro';
 import wealthIndexRaw from '../../../data/wealth/index.json';
 import Related from '../../components/Related.astro';
 import WealthCompare from '../../components/WealthCompare.astro';
+import MapImage from '../../components/MapImage.astro';
 import { STAGES } from '../../lib/hue.js';
 import { wealthIndexPage } from '../../lib/pages/wealth-index.js';
 
@@ -387,6 +388,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
           </tbody>
         </table>
       </div>
+      <MapImage map="wealth" />
     </div>
   </section>
 

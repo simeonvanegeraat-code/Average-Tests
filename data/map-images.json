@@ -1,0 +1,124 @@
+{
+  "images": {
+    "en/dwelling-size": {
+      "file": "average-house-size-europe.jpg",
+      "signature": "d5bf2454df4e",
+      "bytes": 246968
+    },
+    "en/first-child": {
+      "file": "average-age-first-child-europe.jpg",
+      "signature": "cc2ade70e2a6",
+      "bytes": 256486
+    },
+    "en/healthy-years": {
+      "file": "healthy-life-years-europe.jpg",
+      "signature": "4536699c4ec3",
+      "bytes": 230617
+    },
+    "en/household-size": {
+      "file": "average-household-size-europe.jpg",
+      "signature": "0d9727de7d06",
+      "bytes": 227120
+    },
+    "en/leaving-home": {
+      "file": "age-leaving-home-europe.jpg",
+      "signature": "0df889a30992",
+      "bytes": 252535
+    },
+    "en/pension-age": {
+      "file": "age-pension-starts-europe.jpg",
+      "signature": "b0ed4f6d8abe",
+      "bytes": 231484
+    },
+    "en/retirement-age": {
+      "file": "retirement-age-europe.jpg",
+      "signature": "56fd1f5ee2ae",
+      "bytes": 249672
+    },
+    "en/unemployment": {
+      "file": "unemployment-rate-europe.jpg",
+      "signature": "1263fd42dc40",
+      "bytes": 247856
+    },
+    "en/unemployment-under25": {
+      "file": "youth-unemployment-europe.jpg",
+      "signature": "8087c4a9aed0",
+      "bytes": 247230
+    },
+    "en/wealth": {
+      "file": "median-household-wealth-europe.jpg",
+      "signature": "3792d835d767",
+      "bytes": 191877
+    },
+    "en/working-hours": {
+      "file": "average-working-hours-europe.jpg",
+      "signature": "39a4c61410e4",
+      "bytes": 232651
+    },
+    "en/working-life": {
+      "file": "working-life-years-europe.jpg",
+      "signature": "b88cb8c15e53",
+      "bytes": 236026
+    },
+    "nl/dwelling-size": {
+      "file": "gemiddelde-woninggrootte-europa.jpg",
+      "signature": "05bfc9db7821",
+      "bytes": 244980
+    },
+    "nl/first-child": {
+      "file": "leeftijd-eerste-kind-europa.jpg",
+      "signature": "38bf9e7ba5c1",
+      "bytes": 264244
+    },
+    "nl/healthy-years": {
+      "file": "gezonde-levensjaren-europa.jpg",
+      "signature": "7fa94a8cfb00",
+      "bytes": 241149
+    },
+    "nl/household-size": {
+      "file": "gemiddelde-huishoudgrootte-europa.jpg",
+      "signature": "8606f0172e69",
+      "bytes": 235524
+    },
+    "nl/leaving-home": {
+      "file": "leeftijd-huis-uit-europa.jpg",
+      "signature": "f37ba0e7f6dd",
+      "bytes": 261340
+    },
+    "nl/pension-age": {
+      "file": "leeftijd-pensioen-begint-europa.jpg",
+      "signature": "8fc550fb25fb",
+      "bytes": 237126
+    },
+    "nl/retirement-age": {
+      "file": "pensioenleeftijd-europa.jpg",
+      "signature": "540d09ecbb30",
+      "bytes": 254068
+    },
+    "nl/unemployment": {
+      "file": "werkloosheid-europa.jpg",
+      "signature": "9d9e5a83b494",
+      "bytes": 250828
+    },
+    "nl/unemployment-under25": {
+      "file": "jeugdwerkloosheid-europa.jpg",
+      "signature": "4e11a78a24e1",
+      "bytes": 247586
+    },
+    "nl/wealth": {
+      "file": "vermogen-middelste-huishouden-europa.jpg",
+      "signature": "5ad8474ae2fc",
+      "bytes": 199264
+    },
+    "nl/working-hours": {
+      "file": "gemiddelde-werkweek-europa.jpg",
+      "signature": "39c7777a2762",
+      "bytes": 239938
+    },
+    "nl/working-life": {
+      "file": "aantal-jaren-werken-europa.jpg",
+      "signature": "488ad9e1609a",
+      "bytes": 239860
+    }
+  }
+}

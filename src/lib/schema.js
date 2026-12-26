@@ -218,6 +218,34 @@ export function retirementDatasetNode({ path, lang, site, name, description, ind
 }
 
 /**
+ * Een kaartafbeelding (src/lib/map-images.js) als `ImageObject`.
+ *
+ * Google Afbeeldingen leest hier wie genoemd moet worden en waar de voorwaarden staan, en
+ * zet dan "Licentieerbaar" bij de afbeelding. De voorwaarden staan op /method/#maps, in
+ * gewone taal: vrij te gebruiken, met bronvermelding.
+ */
+export function mapImageNode({ key, page, lang, site, path, width, height, caption, publisher }) {
+  const identity = siteIdentity(lang, site);
+  const terms = `${pageUrl('/method/', lang, site)}#maps`;
+  return {
+    '@type': 'ImageObject',
+    '@id': `${pageUrl(page, lang, site)}#map-${key}`,
+    contentUrl: new URL(path, site).href,
+    url: pageUrl(page, lang, site),
+    width,
+    height,
+    caption,
+    inLanguage: lang,
+    encodingFormat: 'image/jpeg',
+    creator: identity.organisation,
+    copyrightNotice: identity.organisation.name,
+    creditText: `${identity.organisation.name}, ${publisher}`,
+    license: terms,
+    acquireLicensePage: terms,
+  };
+}
+
+/**
  * Het kruimelpad van een pagina: de voordeur, dan elke stap tot de pagina zelf.
  * `trail` is een lijst van `{ name, path }`, zonder de voordeur.
  */
