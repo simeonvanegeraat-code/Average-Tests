@@ -938,6 +938,7 @@
   .ctable .eu tr > * { font-weight: 700; border-bottom: 1px solid var(--line-strong); }
   .ctable thead .unit { text-transform: none; }
   .ctable .trend { width: 1%; }
+  .ctable td.n { white-space: nowrap; }
   .ctable tr.mine, .ctable tr.mine:hover { background: var(--data-tint); }
   .ctable tr.mine > :first-child { box-shadow: inset 4px 0 0 var(--data); }
 

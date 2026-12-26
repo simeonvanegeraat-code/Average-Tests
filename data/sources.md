@@ -441,6 +441,11 @@ passen. Met die uitgave heeft ook Montenegro een cijfer voor 2025, dus het zijn 
   deeltijdwerkers. Verder dezelfde doorsnede als het totaal op /working-hours/: 20 tot 64 jaar,
   werkenden (`EMP`), alle beroepen. Geen eigen metriek en geen methodeblok: dezelfde dataset,
   definitie, dekking en uitgave als het blok van `lfsa_ewhuis` op /method/.
+- **`lfsa_ewhais`** (`working-hours-actual`): de uren die mensen in de week van de enquête echt in
+  hun hoofdbaan hebben gewerkt, 20 tot 64 jaar, voltijd en deeltijd samen. Reeks 1983–2025,
+  35 landen op 2025, opgehaald op 26 december 2026. Overuren tellen mee, ziekte, vakantie en reistijd
+  niet: zo staat het in [Eurostats nieuwsbericht van 27 mei 2026](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260527-1),
+  dat dezelfde cijfers noemt. Staat in de tweede tabel op /working-hours/.
 - **`lfsa_eppga`** (`part-time-share`): het aandeel deeltijdwerkers in alle werkenden, in
   procenten, 20 tot 64 jaar. Eurostats eigen titel: "Persons in part-time employment by age - %
   of total employment". Wel een eigen blok op /method/, want het is een eigen dataset.
