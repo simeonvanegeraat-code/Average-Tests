@@ -18,22 +18,26 @@ import { localise } from '../country-names.js';
 import { localiseMetric } from '../metric-names.js';
 import {
   currentCountries,
+  edge,
   formatAmount,
   formatValue,
   genderGap,
+  group,
   headline,
   ranked,
   staleCountries,
 } from '../metric.js';
 import { citation, exitAge, exitAgeRows } from '../exit-age.js';
 import { retirementAge, retirementCitation } from '../retirement-age.js';
+import { claim } from '../claim.js';
+import { andList, inWords } from '../articles.js';
+import { grammarOf } from '../grammar.js';
+import { BIG_ECONOMIES } from '../eu.js';
 import baseMetric from '../metrics/pension-age.js';
 import rawIndex from '../../../data/pension-age/index.json';
 import rawExitIndex from '../../../data/exit-age/index.json';
 import rawRetirementIndex from '../../../data/retirement-age/index.json';
 
-/** De zes grote economieën die de alinea over rijkdom noemt. */
-const BIG = ['DE', 'FR', 'IT', 'ES', 'PL', 'NL'];
 
 export function pensionAgePage(lang) {
   const index = localise(rawIndex, lang);
@@ -57,6 +61,31 @@ export function pensionAgePage(lang) {
   const amt = (value, options = {}) => formatAmount(value, metric, options);
 
   const names = (list) => list.map((country) => country.name).join(', ');
+  const g = grammarOf(lang);
+  const list = (rows) => andList(rows.map((country) => g.withArticle(country.name)), lang);
+
+  /**
+   * De uitersten met gelijke waarden erbij. "De vijf vroegste" noemde Polen en niet
+   * Slowakije, terwijl die allebei op 60,0 staan.
+   */
+  const early = edge(index, 5, 'low');
+  const late = edge(index, 5, 'high');
+
+  /** Hier stond dat de grote economieën "dicht bij elkaar in het midden" zaten; ze lopen van de 5e tot de 29e plaats. */
+  const big = group(index, BIG_ECONOMIES);
+  claim(big !== null && big.share >= 0.5, 'The big economies are spread across the list');
+
+  /**
+   * "In de meeste landen is de wettelijke leeftijd sindsdien gestegen" stond hier, zonder
+   * bron. De OECD-cijfers op deze pagina zeggen iets nauwers, en dat staat er nu: voor wie nu
+   * begint te werken ligt de normale pensioenleeftijd in de meeste van deze landen later dan
+   * vandaag.
+   */
+  /** "Vrouwen begonnen later dan mannen in ...": een gelijke stand hoort daar niet bij. */
+  claim((gender?.exceptions ?? []).every((c) => c.women > c.men), 'Women started later than men in these countries');
+
+  const laterFor = { men: ret.moves.men.up.length, women: ret.moves.women.up.length };
+  claim(laterFor.men * 2 > ret.of && laterFor.women * 2 > ret.of, 'For someone starting work now, the normal pension age is later than today in most of these countries');
 
   const clientJson = JSON.stringify({
     decimals: metric.decimals,
@@ -84,13 +113,10 @@ export function pensionAgePage(lang) {
     amt,
     names,
     euValue: h.eu ? fmt(h.eu.total) : fmt(order[Math.floor(order.length / 2)].total),
-    early5: names(order.slice(0, 5)),
-    late5: names(order.slice(-5).reverse()),
-    bigOnes: current
-      .filter((country) => BIG.includes(country.code))
-      .sort((a, b) => a.total - b.total)
-      .map((country) => `${country.name} ${fmt(country.total)}`)
-      .join(', '),
+    early: { count: inWords(early.length, lang), names: list(early) },
+    late: { count: inWords(late.length, lang), names: list(late) },
+    bigOnes: andList(big.rows.map((country) => `${country.name} ${fmt(country.total)}`), lang),
+    laterFor,
     /**
      * De landen waar vrouwen juist láter begonnen dan mannen: de helft van het verhaal
      * die niemand verwacht.
