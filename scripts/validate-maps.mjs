@@ -8,7 +8,8 @@
  * afbeelding is een kopie, en die veroudert zonder dat iemand het ziet.
  *
  *   1. elke kaart is in elke taal getekend met de cijfers van nu (de vingerafdruk);
- *   2. het bestand bestaat, is een JPEG van de juiste maat, en is niet leeg;
+ *   2. het bestand bestaat, is een JPEG van de juiste maat, en is niet leeg; de deelafbeelding van
+ *      een pagina is die van haar eerste kaart;
  *   3. geen twee kaarten schrijven hetzelfde bestand;
  *   4. er staat niets in public/maps/ dat geen pagina meer gebruikt;
  *   5. elke taal heeft tekst voor elke kaart.
@@ -16,10 +17,11 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MAP_KEYS, MAP_WIDTH, MAP_HEIGHT, COPY_LANGUAGES, cardPath, madeImage, mapImageCopy, mapSpec } from '../src/lib/map-images.js';
+import { MAP_KEYS, MAP_WIDTH, MAP_HEIGHT, COPY_LANGUAGES, cardIsMade, cardPath, madeImage, mapImageCopy, mapSpec } from '../src/lib/map-images.js';
 import { LOCALES } from '../src/lib/locales.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const manifest = JSON.parse(await readFile(join(ROOT, 'data/map-images.json'), 'utf8'));
 const faults = [];
 const seen = new Map();
 
@@ -67,7 +69,12 @@ for (const lang of LOCALES) {
       faults.push(error.message);
     }
     const card = cardPath(spec.page, lang);
-    if (card.key === key) await check(card.path, 1200, 630);
+    if (!cardIsMade(spec)) faults.push(`${lang}/${key}: de deelafbeelding hoort bij een andere kaart of pagina. Draai npm run maps -- ${key}`);
+    if (card.key === key) {
+      const bytes = await check(card.path, 1200, 630);
+      const drawn = manifest.images[`${lang}/${key}`]?.card?.bytes;
+      if (bytes && bytes.length !== drawn) faults.push(`${card.path} is niet het plaatje dat bij ${lang}/${key} getekend is`);
+    }
   }
 }
 
