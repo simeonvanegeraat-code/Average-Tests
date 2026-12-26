@@ -5,6 +5,7 @@
  */
 import { grammarOf } from '../../../lib/grammar.js';
 import copy from './legal-age.js';
+import riseCopy from './legal-rise.js';
 
 const g = grammarOf('nl');
 const W = (name) => g.withArticle(name);
@@ -22,7 +23,7 @@ const where = (hits) => {
   return [group('both', 'in'), group('women', 'voor vrouwen in'), group('men', 'voor mannen in')].filter(Boolean).join(' en ');
 };
 
-const questions = (f, row, later) => {
+const questions = (f, row, later, ahead) => {
   const [nl, be, de, dk, fr] = ['NL', 'BE', 'DE', 'DK', 'FR'].map(row);
   const flexible = f.high.men.rows
     .filter((r) => r.flexible)
@@ -47,6 +48,11 @@ const questions = (f, row, later) => {
     {
       q: 'Gaat de pensioenleeftijd in Europa omhoog?',
       a: `Ja. In ${f.stepCount} van de ${f.of} landen staat een verhoging al in de regels, en in ${f.linked.length} volgt de leeftijd de levensverwachting, nu al of straks. ${dk.next ? `${Cap(dk.name)} gaat naar ${target(dk.next)}.` : ''}`.trim(),
+    },
+    {
+      q: `Waar gaat de pensioenleeftijd in ${ahead?.year} omhoog?`,
+      a: ahead && `In ${ahead.count} van de ${ahead.of} landen, volgens hun eigen wetten en pensioeninstituten: ${riseCopy.sentence(ahead)}. In ${names(ahead.womenOnly)} stijgt hij alleen voor vrouwen.`,
+      needs: Boolean(ahead),
     },
     {
       q: 'Mogen vrouwen eerder met pensioen dan mannen?',

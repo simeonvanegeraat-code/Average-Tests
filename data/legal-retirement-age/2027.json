@@ -1,0 +1,220 @@
+{
+  "year": 2027,
+  "readOn": "2026-12-26",
+  "base": {
+    "publisher": "European Commission",
+    "name": "MISSOC Comparative Tables on Social Protection",
+    "topic": "VI. Old-age, 1. Retirement age",
+    "asOf": "2026-01-01",
+    "licence": "CC BY 4.0"
+  },
+  "countries": [
+    {
+      "code": "AT", "name": "Austria", "men": [65, 0], "women": [61, 6],
+      "rise": {
+        "women": [62, 0],
+        "born": [1965, 7],
+        "equal": 2033,
+        "source": { "name": "Sozialministerium", "lang": "de" },
+        "read": [
+          { "who": "women", "age": "62,0", "text": "01.07.1965 bis 31.12.1965 | 62,0 | 2027", "url": "https://www.sozialministerium.gv.at/Themen/Soziales/Sozialversicherung/Pensionsversicherung/Pensionsarten/Alterspension.html" }
+        ]
+      }
+    },
+    { "code": "BE", "name": "Belgium", "men": [66, 0], "women": [66, 0], "stays": "66 for those born between 31 December 1959 and 31 December 1963" },
+    {
+      "code": "BG", "name": "Bulgaria", "men": [64, 9], "women": [62, 6],
+      "rise": {
+        "men": [64, 10], "women": [62, 8],
+        "source": { "name": "NSSI", "lang": "en" },
+        "read": [
+          { "who": "men", "age": "64 години и 10 месеца", "text": "през 2027 г. мъжете придобиват право на лична пенсия за осигурителен стаж и възраст по чл. 68, ал. 1 и 2 от Кодекса за социално осигуряване (КСО) при следните условия: Навършена възраст Общ осигурителен стаж 64 години и 10 месеца 40 години", "url": "https://www.nssi.bg/wp-content/uploads/uved-pisma-maje-2027.pdf" },
+          { "who": "women", "age": "62 години и 8 месеца", "text": "през 2027 г. жените придобиват право на лична пенсия за осигурителен стаж и възраст по чл. 68, ал. 1 и 2 от Кодекса за социално осигуряване (КСО) при следните условия: Навършена възраст Общ осигурителен стаж 62 години и 8 месеца 37 години", "url": "https://www.nssi.bg/wp-content/uploads/uved-pisma-jeni-2027.pdf" }
+        ]
+      }
+    },
+    {
+      "code": "HR", "name": "Croatia", "men": [65, 0], "women": [64, 0],
+      "rise": {
+        "women": [64, 3],
+        "equal": 2030,
+        "source": { "name": "Narodne novine", "lang": "hr" },
+        "read": [
+          { "who": "women", "age": "64 godine i 3 mjeseca", "text": "u 2027. godini – 64 godine i 3 mjeseca života", "url": "https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_96_1305.html" }
+        ]
+      }
+    },
+    { "code": "CY", "name": "Cyprus", "men": [65, 0], "women": [65, 0] },
+    {
+      "code": "CZ", "name": "Czechia", "men": [64, 6], "women": [64, 6],
+      "rise": {
+        "men": [64, 8], "women": [64, 8],
+        "born": [1963, 1],
+        "childless": true,
+        "source": { "name": "ČSSZ", "lang": "cs" },
+        "read": [
+          { "who": "both", "age": "64 + 8", "text": "1963 | 64 + 8 | 64 + 8 | 64 + 8", "url": "https://www.cssz.gov.cz/duchodova-reforma" }
+        ]
+      }
+    },
+    { "code": "DK", "name": "Denmark", "men": [67, 0], "women": [67, 0] },
+    {
+      "code": "EE", "name": "Estonia", "men": [65, 0], "women": [65, 0],
+      "linked": { "from": 2027 },
+      "rise": {
+        "men": [65, 1], "women": [65, 1],
+        "source": { "name": "Riigi Teataja", "lang": "et" },
+        "read": [
+          { "who": "both", "age": "65 aastat ja üks kuu", "text": "2027. aasta vanaduspensioniiga on 65 aastat ja üks kuu.", "url": "https://www.riigiteataja.ee/akt/112122025010?leiaKehtiv" }
+        ]
+      }
+    },
+    {
+      "code": "FI", "name": "Finland", "men": [64, 9], "women": [64, 9],
+      "rise": {
+        "men": [65, 0], "women": [65, 0],
+        "born": [1962, 1],
+        "source": { "name": "ETK", "lang": "fi" },
+        "read": [
+          { "who": "both", "age": "65 years", "text": "the retirement age of persons born in 1962—1964 is 65 years", "url": "https://www.etk.fi/en/finnish-pension-system/pensions/determining-the-life-expectancy-coefficient-and-retirement-age/determining-the-retirement-age-for-the-old-age-pension/" }
+        ]
+      }
+    },
+    { "code": "FR", "name": "France", "men": [62, 9], "women": [62, 9], "stays": "people born between 1963 and March 1965: 62 years and 9 months" },
+    {
+      "code": "DE", "name": "Germany", "men": [66, 4], "women": [66, 4],
+      "rise": {
+        "men": [66, 6], "women": [66, 6],
+        "born": [1961, 1],
+        "source": { "name": "§ 235 SGB VI", "lang": "de" },
+        "read": [
+          { "who": "both", "age": "66 | 6", "text": "1961 | 18 | 66 | 6", "url": "https://www.gesetze-im-internet.de/sgb_6/__235.html" }
+        ]
+      }
+    },
+    {
+      "code": "EL", "name": "Greece", "men": [67, 0], "women": [67, 0],
+      "stated": { "on": "2026-02-27", "text": "Καμία αύξηση των ορίων ηλικίας συνταξιοδότησης για το 2027", "url": "https://ypergasias.gov.gr/anna-efthymiou-ston-skai-i-viosimotita-tou-asfalistikou-chtizetai-tora-gia-to-mellon/" }
+    },
+    { "code": "HU", "name": "Hungary", "men": [65, 0], "women": [65, 0] },
+    { "code": "IS", "name": "Iceland", "men": [67, 0], "women": [67, 0] },
+    { "code": "IE", "name": "Ireland", "men": [66, 0], "women": [66, 0] },
+    {
+      "code": "IT", "name": "Italy", "men": [67, 0], "women": [67, 0],
+      "linked": { "frozenUntil": 2026 },
+      "rise": {
+        "men": [67, 1], "women": [67, 1],
+        "source": { "name": "INPS", "lang": "it" },
+        "read": [
+          { "who": "both", "age": "67 anni e un mese", "text": "La pensione di vecchiaia slitterà a 67 anni e un mese nel 2027", "url": "https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.03.pensioni-requisiti-aggiornati-per-il-2027-e-il-2028.html" }
+        ]
+      }
+    },
+    { "code": "LV", "name": "Latvia", "men": [65, 0], "women": [65, 0] },
+    { "code": "LI", "name": "Liechtenstein", "men": [65, 0], "women": [65, 0] },
+    { "code": "LT", "name": "Lithuania", "men": [65, 0], "women": [65, 0] },
+    { "code": "LU", "name": "Luxembourg", "men": [65, 0], "women": [65, 0] },
+    {
+      "code": "MT", "name": "Malta", "men": [64, 0], "women": [64, 0],
+      "commission": { "men": [65, 0], "women": [65, 0] },
+      "group": [1959, 1961],
+      "was": [
+        { "who": "both", "age": "64 years", "text": "Born between 1/1/1959 and 31/12/1961 – 64 years", "url": "https://socialsecurity.gov.mt/wp-content/uploads/2021/01/pensionreform_enacted_changes_final.pdf" }
+      ],
+      "rise": {
+        "men": [65, 0], "women": [65, 0],
+        "born": [1962, 1],
+        "source": { "name": "Social Security", "lang": "en" },
+        "read": [
+          { "who": "both", "age": "65 years", "text": "Born on or after 1/1/1962 - 65 years", "url": "https://socialsecurity.gov.mt/wp-content/uploads/2021/01/pensionreform_enacted_changes_final.pdf" }
+        ]
+      }
+    },
+    { "code": "NL", "name": "Netherlands", "men": [67, 0], "women": [67, 0], "stays": "2027 is 67 years", "next": { "year": 2028, "age": [67, 3] } },
+    { "code": "NO", "name": "Norway", "men": [67, 0], "women": [67, 0] },
+    { "code": "PL", "name": "Poland", "men": [65, 0], "women": [60, 0] },
+    {
+      "code": "PT", "name": "Portugal", "men": [66, 9], "women": [66, 9],
+      "rise": {
+        "men": [66, 11], "women": [66, 11],
+        "source": { "name": "Diário da República", "lang": "pt" },
+        "read": [
+          { "who": "both", "age": "66 anos e 11 meses", "text": "a idade normal de acesso à pensão em 2027 é 66 anos e 11 meses", "url": "https://diariodarepublica.pt/dr/detalhe/portaria/476-2025-992879815" }
+        ]
+      }
+    },
+    {
+      "code": "RO", "name": "Romania", "men": [65, 0], "women": [62, 7],
+      "commission": { "men": [65, 0], "women": [62, 6] },
+      "was": [
+        { "who": "women", "age": "62/7", "text": "Aprilie 1964 | Noiembrie 2026 | 62/7", "url": "https://www.cpmb.ro/wp-content/uploads/2024/09/Legea-nr.360-2023-privind-sistemul-public-de-pensii.docx" }
+      ],
+      "rise": {
+        "women": [62, 9],
+        "steps": [
+          { "month": 1, "women": [62, 8], "age": "62/8", "text": "Mai 1964 | Ianuarie 2027 | 62/8" },
+          { "month": 7, "women": [62, 9], "age": "62/9", "text": "Octombrie 1964 | Iulie 2027 | 62/9" }
+        ],
+        "equal": 2035,
+        "source": { "name": "Legea 360/2023", "lang": "ro" },
+        "read": [
+          { "who": "women", "age": "62/9", "text": "Februarie 1965 | Noiembrie 2027 | 62/9", "url": "https://www.cpmb.ro/wp-content/uploads/2024/09/Legea-nr.360-2023-privind-sistemul-public-de-pensii.docx" }
+        ]
+      }
+    },
+    {
+      "code": "SK", "name": "Slovakia", "men": [63, 6], "women": [63, 6],
+      "rise": {
+        "men": [63, 8], "women": [63, 8],
+        "born": [1964, 1],
+        "childless": true,
+        "source": { "name": "Zákon 461/2003", "lang": "sk" },
+        "read": [
+          { "who": "both", "age": "63r 8m", "text": "1964 63r 8m 63r 8m", "url": "https://static.slov-lex.sk/pdf/SK/ZZ/2003/461/ZZ_2003_461_20260801.pdf" }
+        ]
+      }
+    },
+    { "code": "SI", "name": "Slovenia", "men": [65, 0], "women": [65, 0] },
+    {
+      "code": "ES", "name": "Spain", "men": [66, 10], "women": [66, 10],
+      "rise": {
+        "men": [67, 0], "women": [67, 0],
+        "earlier": { "age": [65, 0], "after": [38, 6] },
+        "source": { "name": "Seguridad Social", "lang": "es" },
+        "read": [
+          { "who": "both", "age": "67 años", "text": "A partir de 2027 | 38 años y 6 meses o más | 65 años | Menos de 38 años y 6 meses | 67 años", "url": "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10963/28393/28396/28472" }
+        ]
+      }
+    },
+    { "code": "SE", "name": "Sweden", "men": [67, 0], "women": [67, 0], "stays": "applicable for the years 2026-2031", "until": 2031 },
+    {
+      "code": "CH", "name": "Switzerland", "men": [65, 0], "women": [64, 6],
+      "rise": {
+        "women": [64, 9],
+        "born": [1963, 1],
+        "equal": 2028,
+        "source": { "name": "BSV", "lang": "de" },
+        "read": [
+          { "who": "women", "age": "64 Jahre und 9 Monate", "text": "2027: Jahrgang 1963: 64 Jahre und 9 Monate", "url": "https://www.bsv.admin.ch/de/ahv-21" }
+        ]
+      }
+    }
+  ],
+  "uk": {
+    "code": "UK",
+    "from": [66, 5],
+    "to": [66, 10],
+    "born": [[1960, 8, 6], [1961, 2, 5]],
+    "goal": { "age": [67, 0], "from": 2026, "until": 2028 },
+    "publisher": "GOV.UK",
+    "licence": "Open Government Licence v3.0",
+    "url": "https://www.gov.uk/government/publications/state-pension-age-timetable/state-pension-age-timetable",
+    "read": [
+      "The State Pension age for men and women will now increase to 67 between 2026 and 2028.",
+      "6 July 1960 – 5 August 1960 | 66 years and 4 months",
+      "6 August 1960 – 5 September 1960 | 66 years and 5 months",
+      "6 January 1961 – 5 February 1961 | 66 years and 10 months",
+      "6 February 1961 – 5 March 1961 | 66 years and 11 months"
+    ]
+  }
+}

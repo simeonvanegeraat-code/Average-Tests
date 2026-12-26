@@ -7,7 +7,8 @@
  * die je niet kunt opslaan deelt niemand.
  *
  * Twee vormen. Op een metriekpagina hoort hij onder de tabel, met de knoppen erbij. In een
- * artikel (`compact`) is het de illustratie, met alleen een onderschrift. Staat hij daar bovenaan
+ * artikel (`compact`) is het de illustratie, met een onderschrift en dezelfde twee mogelijkheden als
+ * gewone links. Staat hij daar bovenaan
  * (`first`), dan laadt hij meteen in plaats van pas bij het scrollen.
  *
  * `madeImage()` gooit een fout als de afbeelding bij oudere cijfers hoort dan de pagina. Dan
@@ -30,6 +31,11 @@ const copy = mapImageCopy(lang);
 const spec = mapSpec(map, lang);
 const image = madeImage(spec);
 
+/** Staat het jaar al in de titel, dan heeft de kaart een eigen regel; anders volgt de periode erop. */
+const caption = spec.caption ?? `${spec.title}, ${spec.period}`;
+/** De naam van een licentie is Engels, met een punt: op een Nederlandse pagina hoort dat gemarkeerd. */
+const LICENCE = 'CC BY 4.0';
+const sourceParts = spec.sourceText.split(new RegExp(`(${LICENCE.replace('.', '\\.')})`));
 const page = pageUrl(spec.page, lang, Astro.site);
 const src = new URL(image.path, Astro.site).href;
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -52,7 +58,7 @@ const ld = {
     path: image.path,
     width: image.width,
     height: image.height,
-    caption: `${spec.title}, ${spec.period}`,
+    caption,
     publisher: spec.publisher,
   }),
 };
@@ -65,8 +71,11 @@ const id = `mapimg-${spec.key}`;
   </a>
   {compact ? (
     <figcaption class="mapimg-line">
-      {spec.title}, {spec.period}. {copy.source}: {spec.sourceText}.{' '}
+      {caption}. {copy.source}: {sourceParts.map((part: string) => (part === LICENCE ? <span lang="en">{part}</span> : part))}.{' '}
       <a href={image.path} download={spec.file}>{copy.download}</a>
+      <button class="mapimg-take" type="button" data-mapimg-copy={id} hidden>{copy.embed}</button>
+      <span class="mapimg-status" role="status" data-done={copy.copied} data-blocked={copy.blocked}></span>
+      <textarea id={id} class="mapimg-code" readonly rows="6" aria-label={copy.codeLabel} hidden>{code}</textarea>
     </figcaption>
   ) : (
     <figcaption class="mapimg-side">
@@ -119,6 +128,9 @@ const id = `mapimg-${spec.key}`;
   .mapimg-code { width: 100%; padding: 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); font: .78rem/1.5 var(--font-mono); resize: vertical; }
   .mapimg--compact { display: block; margin: 0 0 clamp(28px, 4vw, 44px); max-width: 60rem; }
   .mapimg-line { margin-top: 12px; color: var(--text-2); font-size: .88rem; line-height: 1.5; }
+  .mapimg-take { margin-left: .9em; padding: 0; border: 0; background: none; color: var(--data); font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+  .mapimg-line .mapimg-status { margin-left: .6em; font-size: inherit; }
+  .mapimg-line .mapimg-code { margin-top: 10px; }
   @media (max-width: 860px) {
     .mapimg { grid-template-columns: minmax(0, 1fr); }
     .mapimg-pic { border-radius: var(--radius-sm); }

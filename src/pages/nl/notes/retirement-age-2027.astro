@@ -1,0 +1,155 @@
+---
+import ArticleShell from '../../../components/ArticleShell.astro';
+import RiseSteps from '../../../components/RiseSteps.astro';
+import { inWords } from '../../../lib/articles.js';
+import { STAGES } from '../../../lib/hue.js';
+import { noteDate } from '../../../lib/notes.js';
+import { retirement2027 } from '../../../lib/pages/retirement-2027.js';
+
+/**
+ * Artikel: waar de wettelijke pensioenleeftijd in 2027 omhooggaat, in het Nederlands.
+ *
+ * Eigen pagina, geen vertaling van de HTML: de feiten komen uit retirement2027('nl'), de woorden
+ * staan hier. Nederland en België staan bovenaan (schrijfregel 39), met "AOW-leeftijd" voor
+ * Nederland, want zo zoekt en leest men het hier.
+ *
+ * Geen enkel getal staat hier met de hand. "In 2027" en nooit "volgend jaar" of "nu".
+ */
+const LANG = 'nl';
+const f = retirement2027(LANG);
+const { year, before, copy, month, names, malta, spain, italy, estonia, poland, germany, france, belgium, greece, sweden, netherlands, uk } = f;
+const { age, span } = copy;
+const word = (n: number) => inWords(n, LANG);
+const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const title = `In ${f.count} Europese landen gaat de pensioenleeftijd in ${year} omhoog`;
+const titleTag = `Pensioenleeftijd ${year}: waar in Europa hij omhooggaat`;
+const description =
+  `Met hoeveel, voor wie en vanaf wanneer. Nederland blijft op ${age(netherlands.men)}, Spanje gaat naar ${age(spain.rise.men)} ` +
+  `en Italië naar ${age(italy.rise.men)}. Met de wet achter elke leeftijd.`;
+const laterMonths = new Intl.ListFormat('nl').format(f.later.map((group: any) => `in ${names(group.rows)} in ${month(group.month)}`));
+const [soonest, ...rest] = f.womenOnly;
+---
+
+<ArticleShell
+  title={title}
+  titleTag={titleTag}
+  description={description}
+  path="/notes/retirement-age-2027/"
+  hue={STAGES.legal}
+  published="2026-12-26"
+  metricPath="/retirement-age/"
+  metricLabel="Pensioenleeftijd"
+  cta="Bekijk de wettelijke pensioenleeftijd in elk land, en hoe lang jij nog moet"
+  source={{ publisher: 'Europese Commissie', dataset: `MISSOC-tabellen, regels op ${noteDate(f.asOf, { locale: LANG })}` }}
+  basis={`De leeftijden van ${year} komen uit de wetten en van de pensioeninstituten die in de grafiek staan, gelezen op ${noteDate(f.readOn, { locale: LANG })}. Een wet die daarna verandert, staat er niet in.`}
+  map="retirement-age-2027"
+>
+  <p slot="lead">
+    In {year} gaat de wettelijke pensioenleeftijd omhoog in <b>{f.count}</b> van {f.of} Europese landen, volgens
+    hun eigen wetten en pensioeninstituten. In {word(f.everyone.length)} landen stijgt hij voor iedereen, in de
+    andere {word(f.womenOnly.length)} alleen voor vrouwen. De meeste doen er een paar maanden bij, Malta een heel jaar.
+  </p>
+
+  <p>
+    Nederland zit er niet bij. De AOW-leeftijd blijft in {year} op {age(netherlands.men)}, en gaat in {netherlands.next.year}
+    naar {age(netherlands.next.age)}. Ook in België verandert er niets: wie daar in {year} met pensioen kan, is {age(belgium.men)}.
+  </p>
+  <p>
+    Voor wie bijna met pensioen gaat, kan de geboortemaand veel uitmaken. In Duitsland bereikt iemand die in
+    december {germany.rise.born[0] - 1} geboren is de leeftijd in {month(f.lastGerman.month)} {year}. Wie een maand later
+    geboren is, moet wachten tot {month(germany.lines[0].when.month)}.
+  </p>
+
+  <RiseSteps facts={f} />
+
+  <h2>Spanje stopt bij {age(spain.rise.men)}, Italië gaat eroverheen</h2>
+  <p>
+    Spanje zet de laatste stap van een lange verhoging. De leeftijd stijgt er met twee maanden per jaar, en komt
+    op 1 januari uit op {age(spain.rise.men)}. De lagere leeftijd na een lange loopbaan blijft: wie minstens
+    {' '}{span(spain.rise.earlier.after)} premie heeft betaald, kan nog steeds op {age(spain.rise.earlier.age)} stoppen.
+  </p>
+  <p>
+    In Italië volgt de leeftijd de levensverwachting, maar hij stond stil tot eind {italy.linked.frozenUntil}. Zodra dat
+    voorbij is, komt er een maand bij. Daarmee staat Italië alleen bovenaan. Een jaar eerder deelde het de hoogste
+    leeftijd met {names(f.others)}.
+  </p>
+  <p>
+    Ook Estland doet er een maand bij. Daar hangt de leeftijd in {estonia.linked.from} voor het eerst samen met de
+    levensverwachting.
+  </p>
+
+  <h2>Niet overal op 1 januari</h2>
+  <p>
+    In {word(f.january.rows.length)} van de {f.count} landen geldt de nieuwe leeftijd vanaf januari. In de
+    andere {word(f.count - f.january.rows.length)} gaat het om je geboortejaar, en bereiken de eersten hem later in het
+    jaar: {laterMonths}.
+  </p>
+  <p>
+    In één jaar kunnen dus twee leeftijden gelden. In {names(f.overlap)} bereiken mensen
+    uit een eerder geboortejaar in de eerste helft van {year} nog de oude leeftijd. Daar beslist het geboortejaar,
+    en niet de kalender.
+  </p>
+
+  <h2>{Cap(word(f.womenOnly.length))} landen verhogen hem alleen voor vrouwen</h2>
+  <p>
+    Mannen in {names([...f.womenOnly].sort((a: any, b: any) => a.name.localeCompare(b.name)))} hebben al een
+    pensioenleeftijd van {age(soonest.men)}. Vrouwen zijn daarnaar onderweg. In {soonest.name} zijn ze er in {soonest.rise.equal},
+    {' '}{rest.map((row: any, i: number) => `${i === rest.length - 1 ? 'en ' : ''}in ${row.name} in ${row.rise.equal}`).join(', ')}.
+  </p>
+  <p>
+    Bulgarije verhoogt beide leeftijden, die van vrouwen sneller dan die van mannen. Polen verhoogt er geen. Daar
+    is de leeftijd {age(poland.men)} voor mannen en {age(poland.women)} voor vrouwen, het grootste verschil van
+    alle {f.of} landen.
+  </p>
+
+  <h2>Malta springt een heel jaar</h2>
+  <p>
+    Malta verhoogt de leeftijd per groep geboortejaren. Mensen die van {malta.group[0]} tot en met {malta.group[1]} geboren
+    zijn, konden op {age(malta.men)} met pensioen. Wie later geboren is, moet wachten tot {age(malta.rise.men)}.
+  </p>
+  <p>
+    Dat laat een gat in de kalender. De laatsten van de oudere groep bereikten hun leeftijd in {before - 1}, de eersten
+    van de jongere groep in januari {year}. Daartussen bereikt een heel jaar lang niemand op Malta de wettelijke leeftijd.
+  </p>
+
+  <h2>Geen verhoging gevonden in de andere {f.still.length}</h2>
+  <p>
+    In Frankrijk en België hangt de leeftijd af van je geboortejaar. Iedereen die hem in {year} bereikt, valt nog onder
+    de oude: {age(france.men)} in Frankrijk, {age(belgium.men)} in België. Zweden heeft zijn
+    richtleeftijd van {age(sweden.men)} vastgelegd tot en met {sweden.until}.
+  </p>
+  <p>
+    Griekenland bekijkt zijn leeftijd elke drie jaar opnieuw. Voor {year} komt er
+    {' '}<a href={greece.stated.url} hreflang="el" rel="noopener">geen verhoging, zegt het ministerie van Arbeid</a>. In de
+    regels van de overige landen vonden we voor dat jaar geen verhoging.
+  </p>
+
+  <h2>Het Verenigd Koninkrijk: maand voor maand</h2>
+  <p>
+    Het Verenigd Koninkrijk staat niet in de tabellen van de Commissie. De leeftijd voor het staatspensioen stijgt daar
+    tussen {uk.goal.from} en {uk.goal.until} naar {age(uk.goal.age)}. Wie hem in {year} bereikt, is {uk.from[0]} jaar
+    en {uk.from[1]} tot {uk.to[1]} maanden oud. Dat hangt af van de geboortedatum.
+    {' '}<a href={uk.url} hreflang="en" rel="noopener">De tabel van de Britse overheid</a> geeft de leeftijd bij elke datum.
+  </p>
+
+  <h2>De wet, niet de dag waarop mensen stoppen</h2>
+  <p>
+    Dit zijn de leeftijden waarop de wet een ouderdomspensioen laat ingaan. Veel mensen stoppen eerder, en anderen
+    werken door. Wanneer pensioenen echt ingaan is
+    {' '}<a href="/nl/pension-age/">een ander cijfer</a>, uit een enquête.
+  </p>
+  <p>
+    Op <a href="/nl/retirement-age/">de pagina over de pensioenleeftijd</a> staat de leeftijd van elk land in {before},
+    met de regels die erbij horen. Vul daar je eigen leeftijd in om te zien hoe lang je nog moet.
+  </p>
+
+  <div class="limits">
+    <p>
+      De twee jaren zijn vergeleken aan de hand van de laatsten die de wettelijke leeftijd bereiken: vóór {year}, en
+      in {year}. De leeftijden van {before} zijn die van de Europese Commissie, op twee na. Voor Malta noemt de Commissie
+      alleen de groep die na {malta.group[1]} geboren is. Voor Roemenië geeft zij de leeftijd op 1 januari, en die was een
+      maand lager dan aan het eind van het jaar.
+    </p>
+  </div>
+</ArticleShell>

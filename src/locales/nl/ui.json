@@ -279,7 +279,7 @@
     "theMetricPagesAnswer": "Welke landen opvallen, wat er veranderde, en wat de cijfers niet kunnen zeggen. Eén of twee cijfers per artikel, allemaal uit de datasets van deze site.",
     "theRule": "De regel",
     "howANoteIsMade": "Hoe een artikel ontstaat",
-    "everyFigure": "Elk cijfer in een artikel wordt berekend uit dezelfde bestanden als op de cijferpagina's, op het moment dat de site wordt gebouwd. Publiceert een bron opnieuw, dan schuiven de cijfers mee. Ook de belangrijkste beweringen worden dan nagerekend: klopt er een niet meer, dan bouwt de site pas weer als de tekst is aangepast.",
+    "everyFigure": "Elk cijfer in een artikel wordt berekend uit de databestanden achter deze site, op het moment dat de site wordt gebouwd. Publiceert een bron opnieuw, dan schuiven de cijfers mee. Leeftijden die rechtstreeks uit een wet komen, zijn met de hand gelezen, en het artikel zegt op welke dag. Ook de belangrijkste beweringen worden dan nagerekend: klopt er een niet meer, dan bouwt de site pas weer als de tekst is aangepast.",
     "whatDoesNotAppear": "Wat je hier niet vindt: voorspellingen, samenvattingen van wat anderen schreven, of een reden die de data niet geeft.",
     "theMethodPage": "De methodepagina",
     "listsThoseFiles": "noemt de bron van elke dataset.",

@@ -52,6 +52,11 @@ export default {
       sub: 'De wettelijke leeftijd in jaren en maanden, volgens de regels van {period}. De kaart toont de leeftijd voor mannen.',
       columns: ['Mannen', 'Vrouwen'],
     },
+    'retirement-age-2027': {
+      file: 'pensioenleeftijd-2027-europa',
+      title: 'Waar de pensioenleeftijd in 2027 omhooggaat',
+      sub: 'De wettelijke leeftijd voor wie hem in 2027 bereikt, tegen die van 2026. Het getal is het aantal maanden erbij.',
+    },
     'pension-age': {
       file: 'leeftijd-pensioen-begint-europa',
       title: 'Wanneer het pensioen begint in Europa',

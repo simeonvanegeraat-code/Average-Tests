@@ -61,6 +61,20 @@ const link = (linked) => {
   return `The age follows life expectancy${linked.frozenUntil ? `, but it is frozen until the end of ${linked.frozenUntil}` : ''}.`;
 };
 
+/**
+ * Wat er het jaar erna verandert, gelezen in de wet van het land zelf (`soon` op de rij). Is de
+ * nieuwe leeftijd al die van de Commissie, zoals op Malta, dan is het nieuws wie hem als eerste haalt.
+ */
+const soonLine = ({ men, women, soon: { year, lines, group } }) => {
+  const [{ who, from, when }] = lines;
+  const born = when.born ? `, for those born in ${when.born[1] === 7 ? 'the second half of ' : ''}${when.born[0]}` : '';
+  if (group && lines.every((line) => age(line.to) === age(line.who === 'women' ? women : men))) {
+    return `The first people to reach it at this age do so in ${month(when.month)} ${year}. For those born from ${group[0]} to ${group[1]} it was ${age(from)}.`;
+  }
+  const to = lines.map((line) => `${age(line.to)}${lines.length > 1 ? ` for ${line.who}` : ''}`).join(' and ');
+  return `${who === 'women' && lines.length === 1 ? 'For women it' : 'It'} goes up to ${to} in ${year}${born}.`;
+};
+
 /** Eén kant van het antwoord: "about 22 years", "about 10 to 12 years", "less than 3 years". */
 const wait = ({ from, to }) => {
   if (from === null) return null;
@@ -86,7 +100,7 @@ export default {
   /** Hoe de pagina heet in het menu, op /method/ en op een kaartje. */
   label: 'Retirement age',
 
-  /** De kolom met de volgende stap in de tabel. */
+  /** De kolom "Goes up to" in de tabel: de hogere leeftijd die de Commissie zelf noemt. */
   nextShort: (next) => {
     const to = short(next.age);
     if (next.year) return `${to} by ${next.year}${next.who === 'women' ? ' (women)' : ''}`;
@@ -107,7 +121,7 @@ export default {
 
   /** Alles wat de bron over één land zegt, in een vaste volgorde. `kind` laat het antwoord kiezen. */
   notes: (row) => {
-    const { born, insurance, earlier, children, flexible, next, linked } = row;
+    const { born, insurance, earlier, children, flexible, next, linked, soon } = row;
     const out = [];
     const add = (kind, text) => out.push({ kind, text });
     if (flexible?.kind === 'none') add('flexible', `There is no fixed age. A pension can start from ${age(flexible.from)} under conditions, and everyone is entitled to one from ${age(row.men)}.`);
@@ -117,7 +131,9 @@ export default {
     else if (insurance) add('insurance', `Men need ${span(insurance.men)} of insurance, women ${span(insurance.women)}.`);
     if (earlier) add('earlier', `With ${span(earlier.after)} of contributions or more it is ${age(earlier.age)}.`);
     if (children) add('children', childRule(children));
-    if (next) add('next', byBirth(next) ? `It is ${target(next)}.` : `${forWhom(next)} goes up to ${target(next)}.`);
+    if (soon) add('soon', soonLine(row));
+    /** Finland en Spanje: de stap van de Commissie is die van het jaar erna, en staat er dan al. */
+    if (next && !(soon && next.year === soon.year)) add('next', byBirth(next) ? `It is ${target(next)}.` : `${forWhom(next)} goes up to ${target(next)}.`);
     if (linked) add('linked', link(linked));
     return out;
   },
@@ -152,7 +168,7 @@ export default {
           (levelled ? ` ${forWhom(next)} goes up to ${target(next)}, so for someone your age it is ${age(p.men.hi)} either way.` : ''),
       );
     }
-    lines.push(...notes.filter(({ kind }) => !['born', 'next'].includes(kind)).map(({ text }) => text));
+    lines.push(...notes.filter(({ kind }) => !['born', 'soon', 'next'].includes(kind)).map(({ text }) => text));
 
     const { men, women } = p.lower;
     const than = `of the other ${p.others} countries`;

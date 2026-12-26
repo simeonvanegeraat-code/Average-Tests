@@ -5,7 +5,8 @@
  * kaart op zijn eigen site zet verwijst ernaar. Verander hem niet als er nieuwe cijfers
  * komen; daarom staat er geen jaartal in. Het jaar staat op de kaart zelf.
  *
- * Er staat hier geen getal en geen landnaam: die komen uit src/lib/map-images.js.
+ * Er staat hier geen getal en geen landnaam: die komen uit src/lib/map-images.js. Eén kaart gaat over
+ * een jaar en niet over de laatste stand, die van 2027; daar is het jaartal het onderwerp.
  */
 import { grammarOf } from '../../../lib/grammar.js';
 
@@ -56,6 +57,11 @@ export default {
       title: 'Retirement age in Europe',
       sub: 'The legal age in years and months, under the rules of {period}. The map shows the age for men.',
       columns: ['Men', 'Women'],
+    },
+    'retirement-age-2027': {
+      file: 'retirement-age-2027-europe',
+      title: 'Where the retirement age goes up in 2027',
+      sub: 'The legal age for people who reach it in 2027, against the age in 2026. The number is the months added.',
     },
     'pension-age': {
       file: 'age-pension-starts-europe',

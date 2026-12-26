@@ -55,6 +55,16 @@ const link = (linked) => {
   return `De leeftijd volgt de levensverwachting${linked.frozenUntil ? `, maar staat stil tot eind ${linked.frozenUntil}` : ''}.`;
 };
 
+const soonLine = ({ men, women, soon: { year, lines, group } }) => {
+  const [{ who, from, when }] = lines;
+  const born = when.born ? `, voor wie in ${when.born[1] === 7 ? 'de tweede helft van ' : ''}${when.born[0]} geboren is` : '';
+  if (group && lines.every((line) => age(line.to) === age(line.who === 'women' ? women : men))) {
+    return `De eersten die op deze leeftijd met pensioen kunnen, zijn er in ${month(when.month)} ${year}. Voor wie van ${group[0]} tot en met ${group[1]} geboren is, was het ${age(from)}.`;
+  }
+  const to = lines.map((line) => `${age(line.to)}${lines.length > 1 ? ` voor ${line.who === 'women' ? 'vrouwen' : 'mannen'}` : ''}`).join(' en ');
+  return `${who === 'women' && lines.length === 1 ? 'Voor vrouwen stijgt de leeftijd' : 'De leeftijd stijgt'} in ${year} naar ${to}${born}.`;
+};
+
 const wait = ({ from, to }) => {
   if (from === null) return null;
   if (to === 0) return 'minder dan een jaar';
@@ -94,7 +104,7 @@ export default {
   },
 
   notes: (row) => {
-    const { born, insurance, earlier, children, flexible, next, linked } = row;
+    const { born, insurance, earlier, children, flexible, next, linked, soon } = row;
     const out = [];
     const add = (kind, text) => out.push({ kind, text });
     if (flexible?.kind === 'none') add('flexible', `Er is geen vaste leeftijd. Onder voorwaarden kan een pensioen ingaan vanaf ${age(flexible.from)}, en vanaf ${age(row.men)} heeft iedereen er recht op.`);
@@ -104,7 +114,8 @@ export default {
     else if (insurance) add('insurance', `Mannen moeten ${span(insurance.men)} verzekerd zijn geweest, vrouwen ${span(insurance.women)}.`);
     if (earlier) add('earlier', `Met ${span(earlier.after)} premie of meer is het ${age(earlier.age)}.`);
     if (children) add('children', childRule(children));
-    if (next) add('next', byBirth(next) ? `Het is ${target(next)}.` : `${forWhom(next)} naar ${target(next)}.`);
+    if (soon) add('soon', soonLine(row));
+    if (next && !(soon && next.year === soon.year)) add('next', byBirth(next) ? `Het is ${target(next)}.` : `${forWhom(next)} naar ${target(next)}.`);
     if (linked) add('linked', link(linked));
     return out;
   },
@@ -137,7 +148,7 @@ export default {
           (levelled ? ` ${andFor(next)} naar ${target(next)}, dus voor iemand van jouw leeftijd is het in beide gevallen ${age(p.men.hi)}.` : ''),
       );
     }
-    lines.push(...notes.filter(({ kind }) => !['born', 'next'].includes(kind)).map(({ text }) => text));
+    lines.push(...notes.filter(({ kind }) => !['born', 'soon', 'next'].includes(kind)).map(({ text }) => text));
 
     const { men, women } = p.lower;
     const than = `van de andere ${p.others} landen`;

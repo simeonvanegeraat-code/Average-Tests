@@ -22,7 +22,7 @@ Live sinds 24 oktober 2026 op `https://www.humanaverage.com`:
 | `/` | De voordeur: wat de site doet en waarom een gemiddelde bijna niemand beschrijft |
 | `/leaving-home/` | Op welke leeftijd de helft van de jongeren het huis uit is, 31 landen |
 | `/household-size/` · `/dwelling-size/` · `/working-life/` · `/working-hours/` · `/unemployment/` · `/pension-age/` · `/healthy-years/` · `/first-child/` | De andere Eurostat-metrieken, zelfde opbouw |
-| `/retirement-age/` | De **wettelijke** pensioenleeftijd in 2026, uit MISSOC van de Europese Commissie (sinds 26 december 2026). `/pension-age/` is iets anders: wanneer pensioenen echt ingingen |
+| `/retirement-age/` | De **wettelijke** pensioenleeftijd in 2026, uit MISSOC van de Europese Commissie (sinds 26 december 2026). `/pension-age/` is iets anders: wanneer pensioenen echt ingingen. De leeftijden van 2027 staan er in een eigen kolom naast, met de hand gelezen in de wetten van 14 landen (`data/legal-retirement-age/2027.json`); die kolom verdwijnt vanzelf zodra de Commissie een editie van 2027 heeft |
 | `/wealth/` + `/wealth/<land>/` | Huishoudvermogen uit de ECB, met 21 landpagina's |
 | `/wealth/by-age/` | Vermogen per leeftijdsgroep, uit de ECB-enquête — **een andere bron dan de rest van /wealth/**, zie hieronder |
 | `/method/` | Een blok per dataset: code, definitie van de uitgever, dekking, verversing |

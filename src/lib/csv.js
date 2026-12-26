@@ -139,3 +139,30 @@ export function weekCsv(facts) {
 
 /** Het antwoord van een eindpunt. Bij statische output wordt dit een bestand op schijf. */
 export const csvResponse = (body) => new Response(body, { headers: { 'Content-Type': 'text/csv; charset=utf-8' } });
+
+/**
+ * De pensioenleeftijd in twee jaren, voor alle 31 landen, met de wet waar de nieuwe leeftijd uit komt
+ * (26 december 2026). `rise_found` is `no` waar we geen verhoging vonden; dan staat in de kolommen
+ * van het nieuwe jaar de leeftijd van het oude. `born_from` alleen waar het geboortejaar beslist.
+ */
+export function legalRiseCsv(facts) {
+  const { before, year } = facts;
+  const header = [
+    'country_code', 'country', 'rise_found',
+    ...[before, year].flatMap((when) => ['men', 'women'].flatMap((who) => [`${who}_${when}_years`, `${who}_${when}_months`])),
+    'months_added_men', 'months_added_women', 'first_reached', 'born_from', 'source', 'source_url', 'source_language', 'source_text_men', 'source_text_women',
+  ];
+  const added = (row, who) => row.lines.find((line) => line.who === who || line.who === 'both')?.step ?? 0;
+  const textOf = (row, who) => row.rise?.read.find((item) => item.who === who || item.who === 'both')?.text ?? '';
+  const stamp = ([y, m]) => `${y}-${String(m).padStart(2, '0')}`;
+  const rows = facts.rows.map((row) => {
+    const { code, name, men, women, rise, lines } = row;
+    return [
+      code, name, rise ? 'yes' : 'no', ...men, ...women, ...(rise?.men ?? men), ...(rise?.women ?? women),
+      added(row, 'men'), added(row, 'women'),
+      rise ? stamp([year, lines[0].when.month]) : '', rise?.born ? stamp(rise.born) : '',
+      ...(rise ? [rise.source.name, lines[0].source.url, rise.source.lang, textOf(row, 'men'), textOf(row, 'women')] : ['', '', '', '', '']),
+    ];
+  });
+  return toCsv(header, rows);
+}

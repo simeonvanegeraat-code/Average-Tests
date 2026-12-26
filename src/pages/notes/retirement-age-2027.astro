@@ -1,0 +1,152 @@
+---
+import ArticleShell from '../../components/ArticleShell.astro';
+import RiseSteps from '../../components/RiseSteps.astro';
+import { inWords } from '../../lib/articles.js';
+import { STAGES } from '../../lib/hue.js';
+import { noteDate } from '../../lib/notes.js';
+import { retirement2027 } from '../../lib/pages/retirement-2027.js';
+
+/**
+ * Artikel: waar de wettelijke pensioenleeftijd in 2027 omhooggaat (26 december 2026).
+ *
+ * Waarom dit artikel. Rond 1 januari zoekt men wat er verandert, en de tabellen van de Commissie
+ * noemen de leeftijd van 2027 maar voor een deel van de landen. Dit staat nergens anders bij elkaar.
+ *
+ * "In 2027" en nooit "next year" of "now": het stuk is geschreven in december en wordt vooral in
+ * januari gelezen. De feiten en de claim()-controles staan in src/lib/pages/retirement-2027.js, de
+ * letterlijke wetteksten in data/legal-retirement-age/2027.json.
+ */
+const f = retirement2027('en');
+const { year, before, copy, month, names, malta, spain, italy, estonia, bulgaria, poland, germany, france, belgium, greece, sweden, netherlands, uk } = f;
+const { age, span } = copy;
+const word = (n: number) => inWords(n, 'en');
+const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const title = `The retirement age goes up in ${f.count} European countries in ${year}`;
+const titleTag = `Retirement age ${year}: where it goes up in Europe`;
+const description =
+  `By how much, for whom and from when: ${malta.name} adds a whole year, ${spain.name} reaches ${age(spain.rise.men)}, ` +
+  `${italy.name} goes to ${age(italy.rise.men)}. With the law behind every age.`;
+/** "July in Austria and Germany, September in Czechia and Slovakia and October in Switzerland" */
+const laterMonths = new Intl.ListFormat('en-GB').format(f.later.map((group: any) => `${month(group.month)} in ${names(group.rows)}`));
+/** "Switzerland in 2028, Croatia in 2030, …": de volgorde waarin vrouwen op gelijke hoogte komen. */
+const [soonest, ...rest] = f.womenOnly;
+---
+
+<ArticleShell
+  title={title}
+  titleTag={titleTag}
+  description={description}
+  path="/notes/retirement-age-2027/"
+  hue={STAGES.legal}
+  published="2026-12-26"
+  metricPath="/retirement-age/"
+  metricLabel="Retirement age"
+  cta="See the legal retirement age in every country, and how long you have to go"
+  source={{ publisher: 'European Commission', dataset: `MISSOC tables, rules on ${noteDate(f.asOf, { locale: 'en' })}` }}
+  basis={`The ages for ${year} come from the laws and pension authorities linked in the chart, read on ${noteDate(f.readOn, { locale: 'en' })}. A law that changes after that date is not in here.`}
+  map="retirement-age-2027"
+>
+  <p slot="lead">
+    The legal retirement age goes up in <b>{f.count}</b> of {f.of} European countries in {year}, according to their
+    laws and pension authorities. In {word(f.everyone.length)} of them it rises for everyone, in the
+    other {word(f.womenOnly.length)} for women only. Most add a few months. Malta adds a whole year.
+  </p>
+
+  <p>
+    For people close to retirement, the month they were born in can matter a lot. In Germany, someone born in
+    December {germany.rise.born[0] - 1} reaches the legal age in {month(f.lastGerman.month)} {year}. Someone born a month
+    later has to wait until {month(germany.lines[0].when.month)}.
+  </p>
+
+  <RiseSteps facts={f} />
+
+  <h2>Spain stops at {age(spain.rise.men)}, Italy goes past it</h2>
+  <p>
+    Spain takes the last step of a long rise. The legal age there has been going up by two months a year, and
+    reaches {age(spain.rise.men)} on 1 January. The lower age for a long career stays: with at least
+    {' '}{span(spain.rise.earlier.after)} of contributions, people can still stop at {age(spain.rise.earlier.age)}.
+  </p>
+  <p>
+    In Italy the age follows life expectancy, but it was frozen until the end of {italy.linked.frozenUntil}. Once that
+    freeze ends, one month is added. That is enough to put Italy alone at the top. A year earlier it shared the
+    highest age with {names(f.others)}.
+  </p>
+  <p>
+    Estonia adds one month as well. There the age is tied to life expectancy for the first time in {estonia.linked.from}.
+  </p>
+
+  <h2>Not everywhere on 1 January</h2>
+  <p>
+    In {word(f.january.rows.length)} of the {f.count} countries the new age counts from January. In the
+    other {word(f.count - f.january.rows.length)} it goes by year of birth, and the first people reach it later in the
+    year: {laterMonths}.
+  </p>
+  <p>
+    So two ages can apply in the same year. In {names(f.overlap)}, people from an
+    earlier birth year still reach the old age in the first half of {year}. The year of birth decides there, not
+    the calendar.
+  </p>
+
+  <h2>{Cap(word(f.womenOnly.length))} countries raise it only for women</h2>
+  <p>
+    Men in {names([...f.womenOnly].sort((a: any, b: any) => a.name.localeCompare(b.name)))} already have a legal age
+    of {age(soonest.men)}. Women are on their way there. In {soonest.name} they arrive in {soonest.rise.equal},
+    {' '}{rest.map((row: any, i: number) => `${i === rest.length - 1 ? 'and ' : ''}in ${row.name} in ${row.rise.equal}`).join(', ')}.
+  </p>
+  <p>
+    Bulgaria raises both ages, that of women faster than that of men. Poland raises neither. There the legal
+    age is {age(poland.men)} for men and {age(poland.women)} for women, the widest gap of all {f.of} countries.
+  </p>
+
+  <h2>Malta jumps a whole year</h2>
+  <p>
+    Malta raises the age for a group of birth years at a time. People born from {malta.group[0]} to {malta.group[1]} could
+    retire at {age(malta.men)}. Everyone born later has to wait until {age(malta.rise.men)}.
+  </p>
+  <p>
+    That leaves a gap in the calendar. The last of the older group reached the legal age in {before - 1}, and the
+    first of the younger group do so in January {year}. In between, for a whole year, nobody in Malta does.
+  </p>
+
+  <h2>No rise found in the other {f.still.length}</h2>
+  <p>
+    The Netherlands stays at {age(netherlands.men)}, and goes to {age(netherlands.next.age)}
+    in {netherlands.next.year}. Sweden has fixed its target age of {age(sweden.men)} until {sweden.until}. In France and Belgium
+    the age depends on the year of birth, and everyone who reaches it in {year} still falls under the old
+    one: {age(france.men)} in France, {age(belgium.men)} in Belgium.
+  </p>
+  <p>
+    Greece looks at its age every three years. For {year} there will be
+    {' '}<a href={greece.stated.url} hreflang="el" rel="noopener">no increase, the labour ministry says</a>. In the
+    rules of the other countries we found no rise for that year.
+  </p>
+
+  <h2>The United Kingdom: month by month</h2>
+  <p>
+    The United Kingdom is not in the Commission's tables. Its State Pension age is rising
+    to {age(uk.goal.age)} between {uk.goal.from} and {uk.goal.until}. People who reach it in {year} are {uk.from[0]} years
+    and {uk.from[1]} to {uk.to[1]} months old, depending on their date of birth.
+    {' '}<a href={uk.url} rel="noopener">The government's timetable</a> has the age for every birth date.
+  </p>
+
+  <h2>The law, not the day people stop</h2>
+  <p>
+    These are the ages at which the law lets an old-age pension start. Many people stop earlier, and others work
+    on. When pensions really start is
+    {' '}<a href="/pension-age/">a different figure</a>, from a survey.
+  </p>
+  <p>
+    <a href="/retirement-age/">The page on the retirement age</a> has the legal age of every country in {before}, with
+    the rules that come with it. Fill in your own age there to see how long you have to go.
+  </p>
+
+  <div class="limits">
+    <p>
+      The two years are compared by the last people to reach the legal age: before {year}, and in {year}. The ages
+      for {before} are those of the European Commission, with two exceptions. For Malta the Commission names only the
+      group born after {malta.group[1]}. For Romania it gives the age on 1 January, which was one month lower than at the
+      end of the year.
+    </p>
+  </div>
+</ArticleShell>

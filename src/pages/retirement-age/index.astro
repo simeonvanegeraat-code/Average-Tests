@@ -16,6 +16,7 @@ import Related from '../../components/Related.astro';
 import geo from '../../../data/geo/europe.json';
 import { STAGES } from '../../lib/hue.js';
 import { inWords } from '../../lib/articles.js';
+import { noteDate } from '../../lib/notes.js';
 import { breadcrumbNode, legalAgeDatasetNode, retirementDatasetNode } from '../../lib/schema.js';
 import { retirementAgePage } from '../../lib/pages/retirement-age.js';
 
@@ -36,15 +37,15 @@ import { retirementAgePage } from '../../lib/pages/retirement-age.js';
 const lang = localeOf(Astro.url.pathname);
 const shared = ui(lang).metricPage;
 const {
-  copy, words, facts, cite, date, table, open, index,
+  copy, words, facts, cite, date, table, open, index, ahead,
   oecd, oecdIndex, oecdCite, oecdTop, oecdDown, oecdOutsideEu, oecdByName, onlyOecd, show, average, questions,
 } = retirementAgePage(lang);
 const { age, list } = copy;
 const names = (rows: any[]) => list(rows.map((row) => row.name));
 
-const title = `Retirement Age in Europe by Country (${facts.year})`;
-const description = `The legal retirement age in ${facts.of} European countries in ${facts.year}, for men and women. See how long you have to go, and where the age is going up.`;
-const datasetDescription = `The legal retirement age in ${facts.of} European countries on ${date}, in years and months, for men and women separately, with the next step already in the rules. Read from the MISSOC tables of the European Commission.`;
+const title = `Retirement Age in Europe by Country (${facts.year}${ahead ? ` and ${ahead.year}` : ''})`;
+const description = `The legal retirement age in ${facts.of} European countries in ${facts.year}, for men and women. See how long you have to go, and where the age goes up${ahead ? ` in ${ahead.year}` : ''}.`;
+const datasetDescription = `The legal retirement age in ${facts.of} European countries on ${date}, in years and months, for men and women separately, with the higher age that is already in the rules. Read from the MISSOC tables of the European Commission.`;
 const oecdDescription = `The normal retirement age in ${oecd.of} European countries according to the OECD: the age at which someone who started work at 22 gets a full pension without a penalty, for people who retired in ${oecd.year} and for people who started work that year. Women and men separately.`;
 
 const graph = {
@@ -91,7 +92,7 @@ const oecdMovesText =
 
   <LegalAgeTop geo={geo} facts={facts} date={date} eyebrow={`${cite.publisher} · ${facts.of} countries · ${date}`} title="Retirement age in Europe">
     <p class="stage-answer">In {facts.year} the legal retirement age for men runs from <b>{age(facts.low.men.age)}</b> in {names(facts.low.men.rows)} to <b>{age(facts.high.men.age)}</b> in {inWords(facts.high.men.rows.length, lang)} countries. The most common age is <b>{age(facts.common.age)}</b>.</p>
-    <p class="stage-claim">In {inWords(facts.womenEarlier.length, lang)} countries women can retire earlier, in {names(facts.low.women.rows)} from {age(facts.low.women.age)}. And it is rising: {facts.stepCount} of the {facts.of} countries have a higher age in their rules already.</p>
+    <p class="stage-claim">In {inWords(facts.womenEarlier.length, lang)} countries women can retire earlier, in {names(facts.low.women.rows)} from {age(facts.low.women.age)}.{ahead ? <>{' '}In {ahead.year} the age goes up in {ahead.count} of the {ahead.of} countries: <a href={linkTo('/notes/retirement-age-2027/', lang)}>see where</a>.</> : ` And it is rising: ${facts.stepCount} of the ${facts.of} countries have a higher age in their rules already.`}</p>
     <p slot="note">This is the age in the law. Many people stop earlier or later: <a href={linkTo('/pension-age/', lang)}>see when pensions really start</a>.</p>
     <Fragment slot="yours">
       <header>
@@ -116,8 +117,8 @@ const oecdMovesText =
         <div class="ctable-set">
           <CountryTable
             label="Legal retirement age by country, sortable table"
-            caption={`Legal retirement age for men and women in ${facts.of} European countries on ${date}, with the next step in the rules`}
-            columns={[{ label: 'Men', strong: true }, { label: 'Women' }, { label: 'Next step', wide: true }]}
+            caption={`Legal retirement age for men and women in ${facts.of} European countries on ${date}, ${ahead ? `with the age in ${ahead.year} where it goes up, and ` : 'with '}the higher age that is already in the rules`}
+            columns={[{ label: 'Men', strong: true }, { label: 'Women' }, ...(ahead ? [{ label: `In ${ahead.year}`, wide: true }] : []), { label: 'Goes up to', wide: true }]}
             rows={table.rows}
             scale={table.scale}
             sorted={0}
@@ -125,9 +126,9 @@ const oecdMovesText =
           />
           <p class="brk-foot">
             <span class="for-strip">The dot is the age for men, the bar starts at the age for women.{' '}</span>
-            <span class="for-trend">A dash means the source names no next step, not that none is planned.</span>
+            <span class="for-trend">{ahead && `A dash under ${ahead.year} means we found no rise. `}A dash {ahead && 'in the last column '}means the source names no higher age, not that none is planned.</span>
           </p>
-          <p class="csv-line"><a href="/retirement-age/data.csv" download="humanaverage-retirement-age.csv">{shared.downloadCsv}</a>, with the sentence from the source next to every age. Free to reuse, also commercially, with credit to the {cite.publisher} and HumanAverage.</p>
+          <p class="csv-line"><a href="/retirement-age/data.csv" download="humanaverage-retirement-age.csv">{shared.downloadCsv}</a>, with the sentence from the source next to every age. Free to reuse, also commercially, with credit to the {cite.publisher} and HumanAverage.{ahead && <>{' '}The ages for {ahead.year} come from the laws and pension authorities of the countries themselves: <a href="/retirement-age/2027.csv" download={`humanaverage-retirement-age-${ahead.year}.csv`}>download them with link and legal text (CSV)</a>.</>}</p>
           <NoteStrip metric="retirement-age" />
         </div>
         <MapImage map="retirement-age" />
@@ -140,7 +141,8 @@ const oecdMovesText =
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">Already in the rules</p>
         <h2 id="rising-title">Where the retirement age is going up</h2>
-        <p>In {facts.stepCount} of the {facts.of} countries the next step is known. Here they are in the order in which they come.</p>
+        {ahead && <p>In {ahead.year} the age goes up in {ahead.count} of the {ahead.of} countries. <a href={linkTo('/notes/retirement-age-2027/', lang)}>What changes in {ahead.year}, country by country</a>.</p>}
+        <p>{ahead ? `Some go on rising after that. For ${facts.stepCount} countries, not all the same ones,` : `For ${facts.stepCount} of the ${facts.of} countries`} the Commission names a higher age that is already in the rules. Here they are in the order in which they get there.</p>
       </header>
       <div data-reveal>
         <LegalAgeSteps steps={facts.steps} />
@@ -275,7 +277,7 @@ const oecdMovesText =
           <div><dt>{shared.whatTheFigureIs}</dt><dd>The age at which the law lets the old-age pension start, on {date}. It comes from MISSOC, the tables in which the Commission compares social protection in Europe. The table is {cite.topic}.</dd></div>
           <div><dt>How we read it</dt><dd>MISSOC gives sentences, not numbers. We read the age from the sentence and keep the two together. A script then checks that the sentence is in the source and that the age is in the sentence. Where the age depends on your year of birth, the table shows the age that applies in {facts.year}. All sentences are in the CSV file.</dd></div>
           <div><dt>{shared.whatItIsNot}</dt><dd>Not the age at which people stop working or start drawing a pension: <a href={linkTo('/pension-age/', lang)}>that is a different figure</a>. And not everything the law asks: the years of insurance you need, early retirement and heavy work are separate rows in the source, and they are not on this page.</dd></div>
-          <div><dt>What the next step is</dt><dd>Only a rise that the source names itself. A country can have adopted one that is not in this edition yet.</dd></div>
+          <div><dt>Where it goes up to</dt><dd>Only a higher age that the source names itself. A country can have adopted one that is not in this edition yet.{ahead && ` The ages for ${ahead.year} are the exception: those we read in the laws and at the pension authorities of the countries themselves, on ${noteDate(ahead.readOn, { locale: lang })}.`}</dd></div>
           <div><dt>What the OECD age is</dt><dd>The OECD's normal retirement age. In its own words: "the eligibility age to pensions without penalty in all schemes combined after a full career from age 22". Men and women separately, never together.</dd></div>
           <div><dt>{shared.coverage}</dt><dd>The Commission's table has {facts.of} countries: the {oecd.members} EU member states, Iceland, Liechtenstein, Norway and Switzerland. The OECD's has {oecd.of}: the member states plus {names(oecdOutsideEu)}.</dd></div>
         </dl>
