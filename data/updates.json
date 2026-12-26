@@ -3,6 +3,24 @@
  "since": "2026-10-01",
  "entries": [
   {
+   "sha": "9b786d7",
+   "date": "2026-12-26",
+   "subject": "Fix the euro area's wealth growth, which read 0.0% instead of 13.8%",
+   "kind": "correction"
+  },
+  {
+   "sha": "bad84e9",
+   "date": "2026-12-26",
+   "subject": "Fetch the hours people actually worked",
+   "kind": "data"
+  },
+  {
+   "sha": "2c23001",
+   "date": "2026-12-26",
+   "subject": "Stop the trend line at the month the page shows",
+   "kind": "correction"
+  },
+  {
    "sha": "6176480",
    "date": "2026-12-26",
    "subject": "Fix the related cards whose first words contradicted their example",
@@ -385,16 +403,16 @@
  "firstDay": "2026-10-20",
  "lastDay": "2026-12-26",
  "counts": {
-  "correction": 32,
-  "data": 14,
+  "correction": 34,
+  "data": 15,
   "article": 6,
   "page": 11
  },
  "sources": [
   {
    "publisher": "Eurostat",
-   "datasets": 19,
-   "refreshed": "2026-12-20",
+   "datasets": 20,
+   "refreshed": "2026-12-26",
    "coverage": "2026-10"
   },
   {
