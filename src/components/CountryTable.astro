@@ -71,9 +71,11 @@ interface Props {
   scale?: { low: string; high: string } | null;
   /** De kop boven de trendlijntjes. Zonder kop geen kolom. */
   trendLabel?: string | null;
+  /** Kleiner op een telefoon: voor lange kolomkoppen of veel cijfers. */
+  dense?: boolean;
 }
 
-const { label, caption, columns, rows, eu = null, sorted = 0, descending = false, scale = null, trendLabel = null } = Astro.props;
+const { label, caption, columns, rows, eu = null, sorted = 0, descending = false, scale = null, trendLabel = null, dense = false } = Astro.props;
 
 const t = ui(localeOf(Astro.url.pathname)).rankTable;
 const hasStrip = scale !== null && rows.every((row) => row.at);
@@ -86,7 +88,7 @@ const stripStyle = (at: NonNullable<Row['at']>) =>
 ---
 
 <div class="tablewrap" tabindex="0" role="region" aria-label={label} data-reveal>
-  <table class:list={['ctable', { roomy }]} style={hasStrip && eu?.at ? `--eu:${place(eu.at.dot)}` : undefined} data-country-table>
+  <table class:list={['ctable', { roomy, dense }]} style={hasStrip && eu?.at ? `--eu:${place(eu.at.dot)}` : undefined} data-country-table>
     <caption class="vh">{caption}</caption>
     <thead>
       <tr>

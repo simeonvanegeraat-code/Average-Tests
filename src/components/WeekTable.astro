@@ -46,6 +46,7 @@ const rowOf = (row: any) => ({
   rows={f.rows.map(rowOf)}
   eu={{ ...rowOf(f.eu), code: 'EU', name: shared.europeanUnion }}
   scale={{ low: text(low), high: text(high) }}
+  dense
 />
 <p class="brk-foot">
   <span class="for-strip">{t.strip}{' '}</span>
