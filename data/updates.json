@@ -3,6 +3,12 @@
  "since": "2026-10-01",
  "entries": [
   {
+   "sha": "33c80aa",
+   "date": "2026-12-26",
+   "subject": "Add an article on where the retirement age goes up in 2027",
+   "kind": "article"
+  },
+  {
    "sha": "c51778d",
    "date": "2026-12-26",
    "subject": "Add a page with the legal retirement age in 31 countries",
@@ -427,10 +433,10 @@
  "firstDay": "2026-10-20",
  "lastDay": "2026-12-26",
  "counts": {
+  "article": 7,
   "page": 12,
   "correction": 35,
-  "data": 17,
-  "article": 6
+  "data": 17
  },
  "sources": [
   {
