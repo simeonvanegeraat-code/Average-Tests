@@ -36,7 +36,9 @@
     "legal": "npm run legal:fetch && npm run legal:build && npm run legal:validate",
     "maps": "node scripts/build-maps.mjs",
     "maps:validate": "node scripts/validate-maps.mjs",
-    "og": "node scripts/build-og.mjs"
+    "og": "node scripts/build-og.mjs",
+    "dates": "node scripts/build-page-dates.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "devDependencies": {
     "astro": "^5.14.1"
