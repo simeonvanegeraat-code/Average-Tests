@@ -458,9 +458,18 @@ function oecdLegal(lang) {
  * slaagt.
  *
  * Eén keer per taal, niet per pagina: /method/, /notes/ en het artikel vragen alle drie
- * dezelfde lijst, en hem drie keer opbouwen leest dertien datasets drie keer.
+ * dezelfde lijst, en hem drie keer opbouwen leest elke dataset drie keer.
  */
 const perLang = new Map();
+
+/**
+ * Loopt er een breuk door deze reeks waar de code niet overheen rekent?
+ *
+ * Eén vraag op één plek (26 december 2026). `/notes/` telde alles wat niet 'unbroken' of
+ * 'none' was, dus ook tabellen van één jaar en een enquête per golf. Die hebben geen reeks
+ * en dus geen breuk, en er stond "14 van de 17" waar het er 10 waren.
+ */
+export const carriesBreak = (set) => set.comparability.kind === 'since' || set.comparability.kind === 'break-at-end';
 
 export function methodology(lang = DEFAULT_LOCALE) {
   let found = perLang.get(lang);
