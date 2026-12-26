@@ -80,12 +80,12 @@ const description = `Een woning in de EU is gemiddeld ${euValue} m² groot (${h.
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.everyCountry}</p>
-        <h2 id="table-title">Alle {index.countries.length} landen, van klein naar groot</h2>
-        <p>Sorteer op elke kolom. Deze dataset heeft geen uitsplitsing naar geslacht, dus die kolommen zijn leeg.</p>
+        <p class="eyebrow mono">Alle {index.countries.length} landen, van klein naar groot</p>
+        <h2 id="table-title">Gemiddelde woninggrootte per land</h2>
+        <p>Het gemiddelde vloeroppervlak van een woning, huizen en appartementen samen, in vierkante meters. Sorteer op land of op grootte.</p>
       </header>
       <div data-reveal>
-        <RankTable index={index} metric={metric} />
+        <RankTable index={index} metric={metric} valueLabel="m²" />
         <MapImage map="dwelling-size" />
       </div>
     </div>

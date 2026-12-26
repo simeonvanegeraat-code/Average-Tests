@@ -79,8 +79,8 @@ const description = `Half of young people in the EU have left home by age ${euVa
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">Every country</p>
-        <h2 id="table-title">All {index.countries.length} countries, earliest to latest</h2>
+        <p class="eyebrow mono">All {index.countries.length} countries, earliest to latest</p>
+        <h2 id="table-title">Age of leaving home by country</h2>
         <p>
           Sort by any column. The gap column is men minus women, so a positive number means women
           leave earlier.
@@ -89,7 +89,6 @@ const description = `Half of young people in the EU have left home by age ${euVa
 
       <div data-reveal>
         <RankTable index={index} metric={metric} />
-        <p class="csv-line"><a href="/leaving-home/data.csv" download="humanaverage-leaving-home.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
         <MapImage map="leaving-home" />
       </div>
     </div>

@@ -154,8 +154,8 @@ const description =
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.everyCountry}</p>
-        <h2 id="table-title">All {index.countries.length} countries, lowest to highest</h2>
+        <p class="eyebrow mono">All {index.countries.length} countries, lowest to highest</p>
+        <h2 id="table-title">Unemployment rate by country</h2>
         <p>
           Sort by any column. The gap column is men minus women, so a negative number means
           unemployment is higher among women{
@@ -168,7 +168,6 @@ const description =
 
       <div data-reveal>
         <RankTable index={index} metric={metric} />
-        <p class="csv-line"><a href="/unemployment/data.csv" download="humanaverage-unemployment.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
         <MapImage map="unemployment" />
       </div>
     </div>

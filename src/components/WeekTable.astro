@@ -1,0 +1,58 @@
+---
+/**
+ * Voltijd, deeltijd en de werkelijk gewerkte uren per land, op /working-hours/. De tweede
+ * tabel van die pagina: de eerste geeft de week van iedereen, deze laat zien waar die uit
+ * bestaat. Het rekenwerk en de herkomst staan in `weekFacts()` in src/lib/full-time.js.
+ */
+import CountryTable from './CountryTable.astro';
+import { localeOf } from '../lib/locales.js';
+import { ui, fill } from '../lib/ui.js';
+import { formatValue } from '../lib/metric.js';
+import { andList } from '../lib/articles.js';
+import { PART_TIME_RULE, weekFacts } from '../lib/full-time.js';
+
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang).weekTable;
+const shared = ui(lang).metricPage;
+const f = weekFacts(lang);
+
+const text = (value: number | null) => formatValue(value, { decimals: 1, locale: lang });
+/** De schaal loopt van de kortste gemiddelde week tot de langste voltijdweek. */
+const seen = [...f.rows, f.eu].flatMap((row) => [row.all, row.full]);
+const low = Math.min(...seen);
+const high = Math.max(...seen);
+const at = (value: number) => (value - low) / (high - low || 1);
+
+const rowOf = (row: any) => ({
+  code: row.code,
+  name: row.name,
+  cells: [
+    { text: text(row.full), value: row.full },
+    { text: text(row.part), value: row.part },
+    { text: `${text(row.share)}%`, value: row.share },
+    { text: text(row.all), value: row.all },
+    { text: text(row.actual), value: row.actual },
+  ],
+  // Van het gemiddelde van iedereen tot de voltijdweek: zo ver trekt deeltijd het gemiddelde omlaag.
+  at: { dot: at(row.full), from: at(row.all), to: at(row.full) },
+});
+---
+
+<div class="ctable-set">
+<CountryTable
+  label={t.label}
+  caption={fill(t.caption, { n: f.n, year: f.year })}
+  columns={[{ label: t.full, strong: true }, { label: t.part }, { label: t.share }, { label: t.all, wide: true }, { label: t.actual }]}
+  rows={f.rows.map(rowOf)}
+  eu={{ ...rowOf(f.eu), code: 'EU', name: shared.europeanUnion }}
+  scale={{ low: text(low), high: text(high) }}
+/>
+<p class="brk-foot">
+  <span class="for-strip">{t.strip}{' '}</span>
+  {fill(t.note, { year: f.year, names: andList(f.ruleNames, lang), hours: PART_TIME_RULE.threshold.hours })}{' '}
+  {fill(t.source, { datasets: andList(f.datasets, lang) })}
+</p>
+<p class="csv-line">
+  <a href="/working-hours/full-time.csv" download="humanaverage-full-time-hours.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}
+</p>
+</div>

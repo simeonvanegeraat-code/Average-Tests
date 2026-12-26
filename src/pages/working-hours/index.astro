@@ -10,6 +10,7 @@ import MapImage from '../../components/MapImage.astro';
 import StageMap from '../../components/StageMap.astro';
 import CompareForm from '../../components/CompareForm.astro';
 import RankTable from '../../components/RankTable.astro';
+import WeekTable from '../../components/WeekTable.astro';
 import MetricPersonal from '../../components/MetricPersonal.astro';
 import geo from '../../../data/geo/europe.json';
 import { withArticle } from '../../lib/metric.js';
@@ -25,7 +26,7 @@ import { pageTop } from '../../lib/page-top.js';
 const lang = localeOf(Astro.url.pathname);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
-const { index, metric, h, gender, movement, stale, euValue, bigOnes, closest, runnerUp, shortestLead, longest, fmt, amt, clientJson } =
+const { index, metric, h, gender, movement, stale, euValue, bigOnes, closest, runnerUp, shortestLead, longest, fmt, amt, week, clientJson } =
   workingHoursPage(lang);
 /** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
 const top = pageTop(index, metric, lang);
@@ -40,7 +41,7 @@ const MAP_PHRASE: Record<string, string> = {
 };
 
 const title = `Average Weekly Working Hours by Country in Europe (${h.year})`;
-const description = `The usual working week in the EU is ${euValue} hours (${h.year}). Map and table of ${h.countries} countries, from ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)} to ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}, for men and women.`;
+const description = `The usual working week in the EU is ${euValue} hours, ${week.full} for full-time workers (${h.year}). Map and table of ${h.countries} countries, from ${fmt(h.earliest.total)} in ${withArticle(h.earliest.name)} to ${fmt(h.latest.total)} in ${withArticle(h.latest.name)}.`;
 ---
 
 <BaseV2 title={title} description={description} canonical="/working-hours/" hue={metric.hue} stageTop>
@@ -74,14 +75,27 @@ const description = `The usual working week in the EU is ${euValue} hours (${h.y
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.everyCountry}</p>
-        <h2 id="table-title">All {index.countries.length} countries, shortest to longest</h2>
-        <p>Sort by any column. The gap column is men minus women, and it is positive in every single row.</p>
+        <p class="eyebrow mono">All {index.countries.length} countries, shortest to longest</p>
+        <h2 id="table-title">Working hours per week by country</h2>
+        <p>The usual week of everyone in work, full-time and part-time together. Sort by any column. The gap is men minus women, and it is positive in every single row.</p>
       </header>
       <div data-reveal>
         <RankTable index={index} metric={metric} />
-        <p class="csv-line"><a href="/working-hours/data.csv" download="humanaverage-working-hours.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
         <MapImage map="working-hours" />
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="full-time" aria-labelledby="full-time-title">
+    <div class="wrap">
+      <header class="sec-head long" data-reveal>
+        <p class="eyebrow mono">{week.n} countries, shortest full-time week first</p>
+        <h2 id="full-time-title">Full-time, part-time and actual hours by country</h2>
+        <p>A full-time worker in the EU usually works {week.full} hours a week, a part-time worker {week.part}. {week.shortest} has the shortest average week and the most part-time workers in the EU: {week.shortestShare}% of people in work. A full-time week there is {week.shortestFull} hours, only {week.below} fewer than in the EU.</p>
+        <p>Eurostat also asks how long people really worked in the week of the survey. That average is {week.actual} hours, {week.fewer} fewer than usual: extra hours count, sick leave and holidays do not. It is the figure in Eurostat's yearly news release, so it may be the one you have seen elsewhere.</p>
+      </header>
+      <div data-reveal>
+        <WeekTable />
       </div>
     </div>
   </section>

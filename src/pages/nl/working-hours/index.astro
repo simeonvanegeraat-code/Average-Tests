@@ -8,6 +8,7 @@ import MapImage from '../../../components/MapImage.astro';
 import StageMap from '../../../components/StageMap.astro';
 import CompareForm from '../../../components/CompareForm.astro';
 import RankTable from '../../../components/RankTable.astro';
+import WeekTable from '../../../components/WeekTable.astro';
 import MetricPersonal from '../../../components/MetricPersonal.astro';
 import geo from '../../../../data/geo/europe.json';
 import { grammarOf } from '../../../lib/grammar.js';
@@ -31,7 +32,7 @@ import { pageTop } from '../../../lib/page-top.js';
 const lang = localeOf(Astro.url.pathname);
 /** De sjabloontekst die elke metriekpagina deelt. Zie src/lib/ui.js. */
 const shared = ui(lang).metricPage;
-const { index, metric, h, gender, movement, stale, euValue, bigOnes, closest, runnerUp, shortestLead, longest, fmt, amt, clientJson } =
+const { index, metric, h, gender, movement, stale, euValue, bigOnes, closest, runnerUp, shortestLead, longest, fmt, amt, week, clientJson } =
   workingHoursPage(lang);
 /** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
 const top = pageTop(index, metric, lang);
@@ -71,13 +72,27 @@ const description = `De gebruikelijke werkweek in de EU is ${euValue} uur (${h.y
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.everyCountry}</p>
-        <h2 id="table-title">Alle {index.countries.length} landen, van kortst naar langst</h2>
-        <p>Sorteer op elke kolom. De verschilkolom is mannen min vrouwen, en die is in elke rij positief.</p>
+        <p class="eyebrow mono">Alle {index.countries.length} landen, van kortst naar langst</p>
+        <h2 id="table-title">Werkuren per week per land</h2>
+        <p>De gebruikelijke week van iedereen die werkt, voltijd en deeltijd samen. Sorteer op elke kolom. Het verschil is mannen min vrouwen, en dat is in elke rij positief.</p>
       </header>
       <div data-reveal>
         <RankTable index={index} metric={metric} />
         <MapImage map="working-hours" />
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="full-time" aria-labelledby="full-time-title">
+    <div class="wrap">
+      <header class="sec-head long" data-reveal>
+        <p class="eyebrow mono">{week.n} landen, kortste voltijdweek eerst</p>
+        <h2 id="full-time-title">Voltijd, deeltijd en echt gewerkte uren per land</h2>
+        <p>Een voltijder in de EU werkt gewoonlijk {week.full} uur per week, een deeltijder {week.part}. {week.shortest} heeft de kortste gemiddelde week en de meeste deeltijders van de EU: {week.shortestShare}% van de werkenden. Een voltijdweek duurt er {week.shortestFull} uur, maar {week.below} minder dan in de EU.</p>
+        <p>Eurostat vraagt ook hoelang mensen in de week van de enquête echt hebben gewerkt. Dat is gemiddeld {week.actual} uur, {week.fewer} minder dan gebruikelijk: overuren tellen mee, ziekte en vakantie niet. Het is het cijfer uit het jaarlijkse nieuwsbericht van Eurostat, dus misschien zag je dat elders.</p>
+      </header>
+      <div data-reveal>
+        <WeekTable />
       </div>
     </div>
   </section>

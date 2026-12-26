@@ -100,5 +100,18 @@ export function retirementCsv(index) {
   return toCsv(header, [...countries, ...aggregates]);
 }
 
+/**
+ * Voltijd, deeltijd en de gewerkte uren naast elkaar (/working-hours/full-time.csv).
+ *
+ * Alles in uren per week, behalve `part_time_share_pct`. `usual_all` is dezelfde kolom als
+ * `value` in data.csv; hij staat erbij omdat het verschil met `actual_all` ertegen afsteekt.
+ */
+export function weekCsv(facts) {
+  const header = ['country_code', 'country', 'period', 'full_time', 'part_time', 'part_time_share_pct', 'usual_all', 'actual_all', 'kind'];
+  const row = (r, code, name, kind) => [code, name, facts.year, r.full, r.part, r.share, r.all, r.actual, kind];
+  const countries = [...facts.rows].sort((a, b) => a.name.localeCompare(b.name, 'en')).map((r) => row(r, r.code, r.name, 'country'));
+  return toCsv(header, [...countries, row(facts.eu, 'EU27_2020', 'European Union (27)', 'aggregate')]);
+}
+
 /** Het antwoord van een eindpunt. Bij statische output wordt dit een bestand op schijf. */
 export const csvResponse = (body) => new Response(body, { headers: { 'Content-Type': 'text/csv; charset=utf-8' } });

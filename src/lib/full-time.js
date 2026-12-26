@@ -13,8 +13,8 @@
  * 1. **Eén jaar voor alle vier** (les 4). Ze komen uit dezelfde enquête en dezelfde uitgave,
  *    dus het laatste jaar is hetzelfde. Wijkt er één af, dan valt de build om in plaats van
  *    stil 2025 naast 2026 te zetten.
- * 2. **Alleen landen met alle vier de cijfers in dat jaar.** Montenegro staat op 2020 en
- *    valt erbuiten; het artikel noemt het.
+ * 2. **Alleen landen met alle vier de cijfers in dat jaar.** Wie er een mist valt erbuiten, en
+ *    het artikel noemt dat land.
  * 3. **Het aandeel deeltijd is Eurostats eigen cijfer**, niet teruggerekend uit de uren:
  *    dat zou een eigen schatting zijn, en wie geen antwoord gaf op voltijd of deeltijd zit
  *    wel in het totaal en in geen van beide.
@@ -24,7 +24,7 @@
  * 5. **De samenhang staat niet op de pagina** (zie de kop van related.js), maar het artikel
  *    controleert er zijn zinnen mee.
  *
- * Alleen op de server: dit leest vier databestanden.
+ * Alleen op de server: dit leest vijf databestanden.
  */
 import { euAggregate, currentCountries } from './metric.js';
 import { localise } from './country-names.js';
@@ -36,6 +36,7 @@ import allData from '../../data/working-hours/index.json';
 import fullData from '../../data/working-hours-fulltime/index.json';
 import partData from '../../data/working-hours-parttime/index.json';
 import shareData from '../../data/part-time-share/index.json';
+import actualData from '../../data/working-hours-actual/index.json';
 
 /**
  * Hoe Eurostat voltijd van deeltijd scheidt. Geen data maar definitie, gelezen op
@@ -198,5 +199,50 @@ export function fullTimeFacts(lang = DEFAULT_LOCALE) {
     lastBreak: all.lastBreak ?? null,
     brokenAtLast: all.lastBreak ? currentCountries(all).filter((country) => country.breaks?.includes(all.lastBreak)).length : 0,
     sources: [sourceOf(all), sourceOf(share)],
+  };
+}
+
+/**
+ * De tweede tabel op /working-hours/ (26 december 2026): per land de voltijdweek, de
+ * deeltijdweek, het aandeel deeltijders en de uren die mensen echt hebben gewerkt.
+ *
+ * Die laatste is `lfsa_ewhais`, de zusterreeks van de werkweek. Het is het cijfer uit
+ * Eurostats jaarlijkse nieuwsbericht (35,9 uur over 2025, bericht van 27 mei 2026), dus wie
+ * elders "36 uur" las, vindt het hier terug naast de gebruikelijke week. Eurostats definitie:
+ * alle uren die in de week van de enquête in de hoofdbaan zijn gewerkt, overuren meegerekend,
+ * ziekte en vakantie niet.
+ *
+ * Twee maten, dus twee kolommen; het verschil ertussen staat alleen voor de EU in een zin.
+ */
+export function weekFacts(lang = DEFAULT_LOCALE) {
+  const f = fullTimeFacts(lang);
+  const index = localise(actualData, lang);
+  if (index.latestYear !== f.year) {
+    throw new Error(`weekFacts: de gewerkte uren staan op ${index.latestYear}, de werkweek op ${f.year}. Eén jaar voor de hele tabel (les 4).`);
+  }
+  const actual = new Map(currentCountries(index).map((country) => [country.code, country.total]));
+  const euActual = euAggregate(index)?.total;
+  if (typeof euActual !== 'number') throw new Error('weekFacts: geen EU-cijfer voor de gewerkte uren.');
+
+  const rows = f.rows
+    .map((row) => ({ ...row, actual: actual.get(row.code) ?? null }))
+    .sort((a, b) => a.full - b.full || a.name.localeCompare(b.name, lang));
+
+  /**
+   * Wie de kortste gemiddelde week van alle landen heeft, en waar binnen de EU het vaakst in
+   * deeltijd wordt gewerkt. Over heel Europa is dat laatste een ander land: Zwitserland.
+   */
+  const shortest = extreme(rows, 'all', 'low').lead;
+  const mostPart = extreme(rows.filter((row) => row.eu), 'share', 'high').lead;
+
+  return {
+    year: f.year,
+    n: rows.length,
+    rows,
+    eu: { ...f.eu, actual: euActual },
+    shortest: shortest.length === 1 ? shortest[0] : null,
+    mostPartInEu: shortest.length === 1 && mostPart.length === 1 && shortest[0].code === mostPart[0].code,
+    datasets: [allData, shareData, actualData].map((data) => data.source.dataset),
+    ruleNames: PART_TIME_RULE.threshold.countries.map((code) => rows.find((row) => row.code === code)?.name).filter(Boolean),
   };
 }

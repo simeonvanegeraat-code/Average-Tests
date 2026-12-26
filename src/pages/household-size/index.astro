@@ -70,13 +70,12 @@ const description = `The average household in the EU has ${euValue} people (${h.
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.everyCountry}</p>
-        <h2 id="table-title">All {index.countries.length} countries, smallest to largest</h2>
-        <p>Sort by any column. This dataset has no breakdown by sex, so those columns are empty.</p>
+        <p class="eyebrow mono">All {index.countries.length} countries, smallest to largest</p>
+        <h2 id="table-title">Average household size by country</h2>
+        <p>The average number of people in one household. Sort by country or by size.</p>
       </header>
       <div data-reveal>
-        <RankTable index={index} metric={metric} />
-        <p class="csv-line"><a href="/household-size/data.csv" download="humanaverage-household-size.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
+        <RankTable index={index} metric={metric} valueLabel="People" />
         <MapImage map="household-size" />
       </div>
     </div>

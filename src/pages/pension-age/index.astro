@@ -288,13 +288,12 @@ const legalDescription = `The normal retirement age in ${ret.of} European countr
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">{shared.everyCountry}</p>
-        <h2 id="table-title">All {index.countries.length} countries, earliest to latest</h2>
-        <p>Sort by any column. Men and women are published separately and both are here.</p>
+        <p class="eyebrow mono">All {index.countries.length} countries, earliest to latest</p>
+        <h2 id="table-title">Age a pension started, by country</h2>
+        <p>Sort by any column. The gap is men minus women, so a positive number means men started later.</p>
       </header>
       <div data-reveal>
         <RankTable index={index} metric={metric} />
-        <p class="csv-line"><a href="/pension-age/data.csv" download="humanaverage-pension-age.csv">{shared.downloadCsv}</a>{' '}{shared.csvNote}</p>
         <MapImage map="pension-age" />
       </div>
     </div>

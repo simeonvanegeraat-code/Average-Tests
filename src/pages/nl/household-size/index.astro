@@ -61,12 +61,12 @@ const description = `Een huishouden in de EU telt gemiddeld ${euValue} personen 
   <section class="block" aria-labelledby="table-title">
     <div class="wrap">
       <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">Elk land</p>
-        <h2 id="table-title">Alle {index.countries.length} landen, van klein naar groot</h2>
-        <p>Sorteer op elke kolom. Deze dataset heeft geen uitsplitsing naar geslacht, dus die kolommen zijn leeg.</p>
+        <p class="eyebrow mono">Alle {index.countries.length} landen, van klein naar groot</p>
+        <h2 id="table-title">Gemiddelde huishoudgrootte per land</h2>
+        <p>Het gemiddelde aantal mensen in één huishouden. Sorteer op land of op grootte.</p>
       </header>
       <div data-reveal>
-        <RankTable index={index} metric={metric} />
+        <RankTable index={index} metric={metric} valueLabel="Personen" />
         <MapImage map="household-size" />
       </div>
     </div>
