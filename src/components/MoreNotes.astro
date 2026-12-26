@@ -1,0 +1,51 @@
+---
+/**
+ * Drie artikelen om hierna te lezen, onder elk artikel (26 december 2026).
+ *
+ * Alleen koppen, geen samenvattingen: wie hier komt heeft net een artikel uit. Welke drie het
+ * zijn staat per artikel in `next` in src/lib/notes.js, met de hand gekozen.
+ */
+import { localeOf, linkTo } from '../lib/locales.js';
+import { ui } from '../lib/ui.js';
+import { nextNotes } from '../lib/notes.js';
+import { noteTopic } from '../lib/note-topic.js';
+
+interface Props {
+  /** Het pad van dit artikel, zonder taalvoorvoegsel. */
+  path: string;
+}
+
+const lang = localeOf(Astro.url.pathname);
+const items = nextNotes(Astro.props.path, lang);
+---
+
+<nav class="mn" aria-labelledby="more-notes">
+  <h2 class="mn-head" id="more-notes">{ui(lang).article.more}</h2>
+  <ul class="mn-list">
+    {items.map((note: any) => (
+      <li>
+        <a class="mn-item hued" href={linkTo(note.path, lang)} style={`--h:${note.hue}`}>
+          <span class="mn-topic mono">{noteTopic(note, lang)}</span>
+          <span class="mn-title">{note.title}</span>
+          <span class="mn-go" aria-hidden="true">→</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .mn { margin-top: clamp(40px, 6vw, 72px); }
+  .mn-head { margin: 0 0 6px; font: 700 clamp(1.4rem, 1.1rem + 1vw, 1.9rem)/1.15 var(--font-display); letter-spacing: -.03em; }
+  .mn-list { margin: 0; padding: 0; list-style: none; }
+  .mn-item {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; align-items: center;
+    padding: 18px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none;
+  }
+  .mn-topic { font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: var(--data); }
+  .mn-title { grid-column: 1; font: 650 clamp(1.1rem, 1rem + .4vw, 1.3rem)/1.25 var(--font-display); letter-spacing: -.02em; }
+  .mn-go { grid-column: 2; grid-row: 1 / 3; color: var(--data); font-weight: 600; transition: transform .3s var(--ease); }
+  .mn-item:hover { text-decoration: none; }
+  .mn-item:hover .mn-title { text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+  .mn-item:hover .mn-go { transform: translateX(4px); }
+</style>
