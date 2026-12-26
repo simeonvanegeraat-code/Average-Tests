@@ -265,6 +265,11 @@ const MEASURE = `(() => {
     // Een tabel die breder is dan het venster is goed zolang hij in een scrollbaar
     // gebied zit; de kaart is een vaste viewBox en steekt per ontwerp uit.
     if (element.closest('.tablewrap, [role="region"][tabindex]') || element.closest('svg, .stage')) continue;
+    // De knopjes onder de kaart zijn op een telefoon één rij die je opzij schuift. Alleen
+    // zolang die rij echt schuift; op een brede kaart breekt hij af en hoort hij te passen.
+    // De rij zelf valt hier niet onder, dus die moet altijd binnen het venster blijven.
+    const strook = element.parentElement.closest('.smallchips');
+    if (strook && getComputedStyle(strook).overflowX === 'auto') continue;
     overflow.push(naam(element));
   }
 
