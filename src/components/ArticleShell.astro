@@ -72,6 +72,14 @@ interface Props {
    * /notes/ en in het menu van die taal verschijnt.
    */
   languages?: string[];
+  /** Een eigen kaart voor dit artikel in plaats van die van de metriek: een sleutel uit map-images.js. */
+  map?: string;
+  /**
+   * De zin onder de bron, als de cijfers niet vanzelf meeschuiven met een dataset. Het artikel over
+   * 2027 is met de hand gelezen in de wetten van veertien landen; "it moves when the source
+   * publishes again" is daar niet waar.
+   */
+  basis?: string;
 }
 
 interface Source {
@@ -80,7 +88,7 @@ interface Source {
   updated?: string;
 }
 
-const { title, titleTag, description, path, hue, published, updated, metricPath, metricLabel, cta, source, also, languages } = Astro.props;
+const { title, titleTag, description, path, hue, published, updated, metricPath, metricLabel, cta, source, also, languages, map, basis } = Astro.props;
 const lang = localeOf(Astro.url.pathname);
 /*
  * In welke talen dit artikel bestaat, uit de registry in notes.js — daar staat per
@@ -115,9 +123,11 @@ const sources: Source[] = Array.isArray(source) ? source : [source];
  * De kaart van de metriek als illustratie, en bij een artikel over twee metrieken allebei.
  * Zonder afbeelding komt een artikel niet in Google Discover, en is het een vlak met tekst.
  */
-const mapKeys = [metricPath, also?.path]
-  .map((href) => (href ?? '').replace(/^\/|\/$/g, ''))
-  .filter((key) => MAP_KEYS.includes(key));
+const mapKeys = map
+  ? [map]
+  : [metricPath, also?.path]
+      .map((href) => (href ?? '').replace(/^\/|\/$/g, ''))
+      .filter((key) => MAP_KEYS.includes(key));
 const mapUrls = mapKeys.map((key) => new URL(mapPath(mapSpec(key, lang)), Astro.site).href);
 
 /** De schrijver. Zie de kop: de voornaam, zoals op /about/. */
@@ -203,7 +213,7 @@ const sourceText = (s: Source) =>
         </div>
         <p class="panel-source panel-source--light art-source">
           {t.figures}: {sources.map(sourceText).join('; ')}.
-          {' '}{also ? (
+          {' '}{basis ? basis : also ? (
             /*
              * Alles op één regel. Astro zet een spatie tussen twee broers die op aparte
              * regels staan, en dan komt de komma na de link los te staan: "page , when".

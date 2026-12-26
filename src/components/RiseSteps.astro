@@ -1,0 +1,117 @@
+---
+/**
+ * Hoeveel de wettelijke pensioenleeftijd in één jaar omhooggaat, per land (26 december 2026).
+ *
+ * Het beeld is de stap: een blokje per maand, één keer per groep van landen met dezelfde stap. Een
+ * haltergrafiek van oud naar nieuw stond er eerst op papier, maar op een as van 61 tot 68 jaar ligt
+ * een stap van twee maanden op elkaar. De leeftijden zelf staan er dus als tekst, met erachter voor
+ * wie en vanaf wanneer, en een link naar de wet waar de leeftijd uit komt.
+ *
+ * Een tabel met alle landen staat eronder, ook die zonder verhoging: het equivalent in tekst van de
+ * kaart. Elke klasse begint met `rs-`, omdat ha.css globale namen heeft die hier doorheen werken.
+ */
+import { localeOf } from '../lib/locales.js';
+import { legalCopy } from '../lib/legal-age-copy.js';
+import { riseCopy } from '../lib/legal-rise-copy.js';
+import { ui } from '../lib/ui.js';
+
+interface Props {
+  /** De uitkomst van legalRise() uit src/lib/legal-rise.js, met de landnamen van deze taal. */
+  facts: any;
+}
+
+const { facts } = Astro.props;
+const lang = localeOf(Astro.url.pathname);
+const { short, age } = legalCopy(lang);
+const copy = riseCopy(lang);
+const after = (row: any, who: string) => row.rise?.[who] ?? row[who];
+---
+
+<figure class="rs" aria-labelledby="rs-title">
+  <figcaption class="rs-head">
+    <b id="rs-title">{copy.chart.title(facts)}</b>
+    <span>{copy.chart.key}</span>
+  </figcaption>
+
+  <ol class="rs-groups">
+    {facts.groups.map(({ step, lines }: any) => (
+      <li class="rs-group">
+        <div class="rs-step">
+          <b>{copy.months(step)}</b>
+          <span class="rs-blocks" aria-hidden="true">{Array.from({ length: step }, () => <i></i>)}</span>
+        </div>
+        <ul class="rs-rows">
+          {lines.map((line: any) => (
+            <li class="rs-row">
+              <span class="rs-name">{line.name}{line.who !== 'both' && <small>{' '}{(copy.who as any)[line.who]}</small>}</span>
+              <span class="rs-ages">
+                <span aria-hidden="true">{short(line.from)}{' '}<i class="rs-arrow">→</i>{' '}<b>{short(line.to)}</b></span>
+                <span class="vh">{age(line.from)} {copy.chart.to} {age(line.to)}</span>
+              </span>
+              <span class="rs-when">{copy.when(line.when)}{' '}{copy.chart.source}{' '}<a href={line.source.url} lang={line.source.lang} rel="noopener">{line.source.name}</a></span>
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ol>
+
+  <p class="rs-note">{copy.chart.note(facts)}</p>
+
+  <details class="rs-all">
+    <summary>{copy.chart.all(facts)}</summary>
+    <div class="rs-scroll" role="region" tabindex="0" aria-label={copy.chart.all(facts)}>
+      <table>
+        <thead>
+          <tr><th scope="col">{ui(lang).charts.country}</th><th scope="col">{facts.before}</th><th scope="col">{facts.year}</th></tr>
+        </thead>
+        <tbody>
+          {facts.rows.map((row: any) => (
+            <tr class:list={[row.step > 0 && 'rs-up']}>
+              <th scope="row">{row.name}</th>
+              <td>{copy.pair(row.men, row.women)}</td>
+              <td>{copy.pair(after(row, 'men'), after(row, 'women'))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="rs-note">{copy.chart.allNote}{' '}<a href={`/retirement-age/${facts.year}.csv`} download={`humanaverage-retirement-age-${facts.year}.csv`}>{copy.chart.csv}</a></p>
+  </details>
+</figure>
+
+<style>
+  .rs { margin: 2.4em 0; }
+  .rs-head { display: grid; gap: 4px; margin-bottom: 14px; }
+  .rs-head b { font: 700 1.15rem/1.3 var(--font-display); letter-spacing: -.02em; color: var(--text); }
+  .rs-head span, .rs-note { color: var(--text-2); font-size: .92rem; line-height: 1.55; }
+  .rs-groups, .rs-rows { margin: 0; padding: 0; list-style: none; }
+  .rs-group { display: grid; gap: 14px 28px; padding: 20px 0; border-top: 1px solid var(--line); }
+  .rs-groups { border-bottom: 1px solid var(--line); }
+  .rs-step { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .rs-step b { font: 700 1.15rem/1.2 var(--font-display); letter-spacing: -.02em; color: var(--data); }
+  .rs-blocks { display: flex; flex-wrap: wrap; gap: 3px; }
+  .rs-blocks i { width: 10px; height: 15px; border-radius: 3px; background: var(--data); }
+  .rs-rows { display: grid; gap: 14px; align-content: start; }
+  .rs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: baseline; margin: 0; }
+  .rs-name { font-weight: 650; line-height: 1.35; color: var(--text); }
+  .rs-name small { font-size: .9em; font-weight: 400; color: var(--text-2); }
+  .rs-ages { text-align: right; white-space: nowrap; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .rs-ages b { color: var(--text); font-weight: 700; }
+  .rs-arrow { font-style: normal; opacity: .7; }
+  .rs-when { grid-column: 1 / -1; font-size: .88rem; line-height: 1.5; color: var(--text-2); }
+  .rs-note { margin: 14px 0 0; }
+  .rs-all { margin-top: 14px; }
+  .rs-all summary { cursor: pointer; padding: 6px 0; color: var(--data); font-weight: 600; }
+  .rs-scroll { margin-top: 10px; overflow-x: auto; }
+  .rs-all table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .rs-all th, .rs-all td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+  .rs-all td, .rs-all thead th:not(:first-child) { text-align: right; padding-right: 0; padding-left: 12px; }
+  .rs-all thead th { font-size: .85rem; color: var(--text-2); }
+  .rs-up th, .rs-up td:last-child { font-weight: 700; }
+  @media (min-width: 640px) {
+    .rs-group { grid-template-columns: 9.5rem minmax(0, 1fr); }
+    .rs-step { display: block; }
+    .rs-blocks { margin-top: 8px; max-width: 78px; }
+  }
+</style>

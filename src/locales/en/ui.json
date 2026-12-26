@@ -279,7 +279,7 @@
     "theMetricPagesAnswer": "Which countries stand out, what changed, and what the numbers cannot tell you. One or two figures per note, all from the datasets on this site.",
     "theRule": "The rule",
     "howANoteIsMade": "How a note is made",
-    "everyFigure": "Every figure in a note is calculated from the same files the metric pages use, at the moment the site is built. When a source publishes again, the figures move with it. The main claims are checked against the new figures too: if one no longer holds, the site does not build until the text is right.",
+    "everyFigure": "Every figure in a note is calculated from the data files behind this site, at the moment the site is built. When a source publishes again, the figures move with it. Ages that come straight from a law are read by hand, and the note says on which day. The main claims are checked against the new figures too: if one no longer holds, the site does not build until the text is right.",
     "whatDoesNotAppear": "What you will not find here: predictions, round-ups of other people's reporting, or a reason the data does not give.",
     "theMethodPage": "The method page",
     "listsThoseFiles": "lists the source of every dataset.",

@@ -33,6 +33,37 @@ import { DEFAULT_LOCALE } from './locales.js';
 const ENTRIES = [
   {
     /*
+     * Het eerste artikel over een jaar dat nog moet beginnen (26 december 2026). Rond 1 januari
+     * zoekt iedereen wat er verandert, en een overzicht van de pensioenleeftijden van 2027 bestond
+     * nog niet. Het is met de hand gelezen in veertien wetten; zie data/sources.md.
+     */
+    slug: 'retirement-age-2027',
+    path: '/notes/retirement-age-2027/',
+    next: ['pension-age-europe', 'pension-later-working-life-longer', 'healthy-life-years-europe-gap'],
+    metric: 'retirement-age',
+    /** Een eigen kaart op het overzicht, in plaats van die van de metriek. */
+    map: 'retirement-age-2027',
+    hue: 80,
+    published: '2026-12-26',
+    langs: ['en', 'nl'],
+    text: {
+      en: {
+        title: 'Where the retirement age goes up in 2027',
+        card: 'Retirement age: what changes in 2027',
+        teaser: 'Country by country: the old age and the new one, for whom it counts and from when. Most countries add a few months, one adds a whole year, and each age links to the law it comes from.',
+      },
+      nl: {
+        title: 'Waar de pensioenleeftijd in 2027 omhooggaat',
+        card: 'Pensioenleeftijd: wat er in 2027 verandert',
+        teaser:
+          'Per land de oude en de nieuwe leeftijd, voor wie die geldt en vanaf wanneer. De meeste ' +
+          'landen doen er een paar maanden bij, één land een heel jaar, en bij elke leeftijd staat ' +
+          'de wet waar hij uit komt.',
+      },
+    },
+  },
+  {
+    /*
      * Het derde artikel over twee metrieken (15 december 2026). Van alle paren met
      * minstens twintig landen heeft dit de hoogste r (0,79), en het is een van de vijf die
      * elke controle van regel 22 met minstens 0,5 doorstaan. De y-as is niet de wettelijke
@@ -41,7 +72,7 @@ const ENTRIES = [
      */
     slug: 'pension-later-working-life-longer',
     path: '/notes/pension-later-working-life-longer/',
-    next: ['pension-age-europe', 'working-life-longer-europe', 'shorter-working-week-longer-working-life'],
+    next: ['retirement-age-2027', 'pension-age-europe', 'working-life-longer-europe'],
     pair: ['working-life', 'pension-age'],
     hue: 280,
     published: '2026-12-15',
@@ -279,7 +310,7 @@ const ENTRIES = [
   {
     slug: 'pension-age-europe',
     path: '/notes/pension-age-europe/',
-    next: ['pension-later-working-life-longer', 'healthy-life-years-europe-gap', 'household-wealth-growth-europe'],
+    next: ['retirement-age-2027', 'pension-later-working-life-longer', 'healthy-life-years-europe-gap'],
     /** De metriek waar het over gaat; de metriekpagina toont er een kaartje naar. */
     metric: 'pension-age',
     /** Ook bij de wettelijke leeftijd: dit artikel zegt juist wat daar het verschil mee is. */
@@ -450,9 +481,14 @@ export function noteForMetric(key, lang = DEFAULT_LOCALE) {
 /**
  * De artikelen die deze metriek naast een andere zetten, in deze taal. Voor het kaartje op
  * beide metriekpagina's; een artikel over één metriek heeft `metric`, een over twee `pair`.
+ *
+ * Een artikel met deze metriek in `alsoOn` hoort er ook bij, zodra een ander artikel de eerste plek
+ * heeft: op /retirement-age/ staat dat over 2027 bovenaan, en het artikel over wanneer pensioenen
+ * echt ingaan zou daar anders verdwijnen.
  */
 export function pairNotesFor(key, lang = DEFAULT_LOCALE) {
-  return notes(lang).filter((note) => note.pair?.includes(key));
+  const first = noteForMetric(key, lang);
+  return notes(lang).filter((note) => note.pair?.includes(key) || (note !== first && note.alsoOn?.includes(key)));
 }
 
 /**
@@ -482,6 +518,9 @@ for (const { slug, next = [] } of ENTRIES) {
 
 /** Waar een artikel over gaat, als labels: één metriek, twee, of geen (dan gaat het over de methode). */
 export const noteMetrics = (note) => note.pair ?? (note.metric ? [note.metric] : []);
+
+/** De kaartjes bij een artikel op het overzicht: zijn eigen kaart, of die van zijn metrieken. */
+export const noteMaps = (note) => (note.map ? [note.map] : noteMetrics(note));
 
 /** De talen waarin het artikel op dit pad bestaat, voor de taalkiezer en hreflang. */
 export function noteLanguages(path) {

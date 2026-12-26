@@ -59,7 +59,7 @@ const pairs = pairNotesFor(metric, lang);
 
           {pairs.map((pair) => (
             <a class="nextitem nextitem--note" href={linkTo(pair.path, lang)}>
-              <span class="k mono">{t.theNoteTwo}</span>
+              <span class="k mono">{pair.pair ? t.theNoteTwo : t.theNote}</span>
               <p>{pair.title}</p>
               <span class="arr">{t.readIt}{' '}<span aria-hidden="true">→</span></span>
             </a>

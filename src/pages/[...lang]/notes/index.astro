@@ -6,7 +6,7 @@ import PageSchema from '../../../components/PageSchema.astro';
 import MapShapes from '../../../components/MapShapes.astro';
 import MiniMap from '../../../components/MiniMap.astro';
 import { STAGES } from '../../../lib/hue.js';
-import { notes, noteDate, noteMetrics } from '../../../lib/notes.js';
+import { notes, noteDate, noteMaps } from '../../../lib/notes.js';
 import { noteTopic } from '../../../lib/note-topic.js';
 import { breakStory } from '../../../lib/break-story.js';
 import { sparkline } from '../../../lib/sparkline.js';
@@ -88,9 +88,9 @@ export function getStaticPaths() {
           NOTES.map((note: any) => (
             <li>
               <a class="ncard hued" href={linkTo(note.path, lang)} style={`--h:${note.hue}`}>
-                <span class:list={['ncard-pic', { two: noteMetrics(note).length > 1 }]}>
-                  {noteMetrics(note).map((key: string) => <MiniMap map={key} />)}
-                  {noteMetrics(note).length === 0 && gap && (
+                <span class:list={['ncard-pic', { two: noteMaps(note).length > 1 }]}>
+                  {noteMaps(note).map((key: string) => <MiniMap map={key} />)}
+                  {noteMaps(note).length === 0 && gap && (
                     <svg class="ncard-gap" viewBox={`0 0 ${gap.width} ${gap.height}`} aria-hidden="true">
                       {gap.notches.map((x: number) => <line x1={x} x2={x} y1="18" y2={gap.height - 18}></line>)}
                       <path d={gap.d}></path>
