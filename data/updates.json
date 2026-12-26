@@ -1,7 +1,163 @@
 {
- "generated": "2026-12-11",
+ "generated": "2026-12-26",
  "since": "2026-10-01",
  "entries": [
+  {
+   "sha": "6176480",
+   "date": "2026-12-26",
+   "subject": "Fix the related cards whose first words contradicted their example",
+   "kind": "correction"
+  },
+  {
+   "sha": "58798cc",
+   "date": "2026-12-26",
+   "subject": "Remove the method page claim about spread inside a country",
+   "kind": "correction"
+  },
+  {
+   "sha": "c959ea4",
+   "date": "2026-12-26",
+   "subject": "Fix the leaving home pages, which said the Nordics drift the other way",
+   "kind": "correction"
+  },
+  {
+   "sha": "46d17db",
+   "date": "2026-12-26",
+   "subject": "Fix the pension age pages, which said the legal age went up everywhere",
+   "kind": "correction"
+  },
+  {
+   "sha": "5a8f802",
+   "date": "2026-12-26",
+   "subject": "Fix the working life pages, which said the slowest were catching up",
+   "kind": "correction"
+  },
+  {
+   "sha": "85c9588",
+   "date": "2026-12-26",
+   "subject": "Fix the healthy years pages, which named the wrong widest gap",
+   "kind": "correction"
+  },
+  {
+   "sha": "a2f8ec7",
+   "date": "2026-12-26",
+   "subject": "Fix the first child pages, which said every other figure spreads wider",
+   "kind": "correction"
+  },
+  {
+   "sha": "330460b",
+   "date": "2026-12-26",
+   "subject": "Fix the home size pages, which said wealth explains little",
+   "kind": "correction"
+  },
+  {
+   "sha": "6cccd30",
+   "date": "2026-12-26",
+   "subject": "Fix the household size pages, which said twice, north-west and mostly two",
+   "kind": "correction"
+  },
+  {
+   "sha": "c92556e",
+   "date": "2026-12-26",
+   "subject": "Fix what the working hours pages said about the other maps",
+   "kind": "correction"
+  },
+  {
+   "sha": "612b9a0",
+   "date": "2026-12-26",
+   "subject": "Fix the break note that said these pages show no past",
+   "kind": "correction"
+  },
+  {
+   "sha": "44527d7",
+   "date": "2026-12-26",
+   "subject": "Stop saying countries one year behind stopped reporting",
+   "kind": "correction"
+  },
+  {
+   "sha": "92754ad",
+   "date": "2026-12-20",
+   "subject": "Fix the step between the two ages, which compared ratios and said distance",
+   "kind": "correction"
+  },
+  {
+   "sha": "354216d",
+   "date": "2026-12-20",
+   "subject": "Fix the page width and the header on phones",
+   "kind": "correction"
+  },
+  {
+   "sha": "f08c089",
+   "date": "2026-12-20",
+   "subject": "Fix what the map says to a screen reader on every page but one",
+   "kind": "correction"
+  },
+  {
+   "sha": "3ce8027",
+   "date": "2026-12-20",
+   "subject": "Fix the compare form, which asked seven other pages about leaving home",
+   "kind": "correction"
+  },
+  {
+   "sha": "29665c7",
+   "date": "2026-12-20",
+   "subject": "Fix sentences on the unemployment pages that only held for older figures",
+   "kind": "correction"
+  },
+  {
+   "sha": "9b1753d",
+   "date": "2026-12-20",
+   "subject": "Correct the unemployment article: Finland now leads the EU, not Spain",
+   "kind": "correction"
+  },
+  {
+   "sha": "ece38cc",
+   "date": "2026-12-20",
+   "subject": "Fix the English header in five Dutch chart tables",
+   "kind": "correction"
+  },
+  {
+   "sha": "02812c1",
+   "date": "2026-12-20",
+   "subject": "Refresh nineteen Eurostat sets to 20 December 2026",
+   "kind": "data"
+  },
+  {
+   "sha": "0e36be4",
+   "date": "2026-12-19",
+   "subject": "Stop calling the pension survey a one-off",
+   "kind": "correction"
+  },
+  {
+   "sha": "1b86c85",
+   "date": "2026-12-19",
+   "subject": "Correct the pension note and rewrite it to the new rules",
+   "kind": "correction"
+  },
+  {
+   "sha": "cfdc499",
+   "date": "2026-12-19",
+   "subject": "Refresh the pension figures and add Montenegro",
+   "kind": "data"
+  },
+  {
+   "sha": "d055e40",
+   "date": "2026-12-19",
+   "subject": "Check every published figure against the raw Eurostat answer",
+   "kind": "data"
+  },
+  {
+   "sha": "dffe00e",
+   "date": "2026-12-15",
+   "subject": "Add a note on working life against the age a pension begins",
+   "kind": "article"
+  },
+  {
+   "sha": "4657a12",
+   "date": "2026-12-13",
+   "subject": "Add a ten-question quiz, and give every page a share image",
+   "kind": "page"
+  },
   {
    "sha": "975248e",
    "date": "2026-12-11",
@@ -225,16 +381,22 @@
    "kind": "data"
   }
  ],
- "activeDays": 12,
+ "activeDays": 17,
  "firstDay": "2026-10-20",
- "lastDay": "2026-12-11",
+ "lastDay": "2026-12-26",
  "counts": {
-  "correction": 11,
-  "data": 11,
-  "page": 10,
-  "article": 5
+  "correction": 32,
+  "data": 14,
+  "article": 6,
+  "page": 11
  },
  "sources": [
+  {
+   "publisher": "Eurostat",
+   "datasets": 19,
+   "refreshed": "2026-12-20",
+   "coverage": "2026-10"
+  },
   {
    "publisher": "ECB Distributional Wealth Accounts",
    "datasets": 1,
@@ -246,12 +408,6 @@
    "datasets": 2,
    "refreshed": "2026-12-05",
    "coverage": "2024"
-  },
-  {
-   "publisher": "Eurostat",
-   "datasets": 19,
-   "refreshed": "2026-12-05",
-   "coverage": "2026-09"
   },
   {
    "publisher": "European Central Bank",
