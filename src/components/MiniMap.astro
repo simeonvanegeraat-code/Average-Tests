@@ -1,0 +1,30 @@
+---
+/**
+ * Een kaartje van Europa in de klassen van één metriek, zonder namen of getallen (26 december
+ * 2026). Het is een plaatje bij een link, geen grafiek om af te lezen: voor een schermlezer
+ * bestaat het niet, en de cijfers staan op de pagina waar de link heen gaat.
+ *
+ * Rekent uit dezelfde beschrijving als de kaartafbeeldingen (src/lib/map-images.js), dus het
+ * verkleurt mee met een verversing. Heeft MapShapes.astro ergens op de pagina nodig.
+ */
+import { localeOf } from '../lib/locales.js';
+import { mapSpec } from '../lib/map-images.js';
+import { rampFor } from '../lib/hue.js';
+
+interface Props {
+  /** Een sleutel uit src/lib/map-images.js. */
+  map: string;
+}
+
+const spec = mapSpec(Astro.props.map, localeOf(Astro.url.pathname));
+const ramp = rampFor(spec.hue);
+---
+
+<svg class="minimap" viewBox="10 20 850 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <use href="#mm-all" fill="oklch(0.265 0.036 268)" stroke="oklch(0.175 0.035 268)" stroke-width="1.4"></use>
+  {spec.rows.map((row: any) => <use href={`#mm-${row.code}`} fill={ramp[row.band]} stroke="oklch(0.175 0.035 268)" stroke-width="1.4"></use>)}
+</svg>
+
+<style>
+  .minimap { display: block; width: 100%; height: 100%; background: var(--stage); }
+</style>

@@ -3,8 +3,13 @@ import { ui, fill } from '../../../lib/ui.js';
 import { localeOf, localePaths, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import PageSchema from '../../../components/PageSchema.astro';
+import MapShapes from '../../../components/MapShapes.astro';
+import MiniMap from '../../../components/MiniMap.astro';
 import { STAGES } from '../../../lib/hue.js';
-import { notes, noteDate } from '../../../lib/notes.js';
+import { notes, noteDate, noteMetrics } from '../../../lib/notes.js';
+import { noteTopic } from '../../../lib/note-topic.js';
+import { breakStory } from '../../../lib/break-story.js';
+import { sparkline } from '../../../lib/sparkline.js';
 import { carriesBreak, methodology } from '../../../lib/methodology.js';
 
 /** De taal van deze pagina; elke interne link hieronder draagt haar voorvoegsel. */
@@ -26,11 +31,22 @@ const t = ui(lang).notes;
  * bestand in src/pages/notes/; deze pagina, de balk, het paneel en de voet
  * verversen vanzelf.
  *
- * De tweede helft van de pagina legt uit wanneer hier iets geschreven wordt en
- * wanneer niet. Dat is geen vulling: het is dezelfde regel die bepaalt of een
- * metriekpagina mag bestaan, en hij hoort op de plek te staan waar iemand komt
- * kijken wat voor stukken dit zijn.
+ * Sinds 26 december 2026 heeft elk artikel hier een kaartje in de kleuren van zijn metriek, en
+ * twee als het over twee metrieken gaat. De inleiding zei tot dan dat dit de stukken zijn die niet
+ * op een metriekpagina passen ("waar een dataset breekt"). Dat gold toen er één artikel was; nu
+ * gaan er dertien van de veertien over wat er in de cijfers opvalt.
+ *
+ * De tweede helft van de pagina legt uit hoe een artikel ontstaat en wat hier niet komt. Dat
+ * hoort op de plek te staan waar iemand komt kijken wat voor stukken dit zijn.
  */
+
+/**
+ * Het artikel over de reeksbreuk krijgt geen kaart maar zijn eigen onderwerp: de reeks van het
+ * land met de grootste sprong, met een gat op het breukjaar.
+ */
+const story = breakStory(lang);
+const jumper = story.index.countries.find((country: any) => country.code === story.sharpest?.code);
+const gap = jumper && sparkline(jumper.series, jumper.breaks, { width: 320, height: 180, pad: 34 });
 
 /** Het aantal datasets waar een artikel uit kan komen. */
 const datasets = METHODOLOGY.length;
@@ -54,6 +70,7 @@ export function getStaticPaths() {
     type="CollectionPage"
     trail={[{ name: 'Notes', path: '/notes/' }]}
   />
+  <MapShapes />
   <section class="hero hero--list" aria-labelledby="notes-title">
     <div class="wrap">
       <p class="eyebrow mono" data-reveal>{t.notes}</p>
@@ -66,22 +83,29 @@ export function getStaticPaths() {
         {NOTES.length === 1 ? t.onePiece : fill(t.piecesSoFar, { count: NOTES.length })}
       </p>
 
-      <div class="notelist" data-reveal>
+      <ul class="ngrid" data-reveal>
         {
-          NOTES.map((note) => (
-            <a class="noteitem hued" href={linkTo(note.path, lang)} style={`--h:${note.hue}`}>
-              <p class="when mono">{noteDate(note.published, { locale: lang })}</p>
-              <h3>{note.title}</h3>
-              <p class="teaser">{note.teaser}</p>
-              <span class="go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h13M12 5l7 7-7 7"></path>
-                </svg>
-              </span>
-            </a>
+          NOTES.map((note: any) => (
+            <li>
+              <a class="ncard hued" href={linkTo(note.path, lang)} style={`--h:${note.hue}`}>
+                <span class:list={['ncard-pic', { two: noteMetrics(note).length > 1 }]}>
+                  {noteMetrics(note).map((key: string) => <MiniMap map={key} />)}
+                  {noteMetrics(note).length === 0 && gap && (
+                    <svg class="ncard-gap" viewBox={`0 0 ${gap.width} ${gap.height}`} aria-hidden="true">
+                      {gap.notches.map((x: number) => <line x1={x} x2={x} y1="18" y2={gap.height - 18}></line>)}
+                      <path d={gap.d}></path>
+                    </svg>
+                  )}
+                </span>
+                <span class="ncard-topic mono">{noteTopic(note, lang)}</span>
+                <h2>{note.title}</h2>
+                <p>{note.teaser}</p>
+                <span class="ncard-when mono">{noteDate(note.published, { locale: lang })}</span>
+              </a>
+            </li>
           ))
         }
-      </div>
+      </ul>
     </div>
   </section>
 
@@ -89,20 +113,47 @@ export function getStaticPaths() {
     <div class="wrap method-grid">
       <header class="sec-head" data-reveal style="margin: 0">
         <p class="eyebrow mono">{t.theRule}</p>
-        <h2 id="when-title">{t.whenSomethingGetsWritten}</h2>
+        <h2 id="when-title">{t.howANoteIsMade}</h2>
       </header>
 
       <div data-reveal>
         <div class="prose">
-          <p>
-            {t.aPieceAppearsHere}
-          </p>
-          <p>
-            {fill(t.ofTheDatasets, { datasets, broken: metBreuk })}
-          </p>
-          <p>{' '}{t.whatDoesNotAppear}{' '}<a href={linkTo('/method/', lang)}>{t.theMethodPage}</a>{' '}{t.listsThoseFiles}{' '}</p>
+          <p>{t.everyFigure}</p>
+          <p>{fill(t.ofTheDatasets, { datasets, broken: metBreuk })}</p>
+          <p>{t.whatDoesNotAppear}{' '}<a href={linkTo('/method/', lang)}>{t.theMethodPage}</a>{' '}{t.listsThoseFiles}</p>
         </div>
       </div>
     </div>
   </section>
+
+  <style>
+    .ngrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr)); gap: clamp(14px, 1.8vw, 22px); margin: 28px 0 0; padding: 0; list-style: none; }
+    .ngrid li { display: grid; margin: 0; }
+    .ncard {
+      display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg);
+      background: var(--surface); color: var(--text); text-decoration: none; transition: transform .3s var(--ease), border-color .3s, box-shadow .3s;
+    }
+    .ncard:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--glow) 55%, var(--line)); box-shadow: 0 26px 50px -30px color-mix(in oklab, var(--glow) 70%, transparent); text-decoration: none; }
+    /* minmax(0, 1fr): zonder rekt een kaartje het vak op tot zijn eigen verhouding. */
+    .ncard-pic { display: grid; grid-template-rows: minmax(0, 1fr); aspect-ratio: 3 / 2; overflow: hidden; background: var(--stage); }
+    .ncard-pic.two { grid-template-columns: 1fr 1fr; gap: 1px; background: var(--stage-line); }
+    .ncard-gap { width: 100%; height: 100%; }
+    .ncard-gap path { fill: none; stroke: oklch(0.76 0.14 var(--h)); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+    .ncard-gap line { stroke: oklch(1 0 0 / .3); stroke-width: 1.4; stroke-dasharray: 4 5; }
+    .ncard-topic, .ncard-when { font-size: .7rem; line-height: 1.3; letter-spacing: .07em; text-transform: uppercase; }
+    .ncard-topic { margin: 20px 22px 0; color: var(--data); }
+    .ncard h2 { margin: 8px 22px 0; font: 650 clamp(1.25rem, 1.1rem + .5vw, 1.5rem)/1.16 var(--font-display); letter-spacing: -.028em; }
+    .ncard p { margin: 10px 22px 0; color: var(--text-2); font-size: .95rem; line-height: 1.55; }
+    .ncard-when { margin: auto 22px 20px; padding-top: 16px; color: var(--text-2); }
+    /* Op een telefoon staat het kaartje naast de kop: veertien brede kaarten onder elkaar scrollt niemand door. */
+    @media (max-width: 600px) {
+      .ncard { display: grid; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 16px; align-items: start; padding: 18px; }
+      .ncard-pic { grid-column: 2; grid-row: 1 / 3; aspect-ratio: 1; border-radius: var(--radius-sm); }
+      .ncard-pic.two { grid-template-columns: none; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+      .ncard-topic, .ncard h2 { grid-column: 1; margin: 0; }
+      .ncard h2 { margin-top: 6px; }
+      .ncard p { grid-column: 1 / -1; margin: 12px 0 0; }
+      .ncard-when { grid-column: 1 / -1; margin: 12px 0 0; padding: 0; }
+    }
+  </style>
 </BaseV2>
