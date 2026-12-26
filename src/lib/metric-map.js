@@ -161,10 +161,17 @@ export function inspectFacts(data, code, lens = 'total', cfg) {
    * waarneming. De perioden blijven tekst, want `sparkline()` zoekt ze op in de reeks;
    * op een maandreeks gaf `Number('2025-01')` een NaN die door de filter viel, en dan
    * liep de lijn van Malta dwars door zijn eigen breuk.
+   *
+   * En niets van ná de periode waar de pagina op rekent. Het EU-cijfer voor jongeren was op
+   * 26 december 2026 al een maand verder dan de kaart: het paneel zei "September", de regel
+   * eronder "tot October".
    */
-  const periods = Object.keys(row.series ?? {}).sort((a, b) => periodNumber(a) - periodNumber(b));
+  const end = periodNumber(latestYear);
+  const periods = Object.keys(row.series ?? {})
+    .filter((period) => periodNumber(period) <= end)
+    .sort((a, b) => periodNumber(a) - periodNumber(b));
   const first = periods.length ? periodNumber(periods[0]) : Infinity;
-  const breaks = (row.breaks ?? []).filter((period) => periodNumber(period) > first);
+  const breaks = (row.breaks ?? []).filter((period) => periodNumber(period) > first && periodNumber(period) <= end);
 
   return {
     code,
