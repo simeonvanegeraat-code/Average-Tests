@@ -4,8 +4,8 @@ import { ui, fill } from '../../lib/ui.js';
 import { siteIdentity } from '../../lib/schema.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
 import { frontDoor } from '../../lib/front-door.js';
-import { quiz } from '../../lib/quiz.js';
 import LifeFigure from '../../components/LifeFigure.astro';
+import PlayCard from '../../components/PlayCard.astro';
 import { notes, NOTES_LINK, noteDate } from '../../lib/notes.js';
 
 /**
@@ -33,9 +33,6 @@ import { notes, NOTES_LINK, noteDate } from '../../lib/notes.js';
 
 const lang = localeOf(Astro.url.pathname);
 const NOTES = notes(lang);
-const QUIZ = ui(lang).quiz;
-/** Eén stip per vraag, in de tint die dat onderwerp overal op de site heeft. */
-const QUIZ_HUES = quiz(lang).map((question) => question.hue);
 const site = siteIdentity(lang, Astro.site);
 const t = ui(lang).home;
 const door = frontDoor(lang);
@@ -233,35 +230,16 @@ export function getStaticPaths() {
   }
 
   {/*
-    De quiz op de voordeur, als uitnodiging.
+    Spelen: het land van de dag en de quiz, naast elkaar.
 
-    Hij stond hier eerst als gewone sectie: streepje, kop, alinea, tekstlink. Op een
-    opname van 14 december 2026 was dat niet te onderscheiden van de sectie eronder
-    ("Een gemiddelde is een slecht antwoord"), en een quiz die eruitziet als een essay
-    nodigt niemand uit om te spelen. Simeon zei het zo: hij valt weg in de tekst.
-
-    Nu een paneel met een rand, een echte knop en een stip per vraag, in de tint van zijn
-    onderwerp. Die stippen komen uit de quiz zelf en niet uit de catalogus: de wettelijke
-    pensioenleeftijd staat wel in het menu, maar heeft geen vraag.
-
-    De plek blijft: na de artikelen, vóór "een gemiddelde is geen persoon". Wie tot hier
-    leest heeft de cijfers gezien, en de quiz vraagt precies daarnaar.
+    De plek blijft: na de artikelen, vóór "een gemiddelde is geen persoon". Wie tot hier leest
+    heeft de cijfers gezien, en de twee spellen vragen precies daarnaar. Het land van de dag
+    staat vooraan, want daar kun je morgen weer voor terugkomen.
   */}
-  <section class="block" aria-labelledby="quiz-title">
-    <div class="wrap">
-      <div class="qzcall" data-reveal>
-        <div class="qzcall-text">
-          <p class="eyebrow mono">{QUIZ.eyebrow}</p>
-          <h2 id="quiz-title">{QUIZ.title}</h2>
-          <p class="qzcall-intro">{QUIZ.intro}</p>
-          <a class="qzcall-go" href={linkTo('/quiz/', lang)}>{QUIZ.start}{' '}<span aria-hidden="true">&#8594;</span></a>
-        </div>
-        <ol class="qzcall-dots" aria-hidden="true">
-          {QUIZ_HUES.map((hue, i) => (
-            <li style={`--h:${hue};--i:${i}`}></li>
-          ))}
-        </ol>
-      </div>
+  <section class="block" aria-label={ui(lang).shell.play}>
+    <div class="wrap plays">
+      <PlayCard to="game" />
+      <PlayCard to="quiz" />
     </div>
   </section>
 
@@ -585,56 +563,5 @@ export function getStaticPaths() {
 </BaseV2>
 
 <style>
-  /*
-   * Eigen klassen met een qzcall-voorvoegsel. ha.css heeft generieke namen en de
-   * scoping van Astro houdt die niet buiten de deur, dus een kale .dots of .go zou
-   * hier botsen met iets anders op de site.
-   */
-  .qzcall {
-    display: grid; gap: 2rem; align-items: center;
-    padding: clamp(1.75rem, 4vw, 3rem); border: 1px solid var(--line);
-    border-radius: var(--radius-lg); background: var(--surface);
-    position: relative; overflow: hidden;
-  }
-  /* Een zweem van het spectrum uit het merkteken, zodat dit blok niet leest als tekst. */
-  .qzcall::before {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(115deg,
-      color-mix(in oklab, var(--sp0) 14%, transparent),
-      color-mix(in oklab, var(--sp2) 10%, transparent) 45%,
-      transparent 72%);
-  }
-  .qzcall > * { position: relative; }
-  @media (min-width: 820px) { .qzcall { grid-template-columns: minmax(0, 1fr) auto; gap: 3rem; } }
-
-  .qzcall-text > .eyebrow { margin-bottom: 0.5rem; }
-  .qzcall-text > h2 { margin: 0 0 0.75rem; text-wrap: balance; }
-  .qzcall-intro { margin: 0 0 1.5rem; max-width: 46ch; color: var(--text-2); }
-
-  .qzcall-go {
-    display: inline-flex; align-items: center; gap: 0.5rem;
-    padding: 0.85rem 1.6rem; border-radius: 999px;
-    background: var(--ink); color: var(--on-ink); text-decoration: none;
-    font-weight: 600; transition: transform 0.2s var(--ease), box-shadow 0.2s;
-  }
-  .qzcall-go:hover {
-    text-decoration: none; transform: translateY(-2px);
-    box-shadow: 0 14px 30px -14px color-mix(in oklab, var(--ink) 60%, transparent);
-  }
-
-  /* Eén stip per vraag — tien vragen, tien onderwerpen, tien tinten. */
-  .qzcall-dots { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.7rem; padding: 0; margin: 0; }
-  .qzcall-dots li {
-    width: 1.5rem; height: 1.5rem; border-radius: 50%;
-    background: oklch(0.68 0.15 var(--h));
-  }
-  /*
-   * :global(.js), want .js staat op <html> en dat element hoort bij de layout, niet
-   * bij dit bestand. Zonder :global() hangt Astro er het scope-attribuut aan en matcht
-   * de regel nooit — de stippen zouden dan stil blijven staan zonder dat iets faalt.
-   */
-  :global(.js) .qzcall.in .qzcall-dots li { animation: qzcall-pop 0.5s var(--ease) backwards; animation-delay: calc(var(--i) * 45ms); }
-  @keyframes qzcall-pop { from { opacity: 0; transform: scale(0.4); } }
-
-  @media (max-width: 819px) { .qzcall-dots { grid-template-columns: repeat(10, 1fr); } .qzcall-dots li { width: 100%; height: 0.75rem; border-radius: 999px; } }
+  .plays { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 14px; }
 </style>
