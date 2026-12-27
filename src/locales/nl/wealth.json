@@ -25,6 +25,7 @@
     "NUN": { "label": "Woningvermogen", "short": "woningen" },
     "NUB": { "label": "Bedrijfsvermogen", "short": "bedrijfsvermogen" },
     "F62": { "label": "Levensverzekeringen en lijfrentes", "short": "levensverzekeringen" },
+    "F61": { "label": "Voorzieningen van schadeverzekeringen", "short": "schadeverzekeringen" },
     "F2M": { "label": "Contanten en deposito's", "short": "deposito's" },
     "F52": { "label": "Beleggingsfondsen", "short": "fondsen" },
     "F511": { "label": "Beursgenoteerde aandelen", "short": "beursgenoteerde aandelen" },

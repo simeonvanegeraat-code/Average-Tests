@@ -339,6 +339,37 @@ for (const lang of LOCALES) {
 }
 
 /**
+ * De woorden van de vermogensdata: heeft elke taal een woord voor elke code die de ECB publiceert?
+ *
+ * Een code zonder woord blijft bewust staan zoals de pijplijn hem schrijft, in het Engels. Zonder
+ * deze controle ziet niemand dat. De ECB voegde in december 2026 een post toe (F61), en die stond
+ * ruim twee weken als "Non-life insurance reserves" op 21 Nederlandse pagina's.
+ */
+{
+  const used = { groups: new Set(), status: new Set(), composition: new Set(), bands: new Set() };
+  for (const file of readdirSync('data/wealth').filter((f) => f.endsWith('.json') && f !== 'index.json')) {
+    const area = JSON.parse(readFileSync(`data/wealth/${file}`, 'utf8'));
+    for (const group of area.groups ?? []) used.groups.add(group.code);
+    for (const entry of area.status ?? []) used.status.add(entry.code);
+    for (const parts of Object.values(area.composition ?? {})) for (const part of parts) used.composition.add(part.code);
+  }
+  for (const band of JSON.parse(readFileSync('data/wealth-age/index.json', 'utf8')).bands) used.bands.add(band.code);
+
+  for (const lang of LOCALES) {
+    const file = `src/locales/${lang}/wealth.json`;
+    const words = JSON.parse(readFileSync(file, 'utf8'));
+    for (const [kind, codes] of Object.entries(used)) {
+      const missing = [...codes].filter((code) => {
+        const word = words[kind]?.[code];
+        return kind === 'composition' ? !word?.label || !word?.short : !word;
+      });
+      if (missing.length) fail(`${file}: ${kind} mist ${missing.join(', ')}. Zo'n code blijft op de pagina in het Engels staan.`);
+    }
+  }
+  notes.push(`woorden van de vermogensdata: ${Object.values(used).reduce((sum, codes) => sum + codes.size, 0)} codes, in elke taal`);
+}
+
+/**
  * De metriekwoorden: bestaat de taal, heeft hij dezelfde sleutels, en kloppen de
  * klasselabels met hun grenzen?
  *
