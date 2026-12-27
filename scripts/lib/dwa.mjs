@@ -31,9 +31,30 @@ export const START_PERIOD = '2023-Q1';
 export const RAW_DIR = new URL('../../data/raw/dwa/', import.meta.url);
 export const OUT_DIR = new URL('../../data/wealth/', import.meta.url);
 
-/** De 21 landen. I9 en I10 zijn eurozone-aggregaten en horen niet in de landenlijst. */
+/**
+ * De eurozone, die geen land is en dus niet in de landenlijst hoort.
+ *
+ * De ECB publiceert haar per samenstelling, en elke samenstelling heeft een eigen code. Uit de
+ * codelijst CL_AREA, gelezen op 27 december 2026:
+ *
+ *   I9   "Euro area 20 (fixed composition) as of 1 January 2023"
+ *   I10  "Euro area 21 (fixed composition) as of 1 January 2026", met Bulgarije erbij
+ *
+ * Een oude samenstelling stopt en de nieuwe loopt door, ook terug in de tijd. De site gebruikte I9
+ * tot 27 december 2026. Die reeks eindigde in 2025-Q4 terwijl elk land al 2026-Q2 had, en dat leek
+ * op een eurozone die achterloopt. Het scheelde zeven procent: 166.821 euro tegenover 155.062 in
+ * hetzelfde kwartaal.
+ */
 export const AGGREGATES = ['I9', 'I10'];
 
+/**
+ * De samenstelling die de site toont. Komt er een land bij de euro, dan komt er een code bij:
+ * build-wealth.mjs stopt op een gebied dat het niet kent, en validate-wealth.mjs op een eurozone die
+ * eerder eindigt dan een andere samenstelling.
+ */
+export const EURO_AREA = 'I10';
+
+/** De 21 landen. Bulgarije ontbreekt: de ECB publiceert het in deze rekeningen niet apart. */
 export const COUNTRIES = {
   AT: 'Austria', BE: 'Belgium', CY: 'Cyprus', DE: 'Germany', EE: 'Estonia',
   ES: 'Spain', FI: 'Finland', FR: 'France', GR: 'Greece', HR: 'Croatia',
@@ -65,8 +86,11 @@ export const INSTRUMENTS = {
    * het gat was tot op de euro gelijk aan F61 — in Finland 780 euro. Dat is de reden dat
    * die controle de balans narekent in plaats van te kijken of de cijfers plausibel ogen:
    * een nieuwe post bij de uitgever is op de pagina zelf volstrekt onzichtbaar.
+   *
+   * De volgorde is drie-en-een-half: na de andere verzekeringen. Tot 27 december 2026 stond hier 35,
+   * en daardoor stond deze bezitting op elke landpagina onder de schulden.
    */
-  F61: { label: 'Non-life insurance reserves', short: 'insurance', side: 'asset', order: 35 },
+  F61: { label: 'Non-life insurance reserves', short: 'insurance', side: 'asset', order: 3.5 },
   F2M: { label: 'Cash and deposits', short: 'deposits', side: 'asset', order: 4 },
   F52: { label: 'Investment funds', short: 'funds', side: 'asset', order: 5 },
   F511: { label: 'Listed shares', short: 'listed shares', side: 'asset', order: 6 },

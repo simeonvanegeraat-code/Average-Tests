@@ -18,8 +18,8 @@
  * laat gevonden is.
  *
  * Bekend gat, met opzet: `data/wealth/index.json` heeft naast `countries` ook een
- * losse `euroArea`, en die staat hier niet in. Dat veld draagt op dit moment `"I9"`
- * als naam — de ECB-gebiedscode, niet een naam — en dat is een fout in de pipeline,
+ * losse `euroArea`, en die staat hier niet in. Dat veld draagt de gebiedscode van de ECB
+ * (`I10`) als naam, en dat is geen naam. Het is een fout in de pipeline,
  * niet iets om hier stil te repareren. Zolang die er is, zou een Nederlandse
  * vermogenspagina de verkeerde vraag stellen aan dit bestand.
  */
