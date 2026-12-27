@@ -518,6 +518,23 @@
     "pairName": "pagina {label}",
     "more": "Meer artikelen"
   },
+  "wealthTop": {
+    "countryLink": "Alles over {country}",
+    "ageLink": "Vermogen naar leeftijd"
+  },
+  "wealthTable": {
+    "label": "Nettovermogen per huishouden per land, sorteerbare tabel",
+    "caption": "Nettovermogen per huishouden in {count} landen en de eurozone, {period}: de mediaan, en het gemiddelde van alle huishoudens, van eigenaren en van huurders.",
+    "median": "Mediaan",
+    "mean": "Gemiddeld",
+    "homeowners": "Gem. koop",
+    "renters": "Gem. huur",
+    "trendHead": "Verloop mediaan",
+    "explain": "Euro's per huishouden, {period}. De helft van de huishoudens heeft meer dan de mediaan, de helft minder. De andere cijfers zijn gemiddelden, en een klein aantal heel rijke huishoudens trekt die omhoog.",
+    "noSplit": "Voor {names} heeft de ECB geen splitsing tussen koop en huur.",
+    "trend": "De lijn laat de mediaan zien van {from} tot en met {to}, elk op een eigen schaal.",
+    "csvNote": "Data van de Europese Centrale Bank. Vrij te hergebruiken als je de ECB noemt en de cijfers laat zoals ze zijn. Het bestand is in het Engels."
+  },
   "wealthCard": {
     "label": "Vermogen",
     "unit": "mediaan"

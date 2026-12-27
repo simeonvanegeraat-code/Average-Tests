@@ -25,6 +25,8 @@ interface Props {
   coverage: string;
   /** De dag waarop de data gebouwd werd, uit het databestand. */
   dateModified?: string;
+  /** Het CSV-bestand van deze pagina, als die er is. */
+  csvPath?: string;
   /** De stappen na de voordeur, de pagina zelf als laatste. */
   trail: { name: string; path: string }[];
   /** Onderscheidt twee datasets op dezelfde URL; alleen nodig als die er zijn. */
@@ -33,13 +35,13 @@ interface Props {
   citation?: string;
 }
 
-const { path, name, description, variable, coverage, dateModified, trail, id, citation } = Astro.props;
+const { path, name, description, variable, coverage, dateModified, csvPath, trail, id, citation } = Astro.props;
 const lang = localeOf(Astro.url.pathname);
 
 const graph = {
   '@context': 'https://schema.org',
   '@graph': [
-    wealthDatasetNode({ path, lang, site: Astro.site, name, description, variable, coverage, dateModified, id, citation }),
+    wealthDatasetNode({ path, lang, site: Astro.site, name, description, variable, coverage, dateModified, csvPath, id, citation }),
     breadcrumbNode(trail, lang, Astro.site),
   ],
 };

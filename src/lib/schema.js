@@ -146,7 +146,7 @@ const ECB_LICENCE =
  * pagina staat, beschrijft deze knoop niet.
  */
 export function wealthDatasetNode({
-  path, lang, site, name, description, variable, coverage, dateModified, id = 'dataset',
+  path, lang, site, name, description, variable, coverage, dateModified, csvPath, id = 'dataset',
   /**
    * De bronvermelding. Standaard de kwartaalrekening, want dat is wat het grootste deel
    * van /wealth/ toont. `/wealth/by-age/` geeft hier zijn eigen door: dat is de enquête,
@@ -175,6 +175,9 @@ export function wealthDatasetNode({
     temporalCoverage: coverage,
     spatialCoverage: { '@type': 'Place', name: 'Europe' },
     dateModified,
+    distribution: csvPath
+      ? [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: pageUrl(csvPath, lang, site) }]
+      : undefined,
   };
 }
 

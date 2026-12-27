@@ -1,0 +1,91 @@
+---
+/**
+ * De landentabel van /wealth/: de mediaan, drie gemiddelden en het verloop, per land.
+ *
+ * Tekenen en sorteren doet CountryTable. Dit onderdeel staat naast RankTable omdat vermogen
+ * andere kolommen heeft: RankTable kent één cijfer per land, met mannen en vrouwen ernaast.
+ *
+ * DE MEDIAAN EN DE GEMIDDELDEN STAAN NAAST ELKAAR, EN DAT STAAT ERBIJ
+ *
+ * Tot 27 december 2026 stonden hier de kolommen Median, Homeowners en Renters. De eerste is een
+ * mediaan, de andere twee zijn gemiddelden, en dat stond nergens. Wie Duitsland opzocht las dat
+ * een huiseigenaar €991.030 heeft tegen €130.286 voor "het" Duitse huishouden. Het gemiddelde
+ * van alle huishoudens (€488.325) hoort daartussen, en is ook het cijfer waar de meeste mensen
+ * op zoeken.
+ */
+import CountryTable from './CountryTable.astro';
+import { localeOf } from '../lib/locales.js';
+import { ui, fill } from '../lib/ui.js';
+import { euro } from '../lib/wealth.js';
+import { andList } from '../lib/articles.js';
+import { withArticle } from '../lib/grammar.js';
+import { euAggregate } from '../lib/metric.js';
+import { periodLabel, periodShort } from '../lib/period.js';
+import { sparkline, SPARK_SIZES } from '../lib/sparkline.js';
+
+interface Props {
+  /** `stage` uit src/lib/pages/wealth-index.js: de landen in de vorm van de kaart. */
+  index: any;
+  metric: any;
+}
+
+const { index, metric } = Astro.props;
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang).wealthTable;
+const shared = ui(lang).metricPage;
+
+const from: string = index.years[0];
+const to: string = index.latestYear;
+const label = (period: string) => periodLabel(period, { locale: lang });
+const cell = (value: number | null) => ({ text: euro(value, { locale: lang }), value });
+
+const rowOf = (row: any) => ({
+  code: row.code,
+  name: row.name,
+  href: row.link?.href,
+  /** Een land dat een kwartaal achterloopt draagt zijn eigen kwartaal (CLAUDE.md, les 4). */
+  tag: row.year !== to ? periodShort(row.year, { locale: lang }) : null,
+  cells: [cell(row.total), cell(row.mean), cell(row.homeowners), cell(row.renters)],
+  trend: {
+    spark: sparkline(row.series, row.breaks, { ...SPARK_SIZES.row, yearMin: from, yearMax: to }),
+    note: fill(ui(lang).rankTable.trendFrom, { from: label(from), to: label(to) }),
+  },
+});
+
+const area = euAggregate(index, metric.area);
+const countries = [...(index.countries as any[])].sort((a, b) => b.total - a.total);
+const noSplit = countries
+  .filter((row) => row.homeowners === null || row.renters === null)
+  .map((row) => withArticle(row.name, { lang }))
+  .sort((a, b) => a.localeCompare(b, lang));
+
+const columns = [
+  { label: t.median, strong: true },
+  { label: t.mean },
+  { label: t.homeowners, wide: true },
+  { label: t.renters, wide: true },
+];
+---
+
+<div class="ctable-set">
+  <CountryTable
+    label={t.label}
+    caption={fill(t.caption, { count: countries.length, period: label(to) })}
+    columns={columns}
+    rows={countries.map(rowOf)}
+    eu={{ ...rowOf(area), href: undefined }}
+    sorted={0}
+    descending
+    trendLabel={ui(lang).wealthTable.trendHead}
+  />
+  <p class="brk-foot">
+    {fill(t.explain, { period: label(to) })}
+    <span class="for-trend">
+      {noSplit.length > 0 && <>{' '}{fill(t.noSplit, { names: andList(noSplit, lang) })}</>}
+      {' '}{fill(t.trend, { from: label(from), to: label(to) })}
+    </span>
+  </p>
+  <p class="csv-line">
+    <a href="/wealth/data.csv" download="humanaverage-wealth.csv">{shared.downloadCsv}</a>{' '}{t.csvNote}
+  </p>
+</div>

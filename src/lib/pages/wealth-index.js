@@ -14,17 +14,77 @@
  * De spreiding tussen landen wordt in de leeftijdssectie opnieuw uit `ageIndex` gerekend
  * in plaats van de `spread` hierboven te lenen: dat cijfer komt uit de kwartaalrekeningen
  * en zou de twee bronnen in één vergelijking zetten.
+ *
+ * DE BOVENKANT (27 december 2026)
+ *
+ * `stage` is hetzelfde als op elke andere metriekpagina: een index en een beschrijving voor
+ * StageMap. De ECB-bestanden hebben een eigen vorm, dus die wordt hier omgezet: `area` naar
+ * `code`, `median` naar `total`, en de kwartalen naar een reeks. Tot die dag was /wealth/ de
+ * enige metriekpagina zonder kaart en antwoord op het eerste scherm.
  */
 import { localise } from '../country-names.js';
 import { localiseWealthAge, localiseWealthIndex } from '../wealth-names.js';
-import { euro, formatPeriod, multiple } from '../wealth.js';
+import { euro, eurostatCode, formatPeriod, multiple } from '../wealth.js';
 import { bySteepness, curveOf, peaksByBand } from '../wealth-age.js';
 import { andList } from '../articles.js';
 import { claim } from '../claim.js';
 import { withArticle } from '../grammar.js';
+import { decimal } from '../format.js';
+import { localiseMetric } from '../metric-names.js';
+import { linkTo } from '../locales.js';
+import { ui, fill } from '../ui.js';
+import baseMetric from '../metrics/wealth.js';
 import rawIndex from '../../../data/wealth/index.json';
 import rawAgeIndex from '../../../data/wealth-age/index.json';
 import validation from '../../../data/wealth-validation.json';
+
+/** De landbestanden: daar staan het verloop per kwartaal en de splitsing naar koop en huur in. */
+const FILES = import.meta.glob('../../../data/wealth/*.json', { eager: true, import: 'default' });
+const BY_AREA = new Map(Object.values(FILES).filter((file) => file.area).map((file) => [file.area, file]));
+
+/**
+ * De landen en de eurozone in de vorm die StageMap kent. `link` gaat naar de landpagina, en bij
+ * de eurozone naar de cijfers per leeftijd, want een eigen pagina heeft die niet.
+ */
+function stageOf(index, lang) {
+  const metric = { ...localiseMetric(baseMetric, lang), locale: lang };
+  const t = ui(lang).wealthTop;
+  const row = ({ area, name, period, median, mean }, code, link) => {
+    const file = BY_AREA.get(area);
+    const average = (group) => file.status?.find((status) => status.code === group)?.netWealth ?? null;
+    return {
+      area,
+      code,
+      name,
+      year: period,
+      total: median,
+      men: null,
+      women: null,
+      mean,
+      homeowners: average('HSO'),
+      renters: average('HST'),
+      breaks: [],
+      series: Object.fromEntries(file.medianHistory.map((point) => [point.period, point.value])),
+      link,
+    };
+  };
+  return {
+    metric,
+    index: {
+      latestYear: index.latestPeriod,
+      years: index.euroArea.medianHistory.map((point) => point.period),
+      aggregates: [
+        row({ ...index.euroArea, name: metric.words.euName }, metric.area, { href: linkTo('/wealth/by-age/', lang), text: t.ageLink }),
+      ],
+      countries: index.countries.map((country) =>
+        row(country, eurostatCode(country.area), {
+          href: linkTo(`/wealth/${country.area.toLowerCase()}/`, lang),
+          text: fill(t.countryLink, { country: withArticle(country.name, { lang }) }),
+        }),
+      ),
+    },
+  };
+}
 
 export function wealthIndexPage(lang) {
   const index = localiseWealthIndex(localise(rawIndex, lang), lang);
@@ -46,6 +106,11 @@ export function wealthIndexPage(lang) {
   const richest = countries[0];
   const poorest = countries[countries.length - 1];
 
+  /** De eerste zin noemt één kwartaal, voor de eurozone en voor de uitersten (CLAUDE.md, les 4). */
+  claim(index.euroArea.period === index.latestPeriod, 'De eurozone en de landen staan op hetzelfde kwartaal');
+  /** "De rijkste huishoudens trekken het gemiddelde omhoog." */
+  claim(index.euroArea.mean > index.euroArea.median * 2, 'Het gemiddelde ligt ruim boven de mediaan');
+
   // De grootste kloof tussen eigenaren en huurders, uit de data gehaald in plaats van met
   // de hand gekozen.
   const gaps = countries
@@ -66,7 +131,6 @@ export function wealthIndexPage(lang) {
       of: pairs.length,
       lowest: pairs[0],
       highest: pairs[pairs.length - 1],
-      middle: pairs[Math.floor(pairs.length / 2)],
     };
   })();
 
@@ -97,6 +161,11 @@ export function wealthIndexPage(lang) {
     richest,
     poorest,
     euroArea: index.euroArea,
+    stage: stageOf(index, lang),
+    /** Hoeveel keer de mediaan het gemiddelde is: "2.8". */
+    meanTimes: decimal(index.euroArea.mean / index.euroArea.median, 1, { locale: lang }),
+    /** Voor de landkiezer van het formulier. Die stond op volgorde van vermogen. */
+    byName: [...countries].sort((a, b) => a.name.localeCompare(b.name, lang)),
     spread: richest.median / poorest.median,
     widestGap: gaps[0],
     /** Hoeveel landen de splitsing in kopers en huurders hebben: Portugal niet. */
