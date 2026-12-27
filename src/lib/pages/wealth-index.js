@@ -19,6 +19,9 @@ import { localise } from '../country-names.js';
 import { localiseWealthAge, localiseWealthIndex } from '../wealth-names.js';
 import { euro, formatPeriod, multiple } from '../wealth.js';
 import { bySteepness, curveOf, peaksByBand } from '../wealth-age.js';
+import { andList } from '../articles.js';
+import { claim } from '../claim.js';
+import { withArticle } from '../grammar.js';
 import rawIndex from '../../../data/wealth/index.json';
 import rawAgeIndex from '../../../data/wealth-age/index.json';
 import validation from '../../../data/wealth-validation.json';
@@ -32,6 +35,14 @@ export function wealthIndexPage(lang) {
   const times = (value) => multiple(value, { locale: lang });
 
   const countries = index.countries;
+
+  /** De methode op de pagina noemt Bulgarije en Hongarije bij naam. Verandert dat, dan stopt de bouw. */
+  const has = (area) => countries.some((c) => c.area === area);
+  claim(
+    index.euroArea.area === 'I10' && !has('BG') && has('HU'),
+    'De eurozone telt Bulgarije mee, dat niet apart in de tabel staat, en Hongarije staat er zonder euro in',
+  );
+
   const richest = countries[0];
   const poorest = countries[countries.length - 1];
 
@@ -71,6 +82,13 @@ export function wealthIndexPage(lang) {
     .filter(Number.isFinite)
     .sort((a, b) => a - b);
 
+  const middleClimb = climbs[Math.floor(climbs.length / 2)];
+  // "In welk land je woont maakt uit. Je leeftijd ook."
+  claim(middleClimb > 2 && surveySpread > 2, 'Land en leeftijd verschuiven het cijfer allebei meer dan twee keer');
+
+  /** Landen waar leeftijd het cijfer verder verschuift dan het verschil tussen de landen zelf. */
+  const steeperThanEurope = ageIndex.countries.filter((c) => c.climb > surveySpread);
+
   return {
     index,
     ageIndex,
@@ -81,6 +99,8 @@ export function wealthIndexPage(lang) {
     euroArea: index.euroArea,
     spread: richest.median / poorest.median,
     widestGap: gaps[0],
+    /** Hoeveel landen de splitsing in kopers en huurders hebben: Portugal niet. */
+    gapCount: gaps.length,
     concentrated: countries.filter((c) => c.mean && c.mean > c.median * 2).length,
     sourceGap,
     steepest,
@@ -88,9 +108,12 @@ export function wealthIndexPage(lang) {
     steepestCurve: curveOf(steepest),
     flattestCurve: curveOf(flattest),
     surveySpread,
-    middleClimb: climbs[Math.floor(climbs.length / 2)],
-    /** Landen waar leeftijd het cijfer verder verschuift dan heel Europa doorkruisen. */
-    steeperThanEurope: ageIndex.countries.filter((c) => c.climb > surveySpread),
+    middleClimb,
+    steeperCount: steeperThanEurope.length,
+    steeperNames: andList(
+      steeperThanEurope.map((c) => withArticle(c.name, { lang })).sort((a, b) => a.localeCompare(b, lang)),
+      lang,
+    ),
     peaks: peaksByBand(ageIndex.countries, ageIndex.bands).sort(
       (a, b) => b.countries.length - a.countries.length,
     ),

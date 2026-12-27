@@ -9,6 +9,7 @@ import { localeOf } from '../lib/locales.js';
 import { ui, fill } from '../lib/ui.js';
 import { formatValue } from '../lib/metric.js';
 import { andList } from '../lib/articles.js';
+import { withArticle } from '../lib/grammar.js';
 import { PART_TIME_RULE, weekFacts } from '../lib/full-time.js';
 
 const lang = localeOf(Astro.url.pathname);
@@ -50,7 +51,7 @@ const rowOf = (row: any) => ({
 />
 <p class="brk-foot">
   <span class="for-strip">{t.strip}{' '}</span>
-  {fill(t.note, { year: f.year, names: andList(f.ruleNames, lang), hours: PART_TIME_RULE.threshold.hours })}{' '}
+  {fill(t.note, { year: f.year, names: andList(f.ruleNames.map((name) => withArticle(name, { lang })), lang), hours: PART_TIME_RULE.threshold.hours })}{' '}
   {fill(t.source, { datasets: andList(f.datasets, lang) })}
 </p>
 <p class="csv-line">

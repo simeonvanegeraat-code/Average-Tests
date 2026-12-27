@@ -121,7 +121,7 @@ mogen niet gewijzigd worden. Beide gehaald — de pagina citeert "European Centr
 Distributional Wealth Accounts" met de periode, en toont de gepubliceerde cijfers
 ongewijzigd. Wat de site eromheen rekent (waar je bedrag tussen twee groepsgemiddelden
 valt) is eigen tekst naast die cijfers, geen aanpassing ervan.
-**Opgehaald** 5 september 2026
+**Opgehaald** 27 december 2026 (eerste keer op 5 september)
 **Gebruikt voor** `/wealth/` en `/wealth/<land>/`: mediaan en verdeling van het
 huishoudvermogen per land
 
@@ -131,13 +131,34 @@ huishoudvermogen per land
 |---|---|
 | API | `https://data-api.ecb.europa.eu/service/data/DWA` |
 | Reekssleutel | `Q..S14..LE.....` vanaf `2023-Q1`, formaat `csvdata` |
-| Waarnemingen | 250.680, waarvan 19.704 netto-vermogensreeksen |
-| Periodes | 13 kwartalen, 2023-Q1 t/m 2026-Q1 |
+| Waarnemingen | 286.990, waarvan 21.214 netto vermogen |
+| Periodes | 14 kwartalen, 2023-Q1 t/m 2026-Q2 |
 | Gebieden | 23: 21 landen plus de aggregaten `I9` en `I10` (eurozone), die niet in de landenlijst horen |
 
 Geen checksum op het ruwe antwoord: de ECB publiceert elk kwartaal bij, dus een
 veranderend antwoord is correct gedrag. Wat we vastleggen is de opvraagdatum en de
 gevonden periodes in `data/raw/dwa/fetch-log.json`.
+
+### Welke eurozone
+
+De ECB publiceert de eurozone per samenstelling, elk met een eigen code
+([codelijst CL_AREA](https://data-api.ecb.europa.eu/service/codelist/ECB/CL_AREA/latest), gelezen
+op 27 december 2026):
+
+| Code | Naam bij de ECB | In de data | Mediaan 2025-Q4 | Mediaan 2026-Q2 |
+|---|---|---|---|---|
+| `I9` | Euro area 20 (fixed composition) as of 1 January 2023 | 2023-Q1 t/m 2025-Q4 | € 166.821 | geen |
+| `I10` | Euro area 21 (fixed composition) as of 1 January 2026 | 2023-Q1 t/m 2026-Q2 | € 155.062 | € 158.654 |
+
+Het verschil is Bulgarije, dat [op 1 januari 2026 de euro kreeg](https://www.ecb.europa.eu/euro/changeover/bulgaria/html/index.en.html).
+"Fixed composition" betekent dat ook de eerdere kwartalen over dezelfde 21 landen gaan, dus de lijn
+door de tijd vergelijkt gelijk met gelijk. De ECB publiceert Bulgarije in deze rekeningen niet apart.
+In de tabel staan daarom 20 eurolanden en Hongarije.
+
+De site gebruikte `I9` tot 27 december 2026. Die reeks stopte een halfjaar eerder dan de landen, en
+dat werd aangezien voor een eurozone die achterloopt. Nu kiest `EURO_AREA` in `scripts/lib/dwa.mjs`
+de samenstelling. `build-wealth.mjs` stopt op een gebied dat het niet kent, en `validate-wealth.mjs`
+als een andere samenstelling verder doorloopt dan de gekozen.
 
 ### Waarom DWA en niet HFCS
 
@@ -164,8 +185,8 @@ deciel X en dat van deciel Y".
 
 ### Validatie
 
-`node scripts/validate-wealth.mjs` moet slagen voordat er iets wordt gepubliceerd. Zes
-controles; gedraaid op 24 oktober 2026, allemaal geslaagd:
+`node scripts/validate-wealth.mjs` moet slagen voordat er iets wordt gepubliceerd. Zeven
+controles; gedraaid op 27 december 2026, allemaal geslaagd:
 
 | Controle | Uitkomst |
 |---|---|
@@ -173,8 +194,9 @@ controles; gedraaid op 24 oktober 2026, allemaal geslaagd:
 | Gemiddelde boven de mediaan (vermogen is scheef) | 21 landen, hoogste verhouding 3,7× |
 | Groepen lopen op: B50 < Q3 < D8 < D9 < D10 | 21 landen |
 | Huiseigenaren bezitten meer dan huurders | 20 landen |
-| **Som van alle posten = gepubliceerd netto vermogen** | grootste afwijking **0,11%** bij LT/B50 |
+| **Som van alle posten = gepubliceerd netto vermogen** | grootste afwijking **0,10%** bij GR/B50 |
 | Dekking: ≥18 landen met mediaan, ≥8 kwartalen historie | 21 landen, alle kwartalen |
+| De eurozone is de samenstelling die het verst doorloopt, en haar balans sluit ook | `I10` t/m 2026-Q2 |
 
 De vijfde is de scherpste die deze dataset toelaat: ontbreekt er een post, telt een
 optelpost dubbel of zit er een schaalfout in, dan sluit de balans niet. Alle drie zijn
@@ -182,7 +204,7 @@ onzichtbaar op de pagina zelf.
 
 ### Bronvermelding op de site
 
-> European Central Bank, Distributional Wealth Accounts, 2026-Q1.
+> European Central Bank, Distributional Wealth Accounts, 2026-Q2.
 
 ---
 
@@ -281,8 +303,8 @@ foutmelding, alleen de cijfers van België bij Tsjechië.
 
 ### Niet gebouwd
 
-**Tsjechië** staat wel in de tabellen maar niet op de site: DWA dekt alleen de eurozone,
-dus er is geen actueel cijfer om de leeftijdsgroepen naast te zetten. De code weigert het
+**Tsjechië** staat wel in de tabellen maar niet op de site: DWA heeft het niet, dus er is geen
+actueel cijfer om de leeftijdsgroepen naast te zetten. De code weigert het
 land expliciet (`NOT_BUILT` in `scripts/lib/hfcs.mjs`) in plaats van het stil weg te laten.
 
 **Een schatting naar vandaag** is er niet. Je zou elke leeftijdsgroep kunnen schalen met

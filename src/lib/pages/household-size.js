@@ -100,7 +100,7 @@ export function householdSizePage(lang) {
       others: names(notNorth),
       single: notNorth.length === 1,
     },
-    bigOnes: andList(big.rows.map((country) => `${country.name} ${fmt(country.total)}`), lang),
+    bigOnes: andList(big.rows.map((country) => `${g.withArticle(country.name)} ${fmt(country.total)}`), lang),
     clientJson,
   };
 }

@@ -12,6 +12,7 @@
 import { ui } from "../lib/ui.js";
 import { localeOf, linkTo } from "../lib/locales.js";
 import { quiz } from "../lib/quiz.js";
+import { withArticle } from "../lib/grammar.js";
 
 const lang = localeOf(Astro.url.pathname);
 const t = ui(lang).quiz;
@@ -60,7 +61,7 @@ const questions = quiz(lang);
           <div class="qz-reveal">
             <p class="qz-verdict" data-correct={t.correct} data-wrong={t.wrong}></p>
             <p class="qz-fact">
-              {t.answerIs.replace('{country}', q.answerName).replace('{value}', q.value)}
+              {t.answerIs.replace('{country}', withArticle(q.answerName, { lang })).replace('{value}', q.value)}
             </p>
             <p class="qz-more">
               <a href={linkTo(q.path, lang)}>

@@ -66,12 +66,12 @@ export const EURO_AREA = { header: /^euro area$/i, code: 'EA', name: 'Euro area'
 /**
  * Landen die de HFCS wél heeft en wij niet bouwen.
  *
- * Tsjechië zit in de tabellen maar niet op onze vermogenspagina's, omdat DWA alleen de
- * eurozone dekt. Het zou een leeftijdscijfer krijgen zonder cijfer voor vandaag ernaast,
- * en dat is een halve pagina. Apart uit te zoeken; niet stilzwijgend weglaten.
+ * Tsjechië zit in de tabellen maar niet op onze vermogenspagina's, omdat DWA het niet heeft
+ * (Hongarije, dat ook geen euro heeft, wel). Het zou een leeftijdscijfer krijgen zonder cijfer
+ * voor vandaag ernaast, en dat is een halve pagina. Apart uit te zoeken; niet stilzwijgend weglaten.
  */
 export const NOT_BUILT = {
-  CZ: 'Zit in de HFCS maar niet in DWA (geen eurozone), dus geen actueel cijfer om naast te zetten.',
+  CZ: 'Zit in de HFCS maar niet in DWA, dus geen actueel cijfer om naast te zetten.',
 };
 
 /** Het pad van de zip met de nieuwste golf, uit de HTML van de indexpagina. */

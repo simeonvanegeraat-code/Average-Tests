@@ -31,6 +31,7 @@ const {
   peaks,
   stillClimbing,
   turnedDown,
+  notShown,
   firstMonth,
   lastMonth,
   fieldworkOf,
@@ -58,7 +59,7 @@ const description =
     variable="Household net wealth by age of the reference person"
     coverage={String(ageIndexRaw.source.wave)}
     dateModified={String(ageIndexRaw.source.fetchedOn).slice(0, 10)}
-    citation="European Central Bank, Household Finance and Consumption Survey, wave 2023"
+    citation={`${ageIndexRaw.source.publisher}, ${ageIndexRaw.source.survey}, wave ${ageIndexRaw.source.wave}`}
     trail={[
       { name: 'Wealth', path: '/wealth/' },
       { name: 'Wealth by age', path: '/wealth/by-age/' },
@@ -167,7 +168,7 @@ const description =
 
         <p class="brk-foot">
           Figures in thousands of euro, rounded. The bold cell is each country's highest group.
-          Fieldwork ran between {venster}, and each country carries its own months — the method
+          Fieldwork ran from {venster}, and each country carries its own months — the method
           section below lists them.
         </p>
       </div>
@@ -178,7 +179,7 @@ const description =
     <div class="wrap">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">What the numbers say</p>
-        <h2 id="shape-title">The same curve, in wildly different sizes</h2>
+        <h2 id="shape-title">Everywhere it climbs at first. How far, and until when, differs.</h2>
       </header>
 
       <div data-reveal>
@@ -278,7 +279,7 @@ const description =
           <div>
             <dt>When it was collected</dt>
             <dd>
-              Fieldwork for this wave ran between {venster}, and each country has its own window.
+              Fieldwork for this wave ran from {venster}, and each country has its own window.
               A single year above all of them would be wrong, so each is listed here:
               <ul class="fieldwork">
                 {
@@ -299,12 +300,11 @@ const description =
               an average for every one — {validation.figuresChecked} figures in all, each recomputed
               from the published tables before this page was built.
               {
-                ageIndex.notBuilt.length > 0 && (
+                notShown.length > 0 && (
                   <>
-                    {' '}The survey also covers {ageIndex.notBuilt.join(' and ')}, which {ageIndex.notBuilt.length === 1 ? 'is' : 'are'}{' '}
-                    not shown here: the quarterly accounts behind the rest of this site cover the
-                    euro area only, so there would be no present-day figure to set these age groups
-                    against.
+                    {' '}The survey also covers {notShown.join(' and ')}. {notShown.length === 1 ? 'It is' : 'They are'}{' '}
+                    not shown here, because the quarterly accounts behind the other wealth pages do
+                    not include {notShown.length === 1 ? 'it' : 'them'}.
                   </>
                 )
               }

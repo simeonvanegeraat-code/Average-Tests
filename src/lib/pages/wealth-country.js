@@ -29,17 +29,19 @@ import { curveOf, fieldworkLabel } from '../wealth-age.js';
 import { standsOut, medianNeighbours, commonWindow, MEASURES } from '../wealth-standout.js';
 import rawIndex from '../../../data/wealth/index.json';
 import rawAgeIndex from '../../../data/wealth-age/index.json';
-import rawEuroArea from '../../../data/wealth/i9.json';
 
 /**
  * Alle 21 landbestanden, want wat aan één land opvalt is een vergelijking met de andere
  * twintig. De index heeft geen samenstelling en geen tijdreeks, dus die volstaat niet.
- * I9 en I10 zijn eurozone-aggregaten en vallen af op hun code: twee letters is een land.
+ * De eurozone staat er per samenstelling bij en valt af op haar code: twee letters is een land.
  */
 const FILES = import.meta.glob('../../../data/wealth/*.json', { eager: true, import: 'default' });
 const ALL = Object.entries(FILES)
   .filter(([path]) => /\/[a-z]{2}\.json$/.test(path))
   .map(([, country]) => country);
+
+/** Welke samenstelling dat is, kiest de pijplijn: EURO_AREA in scripts/lib/dwa.mjs. */
+const rawEuroArea = rawIndex.euroArea;
 
 /** Eén keer per build, niet per pagina: dezelfde uitkomst voor alle 42. */
 const STANDOUT = standsOut(ALL, rawEuroArea);

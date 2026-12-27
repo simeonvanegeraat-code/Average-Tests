@@ -9,7 +9,7 @@
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import {
-  RAW_DIR, OUT_DIR, COUNTRIES, AGGREGATES, INSTRUMENTS,
+  RAW_DIR, OUT_DIR, COUNTRIES, AGGREGATES, EURO_AREA, INSTRUMENTS,
   WEALTH_GROUPS, STATUS_GROUPS, UNITS, PER_HOUSEHOLD_SCALE, parseCsvLine,
 } from './lib/dwa.mjs';
 
@@ -97,7 +97,22 @@ function buildArea(area) {
 }
 
 const areaCodes = [...Object.keys(COUNTRIES), ...AGGREGATES];
+
+/**
+ * Een gebied dat deze pijplijn niet kent is een nieuw land of een nieuwe samenstelling van de
+ * eurozone. Beide verschijnen stil in het antwoord, dus stopt de bouw tot iemand kiest.
+ */
+const unknown = [...new Set(rows.map((r) => r[col.REF_AREA]))].filter((code) => !areaCodes.includes(code));
+if (unknown.length) {
+  throw new Error(
+    `De ECB publiceert een gebied dat scripts/lib/dwa.mjs niet kent: ${unknown.join(' ')}. ` +
+    'Zoek de code op in https://data-api.ecb.europa.eu/service/codelist/ECB/CL_AREA/latest.',
+  );
+}
+
 const built = areaCodes.map(buildArea).filter(Boolean);
+const euroArea = built.find((a) => a.area === EURO_AREA);
+if (!euroArea) throw new Error(`Geen mediaan voor de eurozone (${EURO_AREA}).`);
 
 await mkdir(OUT_DIR, { recursive: true });
 
@@ -124,7 +139,7 @@ const index = {
       groups: a.groups.filter((g) => g.kind === 'quintile'),
     }))
     .sort((a, b) => b.median - a.median),
-  euroArea: built.find((a) => a.area === 'I9') ?? null,
+  euroArea,
 };
 
 await writeFile(new URL('index.json', OUT_DIR), JSON.stringify(index) + '\n');

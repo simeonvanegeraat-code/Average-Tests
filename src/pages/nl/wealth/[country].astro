@@ -234,7 +234,12 @@ const euroEnd = line.euroArea.at(-1);
 /** Stopt de eurozone eerder, dan staat haar label bij het einde van haar eigen lijn, aan de vrije kant. */
 const euroStops = euroEnd && euroEnd.period !== line.window.to;
 const countryThere = euroEnd ? line.country.find((p: any) => p.period === euroEnd.period)?.value ?? 0 : 0;
-const euroLabelY = euroEnd ? ys(euroEnd.value) + (euroStops ? (countryThere > euroEnd.value ? 18 : -9) : 4) : 0;
+/** Eindigen beide lijnen in hetzelfde kwartaal, dan staan de labels onder elkaar en nooit op elkaar. */
+const LABEL = 15;
+const ownLabelY = countryEnd ? ys(countryEnd.value) + 4 : 0;
+const sideLabelY = euroEnd ? ys(euroEnd.value) + 4 : 0;
+const apart = Math.abs(sideLabelY - ownLabelY) >= LABEL ? sideLabelY : ownLabelY + (sideLabelY >= ownLabelY ? LABEL : -LABEL);
+const euroLabelY = euroStops ? ys(euroEnd.value) + (countryThere > euroEnd.value ? 18 : -9) : apart;
 const signed = (v: number) => `${v >= 0 ? '+' : '−'}${pct(Math.abs(v) * 100)}%`;
 ---
 
@@ -318,7 +323,7 @@ const signed = (v: number) => `${v >= 0 ? '+' : '−'}${pct(Math.abs(v) * 100)}%
               <line x1={PAD.l} x2={W - PAD.r} y1={ys(100)} y2={ys(100)} class="base" />
               <path d={pathOf(line.euroArea)} class="ea" />
               <path d={pathOf(line.country)} class="own" />
-              <text x={W - PAD.r + 6} y={ys(countryEnd.value) + 4} class="own-t">{c.area} {Math.round(countryEnd.value)}</text>
+              <text x={W - PAD.r + 6} y={ownLabelY} class="own-t">{c.area} {Math.round(countryEnd.value)}</text>
               <text x={euroStops ? xs(euroEnd.period) - 4 : W - PAD.r + 6} y={euroLabelY} class="ea-t">EZ {Math.round(euroEnd.value)}</text>
               <text x={PAD.l} y={H - 6} class="ax">{fromLabel}</text>
               <text x={W - PAD.r} y={H - 6} class="ax" text-anchor="end">{toLabel}</text>

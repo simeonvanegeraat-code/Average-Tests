@@ -36,9 +36,10 @@ import exitAgeData from '../../data/exit-age/index.json';
 import { exitAge, citation } from './exit-age.js';
 import { withArticle } from './grammar.js';
 import { isEuMember } from './eu.js';
-import euroAreaData from '../../data/wealth/i9.json';
 
 const WEALTH_FILES = import.meta.glob('../../data/wealth/*.json', { eager: true, import: 'default' });
+/** De eurozone van nu. Welke samenstelling dat is, kiest de pijplijn: EURO_AREA in scripts/lib/dwa.mjs. */
+const euroAreaData = wealthIndexData.euroArea;
 const WEALTH_COUNTRIES = Object.entries(WEALTH_FILES)
   .filter(([path]) => /\/[a-z]{2}\.json$/.test(path))
   .map(([, country]) => country);
@@ -311,7 +312,7 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
       const euroMix = propertyShare(euroAreaData);
       /**
        * De mediaan aan het begin en het eind van het venster, in duizenden euro's, op volgorde van
-       * de groei. De eurozone loopt meestal een kwartaal achter en staat er dan niet bij: een cijfer
+       * de groei. Loopt de eurozone een kwartaal achter, dan staat zij er niet bij: een cijfer
        * uit een ander kwartaal hoort niet in dezelfde kolom (CLAUDE.md, les 4).
        */
       const medianAt = (country, period) => {

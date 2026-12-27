@@ -93,7 +93,7 @@ export function healthyYearsPage(lang) {
     fmt,
     amt,
     euValue: h.eu ? fmt(h.eu.total) : fmt(order[Math.floor(order.length / 2)].total),
-    bigOnes: andList(big.rows.map((country) => `${country.name} ${fmt(country.total)}`), lang),
+    bigOnes: andList(big.rows.map((country) => `${g.withArticle(country.name)} ${fmt(country.total)}`), lang),
     /** Het grootste verschil tussen mannen en vrouwen, en het grootste de andere kant op. */
     widest: sides[0],
     otherWay: sides[1],

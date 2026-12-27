@@ -100,12 +100,37 @@ for (const a of countries) {
 check(broken.length === 0, 'som van alle posten = netto vermogen (marge 1%)',
   broken.length ? broken.slice(0, 5).join(' ') : `grootste afwijking ${(worstGap * 100).toFixed(2)}% bij ${worstAt}`);
 
+// De pagina toont de posten in deze volgorde, dus een bezitting onder de schulden staat er zo.
+const mixed = areas.flatMap((a) => Object.entries(a.composition).filter(([, parts]) => {
+  const firstDebt = parts.findIndex((p) => p.side === 'liability');
+  return firstDebt >= 0 && parts.slice(firstDebt).some((p) => p.side === 'asset');
+}).map(([group]) => `${a.area}/${group}`));
+check(mixed.length === 0, 'alle bezittingen staan boven de schulden', mixed.slice(0, 5).join(' ') || `${areas.length} gebieden`);
+
 // --- 6. dekking -----------------------------------------------------------
 console.log('\n6. Dekking');
 check(countries.length >= 18, 'minstens 18 landen met een mediaan', `${countries.length} landen`);
 const thinHistory = countries.filter((a) => a.medianHistory.length < 8);
 check(thinHistory.length === 0, 'minstens 8 kwartalen historie per land',
   thinHistory.length ? thinHistory.map((a) => `${a.area}=${a.medianHistory.length}`).join(' ') : 'alle landen');
+
+// --- 7. de eurozone van nu -------------------------------------------------
+// De ECB publiceert de eurozone per samenstelling. Komt er een land bij, dan stopt de oude reeks en
+// loopt de nieuwe door. Tot 27 december 2026 toonde de site de oude; zie AGGREGATES in lib/dwa.mjs.
+console.log('\n7. De eurozone');
+const aggregates = areas.filter((a) => a.isAggregate);
+const longest = aggregates.map((a) => a.period).sort().at(-1);
+check(index.euroArea?.period === longest, 'geen andere samenstelling loopt verder door',
+  aggregates.map((a) => `${a.area}=${a.period}`).join(' '));
+check(index.euroArea?.medianHistory.length >= Math.max(...countries.map((a) => a.medianHistory.length)),
+  'de eurozone heeft net zoveel kwartalen als de landen', `${index.euroArea?.medianHistory.length} kwartalen`);
+// Controle 5 loopt alleen over de landen. De balans van de eurozone staat ook op de site.
+const euroGaps = Object.entries(index.euroArea?.composition ?? {}).map(([group, parts]) => {
+  const net = index.euroArea.groups.find((g) => g.code === group)?.netWealth;
+  return Math.abs(parts.reduce((total, p) => total + p.value, 0) - net) / Math.abs(net);
+});
+check(euroGaps.length > 0 && euroGaps.every((gap) => gap <= 0.01), 'haar balans sluit ook (marge 1%)',
+  euroGaps.length ? `grootste afwijking ${(Math.max(...euroGaps) * 100).toFixed(2)}%` : 'geen balans');
 
 // --- resultaat -------------------------------------------------------------
 if (failures.length === 0) {

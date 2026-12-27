@@ -54,8 +54,9 @@ function medianAt(country, period) {
 /**
  * De groei van de eurozone, over het deel van het venster waar zij cijfers voor heeft.
  *
- * De eurozone loopt achter op de landen: in december 2026 stond zij op 2025-Q4 en elk land op
- * 2026-Q2. Tot 26 december 2026 werd zij opgezocht in het laatste kwartaal van de lánden. Dat
+ * De eurozone kan achterlopen op de landen: in december 2026 stond zij op 2025-Q4 en elk land op
+ * 2026-Q2 (dat was een oude samenstelling, zie AGGREGATES in scripts/lib/dwa.mjs). Tot 26 december
+ * 2026 werd zij opgezocht in het laatste kwartaal van de lánden. Dat
  * bestond niet, dus kwam er null uit, en het artikel over vermogensgroei maakte daar "0,0%" van
  * terwijl het 13,8% was. Nu draagt de uitkomst haar eigen laatste kwartaal, en noemt de pagina
  * dat (les 4: elk cijfer zijn eigen periode).
@@ -180,7 +181,7 @@ function rankOf(area, values) {
  * er ver bovenuit steekt.
  *
  * @param countries de landbestanden uit data/wealth/<code>.json, zonder aggregaten
- * @param euroArea  het bestand van de eurozone (I9), alleen voor de vergelijking met het
+ * @param euroArea  de eurozone uit de index, alleen voor de vergelijking met het
  *                  middelste huishouden van de eurozone; het doet in geen rang mee
  * @returns `{ window, measures, byArea }`
  */

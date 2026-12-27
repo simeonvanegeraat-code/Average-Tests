@@ -163,7 +163,7 @@ export function workingHoursPage(lang) {
     fmt,
     amt,
     euValue: h.eu ? fmt(h.eu.total) : fmt(order[Math.floor(order.length / 2)].total),
-    bigOnes: andList(big.rows.map((country) => `${country.name} ${fmt(country.total)}`), lang),
+    bigOnes: andList(big.rows.map((country) => `${g.withArticle(country.name)} ${fmt(country.total)}`), lang),
     /** De kaart die het dichtst bij "overal dezelfde kant op" komt, met de landen die afwijken. */
     closest: { key: closest.key, names: andList(closest.exceptions.map((c) => g.withArticle(c.name)), lang), count: closest.exceptions.length },
     /** Het land na de kortste week, en het verschil. */
