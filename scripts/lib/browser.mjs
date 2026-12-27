@@ -32,6 +32,13 @@ export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export const SCREENS = [{ width: 1280, height: 900 }, { width: 390, height: 844 }];
 
 /**
+ * Een proefbrowser haalt geen onderdelen van Chrome zelf op. Zonder deze vlaggen downloadt elke
+ * verse browser er zo'n 25 MB van naar de tijdelijke map, en die blijven liggen als hij stopt. Op
+ * 27 december 2026 was dat 17 GB en stond de schijf vol.
+ */
+export const QUIET = ['--disable-component-update', '--disable-background-networking', '--disable-sync', '--disable-default-apps'];
+
+/**
  * Laat Google's advertentieserver niet weten dat er een proef loopt. De pagina's dragen het echte
  * advertentienummer, en duizenden keren laden vanaf één computer is geen bezoek. Geldt voor elke
  * proef behalve `check:consent`, die het cookiescherm van Google juist nodig heeft.
@@ -76,7 +83,7 @@ export async function openBrowser({ dist = DIST, width = 1280, height = 900, at 
   const profile = await mkdtemp(join(tmpdir(), 'ha-klik-'));
   const chrome = spawn(
     CHROME,
-    ['--headless=new', `--remote-debugging-port=${debug}`, `--user-data-dir=${profile}`, '--disable-gpu', '--hide-scrollbars', '--no-first-run', `--accept-lang=${language}`, ...(at ? [] : [WITHOUT_ADS]), 'about:blank'],
+    ['--headless=new', `--remote-debugging-port=${debug}`, `--user-data-dir=${profile}`, '--disable-gpu', '--hide-scrollbars', '--no-first-run', ...QUIET, `--accept-lang=${language}`, ...(at ? [] : [WITHOUT_ADS]), 'about:blank'],
     { stdio: 'ignore' },
   );
   running.add(chrome);
