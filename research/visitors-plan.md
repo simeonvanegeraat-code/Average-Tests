@@ -44,7 +44,7 @@ Google een reden om vaker te komen.
 | # | Wat | Wie | Waarom hier |
 |---|---|---|---|
 | 1 | **De kaart van 2027 op Reddit**, rond 1 januari | Simeon plaatst | Google bracht 46 klikken in vier weken. Een bericht dat aanslaat haalt dat op één dag, en kaarten van Reddit worden door andere sites overgenomen. Een inschatting, geen meting |
-| 2 | **Een link vanaf EUDebtMap** | Simeon beslist | Eigen site, zelfde soort lezer, kost niets |
+| 2 | **Een link vanaf EUDebtMap**, en een terug | Na de goedkeuring door AdSense (besloten 27 december) | Eigen site, zelfde soort lezer, kost niets. Eén link per site op een plek waar hij hoort, niet op elke pagina |
 | 3 | **Indexering aanvragen** in Search Console voor de pagina's hieronder | Simeon | Vijf minuten; Google heeft ze niet uit zichzelf opgehaald |
 | 4 | **Bing Webmaster Tools**, en Bing laten weten wat er verandert | Simeon maakt het account | Bing kent de site al beter dan Google, en neemt zulke meldingen aan. Google niet |
 | 5 | **Het land van de dag aanmelden** bij de gratis spellijsten | Simeon | Het spel is er, maar zonder aanmelding vindt niemand het. Zie paragraaf 5 |
@@ -95,8 +95,11 @@ alleen het spel van vandaag.
 - **Meer artikelen zonder aanleiding.** Om dezelfde reden. Wel als er nieuws is, zoals 2027.
 - **Links kopen of ruilen.** Kost geld en is tegen de regels van Google.
 - **Onszelf in Wikipedia zetten.** Dat halen ze weg, en terecht.
-- **AdSense aanvragen.** Pas als er bezoekers zijn. Zet dan eerst het toestemmingsscherm weer aan:
-  `ADS_ON` in `src/lib/ads.js`.
+- **AdSense aanvragen zonder bezoekers.** Google vraagt letterlijk om "oprechte interesse van
+  gebruikers". Verder staat alles klaar: het eigendom is bevestigd, `ads.txt` is goedgekeurd en het
+  cookiescherm staat weer aan (nagekeken in het account op 27 december). Er is geen vaste drempel.
+  Na een afwijzing mag het opnieuw; pas na meerdere afwijzingen kort na elkaar zet Google de knop
+  een tijd uit (support.google.com/adsense/answer/7003627).
 
 ## 7. Wat we eind januari meten
 
