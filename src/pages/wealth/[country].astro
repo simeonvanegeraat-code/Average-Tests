@@ -4,7 +4,7 @@ import BaseV2 from '../../layouts/BaseV2.astro';
 import NoteStrip from '../../components/NoteStrip.astro';
 import WealthSchema from '../../components/WealthSchema.astro';
 import rawIndex from '../../../data/wealth/index.json';
-import { withArticle } from '../../lib/wealth.js';
+import { withArticle, eurostatCode } from '../../lib/wealth.js';
 import { STAGES } from '../../lib/hue.js';
 import { wealthCountryPage } from '../../lib/pages/wealth-country.js';
 
@@ -128,7 +128,7 @@ const WORDS: Record<string, { name: string; tag?: string; noun: string; high: st
     noun: 'gap',
     high: 'widest',
     low: 'narrowest',
-    say: (v) => `A household in ${where} that owns its home holds ${times(v)} what a renting household holds`,
+    say: (v) => `On average, a household in ${where} that owns its home holds ${times(v)} what a renting household holds`,
   },
   topTenShare: {
     name: 'the share of the richest tenth',
@@ -266,7 +266,7 @@ const signed = (v: number) => `${v >= 0 ? '+' : '−'}${pct(Math.abs(v) * 100)}%
         The {rank} of the {ranked.length} countries the ECB measures{near.above && near.below && <>, between{' '}<a href={linkTo(near.above.path, lang)}>{withArticle(near.above.name)}</a>{' '}and{' '}<a href={linkTo(near.below.path, lang)}>{withArticle(near.below.name)}</a></>}{!near.above && near.below && <>, ahead of{' '}<a href={linkTo(near.below.path, lang)}>{withArticle(near.below.name)}</a></>}{near.above && !near.below && <>, behind{' '}<a href={linkTo(near.above.path, lang)}>{withArticle(near.above.name)}</a></>}.
       </p>
       <div class="hero-cta" data-reveal>
-        <a class="btn" href={linkTo('/wealth/#compare', lang)} data-compare-country={c.area}>
+        <a class="btn" href={linkTo('/wealth/#compare', lang)} data-compare-country={eurostatCode(c.area)}>
           Compare your own household
           <span class="arr"><svg class="arr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></span>
         </a>
@@ -350,7 +350,7 @@ const signed = (v: number) => `${v >= 0 ? '+' : '−'}${pct(Math.abs(v) * 100)}%
 
             <div class="prose">
               <p>
-                A homeowning household in {where} holds {times(housingGap)} what a renting household holds{owning && <> — {rankPhrase(owning, 'countries that publish this split')}</>}.
+                On average, a homeowning household in {where} holds {times(housingGap)} what a renting household holds{owning && <> — {rankPhrase(owning, 'countries that publish this split')}</>}.
               </p>
             </div>
           </div>
