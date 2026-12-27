@@ -3,6 +3,30 @@
  "since": "2026-10-01",
  "entries": [
   {
+   "sha": "0e34144",
+   "date": "2026-12-27",
+   "subject": "Stop the 404 page from sending Dutch visitors back to itself",
+   "kind": "correction"
+  },
+  {
+   "sha": "0275716",
+   "date": "2026-12-27",
+   "subject": "Fix two download addresses on the Dutch retirement page that led nowhere",
+   "kind": "correction"
+  },
+  {
+   "sha": "77be0d7",
+   "date": "2026-12-27",
+   "subject": "Correct the owner and renter figures on 42 wealth pages: they are averages",
+   "kind": "correction"
+  },
+  {
+   "sha": "014bcc5",
+   "date": "2026-12-27",
+   "subject": "Fix overlapping buttons, a wrong country count and a wrong link in the wealth form",
+   "kind": "correction"
+  },
+  {
    "sha": "d9ac249",
    "date": "2026-12-27",
    "subject": "Fix the missing article before the Netherlands in eight places",
@@ -463,7 +487,7 @@
  "firstDay": "2026-10-20",
  "lastDay": "2026-12-27",
  "counts": {
-  "correction": 39,
+  "correction": 43,
   "data": 18,
   "article": 7,
   "page": 12
