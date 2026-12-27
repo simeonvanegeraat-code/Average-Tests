@@ -366,6 +366,8 @@ export function articleFacts(key, lang = DEFAULT_LOCALE) {
  * Zit het voegwoord al in een van de namen, dan komt er een komma voor het laatste stuk.
  * Zonder die komma lees je "Bosnia and Herzegovina and North Macedonia" als drie landen
  * (gevonden 26 december 2026 bij de jeugdwerkloosheid, waar die twee gelijk bovenaan staan).
+ * In het Nederlands alleen als die naam bij het voegwoord in de buurt staat: "Zweden, en
+ * Zwitserland" omdat Bosnië en Herzegovina twaalf landen eerder kwam, is gewoon fout.
  */
 const CONJUNCTION = { en: 'and', nl: 'en' };
 
@@ -373,7 +375,8 @@ export function andList(items, lang = DEFAULT_LOCALE) {
   if (items.length < 2) return items.join('');
   const word = CONJUNCTION[lang];
   if (!word) throw new Error(`andList(): geen voegwoord voor ${lang}.`);
-  const comma = items.some((item) => item.includes(` ${word} `)) ? ',' : '';
+  const near = lang === 'nl' ? items.slice(-2) : items;
+  const comma = near.some((item) => item.includes(` ${word} `)) ? ',' : '';
   return `${items.slice(0, -1).join(', ')}${comma} ${word} ${items.at(-1)}`;
 }
 
