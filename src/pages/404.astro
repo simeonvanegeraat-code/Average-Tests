@@ -14,6 +14,9 @@ const t = ui(lang).notFound;
  * Nederlandse bezoeker die een verkeerde URL intikt krijgt daarom een Engelse 404.
  * Dat is bewust: liever één 404 die werkt dan een taalkeuze die nergens vandaan komt,
  * want op een niet-bestaand pad is er geen taal om uit te lezen.
+ *
+ * Er staat wel een knop naar de Nederlandse voorpagina op. De taalkeuze in de balk wees tot
+ * 27 december 2026 naar /nl/404, en dat was deze zelfde Engelse pagina; die is er nu af.
  */
 const CATALOGUE = catalogue(DEFAULT_LOCALE);
 
@@ -34,7 +37,7 @@ const description =
   'That page does not exist. Every metric on the site is one click away from here.';
 ---
 
-<BaseV2 title={title} description={description} canonical="/404" noindex>
+<BaseV2 title={title} description={description} canonical="/404" noindex languages={[DEFAULT_LOCALE]} ogImage="/og/home.jpg">
   <section class="hero" aria-labelledby="nf-title">
     <div class="wrap">
       <p class="eyebrow mono">404</p>
@@ -47,6 +50,7 @@ const description =
           Back to the start
           <span class="arr"><svg class="arr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></span>
         </a>
+        <a class="btn btn--ghost" href="/nl/" lang="nl" hreflang="nl">Naar de Nederlandse voorpagina</a>
       </div>
     </div>
   </section>
