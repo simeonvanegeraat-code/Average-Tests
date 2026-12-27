@@ -15,7 +15,7 @@
  * | `tables` | elke sorteerknop van elke landentabel, twee keer |
  * | `rise` | het artikel over de pensioenleeftijd van 2027: elke rij van de tabel, en alle links |
  * | `maps` | de kopieerknop bij een kaart, ook als de browser het kopiëren weigert |
- * | `links` | de kaartjes op /notes/ en de links van en naar artikelen |
+ * | `links` | de kaartjes op /notes/, de links van en naar artikelen, en het spel bovenaan de voorpagina |
  * | `game` | /game/: een verloren, een gewonnen en een in één keer geraden spel, elke hint tegen de databestanden, delen, bewaren en middernacht |
  *
  * Er staat hier geen cijfer van de site: wat er hoort te staan komt uit de databestanden, of uit
@@ -413,7 +413,9 @@ async function links(browser, path, check) {
     ? [0, 3, 10, 13].flatMap((i) => [[0.5, 0.2], [0.5, 0.9]].map((spot) => [`document.querySelectorAll('.ncard')[${i}]`, spot]))
     : path.includes('/notes/')
       ? [0, 2].map((i) => [`document.querySelectorAll('.mn a')[${i}]`, [0.5, 0.5]])
-      : [[`document.querySelector('.nstrip a')`, [0.4, 0.5]]];
+      : path === '/' || path === '/nl/'
+        ? [0.3, 0.85].map((x) => [`document.querySelector('main a[href$="/game/"]')`, [x, 0.5]])
+        : [[`document.querySelector('.nstrip a')`, [0.4, 0.5]]];
   for (const [element, spot] of targets) {
     await browser.go(path);
     const href = await browser.ev(`(() => { const element = ${element}; if (!element) return null; element.id = 'klik-hier'; return new URL((element.matches('a') ? element : element.querySelector('a[href]')).href).pathname; })()`);
@@ -626,7 +628,7 @@ const TESTS = {
   tables: [tables, having('data-country-table')],
   rise: [rise, having('class="rs-all"')],
   maps: [maps, both('/working-hours/', '/retirement-age/', '/wealth/', '/notes/retirement-age-2027/', '/notes/pension-age-europe/')],
-  links: [links, both('/notes/', '/working-hours/', '/retirement-age/', '/unemployment/by-age/', '/wealth/', '/wealth/nl/', '/notes/pension-age-europe/', '/notes/eurostat-2021-series-break/')],
+  links: [links, both('/', '/notes/', '/working-hours/', '/retirement-age/', '/unemployment/by-age/', '/wealth/', '/wealth/nl/', '/notes/pension-age-europe/', '/notes/eurostat-2021-series-break/')],
   game: [game, having('id="gm-data"')],
 };
 

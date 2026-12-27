@@ -334,6 +334,28 @@ const MEASURE = `(() => {
   };
 })()`;
 
+/**
+ * De voorpagina, zoals hij opent: staan het spel en de landkeuze helemaal in het eerste scherm, en
+ * raakt een klik op het midden ze ook?
+ *
+ * Tot 27 december 2026 stond het spel er alleen onderaan, op een telefoon 5.700 pixels naar beneden,
+ * en daar past de link ook niet in de balk. Simeon wilde dat het makkelijk te vinden is. De landkeuze
+ * staat erbij omdat elke regel erboven hem naar beneden duwt.
+ */
+const FIRST_SCREEN = `(() => {
+  const wrong = [];
+  const look = (what, element) => {
+    if (!element) { wrong.push(what + ' ontbreekt'); return; }
+    const box = element.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > innerHeight) wrong.push(what + ' staat van ' + Math.round(box.top) + ' tot ' + Math.round(box.bottom) + ' in een venster van ' + innerHeight + ' hoog');
+    else if (box.height < 44) wrong.push(what + ' is maar ' + Math.round(box.height) + ' pixels hoog');
+    else if (!element.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))) wrong.push(what + ' ligt onder iets anders');
+  };
+  look('de link naar het spel', [...document.querySelectorAll('main a')].find((link) => link.pathname.endsWith('/game/')));
+  look('de landkeuze', document.querySelector('[data-pick-country]'));
+  return wrong;
+})()`;
+
 /** Elke link die vanaf de kop zichtbaar is, balk en paneel samen. */
 const REACH = `(() => {
   const seen = (element) => {
@@ -378,7 +400,9 @@ const until = async (evaluate, expression, { tries = 40, every = 150 } = {}) => 
 const AIM = (label, { panel }) => `(() => {
   ${panel ? "document.querySelector('.cat-btn')?.click();" : ''}
   const scope = ${panel ? "document.querySelector('#metrics-menu')" : "document.querySelector('.nav')"};
-  const card = [...(scope?.querySelectorAll('a') ?? [])].find((link) => link.textContent.includes(${JSON.stringify(label)}));
+  // Het land van de dag staat twee keer in het paneel, en één ervan is verborgen. Zie GameNote.astro.
+  const cards = [...(scope?.querySelectorAll('a') ?? [])].filter((link) => link.textContent.includes(${JSON.stringify(label)}));
+  const card = cards.find((link) => link.getClientRects().length) ?? cards[0];
   if (!card) return null;
   // Het paneel schuift: een kaart onder de vouw moet eerst in beeld, anders meet je
   // een punt buiten het venster en lijkt elke kaart afgevangen.
@@ -491,6 +515,7 @@ async function main() {
       if (seen.balk.length) problems.push(`${where}: steekt uit de balk — ${seen.balk.join(', ')}`);
       if (seen.rot.length) problems.push(`${where}: rommel in de tekst — ${seen.rot.join(', ')}`);
       if (!seen.h1) problems.push(`${where}: geen h1`);
+      if (path === '/' || path === '/nl/') for (const wrong of await evaluate(FIRST_SCREEN)) problems.push(`${where}: eerste scherm: ${wrong}`);
       /**
        * Een deelplaatje dat niet bestaat ziet niemand op de pagina zelf; de link
        * verschijnt dan kaal op WhatsApp en Reddit. Het artikel van 15 december 2026 stond
