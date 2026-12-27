@@ -220,8 +220,9 @@
 
   /* ---------- zwevende navigatie ---------- */
   .nav-shell { position: sticky; top: 0; z-index: 40; padding: 12px var(--gutter) 0; pointer-events: none; }
+  /* De breedte in rem (900 pixels bij gewone letters), zodat de balk meegroeit met grotere letters in de browser. */
   .nav {
-    pointer-events: auto; position: relative; max-width: 900px; height: 58px; margin-inline: auto; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 20px;
+    pointer-events: auto; position: relative; max-width: 56.25rem; height: 58px; margin-inline: auto; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 20px;
     border-radius: 999px; border: 1px solid var(--line);
     background: color-mix(in oklab, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
     box-shadow: 0 16px 40px -22px rgb(0 0 0 / .35);
@@ -726,12 +727,13 @@
   }
   /* De losse links in de balk staan ook in het paneel, dus ze mogen weg zodra ze niet passen. Gemeten
      in het Nederlands, de langste van de twee talen: vier passen vanaf 850px, drie vanaf 750px. Tot
-     27 december 2026 verdwenen ze pas onder 560px, en tussen 560 en 750px liep de balk van het scherm. */
-  @media (max-width: 859px) {
+     27 december 2026 verdwenen ze pas onder 560px, en tussen 560 en 750px liep de balk van het scherm.
+     In em, dus 859 en 759 pixels bij gewone letters en meer bij grotere. */
+  @media (max-width: 53.6875em) {
     .nav-game, .cat-note--beside { display: none; }
     .cat-note--first { display: flex; }
   }
-  @media (max-width: 759px) { .nav-method { display: none; } }
+  @media (max-width: 47.4375em) { .nav-method { display: none; } }
   /* Ook bij een laag venster: liggend op een telefoon is 844 breed en 390 hoog, en
      daar is een kaart van 157px net zo onbruikbaar als op een smal scherm. */
   @media (max-width: 560px), (max-height: 560px) {

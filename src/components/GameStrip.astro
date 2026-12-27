@@ -19,19 +19,22 @@ const t = ui(lang).game;
 ---
 
 <a class="gs" href={linkTo('/game/', lang)}>
-  <GameMark />
-  <span class="gs-text">
-    <span class="gs-name">{t.title}</span>{' '}
-    <span class="gs-hook">{t.hook}</span>
+  <span class="gs-lead">
+    <GameMark />
+    <span class="gs-text">
+      <span class="gs-name">{t.title}</span>{' '}
+      <span class="gs-hook">{t.hook}</span>
+    </span>
   </span>{' '}
   <span class="gs-go">{t.play}{' '}<span aria-hidden="true">&#8594;</span></span>
 </a>
 
 <style>
+  /* Hij mag afbreken: met grote letters in de browser past de knop niet meer naast de tekst. */
   .gs {
-    display: flex; align-items: center; gap: 14px; width: fit-content; max-width: 100%;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; width: fit-content; max-width: 100%;
     margin-bottom: 20px; padding: 6px 6px 6px 18px;
-    border: 1px solid var(--line-strong); border-radius: 999px;
+    border: 1px solid var(--line-strong); border-radius: 1.75rem;
     color: var(--text); text-decoration: none; line-height: 1.2;
     /* Dezelfde zweem als het kaartje van het spel onderaan de pagina, zodat dit geen tweede balk lijkt. */
     background: linear-gradient(100deg,
@@ -44,7 +47,8 @@ const t = ui(lang).game;
     text-decoration: none; transform: translateY(-2px);
     box-shadow: 0 14px 30px -16px color-mix(in oklab, var(--ink) 55%, transparent);
   }
-  .gs-text { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+  .gs-lead { display: flex; flex: 1 1 auto; align-items: center; gap: 14px; min-width: 0; }
+  .gs-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; min-width: 0; }
   .gs-name { font-weight: 700; }
   .gs-hook { color: var(--text-2); }
   .gs-go {
@@ -53,18 +57,21 @@ const t = ui(lang).game;
   }
 
   /* Smal: de volle breedte, met de uitleg onder de naam in plaats van ernaast. De maten zijn gemeten in
-     het Nederlands, de langste van de twee: naam en uitleg blijven elk op één regel vanaf 360 pixels. */
+     beide talen: naam en uitleg blijven elk op één regel vanaf 320 pixels. */
   @media (max-width: 639px) {
-    .gs { width: 100%; gap: 12px; margin-bottom: 16px; padding-left: 16px; }
+    .gs { width: 100%; column-gap: 12px; margin-bottom: 16px; padding-left: 16px; }
+    .gs-lead { gap: 12px; }
     .gs-text { flex-direction: column; gap: 1px; }
     .gs-name { font-size: 0.98rem; }
     .gs-hook { font-size: 0.82rem; }
     .gs-go { padding-inline: 0.9rem; font-size: 0.95rem; }
   }
   @media (max-width: 389px) {
-    .gs { gap: 10px; padding-left: 14px; }
+    .gs { column-gap: 10px; padding-left: 14px; }
+    .gs-lead { gap: 10px; }
     .gs-hook { font-size: 0.78rem; }
     .gs-go { padding-inline: 0.75rem; font-size: 0.9rem; }
   }
-  @media (max-width: 359px) { .gs-hook { display: none; } }
+  /* :global(), want de vakjes komen uit GameMark.astro. Zonder vakjes past de uitleg er nog naast de knop. */
+  @media (max-width: 359px) { .gs :global(.gmk) { display: none; } }
 </style>
