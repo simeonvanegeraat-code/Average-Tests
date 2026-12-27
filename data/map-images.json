@@ -92,8 +92,8 @@
     },
     "en/wealth": {
       "file": "median-household-wealth-europe.jpg",
-      "signature": "3792d835d767",
-      "bytes": 191877,
+      "signature": "df4572f8ad80",
+      "bytes": 195081,
       "card": {
         "path": "/og/wealth.jpg",
         "bytes": 79906
@@ -209,8 +209,8 @@
     },
     "nl/wealth": {
       "file": "vermogen-middelste-huishouden-europa.jpg",
-      "signature": "5ad8474ae2fc",
-      "bytes": 199264,
+      "signature": "173a2f0527da",
+      "bytes": 202485,
       "card": {
         "path": "/og/nl-wealth.jpg",
         "bytes": 82535
