@@ -83,6 +83,10 @@ npm run indexnow -- --dry    # welke pagina's Bing te horen zou krijgen; zonder 
 wanneer het een pagina ophaalt die het al kende, maar alleen zolang de datums kloppen. Vergeet
 je het, dan laat de sitemap de datum van de veranderde pagina's weg en zegt de build dat.
 
+**De build stopt op een dood adres.** Verwijst een pagina naar een adres op deze site dat niet
+bestaat, ook in de gegevens voor zoekmachines die je niet ziet, dan noemt `npm run build` de pagina
+en het adres.
+
 **Bouw niet terwijl een `check` loopt.** Hij leest `dist/`, en een nieuwe build haalt de bestanden
 onder hem weg. `check` kijkt of een pagina klopt zolang je er niets aan doet, `check:clicks` of hij
 het doet als je hem gebruikt. Draai ze allebei voor elke PR die de site verandert.
