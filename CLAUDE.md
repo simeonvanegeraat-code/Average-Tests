@@ -93,7 +93,9 @@ en het adres.
 **Bouw niet terwijl een `check` loopt.** Hij leest `dist/`, en een nieuwe build haalt de bestanden
 onder hem weg. `check` kijkt of een pagina klopt zolang je er niets aan doet, `check:clicks` of hij
 het doet als je hem gebruikt. Draai ze allebei voor elke PR die de site verandert. Werken er twee
-sessies tegelijk, geef `check:all` dan in één van de twee `FROM=2000`, anders delen ze hun poorten.
+sessies tegelijk, geef `check:all` dan in één van de twee `FROM=1000 MAX=8`: met `FROM` delen ze hun
+poorten niet, en met `MAX` raakt het geheugen niet op. Neem geen 2000, want dan botst er een deel met
+Ollama op poort 11434.
 
 **Na een verversing hoort `npm run maps`.** De kaarten in `public/maps/` zijn kopieën van de
 cijfers. Vergeet je het, dan stopt `npm run build` met de naam van de kaart die achterloopt.
