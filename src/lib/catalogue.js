@@ -123,12 +123,13 @@ function wealthEntry(lang) {
 /**
  * De wettelijke pensioenleeftijd (26 december 2026). Er is geen Europees cijfer: elk land heeft
  * zijn eigen wet, en een gemiddelde van wetten bestaat niet. De kaart toont dus de leeftijd die
- * het vaakst voorkomt, en dat staat erbij. De uitersten zijn die van mannen.
+ * het vaakst voorkomt, en dat staat erbij. De laagste geldt nu alleen voor vrouwen, en ook dat staat
+ * erbij.
  */
 function legalEntry(lang) {
   const { card } = legalPageCopy(lang);
   const f = legalAgeFacts(localise(legalData, lang));
-  const [low, high] = [months(f.low.men.age), months(f.high.men.age)];
+  const [low, high] = [months(f.lowest.age), months(f.high.men.age)];
   return {
     key: 'retirement-age',
     path: '/retirement-age/',
@@ -136,7 +137,7 @@ function legalEntry(lang) {
     hue: STAGES.legal,
     value: legalCopy(lang).short(f.common.age),
     unit: card.unit,
-    low: card.end(f.low.men),
+    low: card.end(f.lowest),
     high: card.end(f.high.men),
     at: ((months(f.common.age) - low) / (high - low)) * 100,
     countries: f.of,

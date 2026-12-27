@@ -8,15 +8,11 @@
  */
 import log from '../../../data/updates.json';
 
-/** Hoeveel dagen geleden is dit? Null als de datum onbruikbaar is. */
-function daysSince(date, today = new Date()) {
-  const then = Date.parse(`${date}T00:00:00Z`);
-  if (Number.isNaN(then)) return null;
-  const now = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
-  return Math.round((now - then) / 86_400_000);
-}
-
-export function updatesPage({ today = new Date() } = {}) {
+/**
+ * Alleen datums, geen "3 dagen geleden". De site wordt gebouwd en staat dan stil: tot 27 december
+ * 2026 zei deze pagina "vandaag" bij een datum, ook een week later nog.
+ */
+export function updatesPage() {
   // Per dag groeperen: een logboek leest als dagen met werk, niet als losse regels.
   const byDay = new Map();
   for (const entry of log.entries) {
@@ -28,10 +24,7 @@ export function updatesPage({ today = new Date() } = {}) {
   // De ECB staat onder twee namen in de data, en dat blijft zo: CLAUDE.md les 5 zegt dat
   // de kwartaalrekening en de enquête twee verschillende metingen zijn. Ze samenvoegen tot
   // één regel zou precies het onderscheid wegpoetsen dat die les beschermt.
-  const sources = log.sources.map((s) => ({
-    ...s,
-    daysAgo: daysSince(s.refreshed, today),
-  }));
+  const { sources } = log;
 
   const newest = sources.reduce(
     (best, s) => (best === null || s.refreshed > best.refreshed ? s : best),
@@ -48,7 +41,6 @@ export function updatesPage({ today = new Date() } = {}) {
     firstDay: log.firstDay,
     lastDay: log.lastDay,
     total: log.entries.length,
-    sinceLast: daysSince(log.lastDay, today),
   };
 }
 

@@ -79,12 +79,12 @@ const questions = (f, row, later, ahead) => {
   ];
 };
 
-/** Het menu en de voordeur: de leeftijd die het vaakst voorkomt, en de uitersten voor mannen. */
+/** Het menu en de voordeur: de leeftijd die het vaakst voorkomt, en de laagste en hoogste van allemaal. */
 const card = {
   unit: 'most common',
-  end: ({ age: value, rows }) => (rows.length === 1 ? `${rows[0].name} ${short(value)}` : `${short(value)} in ${rows.length} countries`),
+  end: ({ age: value, rows, women }) => `${rows.length === 1 ? `${rows[0].name} ${short(value)}` : `${short(value)} in ${rows.length} countries`}${women ? ' (women)' : ''}`,
   /** Op de voordeur, zonder land: wat de 65 is, en hoe ver de landen uiteenlopen. */
-  europe: (f) => `the most common age, from ${short(f.low.men.age)} in ${names(f.low.men.rows)} to ${short(f.high.men.age)}`,
+  europe: (f) => `the most common age, from ${short(f.lowest.age)} ${f.lowest.women ? 'for women ' : ''}in ${names(f.lowest.rows)} to ${short(f.high.men.age)}`,
   /** Op de voordeur, met een land. */
   country: ({ men, women, next }) => `${age(men) === age(women) ? 'for men and women' : 'men / women'}${next ? `, going up to ${short(next.age)}` : ''}`,
 };

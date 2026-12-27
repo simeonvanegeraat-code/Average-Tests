@@ -72,8 +72,8 @@ const questions = (f, row, later, ahead) => {
 
 const card = {
   unit: 'meest voorkomend',
-  end: ({ age: value, rows }) => (rows.length === 1 ? `${rows[0].name} ${short(value)}` : `${short(value)} in ${rows.length} landen`),
-  europe: (f) => `de meest voorkomende leeftijd, van ${short(f.low.men.age)} in ${names(f.low.men.rows)} tot ${short(f.high.men.age)}`,
+  end: ({ age: value, rows, women }) => `${rows.length === 1 ? `${rows[0].name} ${short(value)}` : `${short(value)} in ${rows.length} landen`}${women ? ' (vrouwen)' : ''}`,
+  europe: (f) => `de meest voorkomende leeftijd, van ${short(f.lowest.age)} ${f.lowest.women ? 'voor vrouwen ' : ''}in ${names(f.lowest.rows)} tot ${short(f.high.men.age)}`,
   country: ({ men, women, next }) => `${age(men) === age(women) ? 'voor mannen en vrouwen' : 'mannen / vrouwen'}${next ? `, stijgt naar ${short(next.age)}` : ''}`,
 };
 

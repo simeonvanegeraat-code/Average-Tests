@@ -103,6 +103,15 @@ function extreme(rows, who, pick) {
   return { age: fromMonths(value), rows: rows.filter((row) => months(row[who]) === value) };
 }
 
+/** De leeftijd die het vaakst voorkomt. Zijn het er twee, dan klopt "de meest voorkomende" niet. */
+function commonest(rows, who) {
+  const tally = new Map();
+  for (const row of rows) tally.set(months(row[who]), (tally.get(months(row[who])) ?? 0) + 1);
+  const [[value, count], second] = [...tally].sort((a, b) => b[1] - a[1]);
+  if (second?.[1] === count) throw new Error('legalAgeFacts: twee leeftijden komen even vaak voor.');
+  return { value, count };
+}
+
 /** De stappen die al vastliggen: eerst op jaar, dan per geboortejaar, dan zonder einddatum. */
 const stepKind = ({ next }) => (next.year ? 'year' : next.born || next.bornAfter ? 'born' : 'open');
 
@@ -113,11 +122,18 @@ export function legalAgeFacts(index) {
     throw new Error('legalAgeFacts: een land waar vrouwen later met pensioen gaan dan mannen. De zinnen op de pagina gaan daar niet van uit.');
   }
 
-  const tally = new Map();
-  for (const row of rows) tally.set(months(row.men), (tally.get(months(row.men)) ?? 0) + 1);
-  const [[common, commonMen], second] = [...tally].sort((a, b) => b[1] - a[1]);
-  /** "De meest voorkomende leeftijd" mag alleen als er één is. */
-  if (second && second[1] === commonMen) throw new Error('legalAgeFacts: twee leeftijden komen even vaak voor.');
+  const common = commonest(rows, 'men');
+  if (commonest(rows, 'women').value !== common.value) {
+    throw new Error('legalAgeFacts: voor vrouwen komt een andere leeftijd het vaakst voor. Het menu en de voordeur noemen er één.');
+  }
+
+  /**
+   * De laagste leeftijd van allemaal. Vrouwen gaan nergens later, dus die staat bij hen. Geldt hij
+   * alleen voor vrouwen, dan zegt `women` dat, en hoort het erbij te staan: tot 26 december 2026
+   * noemden het menu en de voordeur de ondergrens van mannen alsof die voor iedereen gold.
+   */
+  const youngest = extreme(rows, 'women', Math.min);
+  const forBoth = youngest.rows.filter(sameForBoth);
 
   const steps = rows.filter((row) => row.next);
   const years = [...new Set(steps.map((row) => row.next.year).filter(Boolean))].sort();
@@ -135,11 +151,12 @@ export function legalAgeFacts(index) {
     rows,
     byName: byName(rows),
     high: { men: extreme(rows, 'men', Math.max), women: extreme(rows, 'women', Math.max) },
-    low: { men: extreme(rows, 'men', Math.min), women: extreme(rows, 'women', Math.min) },
+    low: { men: extreme(rows, 'men', Math.min), women: youngest },
+    lowest: { age: youngest.age, rows: forBoth.length ? forBoth : youngest.rows, women: !forBoth.length },
     common: {
-      age: fromMonths(common),
-      men: commonMen,
-      both: rows.filter((row) => sameForBoth(row) && months(row.men) === common).length,
+      age: fromMonths(common.value),
+      men: common.count,
+      both: rows.filter((row) => sameForBoth(row) && months(row.men) === common.value).length,
     },
     womenEarlier,
     /** Van die landen: waar de leeftijd van vrouwen al op weg is naar die van mannen. */
