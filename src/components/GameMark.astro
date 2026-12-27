@@ -2,7 +2,7 @@
 /**
  * Het herkenningsteken van het land van de dag: zes vakjes van het bord, klein.
  *
- * Staat bovenaan de voorpagina (GameStrip.astro) en in het menu (BaseV2.astro), zodat je op allebei
+ * Staat bovenaan de voorpagina (GameStrip.astro) en in het menu (GameNote.astro), zodat je op allebei
  * de plekken hetzelfde ziet. Versiering, dus aria-hidden: de naam staat er altijd naast. De kleuren
  * zijn die van GameBoard.astro.
  */
@@ -10,7 +10,7 @@ const squares = ['higher', 'lower', 'same', 'same', 'higher', 'lower'];
 ---
 
 <span class="gmk" aria-hidden="true">
-  {squares.map((hint, i) => <i class={`gmk-${hint}`} style={`--i:${i}`}></i>)}
+  {squares.map((hint) => <i class={`gmk-${hint}`}></i>)}
 </span>
 
 <style>
