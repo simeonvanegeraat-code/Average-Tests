@@ -1,0 +1,32 @@
+---
+import BaseV2 from '../../layouts/BaseV2.astro';
+import PageSchema from '../../components/PageSchema.astro';
+import GameBoard from '../../components/GameBoard.astro';
+import GameFacts from '../../components/GameFacts.astro';
+import PlayCard from '../../components/PlayCard.astro';
+
+/**
+ * De Engelse /game/: het land van de dag.
+ *
+ * Waarom deze pagina bestaat: de site heeft weinig bezoekers en gaf niemand een reden om morgen
+ * terug te komen. Een spel met elke dag een nieuw land doet dat wel, en de uitslag is iets om te
+ * delen zonder het antwoord te verklappen. Zie research/visitors-plan.md.
+ *
+ * Alles wat je ziet staat in GameBoard.astro en is gelijk aan /nl/game/. Hier staan alleen de
+ * woorden die in Google terechtkomen.
+ */
+const title = 'Country of the Day: A Daily Guessing Game | HumanAverage';
+const description =
+  'Guess the hidden European country in six tries. After every guess, six official figures ' +
+  'tell you whether it is higher or lower. A new country every day.';
+---
+
+<BaseV2 title={title} description={description} canonical="/game/" hue={233}>
+  <PageSchema slot="head" path="/game/" name={title} description={description} trail={[{ name: 'Country of the day', path: '/game/' }]} />
+  <GameBoard />
+  <GameFacts />
+
+  <section class="block" aria-labelledby="play-quiz">
+    <div class="wrap"><PlayCard to="quiz" /></div>
+  </section>
+</BaseV2>

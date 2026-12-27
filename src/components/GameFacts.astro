@@ -1,0 +1,40 @@
+---
+/**
+ * Onder het spel: welke landen meedoen en waarom, en hoe een dag werkt.
+ *
+ * Wie uit Ierland of Zwitserland komt zoekt zijn land in de lijst en vindt het niet. Dan hoort er te
+ * staan waarom. Beide lijsten komen uit src/lib/game-data.js, dus na een verversing kloppen ze nog.
+ */
+import { ui, fill } from '../lib/ui.js';
+import { localeOf } from '../lib/locales.js';
+import { gameData } from '../lib/game-data.js';
+import { REST } from '../lib/game.js';
+
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang).game;
+const { figures, countries, absent } = gameData(lang);
+const list = new Intl.ListFormat(lang === 'en' ? 'en-GB' : lang);
+const source = list.format([...new Set(figures.map((figure) => figure.source))]);
+/** Met minder landen kan een land eerder terugkomen; dan staat dat getal er. */
+const days = Math.min(REST, countries.length - 1);
+---
+
+<section class="block" aria-label={t.whoTitle}>
+  <div class="wrap gf">
+    <div>
+      <h2>{t.whoTitle}</h2>
+      <p>{fill(t.who, { count: countries.length, source })}</p>
+      {absent.length > 0 && <p>{fill(t.whoNot, { countries: list.format(absent) })}</p>}
+    </div>
+    <div>
+      <h2>{t.howTitle}</h2>
+      <p>{fill(t.how, { days })}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .gf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 28px clamp(28px, 5vw, 64px); }
+  .gf h2 { font-size: 1.3rem; line-height: 1.2; letter-spacing: -.03em; }
+  .gf p { margin-top: 10px; max-width: 62ch; color: var(--text-2); }
+</style>
