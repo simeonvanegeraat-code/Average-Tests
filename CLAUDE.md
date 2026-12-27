@@ -205,10 +205,12 @@ uit elkaar hield staat er nog en mag blijven, maar scheidt niets meer.
 het antwoord en ernaast de kaart, zodat een bezoeker beide ziet zonder te scrollen. De
 cijfers voor die zin komen uit `pageTop()` in `src/lib/page-top.js`. Zet er niets boven.
 `/retirement-age/` heeft een eigen bovenkant, `LegalAgeTop.astro`: leeftijden in jaren en
-maanden, zonder reeks en zonder EU-cijfer, passen niet in het model van de andere.
+maanden, zonder reeks en zonder EU-cijfer, passen niet in het model van de andere. `/wealth/`
+gebruikt sinds 27 december 2026 de gewone bovenkant; `stageOf()` in `src/lib/pages/wealth-index.js`
+zet de ECB-bestanden om naar die vorm.
 
 **De landentabel van een metriekpagina is `CountryTable.astro`**, met sorteerknoppen in de kop
-en de CSV eronder.
+en de CSV eronder. Op `/wealth/` zit er `WealthTable.astro` omheen, met de vier bedragen per land.
 
 **Een artikel staat in `src/lib/notes.js`**, met drie vervolgartikelen in `next`. De build stopt
 als een artikel er geen drie heeft of door minder dan twee andere wordt genoemd.
