@@ -16,6 +16,7 @@
  * frontmatter en zet alleen de vragen in de HTML.
  */
 import { ranked, formatValue } from './metric.js';
+import { withUnit } from './units.js';
 import { euro } from './wealth.js';
 import { STAGES } from './hue.js';
 import { DEFAULT_LOCALE } from './locales.js';
@@ -143,7 +144,7 @@ function question({ key, metric: rawMetric, index, end }, lang) {
     })),
     answer: answer.code,
     answerName: answer.name,
-    value: `${formatValue(answer.total, cfg)}${metric.unitShort ?? metric.unit ? ` ${metric.unitShort ?? metric.unit}` : ''}`,
+    value: withUnit(formatValue(answer.total, cfg), metric.unitShort ?? metric.unit),
     countries: list.length,
   };
 }

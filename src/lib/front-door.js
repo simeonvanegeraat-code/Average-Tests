@@ -18,6 +18,7 @@
  *     verwachting bij geboorte (gezonde jaren). De pagina zegt dat onder de lijn.
  */
 import { formatValue, currentCountries, euAggregate } from './metric.js';
+import { withUnit } from './units.js';
 import { euro } from './wealth.js';
 import { localise } from './country-names.js';
 import { localiseMetric } from './metric-names.js';
@@ -327,9 +328,9 @@ function europeFacts(all, lang) {
       hue: x.hue,
       text: fill(t.factEurope, {
         high: withArticle(x.high.name, { lang, capitalise: true }),
-        highValue: `${x.format(x.high.value)}${x.unit ? ` ${x.unit}` : ''}`,
+        highValue: withUnit(x.format(x.high.value), x.unit),
         low: withArticle(x.low.name, { lang }),
-        lowValue: `${x.format(x.low.value)}${x.unit ? ` ${x.unit}` : ''}`,
+        lowValue: withUnit(x.format(x.low.value), x.unit),
         ratio: formatValue(ratio, { decimals: 1, locale: lang }),
       }),
     }));
@@ -345,6 +346,6 @@ function countryFacts(ranks, where, lang) {
       key: r.key,
       label: r.label,
       path: linkTo(r.path, lang),
-      text: fill(t.factCountry, { value: `${r.value}${r.unit ? ` ${r.unit}` : ''}`, rank: r.text }),
+      text: fill(t.factCountry, { value: withUnit(r.value, r.unit), rank: r.text }),
     }));
 }
