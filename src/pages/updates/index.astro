@@ -26,12 +26,6 @@ const kindLabel = {
   correction: t.kindCorrection,
 };
 
-const ago = (days) => {
-  if (days === null) return '';
-  if (days === 0) return t.today;
-  return `${days} ${days === 1 ? t.dayAgo : t.daysAgo}`;
-};
-
 const longDate = (iso) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === 'nl' ? 'nl-NL' : 'en-GB', {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
@@ -70,7 +64,6 @@ const description =
               {source.coverage && <span class="up-coverage mono"> · {source.coverage}</span>}
             </span>
             <time datetime={source.refreshed}>{longDate(source.refreshed)}</time>
-            <span class="up-ago mono">{ago(source.daysAgo)}</span>
           </li>
         ))}
       </ul>
@@ -118,14 +111,13 @@ const description =
     .up-sources { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
     .up-sources li {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: 0.5rem 1.25rem;
       align-items: baseline;
       padding: 0.85rem 0;
       border-top: 1px solid var(--line);
     }
     .up-source-name { font-weight: 650; }
-    .up-ago { color: var(--ink-soft); font-size: 0.85rem; white-space: nowrap; }
 
     .up-days { list-style: none; margin: 0; padding: 0; }
     .up-day { margin-top: 2rem; }
@@ -164,8 +156,6 @@ const description =
     @media (max-width: 34rem) {
       .up-entry { grid-template-columns: minmax(0, 1fr) auto; }
       .up-kind { grid-column: 1 / -1; }
-      .up-sources li { grid-template-columns: minmax(0, 1fr) auto; }
-      .up-ago { grid-column: 2; }
     }
   </style>
 </BaseV2>
