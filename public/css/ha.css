@@ -717,9 +717,10 @@
   @media (max-width: 1000px) {
     .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 560px) {
-    .nav-method { display: none; }
-  }
+  /* De losse links in de balk staan ook in het paneel, dus ze mogen weg zodra ze niet passen. Gemeten
+     in het Nederlands, de langste van de twee talen: ze passen vanaf 750px. Tot 27 december 2026
+     verdwenen ze pas onder 560px, en tussen 560 en 750px liep de balk van het scherm. */
+  @media (max-width: 759px) { .nav-method { display: none; } }
   /* Ook bij een laag venster: liggend op een telefoon is 844 breed en 390 hoog, en
      daar is een kaart van 157px net zo onbruikbaar als op een smal scherm. */
   @media (max-width: 560px), (max-height: 560px) {
