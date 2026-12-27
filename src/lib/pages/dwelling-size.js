@@ -129,7 +129,7 @@ export function dwellingSizePage(lang) {
     cluster: {
       count: inWords(cluster.length, lang),
       spread: clusterSpread === null ? null : amt(clusterSpread),
-      list: andList(cluster.map((country) => `${country.name} ${fmt(country.total)}`), lang),
+      list: andList(cluster.map((country) => `${g.withArticle(country.name)} ${fmt(country.total)}`), lang),
       apart,
     },
     /** De landen die het meest van plaats veranderen zodra je door de huishoudgrootte deelt. */

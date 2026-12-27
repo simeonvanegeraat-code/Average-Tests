@@ -95,7 +95,7 @@ export function pensionAgePage(lang) {
     euValue: h.eu ? fmt(h.eu.total) : fmt(order[Math.floor(order.length / 2)].total),
     early: { count: inWords(early.length, lang), names: list(early) },
     late: { count: inWords(late.length, lang), names: list(late) },
-    bigOnes: andList(big.rows.map((country) => `${country.name} ${fmt(country.total)}`), lang),
+    bigOnes: andList(big.rows.map((country) => `${g.withArticle(country.name)} ${fmt(country.total)}`), lang),
     /**
      * De landen waar vrouwen juist láter begonnen dan mannen: de helft van het verhaal
      * die niemand verwacht.

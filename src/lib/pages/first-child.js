@@ -78,7 +78,7 @@ export function firstChildPage(lang) {
     fmt,
     amt,
     euValue: h.eu ? fmt(h.eu.total) : fmt(order[Math.floor(order.length / 2)].total),
-    bigOnes: andList(big.rows.map((country) => `${country.name} ${fmt(country.total)}`), lang),
+    bigOnes: andList(big.rows.map((country) => `${g.withArticle(country.name)} ${fmt(country.total)}`), lang),
     /** De afstand tussen het vroegste en het laatste land bij de twee andere leeftijden op de site. */
     youngest: { count: inWords(youngest.length, lang), names: names(youngest) },
     oldest: { count: inWords(oldest.length, lang), names: names(oldest) },
