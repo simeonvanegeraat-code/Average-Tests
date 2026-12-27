@@ -116,6 +116,15 @@ export async function openBrowser({ dist = DIST, width = 1280, height = 900 } = 
 
   /** Wacht op `load`, met een grens, en geeft de scripts daarna even de tijd. */
   const settle = (done, max) => Promise.race([done, sleep(max)]).then(() => sleep(250));
+  /**
+   * Wacht tot iets waar is, hooguit twintig seconden. Vlak na een build is de schijf traag, en met
+   * twaalf browsers tegelijk is een pagina dan niet altijd op tijd klaar. Zonder dit klikte een
+   * proef op een knop waarvan het script nog niet draaide, en meldde een fout die er niet was
+   * (27 december 2026).
+   */
+  const until = async (condition) => {
+    for (let i = 0; i < 80 && !(await ev(condition)); i++) await sleep(250);
+  };
   const press = async (x, y) => {
     for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
   };
@@ -128,6 +137,7 @@ export async function openBrowser({ dist = DIST, width = 1280, height = 900 } = 
       const done = new Promise((resolve) => (loaded = resolve));
       await send('Page.navigate', { url: `${origin}${path}` });
       await settle(done, 8000);
+      await until(`document.readyState === 'complete' && location.pathname === ${JSON.stringify(path.split(/[?#]/)[0])}`);
     },
 
     /** Klikt op een selector, op (x, y) binnen het vak: 0 tot 1. Geeft 'ok' of wat er mis is. */
@@ -154,6 +164,7 @@ export async function openBrowser({ dist = DIST, width = 1280, height = 900 } = 
       const clicked = await this.click(selector, spot);
       if (clicked !== 'ok') return clicked;
       await settle(done, 3000);
+      await until(`document.readyState === 'complete'`);
       return ev('location.pathname');
     },
 

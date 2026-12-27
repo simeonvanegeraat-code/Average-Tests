@@ -11,6 +11,7 @@
  * |---|---|
  * | `metrics` | de kaart, het paneel, de knoppen mannen en vrouwen, het formulier, en wat bewaard blijft |
  * | `retirement` | /retirement-age/: elk land voor mannen en voor vrouwen, tegen de databestanden |
+ * | `wealth` | /wealth/: elk land in het paneel tegen de databestanden, en het formulier |
  * | `tables` | elke sorteerknop van elke landentabel, twee keer |
  * | `rise` | het artikel over de pensioenleeftijd van 2027: elke rij van de tabel, en alle links |
  * | `maps` | de kopieerknop bij een kaart, ook als de browser het kopiëren weigert |
@@ -31,11 +32,13 @@ import { localise } from '../src/lib/country-names.js';
 import { legalCopy } from '../src/lib/legal-age-copy.js';
 import { legalRise } from '../src/lib/legal-rise.js';
 import { riseCopy } from '../src/lib/legal-rise-copy.js';
+import { euro, eurostatCode } from '../src/lib/wealth.js';
 
 const WORKERS = Number(process.env.WORKERS ?? 6);
 const json = async (path) => JSON.parse(await readFile(new URL(`../data/${path}`, import.meta.url), 'utf8'));
 const legal = await json('legal-retirement-age/index.json');
 const legalAhead = await json('legal-retirement-age/2027.json');
+const wealth = await json('wealth/index.json');
 
 const { pages } = await indexablePages();
 const having = (marker) => pages.filter(({ html }) => html.includes(marker)).map(({ path }) => path);
@@ -77,11 +80,16 @@ async function metricPage(browser, path, check) {
   const value = text('[data-f="value"]');
   await fresh(browser, path);
   const eu = await ev(value);
-  check((await ev(text('.stage-answer b'))).includes(eu), 'het antwoord en het paneel noemen hetzelfde EU-cijfer', eu);
+  /** Een bedrag staat voluit in het antwoord, in duizenden in het paneel, en zonder teken op de kaart. */
+  const money = eu.startsWith('€');
+  const inThousands = (amount) => `€${Math.round(Number(amount.replace(/\D/g, '')) / 1000)}k`;
+  const answer = await ev(text('.stage-answer b'));
+  check(money ? inThousands(answer) === eu : answer.includes(eu), 'het antwoord en het paneel noemen hetzelfde Europese cijfer', `${answer} en ${eu}`);
 
   await tapCountry(browser, 'FR');
   check((await ev(picked)) === 'FR', 'een tik op Frankrijk kiest Frankrijk', await ev(picked));
-  check((await ev(value)) === (await ev(text('text[data-lc="FR"]'))), 'het paneel toont het cijfer van de kaart', await ev(value));
+  const onMap = await ev(text('text[data-lc="FR"]'));
+  check((await ev(value)) === (money ? `€${onMap}k` : onMap), 'het paneel toont het cijfer van de kaart', `${await ev(value)} en ${onMap}`);
   check(await ev(`document.querySelector('[data-map-tip]').classList.contains('on')`), 'de toelichting bij het land verschijnt');
   check((await ev(`${saved}.country`)) === undefined, 'de kaart bewaart niets');
 
@@ -217,6 +225,89 @@ async function retirementPage(browser, path, check) {
   check(browser.errors.length === 0, 'geen fouten in de browser', browser.errors.join(' | '));
 }
 
+/* ---------- vermogen: elk land in het paneel, en het formulier ---------- */
+async function wealthPage(browser, path, check) {
+  const { ev, click } = browser;
+  const lang = langOf(path);
+  const prefix = lang === 'nl' ? '/nl' : '';
+  const { countries } = localise(wealth, lang);
+  const short = (value) => euro(value, { compact: true, locale: lang });
+
+  await fresh(browser, path);
+  for (const country of countries) {
+    await browser.choose(MAP_COUNTRY, eurostatCode(country.area));
+    const now = await ev(`({ cells: ['value', 'mean', 'homeowners', 'renters'].map((name) => document.querySelector('.inspect [data-f="' + name + '"]').textContent.trim()), href: document.querySelector('[data-f-link]').getAttribute('href'), text: document.querySelector('[data-f-link]').textContent })`);
+    check(same(now.cells, [country.median, country.mean, country.homeowners, country.renters].map(short)), `${country.name}: het paneel toont de cijfers van de ECB`, now.cells.join(' '));
+    check(now.href === `${prefix}/wealth/${country.area.toLowerCase()}/` && now.text.includes(country.name), `${country.name}: de link gaat naar de eigen pagina`, `${now.text} naar ${now.href}`);
+  }
+
+  /* het formulier */
+  const field = (id) => ev(`document.getElementById('${id}').value`);
+  const shown = (id) => ev(`!document.getElementById('${id}').hidden && document.getElementById('${id}').getBoundingClientRect().height > 100`);
+  const warned = (id) => ev(`!document.getElementById('form-error').hidden && document.activeElement === document.getElementById('${id}')`);
+  const button = '#wealth-form .btn';
+  await fresh(browser, path);
+  check((await field('country')) === '', 'er is geen land vooraf gekozen', await field('country'));
+  const names = await ev(`[...document.getElementById('country').options].slice(1).map((option) => option.textContent)`);
+  check(names.length === countries.length && same(names, [...names].sort((a, b) => a.localeCompare(b, lang))), 'de landen staan op alfabet', names.join(', '));
+  const pressed = await click(button);
+  check(pressed === 'ok', 'de knop van het formulier is aanklikbaar', pressed);
+  check(await warned('country'), 'zonder land komt er een melding, met de cursor bij het land');
+
+  /** Griekenland heet bij de ECB anders dan op de kaart. Gaat dit goed, dan gaat elk land goed. */
+  const greece = countries.find((country) => country.area === 'GR');
+  await browser.choose('#country', 'GR');
+  check((await ev(picked)) === 'EL', 'de kaart volgt het formulier', await ev(picked));
+  check(await ev(`(() => { const mine = document.querySelectorAll('[data-country-table] tr.mine'); return mine.length === 1 && mine[0].dataset.code === 'EL'; })()`), 'de tabel licht op bij hetzelfde land');
+  await click(button);
+  check(await warned('amount'), 'zonder bedrag komt er een melding, met de cursor bij het bedrag');
+  await browser.type('#amount', 200000);
+  await click(button);
+  check((await shown('result')) && !(await shown('age-result')), 'zonder leeftijd verschijnt alleen de vergelijking met het land');
+  await browser.type('#age', 7);
+  await click(button);
+  check(await warned('age'), 'een leeftijd die de enquête niet heeft, geeft een melding');
+  await browser.type('#age', 40);
+  await click(button);
+  check((await shown('result')) && (await shown('age-result')), 'met leeftijd verschijnen beide vergelijkingen');
+  await sleep(700);
+  const seen = await ev(`(() => { const box = document.getElementById('age-result').getBoundingClientRect(); return { top: Math.round(box.top), focus: document.activeElement.id }; })()`);
+  check(seen.top > 60 && seen.top < browser.height - 200 && seen.focus === 'age-result', 'de uitslag komt in beeld, met de cursor erop', JSON.stringify(seen));
+  for (const id of ['age-chart', 'country-chart']) {
+    const chart = await ev(`(() => {
+      const svg = document.getElementById('${id}'), frame = svg.getBoundingClientRect();
+      const boxes = [...svg.querySelectorAll('text')].map((label) => label.getBoundingClientRect());
+      return {
+        scale: frame.width / svg.viewBox.baseVal.width,
+        out: boxes.filter((box) => box.left < frame.left - 1 || box.right > frame.right + 1 || box.bottom > frame.bottom + 1).length,
+        crossed: boxes.filter((box) => [...svg.querySelectorAll('line')].some((line) => { const at = line.getBoundingClientRect(); return at.left > box.left && at.right < box.right && at.top < box.bottom - 2 && at.bottom > box.top + 2; })).length,
+      };
+    })()`);
+    check(Math.abs(chart.scale - 1) < 0.02 && chart.out === 0 && chart.crossed === 0, `${id}: letters op ware grootte, binnen beeld, geen lijn erdoor`, JSON.stringify(chart));
+  }
+  const squeezed = await ev(`[...document.querySelectorAll('#compare .btn')].filter((button) => button.scrollWidth > button.clientWidth + 1).map((button) => button.textContent.trim())`);
+  check(squeezed.length === 0, 'elke knop is breed genoeg voor zijn tekst', squeezed.join(', '));
+  check((await ev(text('#lead-line'))).includes(String(countries.length - 1)), 'de zin telt het eigen land niet bij de andere landen', await ev(text('#lead-line')));
+  await browser.clipboard(true);
+  await click('#share');
+  const shared = await ev('navigator.clipboard.readText()');
+  check(shared.endsWith(`${browser.origin}${path}`), 'de gekopieerde uitslag verwijst naar deze pagina, in deze taal', shared);
+  check((await ev(text('#headline'))).includes(greece.name), 'de uitslag noemt het gekozen land', await ev(text('#headline')));
+  const said = await ev(`document.getElementById('compare').innerText`);
+  check(!/undefined|NaN|null|\[object/.test(said), 'nergens een gat in de tekst', said.match(/.{0,40}(undefined|NaN|null|\[object).{0,40}/)?.[0]);
+  const link = await ev(`document.getElementById('see-country').getAttribute('href')`);
+  check(link === `${prefix}/wealth/gr/` && (await fetch(`${browser.origin}${link}`)).ok, 'de knop naar het land blijft in dezelfde taal', link);
+  check(same(await ev(saved), { country: 'EL', 'wealth-age': 40 }), 'land en leeftijd worden bewaard, het bedrag niet', JSON.stringify(await ev(saved)));
+
+  await browser.go(path);
+  check((await field('country')) === 'GR' && (await field('age')) === '40' && (await ev(picked)) === 'EL', 'na terugkomen staat het land er weer, in het formulier en op de kaart', `${await field('country')} ${await field('age')} ${await ev(picked)}`);
+  check((await field('amount')) === '', 'het bedrag komt niet terug');
+  const example = await click('#try-example');
+  check(example === 'ok' && (await ev(text('#stat-gap'))) === '€0', 'het voorbeeld vult het middelste huishouden in', `${example} ${await ev(text('#stat-gap'))}`);
+  check((await ev(tooWide)) <= 0, 'niets is breder dan het scherm');
+  check(browser.errors.length === 0, 'geen fouten in de browser', browser.errors.join(' | '));
+}
+
 /* ---------- de landentabellen ---------- */
 async function tables(browser, path, check) {
   const { ev, press } = browser;
@@ -245,7 +336,7 @@ async function tables(browser, path, check) {
           return {
             key, label: head.textContent.trim(), direction: head.getAttribute('aria-sort'),
             others: [...table.querySelectorAll('th[aria-sort]')].filter((other) => other !== head && other.getAttribute('aria-sort') !== 'none').length,
-            values: key === 'name' ? rows.map((row) => row.cells[0].firstChild.textContent.trim()) : rows.map((row) => row.dataset.s.split('|')[Number(key)]),
+            values: key === 'name' ? rows.map((row) => (row.cells[0].querySelector('a') ?? row.cells[0].firstChild).textContent.trim()) : rows.map((row) => row.dataset.s.split('|')[Number(key)]),
             first: table.tBodies[0].rows[0].cells[0].textContent.trim(),
           };
         })()`);
@@ -335,6 +426,7 @@ const both = (...paths) => paths.flatMap((path) => [path, `/nl${path}`]);
 const TESTS = {
   metrics: [metricPage, having('data-f="value"')],
   retirement: [retirementPage, having('data-legal-answer')],
+  wealth: [wealthPage, having('id="wealth-form"')],
   tables: [tables, having('data-country-table')],
   rise: [rise, having('class="rs-all"')],
   maps: [maps, both('/working-hours/', '/retirement-age/', '/wealth/', '/notes/retirement-age-2027/', '/notes/pension-age-europe/')],
