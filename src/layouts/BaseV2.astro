@@ -27,6 +27,7 @@ import { catalogue } from '../lib/catalogue.js';
 import { notes, NOTES_LINK } from '../lib/notes.js';
 import { ADS_ON } from '../lib/ads.js';
 import { cardPath } from '../lib/map-images.js';
+import GameNote from '../components/GameNote.astro';
 
 interface Props {
   title: string;
@@ -362,6 +363,7 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
 
       <div id="metrics-menu" class="catalogue" popover data-on-metric={onMetric ? 'yes' : 'no'}>
         <nav aria-label={t.allMetrics}>
+            <GameNote place="first" current={isCurrent('/game/')} />
             <div class="cat-grid">
           {
             CATALOGUE.map((metric, i) => (
@@ -432,18 +434,9 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
                   {/*
                     Het land van de dag, als strip en niet als kaart: elf cijfers, de methode en de
                     quiz vullen het raster precies, en een dertiende vak zou alleen op een nieuwe rij
-                    staan. Op een breed scherm staat hij naast het nieuwste artikel. Net als bij de
-                    quiz bewust zonder data-attribuut, dus zonder eigen gebeurtenis.
+                    staan. Op een breed scherm staat hij naast het nieuwste artikel.
                   */}
-                  <a class="cat-note" href={linkTo('/game/', lang)} aria-current={isCurrent('/game/') ? 'page' : undefined}>
-                    <span class="cue">{t.game}</span>
-                    <span class="name">{GAME.title}</span>
-                    <span class="go" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M5 12h13M12 5l7 7-7 7"></path>
-                      </svg>
-                    </span>
-                  </a>
+                  <GameNote place="beside" current={isCurrent('/game/')} />
 
                   {NOTES.slice(0, 1).map((note) => (
                     <a class="cat-note" href={linkTo(note.path, lang)} data-note-card>

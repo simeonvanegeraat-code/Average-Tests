@@ -6,6 +6,7 @@ import BaseV2 from '../../layouts/BaseV2.astro';
 import { frontDoor } from '../../lib/front-door.js';
 import LifeFigure from '../../components/LifeFigure.astro';
 import PlayCard from '../../components/PlayCard.astro';
+import GameStrip from '../../components/GameStrip.astro';
 import { notes, NOTES_LINK, noteDate } from '../../lib/notes.js';
 
 /**
@@ -19,6 +20,7 @@ import { notes, NOTES_LINK, noteDate } from '../../lib/notes.js';
  *
  * Nu, van boven naar beneden:
  *
+ *  0. Eén regel met het land van de dag (27 december 2026). Zie GameStrip.astro.
  *  1. Een vraag en de landkeuze, meteen. Wie een land kiest, ziet alles eronder omslaan.
  *  2. De levenslijn: vier leeftijden op één as, de EU en je eigen land. Stond al in de
  *     ontwerpnotitie van oktober en was nooit gebouwd.
@@ -65,6 +67,7 @@ export function getStaticPaths() {
   <section class="hero door-hero">
     <div class="wrap door-grid">
       <div>
+      <GameStrip />
       <p class="eyebrow mono">{fill(t.eyebrow, { count: door.metricCount })}</p>
       <h1 data-reveal>{t.newTitle}</h1>
       <p class="lead">{fill(t.newLead, { count: door.metricCount })}</p>
@@ -234,7 +237,8 @@ export function getStaticPaths() {
 
     De plek blijft: na de artikelen, vóór "een gemiddelde is geen persoon". Wie tot hier leest
     heeft de cijfers gezien, en de twee spellen vragen precies daarnaar. Het land van de dag
-    staat vooraan, want daar kun je morgen weer voor terugkomen.
+    staat vooraan, want daar kun je morgen weer voor terugkomen. Wie niet zo ver komt, vindt het
+    ook bovenaan de pagina.
   */}
   <section class="block" aria-label={ui(lang).shell.play}>
     <div class="wrap plays">
@@ -411,7 +415,8 @@ export function getStaticPaths() {
     deze pagina.
   */}
   <style is:global>
-    .door-hero { padding-bottom: clamp(16px, 2vw, 28px); }
+    /* Boven ook krap: de regel met het spel gebruikt de lucht die daar zat, zodat de kop maar een beetje zakt. */
+    .door-hero { padding-block: clamp(14px, 1.9vw, 24px) clamp(16px, 2vw, 28px); }
     /* Minder lucht tussen de kop en de figuurtjes: daar zat een gat van bijna 200px. */
     .door-hero + .block { padding-top: clamp(28px, 4vw, 56px); }
     .door-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
@@ -499,6 +504,13 @@ export function getStaticPaths() {
       .pick-ring::before, .pick-ring::after { animation: none; }
     }
     .pick .hint { margin-top: 10px; }
+    /* Op een telefoon kost de regel met het spel ruimte. Die komt uit de lucht tussen kop, tekst en
+       landkeuze, zodat de landkeuze in het eerste scherm blijft. */
+    @media (max-width: 639px) {
+      .door-hero h1 { margin-top: 14px; }
+      .door-hero .lead { margin-top: 18px; }
+      .pick { margin-top: 22px; }
+    }
 
     /* De levensloop in vier figuurtjes */
     .figs { margin: 0; }

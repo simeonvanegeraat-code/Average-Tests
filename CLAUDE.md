@@ -227,6 +227,11 @@ zet de ECB-bestanden om naar die vorm.
 **De landentabel van een metriekpagina is `CountryTable.astro`**, met sorteerknoppen in de kop
 en de CSV eronder. Op `/wealth/` zit er `WealthTable.astro` omheen, met de vier bedragen per land.
 
+**Het land van de dag staat bovenaan de voorpagina** (`GameStrip.astro`), omdat Simeon wil dat het
+makkelijk te vinden is (27 december 2026). Heeft de balk er geen link naar, zoals op een telefoon,
+dan staat het bovenaan in het menu. `npm run check` kijkt of het spel en de landkeuze allebei in
+het eerste scherm staan.
+
 **Een artikel staat in `src/lib/notes.js`**, met drie vervolgartikelen in `next`. De build stopt
 als een artikel er geen drie heeft of door minder dan twee andere wordt genoemd.
 

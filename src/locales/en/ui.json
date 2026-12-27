@@ -562,7 +562,9 @@
     "howTitle": "How a day works",
     "how": "Everyone gets the same country. It changes at midnight UTC, and after its turn a country stays away for at least {days} days. Your guesses stay in this browser.",
     "card": "One hidden country, six guesses. After every guess, six official figures tell you whether it is higher or lower.",
-    "start": "Play today's country"
+    "start": "Play today's country",
+    "hook": "Guess it in six tries",
+    "play": "Play now"
   },
   "article": {
     "note": "Note",

@@ -1,0 +1,22 @@
+---
+/**
+ * Het herkenningsteken van het land van de dag: zes vakjes van het bord, klein.
+ *
+ * Staat bovenaan de voorpagina (GameStrip.astro) en in het menu (BaseV2.astro), zodat je op allebei
+ * de plekken hetzelfde ziet. Versiering, dus aria-hidden: de naam staat er altijd naast. De kleuren
+ * zijn die van GameBoard.astro.
+ */
+const squares = ['higher', 'lower', 'same', 'same', 'higher', 'lower'];
+---
+
+<span class="gmk" aria-hidden="true">
+  {squares.map((hint, i) => <i class={`gmk-${hint}`} style={`--i:${i}`}></i>)}
+</span>
+
+<style>
+  .gmk { flex: none; display: grid; grid-template-columns: repeat(3, 10px); gap: 3px; }
+  .gmk i { height: 10px; border-radius: 3px; }
+  .gmk-higher { background: oklch(0.66 0.17 48); }
+  .gmk-lower { background: oklch(0.58 0.16 255); }
+  .gmk-same { background: oklch(0.58 0.15 148); }
+</style>

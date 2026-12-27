@@ -87,7 +87,8 @@ van elk cijfer.
 **Gebouwd op 27 december 2026** als `/game/` en `/nl/game/`. Zevenentwintig landen doen mee: alle
 landen met een cijfer voor het laatste jaar in alle zes. Ierland valt erbuiten omdat Eurostat er geen
 woonoppervlak voor heeft. Een reeks ("vijf dagen op rij") zit er bewust niet in, want de site bewaart
-alleen het spel van vandaag.
+alleen het spel van vandaag. Het staat bovenaan de voorpagina, in de balk en het menu, in de voettekst en
+bij de quiz.
 
 ## 6. Wat we niet doen
 

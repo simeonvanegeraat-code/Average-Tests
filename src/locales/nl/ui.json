@@ -562,7 +562,9 @@
     "howTitle": "Hoe een dag werkt",
     "how": "Iedereen krijgt hetzelfde land. Het wisselt om middernacht UTC: in Nederland en België is dat 1 uur 's nachts, in de zomer 2 uur. Na zijn beurt blijft een land minstens {days} dagen weg. Wat je raadt blijft in deze browser.",
     "card": "Eén verborgen land, zes pogingen. Na elke poging vertellen zes officiële cijfers of het hoger of lager zit.",
-    "start": "Raad het land"
+    "start": "Raad het land",
+    "hook": "Raad het in zes pogingen",
+    "play": "Speel nu"
   },
   "article": {
     "note": "Artikel",

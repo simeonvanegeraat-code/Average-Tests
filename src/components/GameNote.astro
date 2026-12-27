@@ -1,0 +1,36 @@
+---
+/**
+ * Het land van de dag in het menu, als strip.
+ *
+ * Hij staat er twee keer in en je ziet er altijd één. Heeft de balk een link naar het spel, dan
+ * staat de strip onderaan, naast het nieuwste artikel. Heeft de balk die niet, dan staat hij
+ * bovenaan, want onder elf cijfers viel hij op een telefoon buiten beeld.
+ *
+ * Eén strip verplaatsen met `order` is korter, maar dan komt wie het menu met het toetsenbord of
+ * een schermlezer doorloopt hem ergens anders tegen dan waar hij staat.
+ *
+ * Bewust zonder data-attribuut, net als de quiz: de eventnamen liggen vast in CLAUDE.md.
+ */
+import { ui } from '../lib/ui.js';
+import { localeOf, linkTo } from '../lib/locales.js';
+import GameMark from './GameMark.astro';
+
+interface Props {
+  place: 'first' | 'beside';
+  current: boolean;
+}
+
+const { place, current } = Astro.props;
+const lang = localeOf(Astro.url.pathname);
+---
+
+<a class={`cat-note cat-note--${place}`} href={linkTo('/game/', lang)} aria-current={current ? 'page' : undefined}>
+  <GameMark />
+  <span class="cue">{ui(lang).shell.game}</span>
+  <span class="name">{ui(lang).game.title}</span>
+  <span class="go" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13M12 5l7 7-7 7"></path>
+    </svg>
+  </span>
+</a>
