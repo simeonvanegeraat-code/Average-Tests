@@ -14,6 +14,7 @@ const g = grammarOf('nl');
 
 export default {
   euName: 'Europese Unie',
+  euFigure: 'het EU-cijfer',
 
   mapSummary: ({ subject, period, low, high }) => {
     if (!low) return `Kaart van Europa: ${subject}.`;
@@ -38,10 +39,8 @@ export default {
     return `${g.ordinal(rank)} ${words.comparative} van ${of} landen`;
   },
 
-  euDistance: ({ equal, amount, higher, words }) =>
-    equal
-      ? 'precies op het EU-cijfer'
-      : `${amount} ${higher ? words.above : words.below} dan het EU-cijfer`,
+  euDistance: ({ equal, amount, higher, words, figure }) =>
+    equal ? `precies op ${figure}` : `${amount} ${higher ? words.above : words.below} dan ${figure}`,
 
   joinNotes: (parts) => parts.filter(Boolean).join(' · '),
 

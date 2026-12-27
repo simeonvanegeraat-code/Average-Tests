@@ -503,6 +503,8 @@
   .inspect .sparkwrap { position: relative; margin-top: 14px; color: var(--glow); }
   .inspect .spark { width: 100%; height: 44px; }
   .inspect .brkcap { min-height: 2.9em; }
+  /* De link naar de pagina van het gekozen land (nu alleen bij vermogen). */
+  .inspect-link { display: inline-block; padding: 6px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .spark-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2.5px var(--glow); }
 
   /* "Waar pas jij?", onder de kaart en in hetzelfde vlak: het land uit de kiezer staat er al in. */

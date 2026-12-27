@@ -33,7 +33,7 @@ import { localiseMetric } from './metric-names.js';
 import { bandOf, euAggregate, formatValue } from './metric.js';
 import { periodLabel, periodShort } from './period.js';
 import { grouped } from './format.js';
-import { euro } from './wealth.js';
+import { euro, eurostatCode } from './wealth.js';
 import { BANDS as LEGAL_BANDS, TICKS as LEGAL_TICKS, bandFor, legalAgeFacts, months } from './legal-age.js';
 import { legalCopy, legalPageCopy } from './legal-age-copy.js';
 import { legalRise } from './legal-rise.js';
@@ -53,6 +53,7 @@ import under25 from './metrics/unemployment-under25.js';
 import pensionAge from './metrics/pension-age.js';
 import healthyYears from './metrics/healthy-years.js';
 import firstChild from './metrics/first-child.js';
+import wealthMetric from './metrics/wealth.js';
 
 import leavingHomeData from '../../data/leaving-home/index.json' with { type: 'json' };
 import householdSizeData from '../../data/household-size/index.json' with { type: 'json' };
@@ -81,9 +82,6 @@ export const MAP_HEIGHT = 1200;
 
 /** Verhoog dit als het ontwerp verandert: dan klopt geen vingerafdruk meer en moet alles opnieuw. */
 const DESIGN = 1;
-
-/** Eurostat schrijft Griekenland als EL, de ECB als GR. De vormen in data/geo volgen Eurostat. */
-const shapeCode = (code) => (code === 'GR' ? 'EL' : code);
 
 const eurostat = (metric, data, page) => ({
   page,
@@ -233,8 +231,8 @@ const rise = (data, page) => ({
   },
 });
 
-/** De mediaan van de ECB. Klassen in euro's; de grenzen staan ook in de legenda. */
-const WEALTH_BANDS = [{ until: 75000 }, { until: 125000 }, { until: 175000 }, { until: 250000 }, { until: 400000 }, { until: Infinity }];
+/** De mediaan van de ECB, in dezelfde klassen als de kaart op /wealth/. */
+const WEALTH_BANDS = wealthMetric.bands;
 const wealth = {
   page: '/wealth/',
   hue: STAGES.money,
@@ -251,7 +249,7 @@ const wealth = {
       publisher: 'ECB',
       sourceText: 'European Central Bank, Distributional Wealth Accounts',
       rows: index.countries.map((row) => ({
-        code: shapeCode(row.area),
+        code: eurostatCode(row.area),
         name: row.name,
         value: row.median,
         text: fmt(row.median),

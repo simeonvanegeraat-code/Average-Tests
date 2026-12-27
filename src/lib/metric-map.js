@@ -17,6 +17,7 @@
  */
 import { bandOf, formatAmount, formatValue, signed } from './metric.js';
 import { periodLabel, periodNumber } from './period.js';
+import { thousands } from './wealth.js';
 import { DEFAULT_LOCALE } from './locales.js';
 import enCopy from '../locales/en/copy/metric-map.js';
 import nlCopy from '../locales/nl/copy/metric-map.js';
@@ -70,6 +71,12 @@ export function deltaVsEu(row, eu, lens) {
   const reference = eu ? (eu[lens] ?? null) : null;
   return value === null || reference === null ? null : value - reference;
 }
+
+/**
+ * De tekst op een land op de kaart. Bij een bedrag alleen de duizenden: "€438k" is te breed voor
+ * Ierland en liep over de kust de zee in. De legenda zegt erbij dat het duizenden euro's zijn.
+ */
+export const mapLabel = (value, cfg) => (cfg.money ? thousands(value, { locale: cfg.locale }) : formatValue(value, cfg));
 
 /** De getallen op de grenzen van de legenda: alles behalve de bovengrens van de laatste klasse. */
 export function legendTicks(cfg) {
@@ -150,6 +157,7 @@ export function inspectFacts(data, code, lens = 'total', cfg) {
           amount: formatAmount(Math.abs(delta), cfg),
           higher: delta > 0,
           words,
+          figure: words.euFigure ?? copy.euFigure,
         });
 
   let note = copy.joinNotes([rankText, euText]);
@@ -176,7 +184,8 @@ export function inspectFacts(data, code, lens = 'total', cfg) {
 
   return {
     code,
-    name: isEu ? copy.euName : row.name,
+    /** Bij vermogen is het Europese cijfer dat van de eurozone, en dat zegt de metriek zelf. */
+    name: isEu ? (words.euName ?? copy.euName) : row.name,
     isEu,
     meta: copy.metaLine({ period: periodLabel(row.year, { locale: cfg.locale }), lensLabel: label }),
     value,
@@ -187,6 +196,9 @@ export function inspectFacts(data, code, lens = 'total', cfg) {
     women: row.women,
     gap,
     gapText: gap === null ? '—' : signed(gap, cfg),
+    /** Wat een metriek in plaats van mannen en vrouwen in de vakjes zet, met de tekst erbij. */
+    facts: Object.fromEntries((cfg.facts ?? []).map((key) => [key, formatValue(row[key] ?? null, cfg)])),
+    link: row.link ?? null,
     series: row.series ?? {},
     breaks,
     span: periods.length ? [periods[0], periods[periods.length - 1]] : null,

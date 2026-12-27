@@ -44,6 +44,13 @@
  * 6. **Niets hier verschijnt met een animatie.** Dit is het eerste scherm; wat eerst onzichtbaar
  *    is, telt voor Google en voor de bezoeker als langzaam.
  *
+ * VERMOGEN DOET OOK MEE (27 december 2026)
+ *
+ * Vermogen komt van de ECB en niet van Eurostat, en vraagt drie dingen die de andere metrieken
+ * niet nodig hebben: een ander gebied dan de EU (`metric.area`, `words.euName`), andere vakjes
+ * dan mannen en vrouwen (`metric.facts`) en een link naar de pagina van het gekozen land
+ * (`link` op een rij). Een metriek die ze niet invult, merkt er niets van.
+ *
  * Gebeurtenissen: luistert naar `ha:country` { code }. Stuurt niets zelf.
  * De gegevens voor de browser staan in één JSON-element in dit onderdeel (`data-map-data`).
  */
@@ -52,7 +59,7 @@ import { ui, fill } from '../lib/ui.js';
 import { euAggregate, formatValue } from '../lib/metric.js';
 import { sparkline, sparkElements, SPARK_SIZES } from '../lib/sparkline.js';
 import { periodLabel, periodUnit } from '../lib/period.js';
-import { band, EU_CODE, legendTicks, tierOf, mapSummary, inspectFacts } from '../lib/metric-map.js';
+import { band, EU_CODE, legendTicks, mapLabel, tierOf, mapSummary, inspectFacts } from '../lib/metric-map.js';
 import { countryNames } from '../lib/country-names.js';
 import { withArticle } from '../lib/grammar.js';
 import { andList } from '../lib/articles.js';
@@ -93,7 +100,9 @@ const {
 const legend = metric.words?.legend ?? metric.label;
 
 const latestYear: string = index.latestYear;
-const eu = euAggregate(index);
+const eu = euAggregate(index, metric.area);
+/** Welke cijfers er in de vakjes van het paneel staan, als dat niet mannen en vrouwen zijn. */
+const factKeys: string[] = metric.facts ?? [];
 
 const pick = (row: any) => ({
   code: row.code,
@@ -104,6 +113,8 @@ const pick = (row: any) => ({
   women: row.women,
   breaks: row.breaks,
   series: row.series,
+  ...Object.fromEntries(factKeys.map((key) => [key, row[key] ?? null])),
+  ...(row.link ? { link: row.link } : {}),
 });
 // `cfg` reist mee zodat het script hieronder met dezelfde beschrijving rekent.
 const data = { latestYear, yearMin: index.years[0], eu: eu ? pick(eu) : null, rows: index.countries.map(pick), cfg: metric };
@@ -229,7 +240,7 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
             <g class="labels" aria-hidden="true">
               {
                 labeled.map(({ row, shape }) => (
-                  <text x={shape.lx} y={shape.ly} class={`t${tierOf(shape.lr)} b${band(row.total, metric)}`} data-lc={row.code}>{formatValue(row.total, metric)}</text>
+                  <text x={shape.lx} y={shape.ly} class={`t${tierOf(shape.lr)} b${band(row.total, metric)}`} data-lc={row.code}>{mapLabel(row.total, metric)}</text>
                 ))
               }
             </g>
@@ -271,7 +282,7 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
               <label class="mono" for="map-country">{t.lookUpACountry}</label>
               <div class="select">
                 <select id="map-country" data-map-country>
-                  <option value={EU_CODE} selected>{t.europeanUnion}</option>
+                  <option value={EU_CODE} selected>{metric.words?.euName ?? t.europeanUnion}</option>
                   {countries.map((row) => <option value={row.code}>{row.name}</option>)}
                 </select>
               </div>
@@ -300,6 +311,14 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
                 <dd data-f="gap">{start.gapText}</dd>
               </div>
             </dl>}
+            {factKeys.length > 0 && <dl>
+              {factKeys.map((key) => (
+                <div>
+                  <dt>{metric.words[key]}</dt>
+                  <dd data-f={key}>{start.facts[key]}</dd>
+                </div>
+              ))}
+            </dl>}
             <div class="sparkwrap" aria-hidden="true" style={hasSeries ? undefined : 'display:none'}>
               <svg
                 class="spark"
@@ -322,6 +341,7 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
               ></i>
             </div>
             <p class="brkcap" data-f="sparkNote" style={hasSeries ? undefined : 'display:none'}>{start.sparkNote}</p>
+            {start.link && <a class="inspect-link" href={start.link.href} data-f-link>{start.link.text}</a>}
           </aside>
         )
       }
@@ -352,7 +372,7 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
    */
   import { sparkline, sparkElements, SPARK_SIZES } from '../lib/sparkline.js';
   import { formatValue } from '../lib/metric.js';
-  import { band, EU_CODE, inspectFacts, mapSummary, valueFor } from '../lib/metric-map.js';
+  import { band, EU_CODE, inspectFacts, mapLabel, mapSummary, valueFor } from '../lib/metric-map.js';
 
   type Lens = 'total' | 'men' | 'women';
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -383,6 +403,7 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
     const announce = root.querySelector<HTMLElement>('[data-map-announce]');
     const spark = root.querySelector<SVGSVGElement>('[data-f-spark]');
     const dot = root.querySelector<HTMLElement>('[data-f-dot]');
+    const link = root.querySelector<HTMLAnchorElement>('[data-f-link]');
     const field = (name: string) => root.querySelector<HTMLElement>(`[data-f="${name}"]`);
 
     let lens: Lens = 'total';
@@ -403,7 +424,7 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
         const label = labels.get(row.code);
         if (label) {
           setBand(label, index);
-          label.textContent = value === null ? '·' : formatValue(value, cfg);
+          label.textContent = value === null ? '·' : mapLabel(value, cfg);
         }
         const chipValue = chips.get(row.code)?.querySelector('[data-chip-value]');
         if (chipValue) chipValue.textContent = formatValue(value, cfg);
@@ -447,6 +468,11 @@ const countries = [...(index.countries as any[])].sort((a, b) => a.name.localeCo
       set('women', formatValue(facts.women, cfg));
       set('gap', facts.gapText);
       set('sparkNote', facts.sparkNote);
+      for (const [name, text] of Object.entries(facts.facts)) set(name, text);
+      if (link && facts.link) {
+        link.href = facts.link.href;
+        link.textContent = facts.link.text;
+      }
       drawSpark(facts);
       return facts;
     }

@@ -315,6 +315,39 @@
       "euNote": "Het cijfer van Eurostat voor de Europese Unie."
     }
   },
+  "wealth": {
+    "label": "Vermogen",
+    "unit": "per huishouden",
+    "bands": [
+      "onder 75000 euro",
+      "75000 tot 125000 euro",
+      "125000 tot 175000 euro",
+      "175000 tot 250000 euro",
+      "250000 tot 400000 euro",
+      "400000 euro en meer"
+    ],
+    "lenses": {
+      "total": {
+        "label": "Iedereen",
+        "who": "huishoudens"
+      }
+    },
+    "words": {
+      "legend": "Nettovermogen van het middelste huishouden, in duizenden euro's",
+      "low": "Laagst",
+      "high": "Hoogst",
+      "comparative": "laagste",
+      "above": "meer",
+      "below": "minder",
+      "mapSubject": "nettovermogen van het middelste huishouden",
+      "euName": "Eurozone",
+      "euFigure": "het cijfer van de eurozone",
+      "euNote": "Het cijfer van de ECB voor de eurozone, voor het middelste huishouden.",
+      "mean": "Gemiddeld, alle",
+      "homeowners": "Gemiddeld, koop",
+      "renters": "Gemiddeld, huur"
+    }
+  },
   "working-hours": {
     "label": "Werkuren",
     "unit": "uur",

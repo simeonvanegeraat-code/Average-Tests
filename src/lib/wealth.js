@@ -117,6 +117,13 @@ export function percentChange(from, to) {
  */
 export { withArticle, possessive } from './grammar.js';
 
+/**
+ * Griekenland is GR bij de ECB en EL bij Eurostat. De vormen van de kaart en het bewaarde land
+ * van de bezoeker volgen Eurostat, de data en de adressen onder /wealth/ de ECB.
+ */
+export const eurostatCode = (area) => (area === 'GR' ? 'EL' : area);
+export const ecbCode = (code) => (code === 'EL' ? 'GR' : code);
+
 /** "2025-Q4" -> "Q4 2025" */
 export function formatPeriod(period) {
   if (!period) return '';
