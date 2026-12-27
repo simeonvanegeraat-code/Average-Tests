@@ -5,7 +5,7 @@
  * en de vingerafdruk waar hij op rust niet uit elkaar kunnen lopen.
  */
 import { createHash } from 'node:crypto';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
 export const SITE = 'https://www.humanaverage.com';
@@ -51,6 +51,43 @@ export async function indexablePages(dist = DIST) {
   }
   pages.sort((a, b) => (a.path < b.path ? -1 : 1));
   return { pages, noindex };
+}
+
+/**
+ * Elk adres op deze site waar een gebouwde pagina naar verwijst en dat niet bestaat.
+ *
+ * Links, afbeeldingen, scripts, en de adressen in de structured data: die laatste ziet niemand
+ * op de pagina, en zo stonden er een dag lang twee downloads in die 404 gaven (27 december 2026).
+ * Een map zonder schuine streep aan het eind telt als fout, want Vercel stuurt die door.
+ */
+export async function deadAddresses(dist = DIST) {
+  /** Zo noemt de 404-pagina zichzelf; niemand gaat daar uit zichzelf naartoe. */
+  const known = new Map([['/404', true]]);
+  const exists = async (path) => {
+    if (!known.has(path)) {
+      const file = join(dist, path.endsWith('/') ? `${path}index.html` : path);
+      known.set(path, await stat(file).then((found) => found.isFile(), () => false));
+    }
+    return known.get(path);
+  };
+
+  const dead = [];
+  for (const file of await walk(dist)) {
+    const html = await readFile(file, 'utf8');
+    const found = [
+      ...[...html.matchAll(/\s(?:href|src|content)="([^"]*)"/g)].map((match) => match[1]),
+      ...[...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+        .flatMap(([, json]) => [...json.matchAll(/"(https:[^"]*)"/g)].map((match) => match[1])),
+    ];
+    const here = found
+      .map((address) => (address === SITE || address.startsWith(`${SITE}/`) ? address.slice(SITE.length) || '/' : address))
+      .filter((address) => address.startsWith('/') && !address.startsWith('//'))
+      .map((address) => decodeURI(address.split(/[?#]/)[0]));
+    for (const path of new Set(here)) {
+      if (!(await exists(path))) dead.push({ page: relative(dist, file).split('\\').join('/'), path });
+    }
+  }
+  return dead;
 }
 
 /**

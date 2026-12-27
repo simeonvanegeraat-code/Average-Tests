@@ -18,6 +18,7 @@
  */
 export default {
   errors: {
+    countryMissing: 'Kies eerst je land.',
     amountMissing: 'Vul in wat je huishouden waard is.',
     amountRange: 'Vul een bedrag in tussen −€5 miljoen en €100 miljoen.',
     ageRange: 'Vul een leeftijd in tussen 16 en 110, of laat dat veld leeg.',
@@ -32,20 +33,20 @@ export default {
           ? `Boven het middelste huishouden in ${g.withArticle(name)}`
           : `Onder het middelste huishouden in ${g.withArticle(name)}`,
 
-    /**
-     * Drie gevallen, want "het zou nog steeds boven de mediaan liggen in 0 van de 21
-     * landen" is onzin en dat is precies wat er uit één sjabloonzin rolt.
-     */
-    lead: ({ times, aboveIn, total, above }) => {
-      if (aboveIn === 0) {
-        return `Dat is ${times} het middelste huishouden, en onder de mediaan in elk van deze ${total} landen.`;
-      }
-      if (aboveIn === total) {
-        return `Dat is ${times} het middelste huishouden — boven de mediaan in alle ${total} landen hier.`;
-      }
-      return above
-        ? `Dat is ${times} het middelste huishouden, en boven de mediaan in ${aboveIn} van de ${total} landen hier.`
-        : `Dat is ${times} het middelste huishouden in je eigen land, maar het zou nog steeds boven de mediaan liggen in ${aboveIn} van de andere ${total} landen.`;
+    /** Eerst het eigen land, dan de andere. Zie het Engels voor waarom elk uiterste een eigen vorm heeft. */
+    lead: ({ times, exact, aboveIn, others }) => {
+      const there = exact
+        ? 'De helft van de huishoudens daar heeft meer, de helft minder.'
+        : times
+          ? `Dat is ${times} wat het middelste huishouden daar heeft.`
+          : 'Dat is minder dan het middelste huishouden daar heeft.';
+      const elsewhere =
+        aboveIn === 0
+          ? `in elk van de andere ${others} landen onder de mediaan`
+          : aboveIn === others
+            ? `in alle ${others} andere landen boven de mediaan`
+            : `in ${aboveIn} van de andere ${others} landen boven de mediaan`;
+      return `${there} Hetzelfde bedrag ligt ${elsewhere}.`;
     },
 
     /** Alleen uitspraken die de data draagt: tussen welke twee groepsgemiddelden val je. */
@@ -63,7 +64,7 @@ export default {
     },
 
     caption: ({ period }) =>
-      `Mediaan nettovermogen per huishouden per land, ${period}. Jouw bedrag is de gemarkeerde lijn.`,
+      `Nettovermogen van het middelste huishouden per land, ${period}. Witte lijn: jouw bedrag. Gekleurde balken: landen waar het boven de mediaan ligt.`,
     chartTitle: 'Mediaan nettovermogen per huishouden per land, met jouw bedrag gemarkeerd',
   },
 
@@ -80,10 +81,11 @@ export default {
       const half =
         `De helft van de huishoudens in ${g.withArticle(name)} met een referentiepersoon van ` +
         `${band} is minder dan ${median} waard, de andere helft meer.`;
-      const where = times === null ? '' : ` Jouw bedrag is ${times} dat midden.`;
+      /** Zonder verhouding (nul of schuld) verwijst "Het" nergens naar. */
+      const where = times === null ? ' Jouw bedrag' : ` Jouw bedrag is ${times} dat midden. Het`;
       const average = aboveMean
-        ? ` Het ligt ook boven het gemiddelde van de groep (${mean}) — een hogere lat, doordat een handvol grote vermogens elk gemiddelde omhoogtrekt.`
-        : ` Het ligt nog onder het gemiddelde van die groep (${mean}), en dat gemiddelde ligt ruim boven het midden doordat een handvol grote vermogens het omhoogtrekt.`;
+        ? ` ligt ook boven het gemiddelde van de groep (${mean}) — een hogere lat, doordat een handvol grote vermogens elk gemiddelde omhoogtrekt.`
+        : ` ligt nog onder het gemiddelde van die groep (${mean}), en dat gemiddelde ligt ruim boven het midden doordat een handvol grote vermogens het omhoogtrekt.`;
       const give = margin ? ` De enquête legt het midden op ${median}, met een marge van ${margin}.` : '';
       return half + where + average + give;
     },
@@ -110,12 +112,12 @@ export default {
     source: ({ wave, name, fieldwork, g }) =>
       `ECB Household Finance and Consumption Survey, golf ${wave}. Het veldwerk in ` +
       `${g.withArticle(name)} liep ${fieldwork}. De enquête is anders en op een ander moment gemeten ` +
-      'dan de kwartaalrekeningen in het paneel hierboven, dus deze cijfers liggen op een ander niveau ' +
+      'dan de kwartaalrekeningen in het paneel hieronder, dus deze cijfers liggen op een ander niveau ' +
       '— de twee zijn niet met elkaar vergelijkbaar.',
 
     caption: ({ name, g }) =>
-      `Nettovermogen naar leeftijd van de referentiepersoon in ${g.withArticle(name)}: het midden (balk) en het gemiddelde (lijn). ` +
-      'Jouw bedrag is de gemarkeerde lijn.',
+      `Nettovermogen in ${g.withArticle(name)} naar leeftijd van de referentiepersoon. Balk: het middelste huishouden. ` +
+      'Streepjes: het gemiddelde. Witte lijn: jouw bedrag.',
     chartTitle: 'Nettovermogen naar leeftijd van de referentiepersoon, met jouw bedrag gemarkeerd',
   },
 
@@ -126,10 +128,10 @@ export default {
     `Probeer het middelste huishouden in ${g.withArticle(name)} (${amount}).`,
 
   share: {
-    lines: ({ aboveIn, total, name, median, g }) => [
+    lines: ({ aboveIn, total, name, median, url, g }) => [
       `Mijn huishouden zou boven de mediaan liggen in ${aboveIn} van de ${total} Europese landen.`,
       `In ${g.withArticle(name)} is het middelste huishouden ${median} waard.`,
-      'humanaverage.com/wealth',
+      url,
     ],
     copied: 'Gekopieerd',
     prompt: 'Kopieer je uitkomst:',

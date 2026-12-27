@@ -137,6 +137,19 @@ export function weekCsv(facts) {
   return toCsv(header, [...countries, row(facts.eu, 'EU27_2020', 'European Union (27)', 'aggregate')]);
 }
 
+/**
+ * Vermogen per huishouden (/wealth/data.csv), in hele euro's zoals de ECB ze geeft.
+ *
+ * De kolomnamen zeggen wat een mediaan is en wat een gemiddelde: in de rekeningen van de ECB is
+ * alleen het middelste huishouden een mediaan, en zijn eigenaren en huurders gemiddelden.
+ */
+export function wealthCsv(rows, euroArea) {
+  const header = ['country_code', 'country', 'period', 'median_eur', 'average_eur', 'average_owners_eur', 'average_renters_eur', 'kind'];
+  const row = (r, kind) => [r.area, r.name, r.year, r.total, r.mean, r.homeowners, r.renters, kind];
+  const countries = [...rows].sort((a, b) => a.name.localeCompare(b.name, 'en')).map((r) => row(r, 'country'));
+  return toCsv(header, [...countries, row(euroArea, 'aggregate')]);
+}
+
 /** Het antwoord van een eindpunt. Bij statische output wordt dit een bestand op schijf. */
 export const csvResponse = (body) => new Response(body, { headers: { 'Content-Type': 'text/csv; charset=utf-8' } });
 

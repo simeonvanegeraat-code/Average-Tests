@@ -26,6 +26,7 @@ const g = grammarOf('en');
 export default {
   /** Het Europese cijfer is geen land en heeft dus geen landnaam uit de data. */
   euName: 'European Union',
+  euFigure: 'the EU figure',
 
   /**
    * De alt-tekst van de kaart. Hij noemt het bereik met twee landen erbij, zodat iemand
@@ -59,10 +60,8 @@ export default {
   },
 
   /** Hoe ver van het Europese cijfer. `equal` komt uit de drempel, niet uit deze tekst. */
-  euDistance: ({ equal, amount, higher, words }) =>
-    equal
-      ? 'right on the EU figure'
-      : `${amount} ${higher ? words.above : words.below} than the EU figure`,
+  euDistance: ({ equal, amount, higher, words, figure }) =>
+    equal ? `right on ${figure}` : `${amount} ${higher ? words.above : words.below} than ${figure}`,
 
   /** De losse stukken van de regel onder de waarde, aan elkaar. */
   joinNotes: (parts) => parts.filter(Boolean).join(' · '),

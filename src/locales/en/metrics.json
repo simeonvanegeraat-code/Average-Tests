@@ -315,6 +315,39 @@
       "euNote": "Eurostat's figure for the European Union."
     }
   },
+  "wealth": {
+    "label": "Wealth",
+    "unit": "per household",
+    "bands": [
+      "under 75000 euros",
+      "75000 to 125000 euros",
+      "125000 to 175000 euros",
+      "175000 to 250000 euros",
+      "250000 to 400000 euros",
+      "400000 euros and over"
+    ],
+    "lenses": {
+      "total": {
+        "label": "Everyone",
+        "who": "households"
+      }
+    },
+    "words": {
+      "legend": "Net wealth of the median household, in thousands of euros",
+      "low": "Lowest",
+      "high": "Highest",
+      "comparative": "lowest",
+      "above": "more",
+      "below": "less",
+      "mapSubject": "net wealth of the median household",
+      "euName": "Euro area",
+      "euFigure": "the euro area figure",
+      "euNote": "The ECB's figure for the euro area, for the household in the middle.",
+      "mean": "Average, all",
+      "homeowners": "Average, owners",
+      "renters": "Average, renters"
+    }
+  },
   "working-hours": {
     "label": "Working hours",
     "unit": "hours",

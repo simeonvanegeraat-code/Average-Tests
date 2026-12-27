@@ -1,7 +1,37 @@
 {
- "generated": "2026-12-26",
+ "generated": "2026-12-27",
  "since": "2026-10-01",
  "entries": [
+  {
+   "sha": "d9ac249",
+   "date": "2026-12-27",
+   "subject": "Fix the missing article before the Netherlands in eight places",
+   "kind": "correction"
+  },
+  {
+   "sha": "ad0cc21",
+   "date": "2026-12-27",
+   "subject": "Fix sentences on the wealth pages that their own figures contradict",
+   "kind": "correction"
+  },
+  {
+   "sha": "983d630",
+   "date": "2026-12-27",
+   "subject": "Show the euro area of today on the wealth pages, with Bulgaria in it",
+   "kind": "data"
+  },
+  {
+   "sha": "712feff",
+   "date": "2026-12-27",
+   "subject": "Remove the day counts that went stale on the updates page",
+   "kind": "correction"
+  },
+  {
+   "sha": "a5f53d0",
+   "date": "2026-12-27",
+   "subject": "Fix the lowest retirement age on the front page and in the menu",
+   "kind": "correction"
+  },
   {
    "sha": "33c80aa",
    "date": "2026-12-26",
@@ -429,16 +459,22 @@
    "kind": "data"
   }
  ],
- "activeDays": 17,
+ "activeDays": 18,
  "firstDay": "2026-10-20",
- "lastDay": "2026-12-26",
+ "lastDay": "2026-12-27",
  "counts": {
+  "correction": 39,
+  "data": 18,
   "article": 7,
-  "page": 12,
-  "correction": 35,
-  "data": 17
+  "page": 12
  },
  "sources": [
+  {
+   "publisher": "ECB Distributional Wealth Accounts",
+   "datasets": 1,
+   "refreshed": "2026-12-27",
+   "coverage": "2026-Q2"
+  },
   {
    "publisher": "European Commission",
    "datasets": 1,
@@ -450,12 +486,6 @@
    "datasets": 20,
    "refreshed": "2026-12-26",
    "coverage": "2026-10"
-  },
-  {
-   "publisher": "ECB Distributional Wealth Accounts",
-   "datasets": 1,
-   "refreshed": "2026-12-11",
-   "coverage": "2026-Q2"
   },
   {
    "publisher": "OECD",

@@ -24,7 +24,7 @@ ook `/method/` en zeker zeven van de artikelen die Google niet ophaalde.
 bezoek van andere plekken wel, en die doen twee dingen tegelijk: ze brengen zelf bezoekers, en ze geven
 Google een reden om vaker te komen.
 
-## 2. Wat er al gedaan is (20 tot 26 december)
+## 2. Wat er al gedaan is (20 tot 27 december)
 
 | Wat | Waarom |
 |---|---|
@@ -35,6 +35,7 @@ Google een reden om vaker te komen.
 | Nieuw artikel: waar die leeftijd in 2027 omhooggaat | Rond 1 januari is het nieuws, en het is de enige kaart die nu actueel is en straks niet meer |
 | Zes nieuwe grafieken in artikelen, en links van elke cijferpagina naar een artikel | Artikelen waren alleen via het menu te vinden |
 | Minder scriptbestanden per pagina, en echte wijzigingsdatums in de sitemap | Google verdeelt zijn elf bestanden per dag over minder ballast. Dat het helpt is aannemelijk, niet bewezen |
+| Ook `/wealth/` opent met antwoord, kaart en tabel, en het formulier werkt op een telefoon | De enige cijferpagina die nog met een formulier begon |
 | Een commando dat Bing vertelt welke pagina's veranderd zijn | Staat klaar en is nog niet gebruikt; dat is aan Simeon |
 
 ## 3. Wat het meest oplevert, op volgorde
@@ -65,7 +66,7 @@ antwoord op de eerste reacties.
 | Een week later | De leeftijd waarop de helft het huis uit is | `public/maps/age-leaving-home-europe.jpg` |
 | Daarna | De quiz | `/quiz/` |
 
-De teksten zelf staan hier niet, want deze repo is openbaar. Simeon kreeg ze op 26 december.
+De teksten zelf staan hier niet, want deze repo is openbaar. Simeon krijgt ze in het gesprek.
 
 ## 5. Het dagelijkse spel
 

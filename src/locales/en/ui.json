@@ -518,6 +518,23 @@
     "pairName": "{label}",
     "more": "More notes"
   },
+  "wealthTop": {
+    "countryLink": "Everything on {country}",
+    "ageLink": "Household wealth by age"
+  },
+  "wealthTable": {
+    "label": "Household net wealth by country, sortable table",
+    "caption": "Net wealth per household in {count} countries and the euro area, {period}: the median, and the average of all households, of owners and of renters.",
+    "median": "Median",
+    "mean": "Average",
+    "homeowners": "Avg. owners",
+    "renters": "Avg. renters",
+    "trendHead": "Median over time",
+    "explain": "Euros per household, {period}. Half of the households have more than the median, half have less. The other figures are averages, and a few very rich households pull those up.",
+    "noSplit": "The ECB has no split between owners and renters for {names}.",
+    "trend": "The line shows the median from {from} to {to}, each on its own scale.",
+    "csvNote": "European Central Bank data. Free to reuse if you name the ECB and leave the figures as they are."
+  },
   "wealthCard": {
     "label": "Wealth",
     "unit": "median"

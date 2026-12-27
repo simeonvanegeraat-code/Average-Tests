@@ -10,7 +10,7 @@
  */
 import { writeFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { DIST, SITE, fingerprint, indexablePages } from './lib/built-pages.mjs';
+import { DIST, SITE, deadAddresses, fingerprint, indexablePages } from './lib/built-pages.mjs';
 
 const { pages, noindex } = await indexablePages();
 
@@ -63,3 +63,11 @@ console.log(
     (noindex ? `, ${noindex} overgeslagen wegens noindex` : ''),
 );
 if (behind.length) console.log(`sitemap.xml: ${behind.length} pagina's zijn veranderd sinds data/page-dates.json. Draai npm run dates.`);
+
+/** Een verwijzing naar een adres dat niet bestaat houdt de build tegen, ook op Vercel. */
+const dead = await deadAddresses();
+if (dead.length) {
+  console.error(`\n${dead.length} verwijzing(en) naar een adres op deze site dat niet bestaat:`);
+  for (const { page, path } of dead.slice(0, 20)) console.error(`  - ${page} -> ${path}`);
+  process.exit(1);
+}

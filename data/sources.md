@@ -123,7 +123,8 @@ ongewijzigd. Wat de site eromheen rekent (waar je bedrag tussen twee groepsgemid
 valt) is eigen tekst naast die cijfers, geen aanpassing ervan.
 **Opgehaald** 27 december 2026 (eerste keer op 5 september)
 **Gebruikt voor** `/wealth/` en `/wealth/<land>/`: mediaan en verdeling van het
-huishoudvermogen per land
+huishoudvermogen per land. Sinds 27 december 2026 ook `/wealth/data.csv`: de mediaan en de drie
+gemiddelden van de tabel op `/wealth/`, per land en voor de eurozone, met het kwartaal
 
 ### Opvraag
 

@@ -47,6 +47,8 @@ interface Column {
 interface Row {
   code: string;
   name: string;
+  /** Heeft dit land een eigen pagina, dan is zijn naam de link erheen. */
+  href?: string;
   /** Een klein label achter de naam: het jaar van een land dat achterloopt. */
   tag?: string | null;
   /** Per kolom de tekst, en de waarde om op te sorteren. */
@@ -113,7 +115,7 @@ const stripStyle = (at: NonNullable<Row['at']>) =>
         {part.rows.map((row) => (
           <tr data-code={row.code} data-s={part.isEu ? undefined : row.cells.map((cell) => cell.value ?? '').join('|')}>
             <th scope="row">
-              {row.name}
+              {row.href ? <a href={row.href}>{row.name}</a> : row.name}
               {row.tag && <span class="stale-year">{row.tag}</span>}
             </th>
             {hasStrip && <td class="pos" aria-hidden="true">{row.at && <i style={stripStyle(row.at)}></i>}</td>}

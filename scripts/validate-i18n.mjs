@@ -608,9 +608,10 @@ if (pages.length === 0) {
     /**
      * Een artikel kan in minder talen bestaan dan de site (`langs` in src/lib/notes.js).
      * Dan telt alleen die lijst: een Engels artikel zonder Nederlandse versie hoort geen
-     * hreflang naar een /nl/-pagina te hebben die niet bestaat.
+     * hreflang naar een /nl/-pagina te hebben die niet bestaat. De 404 is er één voor beide
+     * talen, dus die telt als pagina in één taal.
      */
-    const pageLocales = noteLanguages(url) ?? LOCALES;
+    const pageLocales = url === '/404' ? [DEFAULT] : noteLanguages(url) ?? LOCALES;
 
     if (pageLocales.length < 2) {
       /**

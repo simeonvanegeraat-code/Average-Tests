@@ -83,6 +83,10 @@ npm run indexnow -- --dry    # welke pagina's Bing te horen zou krijgen; zonder 
 wanneer het een pagina ophaalt die het al kende, maar alleen zolang de datums kloppen. Vergeet
 je het, dan laat de sitemap de datum van de veranderde pagina's weg en zegt de build dat.
 
+**De build stopt op een dood adres.** Verwijst een pagina naar een adres op deze site dat niet
+bestaat, ook in de gegevens voor zoekmachines die je niet ziet, dan noemt `npm run build` de pagina
+en het adres.
+
 **Bouw niet terwijl een `check` loopt.** Hij leest `dist/`, en een nieuwe build haalt de bestanden
 onder hem weg. `check` kijkt of een pagina klopt zolang je er niets aan doet, `check:clicks` of hij
 het doet als je hem gebruikt. Draai ze allebei voor elke PR die de site verandert.
@@ -205,10 +209,12 @@ uit elkaar hield staat er nog en mag blijven, maar scheidt niets meer.
 het antwoord en ernaast de kaart, zodat een bezoeker beide ziet zonder te scrollen. De
 cijfers voor die zin komen uit `pageTop()` in `src/lib/page-top.js`. Zet er niets boven.
 `/retirement-age/` heeft een eigen bovenkant, `LegalAgeTop.astro`: leeftijden in jaren en
-maanden, zonder reeks en zonder EU-cijfer, passen niet in het model van de andere.
+maanden, zonder reeks en zonder EU-cijfer, passen niet in het model van de andere. `/wealth/`
+gebruikt sinds 27 december 2026 de gewone bovenkant; `stageOf()` in `src/lib/pages/wealth-index.js`
+zet de ECB-bestanden om naar die vorm.
 
 **De landentabel van een metriekpagina is `CountryTable.astro`**, met sorteerknoppen in de kop
-en de CSV eronder.
+en de CSV eronder. Op `/wealth/` zit er `WealthTable.astro` omheen, met de vier bedragen per land.
 
 **Een artikel staat in `src/lib/notes.js`**, met drie vervolgartikelen in `next`. De build stopt
 als een artikel er geen drie heeft of door minder dan twee andere wordt genoemd.

@@ -1,5 +1,6 @@
 ---
 import { localeOf, linkTo } from '../../../lib/locales.js';
+import { eurostatCode } from '../../../lib/wealth.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import NoteStrip from '../../../components/NoteStrip.astro';
 import WealthSchema from '../../../components/WealthSchema.astro';
@@ -134,7 +135,7 @@ const WORDS: Record<string, { name: string; tag?: string; art: 'het' | 'de'; nou
     noun: 'verschil',
     high: 'grootste',
     low: 'kleinste',
-    say: (v) => `Een huishouden in ${where} met een eigen huis bezit ${times(v)} zoveel als een huurhuishouden`,
+    say: (v) => `Een huishouden in ${where} met een eigen huis bezit gemiddeld ${times(v)} zoveel als een huurhuishouden`,
   },
   topTenShare: {
     name: 'het aandeel van het rijkste tiende',
@@ -278,7 +279,7 @@ const signed = (v: number) => `${v >= 0 ? '+' : '−'}${pct(Math.abs(v) * 100)}%
         {rankLead}{near.above && near.below && <>, tussen{' '}<a href={linkTo(near.above.path, lang)}>{nameOf(near.above.name)}</a>{' '}en{' '}<a href={linkTo(near.below.path, lang)}>{nameOf(near.below.name)}</a></>}{!near.above && near.below && <>, vóór{' '}<a href={linkTo(near.below.path, lang)}>{nameOf(near.below.name)}</a></>}{near.above && !near.below && <>, na{' '}<a href={linkTo(near.above.path, lang)}>{nameOf(near.above.name)}</a></>}.
       </p>
       <div class="hero-cta" data-reveal>
-        <a class="btn" href={linkTo('/wealth/#compare', lang)} data-compare-country={c.area}>
+        <a class="btn" href={linkTo('/wealth/#compare', lang)} data-compare-country={eurostatCode(c.area)}>
           Vergelijk je eigen huishouden
           <span class="arr"><svg class="arr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></span>
         </a>
@@ -362,7 +363,7 @@ const signed = (v: number) => `${v >= 0 ? '+' : '−'}${pct(Math.abs(v) * 100)}%
 
             <div class="prose">
               <p>
-                Een huishouden met een eigen huis in {where} bezit {times(housingGap)} zoveel als een huurhuishouden{owning && <> — {rankPhrase(owning, 'landen die deze uitsplitsing publiceren')}</>}.
+                Een huishouden met een eigen huis in {where} bezit gemiddeld {times(housingGap)} zoveel als een huurhuishouden{owning && <> — {rankPhrase(owning, 'landen die deze uitsplitsing publiceren')}</>}.
               </p>
             </div>
           </div>

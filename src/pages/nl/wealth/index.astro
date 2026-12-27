@@ -3,27 +3,29 @@ import { localeOf, linkTo } from '../../../lib/locales.js';
 import BaseV2 from '../../../layouts/BaseV2.astro';
 import WealthSchema from '../../../components/WealthSchema.astro';
 import wealthIndexRaw from '../../../../data/wealth/index.json';
+import geo from '../../../../data/geo/europe.json';
 import Related from '../../../components/Related.astro';
 import WealthCompare from '../../../components/WealthCompare.astro';
 import MapImage from '../../../components/MapImage.astro';
+import StageMap from '../../../components/StageMap.astro';
+import WealthTable from '../../../components/WealthTable.astro';
 import NoteStrip from '../../../components/NoteStrip.astro';
-import { STAGES } from '../../../lib/hue.js';
+import { ui } from '../../../lib/ui.js';
 import { withArticle } from '../../../lib/grammar.js';
 import { wealthIndexPage } from '../../../lib/pages/wealth-index.js';
 
 /**
- * De Nederlandse /wealth/ — het hoofdinstrument: waar staat jouw huishouden.
+ * De Nederlandse /wealth/: het vermogen van het middelste huishouden per land, en waar staat
+ * jouw huishouden. Dezelfde opbouw als de Engelse: antwoord en kaart, tabel, formulier.
  *
  * Eigen pagina, geen vertaling: het rekenwerk komt uit
  * `src/lib/pages/wealth-index.js`, de berekening in de browser uit
  * `src/components/WealthCompare.astro` met zijn zinnen in
  * `src/locales/nl/copy/wealth.js`, en de woorden hier.
  *
- * De lead van deze pagina is de scherpste zin van de site en loopt in het Nederlands
- * anders. "Money is the one number people will not compare out loud" leunt op "out loud"
- * als bijwoordelijke bepaling achteraan; het Nederlands zet "hardop" vóór het werkwoord,
- * en dan valt de nadruk op een andere plek. Er staat nu "het ene getal dat mensen niet
- * hardop vergelijken".
+ * De eerste zin boven het formulier loopt in het Nederlands anders. "Money is the one number
+ * people will not compare out loud" leunt op "out loud" achteraan; het Nederlands zet "hardop"
+ * vóór het werkwoord. Er staat dus "het ene getal dat mensen niet hardop vergelijken".
  *
  * Geen enkel cijfer staat hier met de hand.
  */
@@ -36,6 +38,9 @@ const {
   richest,
   poorest,
   euroArea,
+  stage,
+  meanTimes,
+  byName,
   spread,
   widestGap,
   gapCount,
@@ -65,7 +70,7 @@ const wealthHistory = wealthIndexRaw.euroArea.medianHistory;
 const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + wealthHistory[wealthHistory.length - 1].period : wealthIndexRaw.latestPeriod;
 ---
 
-<BaseV2 title={title} description={description} canonical="/wealth/" hue={STAGES.money}>
+<BaseV2 title={title} description={description} canonical="/wealth/" hue={stage.metric.hue} stageTop>
   <WealthSchema
     slot="head"
     path="/wealth/"
@@ -74,6 +79,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
     variable="Netto huishoudvermogen"
     coverage={wealthCoverage}
     dateModified={wealthIndexRaw.generated}
+    csvPath="/wealth/data.csv"
     trail={[{ name: "Vermogen", path: '/wealth/' }]}
   />
   <Fragment slot="head">
@@ -83,42 +89,48 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
     <script type="application/json" id="wealth-age" set:html={JSON.stringify(ageIndex)} is:inline />
   </Fragment>
 
-  <section class="hero" aria-labelledby="hero-title">
+  <StageMap
+    geo={geo}
+    index={stage.index}
+    metric={stage.metric}
+    eyebrow={`Europese Centrale Bank · ${countries.length} landen · ${period}`}
+    title="Vermogen per huishouden in Europa"
+  >
+    <p class="stage-answer">In {period} had het middelste huishouden in de eurozone een nettovermogen van <b>{money(euroArea.median)}</b>: de helft van de huishoudens heeft meer, de helft minder. Per land loopt dat van {money(poorest.median)} in {withArticle(poorest.name, { lang })} tot {money(richest.median)} in {withArticle(richest.name, { lang })}.</p>
+    <p class="stage-claim">Het gemiddelde is {money(euroArea.mean)}, {meanTimes} keer zoveel, omdat de rijkste huishoudens het omhoog trekken. <a href="#compare">Kijk waar jouw huishouden staat.</a></p>
+    <p slot="note">Nettovermogen is alles wat een huishouden bezit min alles wat het schuldig is: het huis, spaargeld, beleggingen, een eigen bedrijf en levensverzekeringen, min de hypotheek en andere schulden. Pensioen via werk of AOW telt niet mee.</p>
+  </StageMap>
+
+  <section class="block" id="countries" aria-labelledby="table-title">
     <div class="wrap">
-      <p class="eyebrow mono" data-reveal>
-        Europese Centrale Bank · {countries.length} landen · {period}
-      </p>
-      <h1 id="hero-title" data-reveal>
-        Het middelste huishouden in de eurozone bezit
-        <span class="giant num">{money(euroArea.median, { compact: true })}</span>
-      </h1>
-      <p class="unit mono" data-reveal>
-        Mediaan huishouden · eurozone · <b>{money(euroArea.median)}</b> · {euroPeriod}
-      </p>
-      <p class="lead" data-reveal>
-        Niemand vertelt je waar je staat. Geld is het ene getal dat mensen niet hardop
-        vergelijken, dus hier staat het tegenover officiële cijfers: vul in wat je huishouden
-        waard is, en zie waar dat je zet tussen {countries.length} Europese landen.
-      </p>
-      <div class="hero-cta" data-reveal>
-        <a class="btn" href="#compare">
-          Laat zien waar ik sta
-          <span class="arr"><svg class="arr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></span>
-        </a>
-        <span class="hint">Er wordt niets verstuurd.</span>
+      <header class="sec-head long" data-reveal>
+        <p class="eyebrow mono">Alle {countries.length} landen, hoogste mediaan eerst</p>
+        <h2 id="table-title">Nettovermogen van huishoudens per land</h2>
+        <p>
+          De mediaan is het huishouden in het midden. Het gemiddelde ligt overal hoger, omdat een
+          klein aantal heel rijke huishoudens zo zwaar meetelt. Kies een land voor de volledige
+          uitsplitsing.
+        </p>
+      </header>
+
+      <div data-reveal>
+        <WealthTable index={stage.index} metric={stage.metric} />
+        <NoteStrip metric="wealth" />
+        <MapImage map="wealth" />
       </div>
     </div>
   </section>
 
   <section class="block" id="compare" aria-labelledby="compare-title">
     <div class="wrap">
-      <header class="sec-head" data-reveal>
+      <header class="sec-head long" data-reveal>
         <p class="eyebrow mono">Jouw beurt</p>
         <h2 id="compare-title">Waar staat jouw huishouden?</h2>
         <p>
-          Alles wat je bezit min alles wat je schuldig bent — huis, spaargeld, beleggingen en
-          levensverzekeringen, min hypotheek en andere schuld. Laat pensioenopbouw via werk of
-          AOW weg: geen van beide reeksen cijfers hier telt die mee. Een ruwe schatting is genoeg.
+          Tel op wat je huishouden bezit en trek eraf wat het schuldig is: huis, spaargeld,
+          beleggingen en levensverzekeringen, min de hypotheek en andere schulden. Laat pensioen via
+          werk of AOW weg, want geen van beide reeksen cijfers hier telt dat mee. Een ruwe schatting
+          is genoeg.
         </p>
       </header>
 
@@ -126,13 +138,12 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
         <form class="madlib" id="wealth-form" novalidate>
           <label for="country">Ik woon in</label>
           <span class="select">
-            <select id="country" name="country">
-              {countries.map((c) => (
-                <option value={c.area} selected={c.area === 'NL'}>{c.name}</option>
-              ))}
+            <select id="country" name="country" required aria-describedby="form-error">
+              <option value="" selected disabled hidden>{ui(lang).compareForm.chooseCountry}</option>
+              {byName.map((c) => <option value={c.area}>{c.name}</option>)}
             </select>
           </span>
-          <label for="age">, ik ben</label>
+          <label for="age">en ben</label>
           <span class="years">
             <input
               id="age"
@@ -143,11 +154,11 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
               max="110"
               step="1"
               placeholder="38"
-              aria-describedby="age-hint"
+              aria-describedby="age-hint form-error"
             />
-            <i aria-hidden="true">jaar oud</i>
+            <i aria-hidden="true">jaar oud,</i>
           </span>
-          <label for="amount">en mijn huishouden is ongeveer waard</label>
+          <label for="amount">en mijn huishouden is ongeveer<span class="vh">{' '}waard, in euro's</span></label>
           <span class="euro">
             <i aria-hidden="true">€</i>
             <input
@@ -160,6 +171,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
               required
               aria-describedby="form-error"
             />
+            <i aria-hidden="true">waard</i>
           </span>
           <button class="btn" type="submit">
             Laat zien
@@ -188,57 +200,65 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
           over één kwartaal. Eén
           paneel met beide cijfers erin zou dat verschil onzichtbaar maken.
         */}
-        <figure class="panel hued panel--survey" id="age-result" hidden aria-labelledby="age-label">
+        <figure class="panel hued panel--survey" id="age-result" tabindex="-1" hidden aria-labelledby="age-label">
           <div class="panel-head mono">
             <span id="age-label">Vergeleken met mensen van jouw leeftijd</span>
             <span class="delta num" id="age-gap"></span>
           </div>
 
-          <p class="result-head" id="age-headline"></p>
-          <p class="result-lead" id="age-lead"></p>
+          <div class="panel-cols">
+            <div>
+              <p class="result-head" id="age-headline"></p>
+              <p class="result-lead" id="age-lead"></p>
 
-          <div class="panel-foot">
-            <span class="chip"><b id="age-you"></b> jouw huishouden</span>
-            <span class="chip"><b id="age-median"></b> mediaan, jouw leeftijd</span>
-            <span class="chip"><b id="age-mean"></b> gemiddelde, jouw leeftijd</span>
+              <div class="panel-foot">
+                <span class="chip"><b id="age-you"></b> jouw huishouden</span>
+                <span class="chip"><b id="age-median"></b> mediaan, jouw leeftijd</span>
+                <span class="chip"><b id="age-mean"></b> gemiddelde, jouw leeftijd</span>
+              </div>
+
+              <p class="bracket" id="age-curve"></p>
+            </div>
+
+            <figure class="chart-figure">
+              <svg id="age-chart" viewBox="0 0 640 222" role="img" aria-labelledby="age-chart-title"></svg>
+              <figcaption id="age-caption"></figcaption>
+            </figure>
           </div>
-
-          <p class="bracket" id="age-curve"></p>
-
-          <figure class="chart-figure">
-            <svg id="age-chart" viewBox="0 0 640 220" role="img" aria-labelledby="age-chart-title"></svg>
-            <figcaption id="age-caption"></figcaption>
-          </figure>
 
           <p class="panel-source" id="age-source"></p>
         </figure>
-        <figure class="panel hued" id="result" hidden aria-labelledby="result-label">
+        <figure class="panel hued" id="result" tabindex="-1" hidden aria-labelledby="result-label">
           <div class="panel-head mono">
             <span id="result-label">Vergeleken met jouw land</span>
             <span class="delta num" id="stat-gap"></span>
           </div>
 
-          <p class="result-head" id="headline"></p>
-          <p class="result-lead" id="lead-line"></p>
+          <div class="panel-cols">
+            <div>
+              <p class="result-head" id="headline"></p>
+              <p class="result-lead" id="lead-line"></p>
 
-          <div class="panel-foot">
-            <span class="chip"><b id="stat-you"></b> jouw huishouden</span>
-            <span class="chip"><b id="stat-median"></b> mediaan huishouden</span>
-          </div>
+              <div class="panel-foot">
+                <span class="chip"><b id="stat-you"></b> jouw huishouden</span>
+                <span class="chip"><b id="stat-median"></b> middelste huishouden</span>
+              </div>
 
-          <p class="bracket" id="bracket"></p>
+              <p class="bracket" id="bracket"></p>
 
-          <figure class="chart-figure">
-            <svg id="country-chart" viewBox="0 0 640 460" role="img" aria-labelledby="chart-title"></svg>
-            <figcaption id="chart-caption"></figcaption>
-          </figure>
+              <div class="sharebar">
+                <button class="btn btn--light" type="button" id="share">Kopieer mijn uitkomst</button>
+                <a class="btn btn--ghost" href="#countries" id="see-country">
+                  Bekijk mijn land volledig
+                  <span class="arr"><svg class="arr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></span>
+                </a>
+              </div>
+            </div>
 
-          <div class="sharebar">
-            <button class="btn btn--light" type="button" id="share">Kopieer mijn uitkomst</button>
-            <a class="btn btn--ghost" href="#countries" id="see-country">
-              Bekijk mijn land volledig
-              <span class="arr"><svg class="arr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></span>
-            </a>
+            <figure class="chart-figure">
+              <svg id="country-chart" viewBox="0 0 640 492" role="img" aria-labelledby="chart-title"></svg>
+              <figcaption id="chart-caption"></figcaption>
+            </figure>
           </div>
 
           {/* Nu het leeftijdspaneel erboven staat met een eigen bronregel, hoort dit
@@ -246,7 +266,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
               van allebei, en dat is precies de verwarring die we willen voorkomen. */}
           <p class="panel-source">
             {index.source}, {period}. Dit zijn kwartaalrekeningen, anders gemeten en op een ander
-            moment dan de enquête hierboven, en de ECB publiceert ze als schattingen.
+            moment dan de enquête die we voor leeftijd gebruiken, en de ECB publiceert ze als schattingen.
           </p>
         </figure>
 
@@ -255,28 +275,22 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
           <p>
             De ECB publiceert het <em>gemiddelde</em> van elke vermogensgroep, niet de
             <em>grens</em> tussen de groepen. We kunnen je dus precies zeggen hoe je je verhoudt
-            tot het middelste huishouden — dat cijfer is gepubliceerd — en tussen welke twee
-            groepsgemiddelden jouw bedrag valt. We kunnen je niet zeggen dat je "in het 63e
-            percentiel" zit, want dat getal bestaat niet in de data. Sites die het je wél geven,
-            schatten en zeggen dat niet.
+            tot het middelste huishouden, en tussen welke twee groepsgemiddelden jouw bedrag valt.
+            We kunnen je niet zeggen dat je "in het 63e percentiel" zit, want dat getal staat niet in
+            de data.
           </p>
         </div>
 
         <div class="limits">
-          <b>Waarom de twee antwoorden hierboven andere cijfers gebruiken</b>
+          <b>Waarom leeftijd en land andere cijfers gebruiken</b>
           <p>
-            Leeftijd komt uit een andere bron van de ECB, en dat moet ook. De kwartaalrekeningen
-            achter het eerste paneel kennen geen enkele leeftijdssplitsing. De enquête achter het
-            tweede wel, maar dat is een andere meting — huishoudens ondervraagd in een
-            veldwerkperiode van hun eigen land, tegenover rekeningen over één kwartaal — dus haar
-            nationale mediaan is niet hetzelfde cijfer, en ligt er ook niet een vast stuk boven of
-            onder. Over de
-            {' '}{sourceGap.of} landen hier verschillen de twee {times(sourceGap.middle.ratio)} in
-            het middelste geval, van {times(sourceGap.lowest.ratio)} in
-            {' '}{withArticle(sourceGap.lowest.name, { lang })} tot {times(sourceGap.highest.ratio)} in
-            {' '}{withArticle(sourceGap.highest.name, { lang })}. Daarom vergelijkt elk
-            paneel je alleen met cijfers uit zijn eigen bron, en daarom zet geen enkele zin op deze
-            pagina de een naast de ander.
+            Leeftijd komt uit een andere bron van de ECB, en dat moet ook: de kwartaalrekeningen
+            achter de vergelijking met je land kennen geen leeftijd. De enquête achter de vergelijking
+            met je leeftijd wel, maar die meet anders en op een ander moment. Over de{' '}
+            {sourceGap.of} landen hier ligt de mediaan van de rekeningen op {times(sourceGap.lowest.ratio)}{' '}
+            die van de enquête in {withArticle(sourceGap.lowest.name, { lang })} tot{' '}
+            {times(sourceGap.highest.ratio)} in {withArticle(sourceGap.highest.name, { lang })}. Daarom
+            vergelijkt elk antwoord je alleen met cijfers uit zijn eigen bron.
           </p>
         </div>
       </div>
@@ -287,7 +301,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
     <div class="wrap">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">Wat de cijfers zeggen</p>
-        <h2 id="facts-title">Drie dingen vallen op voordat je iets invult</h2>
+        <h2 id="facts-title">Drie dingen vallen op</h2>
         <p>Alle drie komen rechtstreeks uit de kwartaalrekeningen van de ECB.</p>
       </header>
 
@@ -304,7 +318,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
           <b>{times(widestGap.gap)}</b>
           <p>
             tussen eigenaren en huurders in {withArticle(widestGap.name, { lang })}, het grootste
-            verschil van de {gapCount} landen die beide cijfers hebben:{' '}
+            verschil van de {gapCount} landen die beide cijfers hebben: gemiddeld{' '}
             {money(widestGap.homeowners)} tegenover {money(widestGap.renters)}.
           </p>
         </div>
@@ -366,45 +380,6 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
           <span class="arr" aria-hidden="true">→</span>
         </a>
       </p>
-    </div>
-  </section>
-
-  <section class="block" id="countries" aria-labelledby="table-title">
-    <div class="wrap">
-      <header class="sec-head" data-reveal>
-        <p class="eyebrow mono">Alle {countries.length} landen, hoogste mediaan eerst</p>
-        <h2 id="table-title">Nettovermogen van huishoudens per land</h2>
-        <p>
-          Mediaan nettovermogen per huishouden, en het verschil tussen koop en huur. Elk land
-          heeft een eigen pagina met de volledige uitsplitsing.
-        </p>
-      </header>
-
-      <div class="tablewrap" tabindex="0" role="region" aria-label="Nettovermogen van huishoudens per land" data-reveal>
-        <table class="dense">
-          <caption class="vh">Nettovermogen van huishoudens, {period}</caption>
-          <thead>
-            <tr>
-              <th scope="col">Land</th>
-              <th scope="col" class="n">Mediaan</th>
-              <th scope="col" class="n">Eigenaren</th>
-              <th scope="col" class="n">Huurders</th>
-            </tr>
-          </thead>
-          <tbody>
-            {countries.map((c) => (
-              <tr>
-                <th scope="row"><a href={linkTo(`/wealth/${c.area.toLowerCase()}/`, lang)}>{c.name}</a></th>
-                <td class="n strong">{money(c.median)}</td>
-                <td class="n">{c.homeowners ? money(c.homeowners) : '—'}</td>
-                <td class="n">{c.renters ? money(c.renters) : '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <NoteStrip metric="wealth" />
-      <MapImage map="wealth" />
     </div>
   </section>
 

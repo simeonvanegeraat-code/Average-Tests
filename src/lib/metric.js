@@ -18,6 +18,7 @@
 
 import { periodNumber } from './period.js';
 import { decimal } from './format.js';
+import { euro } from './wealth.js';
 
 /**
  * Lidwoord, meervoud en rangtelwoord staan in grammar.js: die hangen van de taal af,
@@ -42,14 +43,16 @@ export { withArticle, count, ordinal } from './grammar.js';
  * reden: een taal die als gegeven meereist, bereikt alle aanroepen én de browser.
  * Hoe de taal bepaald wordt als hij er niet in staat, legt format.js uit.
  */
-export function formatValue(value, { decimals = 1, locale } = {}) {
+export function formatValue(value, { decimals = 1, locale, money = false } = {}) {
+  /** Een bedrag in duizenden euro's: "€159k". Alleen vermogen vraagt erom, met `money` in zijn beschrijving. */
+  if (money) return euro(value, { compact: true, locale });
   return decimal(value, decimals, { locale }) ?? '—';
 }
 
 /** Een hoeveelheid mét eenheid: "10.2 years", "0.4 people", met optioneel teken. */
-export function formatAmount(value, { decimals = 1, unit = '', unitOne = unit, locale } = {}, { sign = false } = {}) {
+export function formatAmount(value, { decimals = 1, unit = '', unitOne = unit, locale, money = false } = {}, { sign = false } = {}) {
   if (value === null || value === undefined) return '—';
-  const magnitude = decimal(Math.abs(value), decimals, { locale });
+  const magnitude = money ? euro(Math.abs(value), { compact: true, locale }) : decimal(Math.abs(value), decimals, { locale });
   if (magnitude === null) return '—';
   /**
    * Enkelvoud of meervoud komt uit het gétal, niet uit de opgemaakte tekst. Hier
@@ -57,7 +60,7 @@ export function formatAmount(value, { decimals = 1, unit = '', unitOne = unit, l
    * die tekst Engels is: `Number('1,0')` is NaN, en dan staat er in het Nederlands
    * voor altijd een meervoud. Dezelfde afronding, nu op de waarde zelf.
    */
-  const word = Number(Math.abs(value).toFixed(decimals)) === 1 ? unitOne : unit;
+  const word = money ? '' : Number(Math.abs(value).toFixed(decimals)) === 1 ? unitOne : unit;
   const prefix = sign && value > 0 ? '+' : sign && value < 0 ? '−' : '';
   return word ? `${prefix}${magnitude} ${word}` : `${prefix}${magnitude}`;
 }
@@ -69,9 +72,9 @@ export function formatAmount(value, { decimals = 1, unit = '', unitOne = unit, l
  * koppelteken schrijft. Daarom gaat de absolute waarde door de grens en zet deze
  * functie het teken er zelf voor.
  */
-export function signed(value, { decimals = 1, locale } = {}) {
+export function signed(value, { decimals = 1, locale, money = false } = {}) {
   if (value === null || value === undefined) return '—';
-  const magnitude = decimal(Math.abs(value), decimals, { locale });
+  const magnitude = money ? euro(Math.abs(value), { compact: true, locale }) : decimal(Math.abs(value), decimals, { locale });
   if (magnitude === null) return '—';
   return `${value > 0 ? '+' : value < 0 ? '−' : ''}${magnitude}`;
 }

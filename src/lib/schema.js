@@ -35,6 +35,14 @@ import { prefixOf } from './locales.js';
 export const pageUrl = (path, lang, site) => new URL(`${prefixOf(lang)}${path}`, site).href;
 
 /**
+ * De download bij een dataset. Zonder taalvoorvoegsel: het bestand bestaat één keer, in het
+ * Engels, en de Nederlandse pagina linkt ernaar. Tot 27 december 2026 kreeg het hier wel een
+ * voorvoegsel, en stonden er op /nl/retirement-age/ twee adressen die 404 gaven.
+ */
+const download = (csvPath, site) =>
+  csvPath ? [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: new URL(csvPath, site).href }] : undefined;
+
+/**
  * De site en de organisatie als knopen met een `@id`.
  *
  * `website` en `organisation` zijn volledige beschrijvingen; `ref()` geeft alleen de
@@ -93,9 +101,7 @@ export function datasetNode({ path, lang, site, name, description, variable, ind
     temporalCoverage: first !== undefined && String(first) !== String(last) ? `${first}/${last}` : String(last),
     spatialCoverage: { '@type': 'Place', name: 'Europe' },
     dateModified: source.fetchedOn ? String(source.fetchedOn).slice(0, 10) : undefined,
-    distribution: csvPath
-      ? [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: pageUrl(csvPath, lang, site) }]
-      : undefined,
+    distribution: download(csvPath, site),
   };
 }
 
@@ -146,7 +152,7 @@ const ECB_LICENCE =
  * pagina staat, beschrijft deze knoop niet.
  */
 export function wealthDatasetNode({
-  path, lang, site, name, description, variable, coverage, dateModified, id = 'dataset',
+  path, lang, site, name, description, variable, coverage, dateModified, csvPath, id = 'dataset',
   /**
    * De bronvermelding. Standaard de kwartaalrekening, want dat is wat het grootste deel
    * van /wealth/ toont. `/wealth/by-age/` geeft hier zijn eigen door: dat is de enquête,
@@ -175,6 +181,7 @@ export function wealthDatasetNode({
     temporalCoverage: coverage,
     spatialCoverage: { '@type': 'Place', name: 'Europe' },
     dateModified,
+    distribution: download(csvPath, site),
   };
 }
 
@@ -208,7 +215,7 @@ export function legalAgeDatasetNode({ path, lang, site, name, description, varia
     temporalCoverage: index.asOf,
     spatialCoverage: { '@type': 'Place', name: 'Europe' },
     dateModified: day,
-    distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: pageUrl(csvPath, lang, site) }],
+    distribution: download(csvPath, site),
   };
 }
 
@@ -245,9 +252,7 @@ export function retirementDatasetNode({ path, lang, site, name, description, ind
     temporalCoverage: String(index.year),
     spatialCoverage: { '@type': 'Place', name: 'Europe' },
     dateModified: day || undefined,
-    distribution: csvPath
-      ? [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: pageUrl(csvPath, lang, site) }]
-      : undefined,
+    distribution: download(csvPath, site),
   };
 }
 
