@@ -376,7 +376,7 @@
   .panel { color-scheme: dark; position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-xl); padding: clamp(18px, 3vw, 28px); background: var(--stage); color: oklch(0.97 0.006 265); border: 1px solid var(--stage-line); box-shadow: 0 50px 90px -50px oklch(0.4 0.2 var(--h) / .7); }
   .panel::before { content: ""; position: absolute; z-index: -1; inset: -40% -20% auto auto; width: 80%; aspect-ratio: 1; background: radial-gradient(closest-side, oklch(0.55 0.2 var(--h) / .5), transparent); pointer-events: none; }
   .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--text-2); }
-  .panel-head .delta { padding: .4em .8em; border-radius: 999px; background: oklch(1 0 0 / .08); color: var(--text); }
+  .panel-head .delta { padding: .4em .8em; border-radius: 999px; background: oklch(1 0 0 / .08); color: var(--text); white-space: nowrap; }
   .panel .select select { background: oklch(1 0 0 / .07); border-color: var(--stage-line); }
   .panel .select select:hover { background: oklch(1 0 0 / .11); }
   .panel .select select option { color: oklch(0.2 0.03 268); background: oklch(0.97 0.006 265); }
@@ -550,7 +550,7 @@
   .field-error[hidden], .result[hidden] { display: none; }
   /* Een knop die als een zin leest. De plaatshouder in het bedragveld zag eruit als een
      ingevuld voorbeeld maar deed niets; dit doet wat die leek te beloven. */
-  .field-hint .linkbtn { border: 0; padding: 0; background: none; font: inherit; color: var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .field-hint .linkbtn { border: 0; padding: 0; background: none; font: inherit; text-align: left; color: var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .field-hint .linkbtn:hover { color: var(--data-on-tint, var(--text)); text-decoration-thickness: 2px; }
   .field-hint .linkbtn[hidden] { display: none; }
   .result { margin-top: clamp(28px, 4vw, 44px); }
@@ -571,7 +571,9 @@
   .fmt { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
   .fmt .mono { color: var(--text-2); }
   .fmt .seg button { padding: 7px 14px; font-size: .86rem; }
-  .sharebar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  /* Naast elkaar als het past, anders onder elkaar. Met een vaste 1fr 1fr liepen de twee knoppen
+     van /wealth/ op een telefoon over elkaar heen (gevonden 27 december 2026). */
+  .sharebar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); gap: 10px; margin-top: 14px; }
   .sharebar .btn { width: 100%; min-width: 0; }
   .sharebar .btn--primary { grid-column: 1 / -1; }
 
@@ -810,6 +812,7 @@
   /* Het bedragveld is breder dan het leeftijdsveld van de andere metrieken, en draagt een euroteken. */
   .madlib .euro { display: inline-flex; align-items: center; gap: .18em; }
   .madlib .euro i { font-style: normal; color: var(--text-2); }
+  .madlib .euro input + i { margin-left: .22em; }
   .madlib .euro input { width: 6.4em; text-align: right; padding-right: .5em; }
   .madlib .years { display: inline-flex; align-items: center; gap: .35em; }
   .madlib .years i { font-style: normal; color: var(--text-2); }
@@ -818,6 +821,19 @@
   .result-head { margin: 16px 0 0; font: 800 clamp(1.7rem, 1.1rem + 2.2vw, 2.7rem)/1.05 var(--font-display); letter-spacing: -.045em; }
   .result-lead { margin-top: 10px; max-width: 48ch; color: var(--text-2); font-size: 1.04rem; line-height: 1.55; }
   .bracket { margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-md); background: oklch(1 0 0 / .06); color: var(--text-2); font-size: .94rem; line-height: 1.55; }
+  .bracket:empty { display: none; }
+  /* De uitslag van het formulier: op een breed scherm staat de grafiek naast het antwoord. */
+  .field-hint + .panel { margin-top: 24px; }
+  .panel[tabindex]:focus { outline: none; }
+  .panel-cols { display: grid; gap: 28px 48px; align-items: start; }
+  .panel-cols > * { min-width: 0; }
+  .panel-cols .panel-foot { margin-top: 18px; }
+  .panel-cols .chart-figure { margin: 0; }
+  @media (min-width: 1000px) {
+    .panel-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+    .panel-cols .result-head { font-size: 2.2rem; }
+    .panel-cols .chart-figure { align-self: center; margin-top: 18px; }
+  }
   .chart-figure { margin: 22px 0 0; }
   .chart-figure svg { width: 100%; height: auto; display: block; }
   .chart-figure figcaption { margin-top: 10px; color: var(--text-2); font-size: .82rem; line-height: 1.45; }

@@ -24,6 +24,12 @@
  * moment, en ze verschillen in beide richtingen. Nergens worden ze samengevoegd, en de twee panelen
  * dragen elk hun eigen bronregel. Les 5 uit CLAUDE.md.
  *
+ * HET LAND GAAT OOK NAAR DE KAART
+ *
+ * Wie hier een land kiest, ziet dat land op de kaart en in de tabel erboven oplichten
+ * (`ha:country`), net als op de andere metriekpagina's. Andersom niet: een tik op de kaart
+ * verandert alleen het paneel daar.
+ *
  * De haken zitten in de pagina: `#wealth-form`, `#result`, `#age-result`, de velden en
  * de id's van elke regel die gevuld wordt, en de twee JSON-blokken `#wealth-index` en
  * `#wealth-age`.
@@ -31,11 +37,12 @@
 ---
 
 <script>
-  import { placeAmount, rankAcrossCountries, euro, multiple, formatPeriod } from '../lib/wealth.js';
+  import { placeAmount, rankAcrossCountries, euro, multiple, formatPeriod, ecbCode, eurostatCode } from '../lib/wealth.js';
   import { bandForAge, curveOf, fieldworkLabel, placeInBand } from '../lib/wealth-age.js';
   import { readProfile, mergeProfile } from '../lib/profile.js';
   import { grammarOf } from '../lib/grammar.js';
   import { localeOfNumber } from '../lib/format.js';
+  import { linkTo } from '../lib/locales.js';
   import { track, EVENTS } from '../lib/analytics.js';
   import enCopy from '../locales/en/copy/wealth.js';
   import nlCopy from '../locales/nl/copy/wealth.js';
@@ -55,6 +62,13 @@
   const result = el('result');
   const ageResult = el('age-result');
   const errorNote = el('form-error');
+  const countryField = el('country') as HTMLSelectElement;
+  const ageField = el('age') as HTMLInputElement;
+  const amountField = el('amount') as HTMLInputElement;
+
+  /** De kaart en de tabel luisteren hiernaar, en die schrijven Griekenland zoals Eurostat het doet. */
+  const tellCountry = (source: 'form' | 'restore') =>
+    document.dispatchEvent(new CustomEvent('ha:country', { detail: { code: eurostatCode(countryField.value), source } }));
 
   /**
    * De leeftijd van de bezoeker staat in het profiel onder een naam van deze pagina. Tot
@@ -82,46 +96,55 @@
     event.preventDefault();
     errorNote.hidden = true;
 
-    const area = (el('country') as HTMLSelectElement).value;
-    const field = el('amount') as HTMLInputElement;
-    const amount = Number(field.value);
-    const typed = (el('age') as HTMLInputElement).value.trim();
+    const area = countryField.value;
+    const amount = Number(amountField.value);
+    const typed = ageField.value.trim();
     const age = typed === '' ? null : Number(typed);
 
-    if (!Number.isFinite(amount) || field.value.trim() === '') {
-      return fail(copy.errors.amountMissing);
-    }
-    if (amount < -5_000_000 || amount > 100_000_000) {
-      return fail(copy.errors.amountRange);
-    }
+    // Er is geen land vooraf gekozen. Tot 27 december 2026 stond hier Nederland, en wie dat
+    // oversloeg vergeleek zijn Duitse huishouden met het Nederlandse.
+    if (!byArea[area]) return fail(copy.errors.countryMissing, countryField);
     // Leeftijd is optioneel, maar een ingevulde leeftijd moet kloppen: de enquête begint
     // bij 16, en een tikfout van 380 hoort niet stil in de oudste groep te vallen.
     if (age !== null && (!Number.isInteger(age) || age < 16 || age > 110)) {
-      return fail(copy.errors.ageRange);
+      return fail(copy.errors.ageRange, ageField);
+    }
+    if (!Number.isFinite(amount) || amountField.value.trim() === '') {
+      return fail(copy.errors.amountMissing, amountField);
+    }
+    if (amount < -5_000_000 || amount > 100_000_000) {
+      return fail(copy.errors.amountRange, amountField);
     }
 
     render(area, amount);
     renderAge(area, amount, age);
-    mergeProfile(age === null ? { country: area } : { country: area, [AGE_KEY]: age });
+    /** Bewaard zoals de andere pagina's het schrijven, anders kennen die een Grieks land niet. */
+    const country = eurostatCode(area);
+    mergeProfile(age === null ? { country } : { country, [AGE_KEY]: age });
     track(EVENTS.valueSubmitted, { metric: 'wealth', country: area });
 
     // Naar het bovenste paneel dat werkelijk zichtbaar is. Zonder leeftijd is dat het
-    // landcijfer, met leeftijd het leeftijdscijfer — en dat staat boven.
+    // landcijfer, met leeftijd het leeftijdscijfer — en dat staat boven. De cursor gaat mee:
+    // op een telefoon klapt het toetsenbord dan in, en een schermlezer begint bij het antwoord.
     const eerste = [ageResult, result].find((paneel) => !paneel.hidden);
+    eerste?.focus({ preventScroll: true });
     eerste?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
 
-  function fail(message: string) {
+  /** De melding, met de cursor bij het veld waar het om gaat. */
+  function fail(message: string, field: HTMLElement) {
     errorNote.textContent = message;
     errorNote.hidden = false;
     result.hidden = true;
     ageResult.hidden = true;
+    field.focus();
   }
 
   function render(area: string, amount: number) {
     const country = byArea[area];
     const placed = placeAmount(country, amount);
-    const ranked = rankAcrossCountries(index.countries, amount);
+    /** De andere landen, dus zonder dat van de bezoeker: dat staat al in de kop. */
+    const others = rankAcrossCountries(index.countries.filter((c: any) => c.area !== area), amount);
 
     /**
      * Drie gevallen en niet twee. `aboveMedian` is `>=`, dus een bedrag dat precies op de
@@ -136,10 +159,11 @@
     });
 
     el('lead-line').textContent = copy.country.lead({
-      times: times(placed.timesMedian),
-      aboveIn: ranked.aboveIn,
-      total: ranked.total,
-      above: placed.aboveMedian,
+      /** Bij nul of schuld zegt een verhouding niets: "−0,1× het middelste huishouden". */
+      times: amount > 0 ? times(placed.timesMedian) : null,
+      exact: placed.differenceFromMedian === 0,
+      aboveIn: others.aboveIn,
+      others: others.total,
     });
 
     el('stat-you').textContent = money(amount);
@@ -156,50 +180,92 @@
       g,
     });
 
-    el('see-country').setAttribute('href', `/wealth/${area.toLowerCase()}/`);
+    el('see-country').setAttribute('href', linkTo(`/wealth/${area.toLowerCase()}/`, lang));
 
     el('chart-caption').textContent = copy.country.caption({
       period: formatPeriod(index.latestPeriod),
     });
 
-    drawChart(ranked, amount);
     result.hidden = false;
+    chart('country-chart', {
+      title: copy.country.chartTitle,
+      titleId: 'chart-title',
+      rows: [...index.countries]
+        .sort((a: any, b: any) => b.median - a.median)
+        .map((c: any) => ({ label: c.name, value: c.median, mine: c.area === area, lit: amount >= c.median })),
+      amount,
+      labels: 92,
+      rowHeight: 22,
+    });
+  }
+
+  type Bars = {
+    title: string;
+    titleId: string;
+    rows: { label: string; value: number; mean?: number | null; mine: boolean; lit: boolean }[];
+    amount: number;
+    /** De breedte van de namen links, in pixels. */
+    labels: number;
+    rowHeight: number;
+  };
+
+  /** Per grafiek wat erin staat, en op welke breedte hij het laatst getekend is. */
+  const charts = new Map<Element, { spec: Bars; width: number }>();
+  const resized = new ResizeObserver((entries) => entries.forEach(({ target }) => paint(target)));
+
+  function chart(id: string, spec: Bars) {
+    const svg = el(id);
+    charts.set(svg, { spec, width: 0 });
+    paint(svg);
+    resized.observe(svg);
   }
 
   /**
-   * De staafgrafiek staat in `.panel`, dus op een donker vlak: de kleuren hieronder zijn
-   * de donkere tokens van ha.css en niet die van de oude stylesheet.
+   * De staafgrafieken, op ware grootte: één eenheid in de tekening is één pixel.
+   *
+   * Tot 27 december 2026 had de tekening een vaste breedte van 640 en rekte de browser hem uit.
+   * Op een telefoon waren de letters daardoor vijf pixels hoog. Nu tekent hij zich op de breedte
+   * die er is, en opnieuw als die verandert.
+   *
+   * De bedragen staan in een eigen kolom rechts. Achter de balk liepen de lijn van jouw bedrag
+   * en die van het gemiddelde er dwars doorheen.
+   *
+   * Hij staat in `.panel`, dus op een donker vlak: de kleuren zijn de donkere tokens van ha.css.
    */
-  function drawChart(ranked: any, amount: number) {
-    const svg = el('country-chart');
-    const rows = [...ranked.countries].sort((a: any, b: any) => b.median - a.median);
-    const W = 640, rowH = 19, padTop = 8, padLeft = 118, padRight = 76;
-    const H = padTop + rows.length * rowH + 26;
-    const max = Math.max(...rows.map((r: any) => r.median), amount) * 1.05;
-    const x = (v: number) => padLeft + (Math.max(v, 0) / max) * (W - padLeft - padRight);
+  function paint(svg: Element) {
+    const drawn = charts.get(svg);
+    const width = Math.round(svg.getBoundingClientRect().width);
+    if (!drawn || width === 0 || width === drawn.width) return;
+    drawn.width = width;
 
-    const bars = rows.map((r: any, i: number) => {
-      const y = padTop + i * rowH;
-      const width = Math.max(x(r.median) - padLeft, 1);
-      const above = amount >= r.median;
+    const { title, titleId, rows, amount, labels, rowHeight } = drawn.spec;
+    const top = 4, values = 54;
+    const bottom = top + rows.length * rowHeight;
+    const height = bottom + 26;
+    const max = Math.max(...rows.flatMap((row) => [row.value, row.mean ?? 0]), amount);
+    const x = (value: number) => labels + (Math.max(value, 0) / max) * (width - labels - values);
+
+    const bars = rows.map((row, i) => {
+      const y = top + i * rowHeight;
+      const line = y + rowHeight / 2 + 4.5;
+      const ink = row.mine ? 'font-weight="700" fill="currentColor"' : 'fill="var(--text-2)"';
       return `
-          <text x="${padLeft - 8}" y="${y + 12}" text-anchor="end" font-size="11"
-                fill="${above ? 'currentColor' : 'var(--text-2)'}">${r.name}</text>
-          <rect x="${padLeft}" y="${y + 3}" width="${width.toFixed(1)}" height="${rowH - 7}" rx="2"
-                fill="${above ? 'var(--data)' : 'oklch(1 0 0 / .14)'}" />
-          <text x="${(x(r.median) + 6).toFixed(1)}" y="${y + 12}" font-size="10"
-                fill="var(--text-2)">${money(r.median, { compact: true })}</text>`;
+          <text x="${labels - 10}" y="${line}" text-anchor="end" font-size="13" ${ink}>${row.label}</text>
+          <rect x="${labels}" y="${y + 4}" width="${Math.max(x(row.value) - labels, 1).toFixed(1)}" height="${rowHeight - 8}" rx="2"
+                fill="${row.lit ? 'var(--data)' : 'oklch(1 0 0 / .16)'}" />
+          ${row.mean == null ? '' : `<line x1="${x(row.mean).toFixed(1)}" y1="${y + 2}" x2="${x(row.mean).toFixed(1)}" y2="${y + rowHeight - 2}"
+                stroke="currentColor" stroke-opacity=".7" stroke-width="2" stroke-dasharray="3 3" />`}
+          <text x="${width}" y="${line}" text-anchor="end" font-size="13" ${ink}>${money(row.value, { compact: true })}</text>`;
     }).join('');
 
-    const markerX = x(amount).toFixed(1);
+    const you = x(amount);
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
     svg.innerHTML = `
-        <title id="chart-title">${copy.country.chartTitle}</title>
+        <title id="${titleId}">${title}</title>
         ${bars}
-        <line x1="${markerX}" y1="${padTop - 2}" x2="${markerX}" y2="${padTop + rows.length * rowH + 2}"
-              stroke="#fff" stroke-width="2" />
-        <text x="${markerX}" y="${H - 8}" text-anchor="middle" font-size="11"
+        <line x1="${you.toFixed(1)}" y1="0" x2="${you.toFixed(1)}" y2="${bottom + 4}" stroke="#fff" stroke-width="2" />
+        <text x="${Math.min(Math.max(you, 56), width - 56).toFixed(1)}" y="${height - 6}" text-anchor="middle" font-size="13"
               font-weight="700" fill="var(--glow)">${copy.you} · ${money(amount, { compact: true })}</text>`;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   }
 
   /**
@@ -228,7 +294,7 @@
       name: country.name,
       band: slot.label,
       median: money(slot.median),
-      times: placed.timesMedian === null ? null : times(placed.timesMedian),
+      times: placed.timesMedian === null || amount <= 0 ? null : times(placed.timesMedian),
       aboveMean: placed.aboveMean,
       mean: money(slot.mean),
       margin: placed.margin ? money(placed.margin) : null,
@@ -264,44 +330,17 @@
       g,
     });
 
-    drawAgeChart(country, amount, slot);
     ageResult.hidden = false;
-  }
-
-  function drawAgeChart(country: any, amount: number, slot: any) {
-    const svg = el('age-chart');
-    const rows = country.bands.filter((b: any) => b.median !== null);
-    const W = 640, rowH = 30, padTop = 10, padLeft = 86, padRight = 84;
-    const H = padTop + rows.length * rowH + 28;
-    const max = Math.max(...rows.map((r: any) => Math.max(r.median, r.mean ?? 0)), amount) * 1.05;
-    const x = (v: number) => padLeft + (Math.max(v, 0) / max) * (W - padLeft - padRight);
-
-    const bars = rows.map((r: any, i: number) => {
-      const y = padTop + i * rowH;
-      const mine = r.code === slot.code;
-      const width = Math.max(x(r.median) - padLeft, 1);
-      const meanX = r.mean === null ? null : x(r.mean).toFixed(1);
-      return `
-          <text x="${padLeft - 8}" y="${y + 17}" text-anchor="end" font-size="11"
-                font-weight="${mine ? 700 : 400}"
-                fill="${mine ? 'currentColor' : 'var(--text-2)'}">${r.code}</text>
-          <rect x="${padLeft}" y="${y + 5}" width="${width.toFixed(1)}" height="${rowH - 13}" rx="2"
-                fill="${mine ? 'var(--data)' : 'oklch(1 0 0 / .14)'}" />
-          ${meanX === null ? '' : `<line x1="${meanX}" y1="${y + 2}" x2="${meanX}" y2="${y + rowH - 6}"
-                stroke="var(--text-2)" stroke-width="2" stroke-dasharray="2 2" />`}
-          <text x="${(x(r.median) + 6).toFixed(1)}" y="${y + 17}" font-size="10"
-                fill="var(--text-2)">${money(r.median, { compact: true })}</text>`;
-    }).join('');
-
-    const markerX = x(amount).toFixed(1);
-    svg.innerHTML = `
-        <title id="age-chart-title">${copy.age.chartTitle}</title>
-        ${bars}
-        <line x1="${markerX}" y1="${padTop - 2}" x2="${markerX}" y2="${padTop + rows.length * rowH + 2}"
-              stroke="#fff" stroke-width="2" />
-        <text x="${markerX}" y="${H - 8}" text-anchor="middle" font-size="11"
-              font-weight="700" fill="var(--glow)">${copy.you} · ${money(amount, { compact: true })}</text>`;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    chart('age-chart', {
+      title: copy.age.chartTitle,
+      titleId: 'age-chart-title',
+      rows: country.bands
+        .filter((b: any) => b.median !== null)
+        .map((b: any) => ({ label: b.code.replace('-', '–'), value: b.median, mean: b.mean, mine: b.code === slot.code, lit: b.code === slot.code })),
+      amount,
+      labels: 56,
+      rowHeight: 32,
+    });
   }
 
   /**
@@ -311,11 +350,14 @@
    */
   (function restore() {
     const saved = readProfile();
-    const select = el('country') as HTMLSelectElement;
-    if (typeof saved.country === 'string' && [...select.options].some((o) => o.value === saved.country)) {
-      select.value = saved.country;
+    const area = typeof saved.country === 'string' ? ecbCode(saved.country) : '';
+    if (byArea[area]) {
+      countryField.value = area;
+      /** Pas als de kaart en de tabel luisteren; `readyState` is hier al 'interactive' (zie MetricPersonal). */
+      if (document.readyState === 'complete') tellCountry('restore');
+      else document.addEventListener('DOMContentLoaded', () => tellCountry('restore'));
     }
-    if (Number.isFinite(saved[AGE_KEY])) (el('age') as HTMLInputElement).value = String(saved[AGE_KEY]);
+    if (Number.isFinite(saved[AGE_KEY])) ageField.value = String(saved[AGE_KEY]);
   })();
 
   /**
@@ -329,7 +371,7 @@
   const tryButton = el('try-example');
 
   function refreshExample() {
-    const country = byArea[(el('country') as HTMLSelectElement).value];
+    const country = byArea[countryField.value];
     if (!country || !Number.isFinite(country.median)) {
       tryButton.hidden = true;
       return;
@@ -343,18 +385,24 @@
   }
 
   tryButton.addEventListener('click', () => {
-    const country = byArea[(el('country') as HTMLSelectElement).value];
+    const country = byArea[countryField.value];
     if (!country) return;
-    (el('amount') as HTMLInputElement).value = String(Math.round(country.median));
+    amountField.value = String(Math.round(country.median));
     form.requestSubmit();
   });
 
-  el('country').addEventListener('change', refreshExample);
+  countryField.addEventListener('change', () => {
+    errorNote.hidden = true;
+    refreshExample();
+    mergeProfile({ country: eurostatCode(countryField.value) });
+    tellCountry('form');
+  });
+  for (const field of [ageField, amountField]) field.addEventListener('input', () => (errorNote.hidden = true));
   refreshExample();
 
   el('share').addEventListener('click', async () => {
-    const area = (el('country') as HTMLSelectElement).value;
-    const amount = Number((el('amount') as HTMLInputElement).value);
+    const area = countryField.value;
+    const amount = Number(amountField.value);
     const ranked = rankAcrossCountries(index.countries, amount);
     const country = byArea[area];
     const text = copy.share
@@ -363,6 +411,7 @@
         total: ranked.total,
         name: country.name,
         median: money(country.median),
+        url: new URL(linkTo('/wealth/', lang), location.origin).href,
         g,
       })
       .join('\n');

@@ -20,6 +20,7 @@
  */
 export default {
   errors: {
+    countryMissing: 'Choose your country first.',
     amountMissing: 'Enter a figure for what your household is worth.',
     amountRange: 'Enter an amount between −€5 million and €100 million.',
     ageRange: 'Enter an age between 16 and 110, or leave that field empty.',
@@ -35,19 +36,24 @@ export default {
           : `Below the median household in ${g.withArticle(name)}`,
 
     /**
-     * De openingszin. Drie gevallen, want "het zou nog steeds boven de mediaan liggen in
-     * 0 van de 21 landen" is onzin en dat is precies wat er uit één sjabloonzin rolt.
+     * De openingszin: eerst het eigen land, dan de andere. Alle uitersten hebben een eigen
+     * vorm, want "nog steeds boven de mediaan in 0 van de landen" is onzin en dat is precies
+     * wat er uit één sjabloonzin rolt. `others` telt het eigen land niet mee; tot 27 december
+     * 2026 stond er "3 of the other 21 countries", en dat zijn er 20.
      */
-    lead: ({ times, aboveIn, total, above }) => {
-      if (aboveIn === 0) {
-        return `That is ${times} the median household, and below the median in every one of the ${total} countries here.`;
-      }
-      if (aboveIn === total) {
-        return `That is ${times} the median household — above the median in all ${total} countries here.`;
-      }
-      return above
-        ? `That is ${times} the median household, and above the median in ${aboveIn} of the ${total} countries here.`
-        : `That is ${times} the median household at home, but it would still sit above the median in ${aboveIn} of the other ${total} countries.`;
+    lead: ({ times, exact, aboveIn, others }) => {
+      const there = exact
+        ? 'Half of the households there have more, half have less.'
+        : times
+          ? `That is ${times} what the median household there has.`
+          : 'That is less than the median household there has.';
+      const elsewhere =
+        aboveIn === 0
+          ? `below the median in each of the other ${others} countries`
+          : aboveIn === others
+            ? `above the median in all ${others} other countries`
+            : `above the median in ${aboveIn} of the other ${others} countries`;
+      return `${there} The same amount is ${elsewhere}.`;
     },
 
     /** Alleen uitspraken die de data draagt: tussen welke twee groepsgemiddelden val je. */
@@ -65,7 +71,7 @@ export default {
     },
 
     caption: ({ period }) =>
-      `Median household net wealth per country, ${period}. Your amount is the marked line.`,
+      `Net wealth of the median household per country, ${period}. White line: your amount. Colored bars: countries where it is above the median.`,
     chartTitle: 'Median household net wealth by country, with your amount marked',
   },
 
@@ -81,10 +87,11 @@ export default {
       const half =
         `Half of households in ${g.withArticle(name)} whose reference person is ${band} ` +
         `are worth less than ${median}, half more.`;
-      const where = times === null ? '' : ` Your amount is ${times} that middle.`;
+      /** Zonder verhouding (nul of schuld) verwijst "It" nergens naar. */
+      const where = times === null ? ' Your amount' : ` Your amount is ${times} that middle. It`;
       const average = aboveMean
-        ? ` It is above the average for the group too (${mean}) — a higher bar, because a handful of large fortunes pull every average up.`
-        : ` It is still below the average for that group (${mean}), which sits well above the middle because a handful of large fortunes pull it up.`;
+        ? ` is above the average for the group too (${mean}) — a higher bar, because a handful of large fortunes pull every average up.`
+        : ` is still below the average for that group (${mean}), which sits well above the middle because a handful of large fortunes pull it up.`;
       const give = margin ? ` The survey puts the middle at ${median} give or take ${margin}.` : '';
       return half + where + average + give;
     },
@@ -111,12 +118,12 @@ export default {
     source: ({ wave, name, fieldwork, g }) =>
       `ECB Household Finance and Consumption Survey, wave ${wave}. Fieldwork in ` +
       `${g.withArticle(name)} ran ${fieldwork}. The survey is measured differently and at a different ` +
-      'moment from the quarterly accounts in the panel above, so these figures sit at a different level ' +
+      'moment from the quarterly accounts in the panel below, so these figures sit at a different level ' +
       '— the two are not comparable with each other.',
 
     caption: ({ name, g }) =>
-      `Net wealth by age of the reference person in ${g.withArticle(name)}: the middle (bar) and the average (line). ` +
-      'Your amount is the marked line.',
+      `Net wealth in ${g.withArticle(name)} by age of the reference person. Bar: the middle household. ` +
+      'Dashed line: the average. White line: your amount.',
     chartTitle: 'Net wealth by age of the reference person, with your amount marked',
   },
 
@@ -127,10 +134,10 @@ export default {
     `Try the median household in ${g.withArticle(name)} (${amount}).`,
 
   share: {
-    lines: ({ aboveIn, total, name, median, g }) => [
+    lines: ({ aboveIn, total, name, median, url, g }) => [
       `My household would sit above the median in ${aboveIn} of ${total} European countries.`,
       `In ${g.withArticle(name)} the median household is worth ${median}.`,
-      'humanaverage.com/wealth',
+      url,
     ],
     copied: 'Copied',
     prompt: 'Copy your result:',
