@@ -10,6 +10,7 @@
     "check": "node scripts/check-pages.mjs",
     "check:all": "node scripts/check-all.mjs",
     "check:clicks": "node scripts/check-clicks.mjs",
+    "check:consent": "node scripts/check-consent.mjs",
     "check:country": "node scripts/check-country-pages.mjs",
     "notes:measure": "node scripts/measure-notes.mjs",
     "locales:build": "node scripts/build-locale-names.mjs && node scripts/build-locale-metrics.mjs",

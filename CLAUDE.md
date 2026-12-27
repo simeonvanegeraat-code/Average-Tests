@@ -72,7 +72,8 @@ npm run maps                 # de kaartafbeeldingen, na elke verversing (vraagt 
 npm run og                   # de deelafbeeldingen van pagina's zonder kaart (vraagt Chrome)
 npm run check -- pension-age # een gebouwde pagina nalopen in zeven weergaven
 npm run check:all            # hetzelfde voor de hele site, veel tegelijk (een paar minuten)
-npm run check:clicks         # echt klikken en typen, op een laptop en een telefoon (een halve minuut)
+npm run check:clicks         # echt klikken en typen, op een laptop en een telefoon (twee minuten)
+npm run check:consent        # het cookiescherm van Google; met `-- --live` op de echte site
 
 npm run dates                # wanneer elke pagina voor het laatst veranderde, voor de sitemap
 npm run indexnow -- --dry    # welke pagina's Bing te horen zou krijgen; zonder --dry gaat het echt
@@ -89,7 +90,8 @@ en het adres.
 
 **Bouw niet terwijl een `check` loopt.** Hij leest `dist/`, en een nieuwe build haalt de bestanden
 onder hem weg. `check` kijkt of een pagina klopt zolang je er niets aan doet, `check:clicks` of hij
-het doet als je hem gebruikt. Draai ze allebei voor elke PR die de site verandert.
+het doet als je hem gebruikt. Draai ze allebei voor elke PR die de site verandert. Werken er twee
+sessies tegelijk, geef `check:all` dan in één van de twee `FROM=2000`, anders delen ze hun poorten.
 
 **Na een verversing hoort `npm run maps`.** De kaarten in `public/maps/` zijn kopieën van de
 cijfers. Vergeet je het, dan stopt `npm run build` met de naam van de kaart die achterloopt.
@@ -233,15 +235,21 @@ Eventnamen voor de meting liggen vast, wijzig ze niet stilletjes:
 
 ## Advertenties
 
-**Nog geen advertentiecode.** `ads.txt` blijft zoals hij is. Komen er advertenties, dan is
-dat één gecoördineerde stap: gecertificeerde CMP-banner, bijgewerkt privacybeleid, dán pas
-de code. Niet andersom.
+**Het cookiescherm van Google staat aan; advertenties zijn er nog niet.** Simeon wil dat
+scherm op de site. Het komt van Google mee met de advertentiecode, en alles hangt aan één
+schakelaar, `ADS_ON` in `src/lib/ads.js`: de code, de knop in de voettekst en de tekst op
+`/privacy/`. **Zet hem niet uit zonder het te vragen.** Een sessie deed dat op 26 december
+2026 op eigen gezag, en de dag erna moest Simeon er zelf om vragen. `npm run check:consent`
+kijkt of het scherm er staat en werkt.
 
-Die stap is al gebouwd en staat sinds 26 december 2026 uit, met één schakelaar: `ADS_ON` in
-`src/lib/ads.js`. Aan zetten geeft de advertentiecode, het toestemmingsscherm van Google, de
-knop in de voettekst en de bijbehorende tekst op `/privacy/`. Dat moet **vóór** een
-AdSense-aanvraag, want Google beoordeelt de site met de code erop. Tot die tijd kostte het
-scherm alleen bezoekers. Simeon wil eerst bezoekers en dan pas aanvragen.
+**De huidige site is nog nooit door AdSense beoordeeld.** De afwijzing "Content van weinig
+waarde" is van 6 februari 2026 en gaat over de oude site met reactietests. Google vraagt drie
+dingen: goede eigen inhoud, onderhoud, en "oprechte interesse van gebruikers". Dat laatste is
+het zwakke punt, dus eerst bezoekers en dan aanvragen; de knop drukt Simeon in. `ads.txt`
+staat goed en blijft zoals hij is.
+
+**EUDebtMap en HumanAverage krijgen een link naar elkaar zodra AdSense deze site heeft
+goedgekeurd**, niet eerder (Simeon, 27 december 2026).
 
 Plekken hoor je in het ontwerp mee te nemen: **nooit tussen invoer en antwoord**, wel
 eronder, en let op layout shift.
@@ -278,7 +286,7 @@ eronder, en let op layout shift.
 - Een CMS, een nieuwsbrief, e-mailverzameling.
 - Een percentiel op de bestaande reactietijd-, typ- en geheugentests: daar bestaat geen
   representatieve dataset van.
-- Advertentiecode en cookiebanner, tot de stap hierboven.
+- Advertentieplekken op de pagina's, tot AdSense de site heeft goedgekeurd.
 
 Op de later-lijst, dus niet "buiten scope" maar ook niet nu: **de geld-categorie**
 (inkomen en vermogen), en het dagelijkse raadspel herbouwen op Europese data.

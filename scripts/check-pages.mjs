@@ -43,6 +43,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readFile, readdir, mkdir, writeFile, rm } from 'node:fs/promises';
 import { extname, join } from 'node:path';
+import { QUIET, WITHOUT_ADS } from './lib/browser.mjs';
 
 const DIST = new URL('../dist/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const SHOT_DIR = new URL('../dist-shots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -157,7 +158,7 @@ async function browser() {
 
   const chrome = spawn(CHROME, [
     '--headless=new', `--remote-debugging-port=${DEBUG}`, `--user-data-dir=${PROFILE}`,
-    '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', 'about:blank',
+    '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', ...QUIET, WITHOUT_ADS, 'about:blank',
   ], { stdio: 'ignore' });
 
   chrome.on('error', (error) => {
@@ -583,8 +584,15 @@ async function main() {
   }
 
   socket.close();
-  chrome.kill();
   server.close();
+  /**
+   * De browsermap opruimen. Elke poort heeft zijn eigen map van zo'n 30 MB, en `check:all` gebruikt
+   * er 150. Die bleven staan tot de schijf op 27 december 2026 vol was en niets meer werkte.
+   */
+  const gone = new Promise((done) => chrome.once('exit', done));
+  chrome.kill();
+  await Promise.race([gone, new Promise((done) => setTimeout(done, 3000))]);
+  await rm(PROFILE, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {});
 
   console.log(`\n${list.length} pagina('s), ${views.length} weergave(n), ${checked} controles${shots ? `, afdrukken in dist-shots/` : ''}`);
   if (problems.length) {

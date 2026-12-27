@@ -31,19 +31,33 @@ export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /** De twee schermen waarop elke klikproef draait: een laptop en een telefoon. */
 export const SCREENS = [{ width: 1280, height: 900 }, { width: 390, height: 844 }];
 
-/** De map serveren zoals Vercel dat doet: /pad/ wordt /pad/index.html. */
+/**
+ * Een proefbrowser haalt geen onderdelen van Chrome zelf op. Zonder deze vlaggen downloadt elke
+ * verse browser er zo'n 25 MB van naar de tijdelijke map, en die blijven liggen als hij stopt. Op
+ * 27 december 2026 was dat 17 GB en stond de schijf vol.
+ */
+export const QUIET = ['--disable-component-update', '--disable-background-networking', '--disable-sync', '--disable-default-apps'];
+
+/**
+ * Laat Google's advertentieserver niet weten dat er een proef loopt. De pagina's dragen het echte
+ * advertentienummer, en duizenden keren laden vanaf één computer is geen bezoek. Geldt voor elke
+ * proef behalve `check:consent`, die het cookiescherm van Google juist nodig heeft.
+ */
+export const WITHOUT_ADS = '--host-resolver-rules=MAP pagead2.googlesyndication.com ~NOTFOUND';
+
+/** Wat er op een adres staat, zoals Vercel het serveert: /pad/ wordt /pad/index.html. */
+async function fileAt(dist, address) {
+  let path = decodeURIComponent(new URL(address, 'http://x').pathname);
+  if (path.endsWith('/')) path += 'index.html';
+  const type = TYPES[extname(path)] ?? 'application/octet-stream';
+  return readFile(join(dist, path)).then((body) => ({ status: 200, type, body }), () => ({ status: 404, type: 'text/plain', body: Buffer.from('niet gevonden') }));
+}
+
 async function serve(dist) {
   const server = createServer(async (request, response) => {
-    let path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
-    if (path.endsWith('/')) path += 'index.html';
-    try {
-      const body = await readFile(join(dist, path));
-      response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' });
-      response.end(body);
-    } catch {
-      response.writeHead(404);
-      response.end('niet gevonden');
-    }
+    const { status, type, body } = await fileAt(dist, request.url);
+    response.writeHead(status, { 'content-type': type });
+    response.end(body);
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   return server;
@@ -58,14 +72,18 @@ async function freePort() {
   return port;
 }
 
-export async function openBrowser({ dist = DIST, width = 1280, height = 900 } = {}) {
-  const server = await serve(dist);
-  const origin = `http://localhost:${server.address().port}`;
+/**
+ * Standaard staat de site op localhost. Met `at` ziet de browser hem onder dat adres: met `dist`
+ * is het nog steeds de gebouwde map, met `dist: null` de site die daar echt staat.
+ */
+export async function openBrowser({ dist = DIST, width = 1280, height = 900, at = null, language = 'en-GB' } = {}) {
+  const server = at ? null : await serve(dist);
+  const origin = at ?? `http://localhost:${server.address().port}`;
   const debug = await freePort();
   const profile = await mkdtemp(join(tmpdir(), 'ha-klik-'));
   const chrome = spawn(
     CHROME,
-    ['--headless=new', `--remote-debugging-port=${debug}`, `--user-data-dir=${profile}`, '--disable-gpu', '--hide-scrollbars', '--no-first-run', 'about:blank'],
+    ['--headless=new', `--remote-debugging-port=${debug}`, `--user-data-dir=${profile}`, '--disable-gpu', '--hide-scrollbars', '--no-first-run', ...QUIET, `--accept-lang=${language}`, ...(at ? [] : [WITHOUT_ADS]), 'about:blank'],
     { stdio: 'ignore' },
   );
   running.add(chrome);
@@ -93,6 +111,7 @@ export async function openBrowser({ dist = DIST, width = 1280, height = 900 } = 
       waiting.delete(message.id);
     }
     if (message.method === 'Page.loadEventFired') loaded();
+    if (message.method === 'Fetch.requestPaused') answer(message.params);
     if (message.method === 'Runtime.exceptionThrown') errors.push(message.params.exceptionDetails.exception?.description?.split('\n')[0]);
     if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') errors.push(message.params.args.map((arg) => arg.value).join(' '));
   };
@@ -102,6 +121,11 @@ export async function openBrowser({ dist = DIST, width = 1280, height = 900 } = 
       waiting.set(last, resolve);
       socket.send(JSON.stringify({ id: last, method, params }));
     });
+  /** Een aanvraag voor `at`, beantwoord uit de gebouwde map. */
+  const answer = async ({ requestId, request }) => {
+    const { status, type, body } = await fileAt(dist, request.url);
+    send('Fetch.fulfillRequest', { requestId, responseCode: status, responseHeaders: [{ name: 'content-type', value: type }], body: body.toString('base64') });
+  };
   /** Voert iets uit in de pagina en geeft de waarde terug. Een fout daar is een fout hier. */
   const ev = async (expression) => {
     const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
@@ -111,6 +135,7 @@ export async function openBrowser({ dist = DIST, width = 1280, height = 900 } = 
 
   await send('Page.enable');
   await send('Runtime.enable');
+  if (at && dist) await send('Fetch.enable', { patterns: [{ urlPattern: `${at}/*` }] });
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
 
@@ -130,7 +155,7 @@ export async function openBrowser({ dist = DIST, width = 1280, height = 900 } = 
   };
 
   return {
-    origin, width, height, errors, send, ev, press,
+    origin, width, height, errors, send, ev, press, until,
 
     async go(path) {
       errors.length = 0;
@@ -190,7 +215,7 @@ export async function openBrowser({ dist = DIST, width = 1280, height = 900 } = 
 
     async stop() {
       socket.close();
-      server.close();
+      server?.close();
       const gone = new Promise((resolve) => chrome.once('exit', resolve));
       chrome.kill();
       running.delete(chrome);

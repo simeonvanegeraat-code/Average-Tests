@@ -21,6 +21,8 @@ import { inParallel } from './lib/browser.mjs';
 
 const LIMIT = Number(process.env.MAX ?? Math.min(16, Math.max(4, availableParallelism() - 2)));
 const PATIENCE = 120_000;
+/** Telt op bij alle poorten. Nodig als een andere sessie op dezelfde computer ook controleert. */
+const FROM = Number(process.env.FROM ?? 0);
 const script = new URL('./check-pages.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 
 /** Git Bash maakt van een losse schuine streep een pad op je schijf, vandaar `home`. */
@@ -40,7 +42,7 @@ const parts = [
 /** Eén deel, op eigen poorten. Geeft wat het zei, en of het op tijd klaar was. */
 const run = (args, at) =>
   new Promise((resolve) => {
-    const child = spawn(process.execPath, [script, ...args], { env: { ...process.env, CHECK_PORT: String(8101 + at), CHECK_DEBUG_PORT: String(9341 + at) } });
+    const child = spawn(process.execPath, [script, ...args], { env: { ...process.env, CHECK_PORT: String(8101 + FROM + at), CHECK_DEBUG_PORT: String(9341 + FROM + at) } });
     let said = '';
     child.stdout.on('data', (chunk) => (said += chunk));
     child.stderr.on('data', (chunk) => (said += chunk));
