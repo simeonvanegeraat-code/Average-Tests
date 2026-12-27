@@ -527,7 +527,7 @@ async function main() {
   const prefix = lang === 'en' ? '' : '/nl';
   const readJson = async (p) =>
     JSON.parse(await readFile(new URL(`../${p}`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), 'utf8'));
-  const uiText = (await readJson(`src/locales/${lang}/ui.json`)).shell;
+  const { shell: uiText, game: gameText } = await readJson(`src/locales/${lang}/ui.json`);
   const metricText = await readJson(`src/locales/${lang}/metrics.json`);
   const targets = [
     { label: metricText['leaving-home'].label, panel: true },
@@ -536,6 +536,9 @@ async function main() {
     { label: uiText.notes, panel: false },
     { label: uiText.method, panel: false },
     { label: uiText.quiz, panel: false },
+    { label: gameText.title, panel: true },
+    /** De vierde link past pas vanaf 860px in de balk. Zie .nav-game in ha.css. */
+    { label: uiText.game, panel: false, from: 860 },
   ];
   for (const view of skipMenu ? [] : views) {
     await send('Emulation.setDeviceMetricsOverride', {
@@ -549,20 +552,21 @@ async function main() {
      *
      * /quiz/ staat hier sinds 14 december 2026 om precies die reden: hij hing alleen
      * in de voettekst en was daardoor onvindbaar. Een link in de balk alleen lost dat
-     * niet op, want onder 560px verbergt de balk zijn losse links — dus deze controle
-     * eist dat hij op élke breedte vanaf de kop te bereiken is, via balk of paneel.
+     * niet op, want onder 760px verbergt de balk zijn losse links — dus deze controle
+     * eist dat hij op élke breedte vanaf de kop te bereiken is, via balk of paneel. Voor
+     * /game/ geldt sinds 27 december 2026 hetzelfde.
      */
     await send('Page.navigate', { url: `http://127.0.0.1:${PORT}${list[0]}` });
     await until(evaluate, `document.readyState === 'complete' && !!document.querySelector('.nav')`);
     const reach = await evaluate(REACH);
-    for (const must of [`${prefix}/`, `${prefix}/method/`, `${prefix}/notes/`, `${prefix}/quiz/`]) {
+    for (const must of [`${prefix}/`, `${prefix}/method/`, `${prefix}/notes/`, `${prefix}/quiz/`, `${prefix}/game/`]) {
       if (!reach.includes(must)) problems.push(`kop ${view.width}px: ${must} is nergens vanaf de kop te bereiken`);
     }
     checked += 1;
 
-    for (const { label, panel } of targets) {
+    for (const { label, panel, from = 768 } of targets) {
       // Links die de balk op deze breedte opbergt, test je in het paneel.
-      if (!panel && view.width < 768) continue;
+      if (!panel && view.width < from) continue;
       await send('Page.navigate', { url: `http://127.0.0.1:${PORT}${list[0]}` });
       await until(evaluate, `document.readyState === 'complete' && !!document.querySelector('.nav')`);
       const where = panel ? 'paneel' : 'balk';

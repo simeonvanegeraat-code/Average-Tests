@@ -16,6 +16,7 @@
  * | `rise` | het artikel over de pensioenleeftijd van 2027: elke rij van de tabel, en alle links |
  * | `maps` | de kopieerknop bij een kaart, ook als de browser het kopiëren weigert |
  * | `links` | de kaartjes op /notes/ en de links van en naar artikelen |
+ * | `game` | /game/: een verloren, een gewonnen en een in één keer geraden spel, elke hint tegen de databestanden, delen, bewaren en middernacht |
  *
  * Er staat hier geen cijfer van de site: wat er hoort te staan komt uit de databestanden, of uit
  * een andere plek op dezelfde pagina. Een verversing maakt deze proeven dus niet stuk.
@@ -28,7 +29,8 @@
 import { readFile } from 'node:fs/promises';
 import { indexablePages, SITE } from './lib/built-pages.mjs';
 import { SCREENS, inParallel, openBrowser, sleep } from './lib/browser.mjs';
-import { localise } from '../src/lib/country-names.js';
+import { countryNames, localise } from '../src/lib/country-names.js';
+import { countryOn } from '../src/lib/game.js';
 import { legalCopy } from '../src/lib/legal-age-copy.js';
 import { legalRise } from '../src/lib/legal-rise.js';
 import { riseCopy } from '../src/lib/legal-rise-copy.js';
@@ -421,6 +423,200 @@ async function links(browser, path, check) {
   }
 }
 
+/* ---------- het land van de dag ---------- */
+async function game(browser, path, check) {
+  const { ev, click, send } = browser;
+  const lang = langOf(path);
+  const words = JSON.parse(await readFile(new URL(`../src/locales/${lang}/ui.json`, import.meta.url), 'utf8')).game;
+  const names = countryNames(lang);
+  const PICK = '[data-gm-pick]', GUESS = '[data-gm-form] .btn', SHARE = '[data-gm-share]';
+  const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => values[key]);
+  const shows = (name) => ev(`(() => { const part = document.querySelector('[data-gm-${name}]'); return part && part.getClientRects().length ? part.innerText.trim() : null; })()`);
+  const say = (name) => ev(text(`[data-gm-${name}]`));
+  const focused = (name) => ev(`document.activeElement === document.querySelector('[data-gm-${name}]')`);
+
+  /**
+   * De klok staat in de hand van de proef, zodat morgen en middernacht te proberen zijn. En een
+   * telefoon heeft een deelmenu; dat bestaat zonder venster niet, dus krijgt de proef een namaakmenu.
+   */
+  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+    const now = Date.now;
+    Date.now = () => now() + 864e5 * Number(sessionStorage.getItem('dagen') ?? 0);
+    if (sessionStorage.getItem('deelmenu')) Navigator.prototype.share = async (what) => {
+      if (window.dicht) throw new DOMException('dicht', 'AbortError');
+      window.gedeeld = what;
+    };
+  })()` });
+  const later = (days) => ev(`sessionStorage.setItem('dagen', ${days})`);
+
+  await fresh(browser, path);
+  await ev('sessionStorage.clear()');
+  await browser.go(path);
+  const today = await ev('Math.floor(Date.now() / 864e5)');
+
+  /** Welk cijfer in welke kolom staat zegt de pagina zelf, met de links onder het spel. De waarden komen uit de bestanden. */
+  const hrefs = await ev(`[...document.querySelectorAll('[data-gm-tile]')].map((tile) => tile.getAttribute('href'))`);
+  const files = await Promise.all(hrefs.map((href) => json(`${href.replace(/^\/nl|\//g, '')}/index.json`)));
+  const heads = await ev(`[...document.querySelectorAll('.gm-grid thead th')].slice(1).map((head) => head.textContent)`);
+  check(hrefs.length === 6 && heads.length === 6 && heads.every((head, i) => head.includes(files[i].latestYear)), 'boven elk cijfer staat zijn jaar', heads.join(' | '));
+  const values = files.map(({ countries, latestYear }) => new Map(countries.filter(({ year }) => year === String(latestYear)).map(({ code, total }) => [code, total])));
+  const playing = [...values[0].keys()].filter((code) => values.every((figure) => figure.has(code)));
+  const options = await ev(`[...document.querySelector('${PICK}').options].slice(1).map(({ value, text }) => [value, text])`);
+  check(same(options.map(([code]) => code).sort(), [...playing].sort()), 'je kunt elk land kiezen dat meedoet, en geen ander');
+  check(same(options.map(([, name]) => name), playing.map((code) => names[code]).sort((a, b) => a.localeCompare(b, lang))), 'de landen staan op alfabet');
+
+  /** De spellen hieronder raden maar een paar landen, dus de rest wordt hier vergeleken. */
+  const sent = await ev(`Object.fromEntries(JSON.parse(document.getElementById('gm-data').textContent).countries.map(({ code, values }) => [code, values]))`);
+  for (const code of playing) check(same(sent[code], values.map((figure) => figure.get(code))), `${names[code]}: het spel rekent met de cijfers uit de databestanden`, JSON.stringify(sent[code]));
+
+  const number = (value) => new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
+  const hintsFor = (secret, code) => values.map((figure) => (figure.get(secret) > figure.get(code) ? 'higher' : figure.get(secret) < figure.get(code) ? 'lower' : 'same'));
+  const rows = `[...document.querySelectorAll('[data-gm-row]')].map((row) => row.hasAttribute('aria-hidden') ? null : {
+    who: row.querySelector('[data-gm-who]').textContent,
+    cells: [...row.querySelectorAll('td')].map((cell) => {
+      const mark = getComputedStyle(cell.querySelector('.gm-icon'), '::before');
+      return [cell.dataset.gm, cell.textContent.replace(/\\s+/g, ' ').trim(), mark.maskImage.includes('h14') ? 'same' : mark.rotate === '180deg' ? 'lower' : 'higher'];
+    }),
+  })`;
+  /** Wat er in een rij hoort: de hint, het woord met het cijfer van het gekozen land, en het teken. */
+  const rowFor = (secret, code) => ({
+    who: names[code],
+    cells: hintsFor(secret, code).map((hint, i) => [hint, `${words.hints[hint]} ${words.than[hint]} ${number(values[i].get(code))}`, hint]),
+  });
+
+  /** Raadt een land, en legt de rij en de tekst voor een schermlezer naast de bestanden. */
+  const guess = async (secret, code, n, how = 'muis') => {
+    if (how === 'muis') {
+      await browser.choose(PICK, code);
+      const pressed = await click(GUESS);
+      check(pressed === 'ok', 'de knop is aanklikbaar', pressed);
+    }
+    const shown = (await ev(rows))[n - 1];
+    check(same(shown, rowFor(secret, code)), `${names[code]}: de zes hints kloppen met de databestanden`, JSON.stringify(shown));
+    const said = await say('say');
+    check(said.includes(names[code]) && hintsFor(secret, code).every((hint, i) => said.includes(`${words.hints[hint].toLowerCase()} ${words.than[hint]} ${number(values[i].get(code))}`)), `${names[code]}: een schermlezer hoort alle zes`, said);
+    check((await ev(rows)).filter(Boolean).length === n, `na poging ${n} staan er ${n} rijen`);
+    check((await ev(tooWide)) <= 0, 'niets is breder dan het scherm');
+  };
+
+  /** Alles wat er na het laatste land hoort te staan, en de tekst die je deelt. */
+  const finished = async (secret, codes, day) => {
+    const won = codes.at(-1) === secret;
+    const verdict = await shows('verdict');
+    const wanted = !won ? words.lost : codes.length === 1 ? words.wonAtOnce : words.won;
+    check(verdict?.includes(names[secret]) && fill(wanted, { country: '', n: codes.length }).split(/\s+/).every((word) => verdict.includes(word)), 'de uitslag noemt het land', verdict);
+    check((await shows('form')) === null && (await shows('name')) === names[secret], 'het land staat op de plek van het formulier', await shows('name'));
+    const hints = codes.map((code) => hintsFor(secret, code));
+    const squares = await ev(`[...document.querySelectorAll('[data-gm-squares] i')].map((square) => [square.dataset.gm, square.getBoundingClientRect().width > 10, getComputedStyle(square).backgroundColor])`);
+    check(same(squares.map(([hint]) => hint), hints.flat()) && squares.every(([, big]) => big) && new Set(squares.map(([, , color]) => color)).size === new Set(hints.flat()).size, 'een vakje per hint, elke soort in zijn eigen kleur', JSON.stringify(squares));
+    const tiles = await ev(`[...document.querySelectorAll('[data-gm-tile]')].map((tile) => ({ text: tile.innerText.replace(/\\s+/g, ' '), value: tile.querySelector('[data-gm-tile-value]').innerText.trim(), rank: tile.querySelector('[data-gm-tile-rank]').innerText.trim() }))`);
+    check(tiles.every(({ value, rank, text: whole }, i) => value === number(values[i].get(secret)) && /\d/.test(rank) && whole.includes(files[i].latestYear)), 'onder het spel staan de zes cijfers van het land, met rang en jaar', JSON.stringify(tiles));
+    check(hrefs.every((href) => langOf(href) === lang) && (await Promise.all(hrefs.map((href) => fetch(`${browser.origin}${href}`)))).every((response) => response.ok), 'elk cijfer heeft een link naar zijn eigen pagina, in deze taal', hrefs.join(' '));
+    const next = await shows('next');
+    const left = Math.ceil((864e5 - (Date.now() % 864e5)) / 6e4);
+    check([left, left + 1].some((minutes) => next === fill(minutes < 60 ? words.nextSoon : words.next, { hours: Math.floor(minutes / 60), minutes: minutes % 60 })), 'er staat hoe lang het nog duurt tot middernacht UTC', next);
+    const date = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(day * 864e5);
+    return [
+      `${words.title}, ${date}: ${won ? codes.length : 'X'}/6`, '',
+      ...hints.map((row) => row.map((hint) => ({ higher: '🟧', lower: '🟦', same: '🟩' })[hint]).join('')), '',
+      `${SITE}${path}`,
+    ].join('\n');
+  };
+  const silent = (shared) => !playing.some((code) => shared.includes(names[code]));
+  const kept = () => ev(`${saved}.game`);
+
+  /* een lege keuze */
+  let secret = countryOn(today, playing);
+  check((await ev(rows)).every((row) => row === null) && (await say('count')) === fill(words.guessOf, { n: 1, total: 6 }), 'het spel begint leeg');
+  const pressed = await click(GUESS);
+  check(pressed === 'ok' && (await say('count')) === words.pickFirst && (await focused('pick')), 'zonder land komt er een melding, met de cursor bij het land', await say('count'));
+  check((await kept()) === undefined, 'er is nog niets bewaard');
+
+  /* een verloren spel */
+  const wrong = playing.filter((code) => code !== secret);
+  const six = Array.from({ length: 6 }, (_, i) => wrong[Math.floor((i * wrong.length) / 6)]);
+  for (const [i, code] of six.entries()) {
+    await guess(secret, code, i + 1);
+    if (i < 5) check((await say('count')) === fill(words.guessOf, { n: i + 2, total: 6 }) && (await ev(`document.querySelector('${PICK}').value === '' && document.querySelector('${PICK} option[value="${code}"]').disabled`)), `na poging ${i + 1} is de volgende aan de beurt, en kan ${names[code]} niet nog eens`);
+  }
+  await sleep(150);
+  check(await focused('verdict'), 'na de laatste poging staat de cursor op de uitslag');
+  const lost = await finished(secret, six, today);
+  await browser.clipboard(true);
+  await click(SHARE);
+  const shared = await ev('navigator.clipboard.readText()');
+  check(shared.replace(/\r/g, '') === lost && silent(shared), 'de gedeelde uitslag klopt en verklapt geen land', shared);
+  check((await shows('status')) === words.copied, 'de pagina zegt dat het gekopieerd is', await shows('status'));
+  check(same(await ev(saved), { game: { day: today, answer: secret, guesses: six } }), 'alleen het spel van vandaag is bewaard', JSON.stringify(await ev(saved)));
+
+  /* terugkomen, met een browser die kopiëren weigert */
+  await browser.clipboard(false);
+  await browser.go(path);
+  check(same(await ev(rows), six.map((code) => rowFor(secret, code))) && !(await focused('verdict')), 'na terugkomen staat het hele spel er weer');
+  await finished(secret, six, today);
+  await click(SHARE);
+  check((await ev(`(() => { const field = document.querySelector('[data-gm-text]'); return !field.hidden && document.activeElement === field && field.value.slice(field.selectionStart, field.selectionEnd); })()`)) === lost, 'mag kopiëren niet, dan staat de tekst geselecteerd in beeld');
+  await browser.clipboard(true);
+
+  /* middernacht, met de pagina open */
+  await later(1);
+  await ev(`document.dispatchEvent(new Event('visibilitychange'))`);
+  check((await shows('next')) === words.newDay && (await shows('verdict')) !== null, 'om middernacht blijft de uitslag staan en komt er een nieuw land bij', await shows('next'));
+  const again = await click('[data-gm-new]');
+  check(again === 'ok' && (await ev(rows)).every((row) => row === null) && (await focused('pick')) && (await shows('verdict')) === null, 'de knop begint het nieuwe land', again);
+  check((await kept()) === undefined, 'het spel van gisteren is weg');
+  const before = await shows('date');
+  await later(2);
+  await ev(`document.dispatchEvent(new Event('visibilitychange'))`);
+  check((await shows('date')) !== before, 'wie nog niets geraden heeft, krijgt om middernacht vanzelf het nieuwe land', await shows('date'));
+
+  /* een gewonnen spel, de eerste poging alleen met het toetsenbord */
+  secret = countryOn(today + 2, playing);
+  const key = async (name, code) => {
+    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: name, code: name, windowsVirtualKeyCode: code, ...(name === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) });
+    await sleep(80);
+  };
+  await ev(`document.querySelector('${PICK}').focus()`);
+  await key('ArrowDown', 40);
+  if ((await ev(`document.querySelector('${PICK}').value`)) === secret) await key('ArrowDown', 40);
+  const typed = await ev(`document.querySelector('${PICK}').value`);
+  await key('Tab', 9);
+  await key('Enter', 13);
+  check(playing.includes(typed) && typed !== secret, 'een land kiezen gaat met de pijltjestoetsen', typed);
+  await guess(secret, typed, 1, 'toetsen');
+  const other = playing.find((code) => ![typed, secret].includes(code));
+  await guess(secret, other, 2);
+  await guess(secret, secret, 3);
+  await sleep(150);
+  const won = await finished(secret, [typed, other, secret], today + 2);
+  await click(SHARE);
+  const wonText = await ev('navigator.clipboard.readText()');
+  check(wonText.replace(/\r/g, '') === won && silent(wonText), 'de gedeelde uitslag van een gewonnen spel klopt', wonText);
+
+  /* een dag later in één keer goed, en delen met het menu van een telefoon */
+  await later(3);
+  await ev(`sessionStorage.setItem('deelmenu', 1)`);
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await browser.go(path);
+  check((await kept()) === undefined && (await ev(rows)).every((row) => row === null), 'een bewaard spel van een andere dag telt niet meer');
+  secret = countryOn(today + 3, playing);
+  await guess(secret, secret, 1);
+  await sleep(150);
+  const once = await finished(secret, [secret], today + 3);
+  check((await say('share')) === words.shareSheet, 'op een telefoon heet de knop delen', await say('share'));
+  await ev('window.dicht = true');
+  await click(SHARE);
+  check((await shows('status')) === null && (await shows('text')) === null, 'het deelmenu sluiten geeft geen melding');
+  await ev('window.dicht = false');
+  await click(SHARE);
+  check((await ev('window.gedeeld?.text')) === once, 'het deelmenu krijgt dezelfde tekst', await ev('window.gedeeld?.text'));
+
+  check(browser.errors.length === 0, 'geen fouten in de browser', browser.errors.join(' | '));
+  await ev('sessionStorage.clear()');
+  await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+}
+
 /** Bij de links en de kopieerknop is één pagina per soort genoeg; ze komen uit hetzelfde onderdeel. */
 const both = (...paths) => paths.flatMap((path) => [path, `/nl${path}`]);
 const TESTS = {
@@ -431,6 +627,7 @@ const TESTS = {
   rise: [rise, having('class="rs-all"')],
   maps: [maps, both('/working-hours/', '/retirement-age/', '/wealth/', '/notes/retirement-age-2027/', '/notes/pension-age-europe/')],
   links: [links, both('/notes/', '/working-hours/', '/retirement-age/', '/unemployment/by-age/', '/wealth/', '/wealth/nl/', '/notes/pension-age-europe/', '/notes/eurostat-2021-series-break/')],
+  game: [game, having('id="gm-data"')],
 };
 
 const wanted = process.argv.slice(2);
