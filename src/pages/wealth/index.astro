@@ -32,6 +32,7 @@ const {
   euroArea,
   spread,
   widestGap,
+  gapCount,
   concentrated,
   sourceGap,
   steepest,
@@ -40,7 +41,8 @@ const {
   flattestCurve,
   surveySpread,
   middleClimb,
-  steeperThanEurope,
+  steeperCount,
+  steeperNames,
   peaks,
   money,
   times,
@@ -62,7 +64,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
     slot="head"
     path="/wealth/"
     name="Household net wealth by country in Europe"
-    description="Median and average household net wealth, by wealth group, housing situation and employment status, for 21 European countries."
+    description={`Median and average household net wealth, by wealth group, housing situation and employment status, for ${countries.length} European countries.`}
     variable="Household net wealth"
     coverage={wealthCoverage}
     dateModified={wealthIndexRaw.generated}
@@ -81,7 +83,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
         European Central Bank · {countries.length} countries · {period}
       </p>
       <h1 id="hero-title" data-reveal>
-        The middle household in Europe owns
+        The middle household in the euro area owns
         <span class="giant num">{money(euroArea.median, { compact: true })}</span>
       </h1>
       <p class="unit mono" data-reveal>
@@ -262,8 +264,8 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
             own country, against accounts for a single quarter — so its national median is not the
             same figure, and it is not higher or lower by any fixed amount. Across the {sourceGap.of} countries here the two differ
             by {times(sourceGap.middle.ratio)} in the middle case, from{' '}
-            {times(sourceGap.lowest.ratio)} in {sourceGap.lowest.name} to{' '}
-            {times(sourceGap.highest.ratio)} in {sourceGap.highest.name}. That is why each panel
+            {times(sourceGap.lowest.ratio)} in {withArticle(sourceGap.lowest.name)} to{' '}
+            {times(sourceGap.highest.ratio)} in {withArticle(sourceGap.highest.name)}. That is why each panel
             compares you only with figures from its own source, and why no sentence on this page
             puts one next to the other.
           </p>
@@ -284,15 +286,17 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
         <div class="tile">
           <b>{times(spread)}</b>
           <p>
-            between the highest and lowest median in the union — {richest.name}
-            at {money(richest.median)} against {poorest.name} at {money(poorest.median)}.
+            between the highest and the lowest median of the {countries.length} countries:{' '}
+            {withArticle(richest.name)} at {money(richest.median)} against{' '}
+            {withArticle(poorest.name)} at {money(poorest.median)}.
           </p>
         </div>
         <div class="tile">
           <b>{times(widestGap.gap)}</b>
           <p>
-            the gap between homeowners and renters in {widestGap.name}, the widest anywhere:
-            {money(widestGap.homeowners)} against {money(widestGap.renters)}.
+            between homeowners and renters in {withArticle(widestGap.name)}, the widest gap of the{' '}
+            {gapCount} countries that have both figures: {money(widestGap.homeowners)} against{' '}
+            {money(widestGap.renters)}.
           </p>
         </div>
         <div class="tile">
@@ -310,7 +314,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
     <div class="wrap">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">Age</p>
-        <h2 id="age-facts-title">Which country you live in matters. When you were born matters more.</h2>
+        <h2 id="age-facts-title">The country you live in matters. So does your age.</h2>
         <p>
           These figures come from the ECB's household survey, not from the quarterly accounts
           above, and they are not comparable with them: the two are measured differently and at
@@ -323,18 +327,17 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
           <b>{times(middleClimb)}</b>
           <p>
             between the youngest age group and the peak, in the middle country. The same survey's
-            national medians differ by {times(surveySpread)} from one end of Europe to the other
-            — and in {steeperThanEurope.length} of these countries
-            ({steeperThanEurope.map((c) => c.name).join(', ')}) age moves the figure further than
-            crossing the whole continent does.
+            national medians differ by {times(surveySpread)} between the highest and the lowest
+            country. In {steeperCount} of these countries, {steeperNames}, age moves the figure
+            further than that.
           </p>
         </div>
         <div class="tile">
           <b>{times(steepestCurve.climb)}</b>
           <p>
-            in {steepest.name}, the steepest climb here: {money(steepestCurve.youngest.median)} for the
+            in {withArticle(steepest.name)}, the steepest climb here: {money(steepestCurve.youngest.median)} for the
             {' '}{steepestCurve.youngest.label} group against {money(steepestCurve.peak.median)} at
-            {' '}{steepestCurve.peak.label}. In {flattest.name} the same step is
+            {' '}{steepestCurve.peak.label}. In {withArticle(flattest.name)} the same step is
             {' '}{times(flattestCurve.climb)}.
           </p>
         </div>
@@ -415,9 +418,10 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
             <dt>What the figures are</dt>
             <dd>
               The European Central Bank's <strong>Distributional Wealth Accounts</strong> break
-              household wealth down by position, housing situation and employment for each euro
-              area country. Net wealth is total assets minus total liabilities per household.
-              They are published quarterly; this page shows {period}.
+              household wealth down by position, housing situation and employment, for each of
+              these {countries.length} countries and for the euro area as a whole. Net wealth is
+              total assets minus total liabilities per household. They are published quarterly;
+              this page shows {period}.
             </dd>
           </div>
           <div>
@@ -431,9 +435,12 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
           <div>
             <dt>How far it reaches</dt>
             <dd>
-              {validation.countries} countries across {validation.quarters} quarters. Our pipeline
-              reconciles every published component against the published net wealth total before
-              anything appears here.
+              {validation.countries} countries across {validation.quarters} quarters. The euro
+              area here includes Bulgaria, in the earlier quarters as well, because that country has
+              used the euro since January 2026. The ECB does not publish it on its own in these
+              accounts. Hungary is in the table but does not use the euro. Our pipeline reconciles
+              every published component against the published net wealth total before anything
+              appears here.
             </dd>
           </div>
         </dl>

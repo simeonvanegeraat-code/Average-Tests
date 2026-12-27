@@ -38,6 +38,7 @@ const {
   euroArea,
   spread,
   widestGap,
+  gapCount,
   concentrated,
   sourceGap,
   steepest,
@@ -46,7 +47,8 @@ const {
   flattestCurve,
   surveySpread,
   middleClimb,
-  steeperThanEurope,
+  steeperCount,
+  steeperNames,
   peaks,
   money,
   times,
@@ -68,11 +70,11 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
     slot="head"
     path="/wealth/"
     name="Vermogen van huishoudens per land in Europa"
-    description="Mediaan en gemiddeld netto huishoudvermogen, naar vermogensgroep, woonsituatie en werkstatus, voor 21 Europese landen."
+    description={`Mediaan en gemiddeld netto huishoudvermogen, naar vermogensgroep, woonsituatie en werkstatus, voor ${countries.length} Europese landen.`}
     variable="Netto huishoudvermogen"
     coverage={wealthCoverage}
     dateModified={wealthIndexRaw.generated}
-    trail={[{ name: "Wealth", path: '/wealth/' }]}
+    trail={[{ name: "Vermogen", path: '/wealth/' }]}
   />
   <Fragment slot="head">
     <script type="application/json" id="wealth-index" set:html={JSON.stringify(index)} is:inline />
@@ -87,7 +89,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
         Europese Centrale Bank · {countries.length} landen · {period}
       </p>
       <h1 id="hero-title" data-reveal>
-        Het middelste huishouden in Europa bezit
+        Het middelste huishouden in de eurozone bezit
         <span class="giant num">{money(euroArea.median, { compact: true })}</span>
       </h1>
       <p class="unit mono" data-reveal>
@@ -270,8 +272,9 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
             nationale mediaan is niet hetzelfde cijfer, en ligt er ook niet een vast stuk boven of
             onder. Over de
             {' '}{sourceGap.of} landen hier verschillen de twee {times(sourceGap.middle.ratio)} in
-            het middelste geval, van {times(sourceGap.lowest.ratio)} in {sourceGap.lowest.name} tot
-            {' '}{times(sourceGap.highest.ratio)} in {sourceGap.highest.name}. Daarom vergelijkt elk
+            het middelste geval, van {times(sourceGap.lowest.ratio)} in
+            {' '}{withArticle(sourceGap.lowest.name, { lang })} tot {times(sourceGap.highest.ratio)} in
+            {' '}{withArticle(sourceGap.highest.name, { lang })}. Daarom vergelijkt elk
             paneel je alleen met cijfers uit zijn eigen bron, en daarom zet geen enkele zin op deze
             pagina de een naast de ander.
           </p>
@@ -292,14 +295,16 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
         <div class="tile">
           <b>{times(spread)}</b>
           <p>
-            tussen de hoogste en de laagste mediaan in de unie — {richest.name}
-            op {money(richest.median)} tegenover {poorest.name} op {money(poorest.median)}.
+            tussen de hoogste en de laagste mediaan van de {countries.length} landen:{' '}
+            {withArticle(richest.name, { lang })} met {money(richest.median)} tegenover{' '}
+            {withArticle(poorest.name, { lang })} met {money(poorest.median)}.
           </p>
         </div>
         <div class="tile">
           <b>{times(widestGap.gap)}</b>
           <p>
-            het verschil tussen eigenaren en huurders in {widestGap.name}, het grootste dat er is:
+            tussen eigenaren en huurders in {withArticle(widestGap.name, { lang })}, het grootste
+            verschil van de {gapCount} landen die beide cijfers hebben:{' '}
             {money(widestGap.homeowners)} tegenover {money(widestGap.renters)}.
           </p>
         </div>
@@ -318,7 +323,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
     <div class="wrap">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">Leeftijd</p>
-        <h2 id="age-facts-title">In welk land je woont maakt uit. Wanneer je geboren bent maakt meer uit.</h2>
+        <h2 id="age-facts-title">In welk land je woont maakt uit. Je leeftijd ook.</h2>
         <p>
           Deze cijfers komen uit de huishoudenquête van de ECB, niet uit de kwartaalrekeningen
           hierboven, en ze zijn er niet mee vergelijkbaar: de twee zijn anders en op een ander
@@ -331,18 +336,17 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
           <b>{times(middleClimb)}</b>
           <p>
             tussen de jongste leeftijdsgroep en de piek, in het middelste land. De nationale
-            medianen van diezelfde enquête verschillen {times(surveySpread)} van het ene uiteinde
-            van Europa tot het andere — en in {steeperThanEurope.length} van deze landen
-            ({steeperThanEurope.map((c) => c.name).join(', ')}) verschuift leeftijd het cijfer
-            verder dan het hele werelddeel doorkruisen.
+            medianen van diezelfde enquête verschillen {times(surveySpread)} tussen het hoogste en
+            het laagste land. In {steeperCount} van deze landen, {steeperNames}, verschuift leeftijd
+            het cijfer verder dan dat.
           </p>
         </div>
         <div class="tile">
           <b>{times(steepestCurve.climb)}</b>
           <p>
-            in {steepest.name}, de steilste klim hier: {money(steepestCurve.youngest.median)} voor de
+            in {withArticle(steepest.name, { lang })}, de steilste klim hier: {money(steepestCurve.youngest.median)} voor de
             groep {steepestCurve.youngest.label} tegenover {money(steepestCurve.peak.median)} bij
-            {' '}{steepestCurve.peak.label}. In {flattest.name} is diezelfde stap
+            {' '}{steepestCurve.peak.label}. In {withArticle(flattest.name, { lang })} is diezelfde stap
             {' '}{times(flattestCurve.climb)}.
           </p>
         </div>
@@ -423,10 +427,10 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
             <dt>Wat de cijfers zijn</dt>
             <dd>
               De <strong>Distributional Wealth Accounts</strong> van de Europese Centrale Bank
-              splitsen het huishoudvermogen uit naar positie, woonsituatie en werk, voor elk land
-              in de eurozone. Nettovermogen is het totaal aan bezittingen min het totaal aan
-              schulden per huishouden. Ze worden per kwartaal gepubliceerd; deze pagina toont
-              {' '}{period}.
+              splitsen het huishoudvermogen uit naar positie, woonsituatie en werk, voor elk van
+              deze {countries.length} landen en voor de eurozone als geheel. Nettovermogen is het
+              totaal aan bezittingen min het totaal aan schulden per huishouden. Ze worden per
+              kwartaal gepubliceerd; deze pagina toont {period}.
             </dd>
           </div>
           <div>
@@ -440,9 +444,11 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
           <div>
             <dt>Hoe ver het reikt</dt>
             <dd>
-              {validation.countries} landen over {validation.quarters} kwartalen. Onze pipeline
-              sluit elke gepubliceerde post aan op het gepubliceerde nettovermogenstotaal voordat
-              er hier iets verschijnt.
+              {validation.countries} landen over {validation.quarters} kwartalen. De eurozone telt
+              hier, ook in de eerdere kwartalen, Bulgarije mee, want dat land heeft sinds januari
+              2026 de euro. Apart publiceert de ECB het in deze rekeningen niet. Hongarije staat wel
+              in de tabel, maar heeft de euro niet. Onze pipeline sluit elke gepubliceerde post aan
+              op het gepubliceerde nettovermogenstotaal voordat er hier iets verschijnt.
             </dd>
           </div>
         </dl>

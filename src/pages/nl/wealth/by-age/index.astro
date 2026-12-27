@@ -39,6 +39,7 @@ const {
   peaks,
   stillClimbing,
   turnedDown,
+  notShown,
   firstMonth,
   lastMonth,
   fieldworkOf,
@@ -65,10 +66,10 @@ const description =
     path="/wealth/by-age/"
     name="Vermogen van huishoudens naar leeftijdsgroep in Europa"
     description={description}
-    variable="Netto huishoudvermogen naar leeftijd van de hoofdkostwinner"
+    variable="Netto huishoudvermogen naar leeftijd van de referentiepersoon"
     coverage={String(ageIndexRaw.source.wave)}
     dateModified={String(ageIndexRaw.source.fetchedOn).slice(0, 10)}
-    citation="European Central Bank, Household Finance and Consumption Survey, wave 2023"
+    citation={`${ageIndexRaw.source.publisher}, ${ageIndexRaw.source.survey}, wave ${ageIndexRaw.source.wave}`}
     trail={[
       { name: 'Vermogen', path: '/wealth/' },
       { name: 'Vermogen naar leeftijd', path: '/wealth/by-age/' },
@@ -178,7 +179,7 @@ const description =
 
         <p class="brk-foot">
           Bedragen in duizenden euro's, afgerond. De vetgedrukte cel is de hoogste groep van elk
-          land. Het veldwerk liep tussen {venster}, en elk land draagt zijn eigen maanden — de
+          land. Het veldwerk liep van {venster}, en elk land draagt zijn eigen maanden — de
           methodesectie hieronder noemt ze.
         </p>
       </div>
@@ -189,7 +190,7 @@ const description =
     <div class="wrap">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">Wat de cijfers zeggen</p>
-        <h2 id="shape-title">Dezelfde curve, in wild verschillende maten</h2>
+        <h2 id="shape-title">Overal klimt het eerst. Hoe ver, en tot wanneer, verschilt.</h2>
       </header>
 
       <div data-reveal>
@@ -266,8 +267,12 @@ const description =
         <dl>
           <div>
             <dt>Wat het cijfer is</dt>
-            {/* De definitie van de uitgever, woordelijk en dus in het Engels. */}
-            <dd lang="en">{ageIndex.source.definition}</dd>
+            {/* De definitie van de uitgever staat er woordelijk, en dus in het Engels. */}
+            <dd>
+              Nettovermogen: alles wat een huishouden bezit, min alle schulden. Wat het
+              staatspensioen en het pensioen via het werk nu waard zijn, telt niet mee. In de woorden van de ECB:{' '}
+              <span lang="en">“{ageIndex.source.definition}”</span>
+            </dd>
           </div>
           <div>
             <dt>Wat het niet is</dt>
@@ -291,7 +296,7 @@ const description =
           <div>
             <dt>Wanneer het verzameld is</dt>
             <dd>
-              Het veldwerk voor deze golf liep tussen {venster}, en elk land heeft zijn eigen
+              Het veldwerk voor deze golf liep van {venster}, en elk land heeft zijn eigen
               venster. Eén jaartal boven alles zou onwaar zijn, dus ze staan hier allemaal:
               <ul class="fieldwork">
                 {
@@ -312,12 +317,11 @@ const description =
               en een gemiddelde voor elk — {validation.figuresChecked} cijfers in totaal, elk
               opnieuw berekend uit de gepubliceerde tabellen voordat deze pagina gebouwd werd.
               {
-                ageIndex.notBuilt.length > 0 && (
+                notShown.length > 0 && (
                   <>
-                    {' '}De enquête dekt ook {ageIndex.notBuilt.join(' en ')}, {ageIndex.notBuilt.length === 1 ? 'dat' : 'die'}{' '}
-                    hier niet staan: de kwartaalrekeningen achter de rest van deze site dekken
-                    alleen de eurozone, dus er zou geen cijfer van vandaag zijn om deze
-                    leeftijdsgroepen tegenaan te zetten.
+                    {' '}De enquête dekt ook {notShown.join(' en ')}. {notShown.length === 1 ? 'Dat land staat' : 'Die landen staan'}{' '}
+                    hier niet, omdat de kwartaalrekeningen achter de andere vermogenspagina's{' '}
+                    {notShown.length === 1 ? 'het' : 'ze'} niet hebben.
                   </>
                 )
               }
@@ -326,7 +330,7 @@ const description =
         </dl>
 
         <ul class="source-list">
-          <li><strong>Bron</strong> {ageIndex.source.publisher}, {ageIndex.source.survey}</li>
+          <li><strong>Bron</strong> Europese Centrale Bank, <span lang="en">{ageIndex.source.survey}</span></li>
           <li><strong>Golf</strong> {ageIndex.source.wave}</li>
           <li><strong>Tabellen</strong> <a href={ageIndex.source.url} data-method-link>{ageIndex.source.tables}</a></li>
           <li><strong>Opgehaald</strong> {ageIndex.source.fetchedOn.slice(0, 10)}</li>

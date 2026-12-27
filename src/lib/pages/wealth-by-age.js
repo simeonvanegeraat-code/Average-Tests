@@ -15,20 +15,24 @@
  * vergelijking tussen landen op één moment; hier staat de vergelijking binnen een land
  * over een leven.
  */
-import { localise } from '../country-names.js';
+import { countryNames, localise } from '../country-names.js';
 import { localiseWealthAge } from '../wealth-names.js';
 import { euro, multiple, thousands as inThousands } from '../wealth.js';
 import { bySteepness, curveOf, fieldworkLabel, peaksByBand } from '../wealth-age.js';
 import { periodLabel } from '../period.js';
+import { claim } from '../claim.js';
+import { ui } from '../ui.js';
 import rawAgeIndex from '../../../data/wealth-age/index.json';
 import validation from '../../../data/wealth-age-validation.json';
 
 export function wealthByAgePage(lang) {
   const ageIndex = localiseWealthAge(localise(rawAgeIndex, lang), lang);
 
-  const countries = [...ageIndex.countries].sort((a, b) => a.name.localeCompare(b.name));
+  const names = countryNames(lang);
+  const countries = [...ageIndex.countries].sort((a, b) => a.name.localeCompare(b.name, lang));
   const bands = ageIndex.bands;
-  const euroArea = ageIndex.euroArea;
+  /** De naam in de taal van de pagina: het databestand zegt "Euro area", ook op /nl/. */
+  const euroArea = { ...ageIndex.euroArea, name: ui(lang).home.euroArea };
 
   /** Opmaak in de taal van deze pagina. Stond hier zonder locale, dus altijd Engels. */
   const money = (value, options = {}) => euro(value, { ...options, locale: lang });
@@ -42,7 +46,15 @@ export function wealthByAgePage(lang) {
 
   /** Wie al over de top heen is in de oudste groep, en wie daar nog altijd klimt. */
   const oldestBand = bands[bands.length - 1].code;
-  const stillClimbing = ageIndex.countries.filter((c) => c.peak === oldestBand);
+  const stillClimbing = countries.filter((c) => c.peak === oldestBand);
+
+  const peaks = peaksByBand(countries, bands).sort((a, b) => b.countries.length - a.countries.length);
+
+  // "Everywhere it climbs at first. How far, and until when, differs."
+  claim(
+    countries.every((c) => c.bands[1].median > c.bands[0].median) && peaks.length > 1 && steepest.climb > 2 * flattest.climb,
+    'Overal klimt het eerst; hoe ver en tot wanneer verschilt',
+  );
 
   /** De vroegste en laatste veldwerkmaand over alle landen: het venster van deze golf. */
   const months = countries.flatMap((c) => [c.fieldwork.from, c.fieldwork.to]).sort();
@@ -72,11 +84,14 @@ export function wealthByAgePage(lang) {
     flattest,
     steepestCurve: curveOf(steepest),
     flattestCurve: curveOf(flattest),
-    peaks: peaksByBand(ageIndex.countries, bands).sort(
-      (a, b) => b.countries.length - a.countries.length,
-    ),
+    peaks,
     stillClimbing,
     turnedDown: ageIndex.countries.length - stillClimbing.length,
+    /** Landen die wel in de enquête zitten en hier niet, bij naam. Het databestand geeft codes. */
+    notShown: ageIndex.notBuilt.map((code) => {
+      if (!names[code]) throw new Error(`wealth-by-age: geen naam voor ${code}`);
+      return names[code];
+    }),
     firstMonth: periodLabel(months[0], { locale: lang }),
     lastMonth: periodLabel(months[months.length - 1], { locale: lang }),
     fieldworkOf: (country) => fieldworkLabel(country.fieldwork, { locale: lang }),
