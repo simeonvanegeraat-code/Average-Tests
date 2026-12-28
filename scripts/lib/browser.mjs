@@ -165,13 +165,24 @@ export async function openBrowser({ dist = DIST, width = 1280, height = 900, at 
       await until(`document.readyState === 'complete' && location.pathname === ${JSON.stringify(path.split(/[?#]/)[0])}`);
     },
 
-    /** Klikt op een selector, op (x, y) binnen het vak: 0 tot 1. Geeft 'ok' of wat er mis is. */
+    /**
+     * Klikt op een selector, op (x, y) binnen het vak: 0 tot 1. Geeft 'ok' of wat er mis is.
+     *
+     * Eerst wacht hij tot de knop stilstaat. Een pagina die nog vloeiend naar een uitslag schuift, is
+     * alweer verder als de klik valt, en dan raakte de proef soms niets (27 december 2026).
+     */
     async click(selector, [fx, fy] = [0.5, 0.5]) {
-      const at = await ev(`(() => {
+      const at = await ev(`(async () => {
         const element = document.querySelector(${JSON.stringify(selector)});
         if (!element) return null;
-        element.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
-        const box = element.getBoundingClientRect();
+        let box;
+        for (let i = 0; i < 40; i++) {
+          element.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+          box = element.getBoundingClientRect();
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          const { x, y } = element.getBoundingClientRect();
+          if (Math.abs(x - box.x) < 1 && Math.abs(y - box.y) < 1) break;
+        }
         const x = box.x + box.width * ${fx}, y = box.y + box.height * ${fy};
         const top = document.elementFromPoint(x, y);
         return { x, y, top: element.contains(top) };

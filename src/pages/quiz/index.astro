@@ -5,6 +5,7 @@ import BaseV2 from '../../layouts/BaseV2.astro';
 import PageSchema from '../../components/PageSchema.astro';
 import QuizBoard from '../../components/QuizBoard.astro';
 import QuizDemo from '../../components/QuizDemo.astro';
+import PlayCard from '../../components/PlayCard.astro';
 
 /**
  * De Engelse /quiz/.
@@ -48,4 +49,8 @@ const description =
   </section>
 
   <QuizBoard />
+
+  <section class="block" aria-labelledby="play-game">
+    <div class="wrap"><PlayCard to="game" /></div>
+  </section>
 </BaseV2>

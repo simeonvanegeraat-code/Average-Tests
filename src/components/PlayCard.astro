@@ -1,0 +1,116 @@
+---
+/**
+ * Een uitnodiging om te spelen: het land van de dag of de quiz.
+ *
+ * De quiz stond op de voordeur eerst als gewone sectie: streepje, kop, alinea, tekstlink. Op een
+ * opname van 14 december 2026 was dat niet te onderscheiden van de sectie eronder, en een quiz die
+ * eruitziet als een essay nodigt niemand uit. Vandaar een paneel met een rand, een echte knop en
+ * iets om naar te kijken: één stip per vraag, in de tint van zijn onderwerp.
+ *
+ * Sinds 27 december 2026 staat het land van de dag ernaast, en gebruiken /quiz/ en /game/ hetzelfde
+ * kaartje om naar elkaar te wijzen. Vandaar dat dit een onderdeel is geworden.
+ */
+import { ui } from '../lib/ui.js';
+import { localeOf, linkTo } from '../lib/locales.js';
+import { quiz } from '../lib/quiz.js';
+import { EXAMPLE } from '../lib/game-data.js';
+
+interface Props {
+  to: 'game' | 'quiz';
+}
+
+const { to } = Astro.props;
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang)[to];
+
+/** De stippen komen uit de quiz zelf: de wettelijke pensioenleeftijd staat wel in het menu, maar heeft geen vraag. */
+const dots = to === 'quiz' ? quiz(lang).map((question) => question.hue) : [];
+/** De kleuren zijn die van GameBoard.astro. */
+const board = to === 'game' ? EXAMPLE.flat() : [];
+---
+
+<div class="pc-box">
+  <div class="pc" data-reveal>
+    <div class="pc-text">
+      <p class="eyebrow mono">{t.eyebrow}</p>
+      <h2 id={`play-${to}`}>{t.title}</h2>
+      <p class="pc-intro">{to === 'game' ? t.card : t.intro}</p>
+      <a class="pc-go" href={linkTo(`/${to}/`, lang)}>{t.start}{' '}<span aria-hidden="true">&#8594;</span></a>
+    </div>
+    {dots.length > 0 && (
+      <ol class="pc-dots" aria-hidden="true">
+        {dots.map((hue, i) => <li style={`--h:${hue};--i:${i}`}></li>)}
+      </ol>
+    )}
+    {board.length > 0 && (
+      <ol class="pc-board" aria-hidden="true">
+        {board.map((hint, i) => <li class={`pc-${hint}`} style={`--i:${i}`}></li>)}
+      </ol>
+    )}
+  </div>
+</div>
+
+<style>
+  /*
+   * Eigen klassen met een pc-voorvoegsel. ha.css heeft generieke namen en de scoping van Astro
+   * houdt die niet buiten de deur, dus een kale .dots of .go zou hier botsen met iets anders.
+   */
+  .pc-box { container-type: inline-size; }
+  .pc {
+    display: grid; gap: 1.75rem; align-items: center; height: 100%;
+    padding: clamp(1.75rem, 4vw, 3rem); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); background: var(--surface);
+    position: relative; overflow: hidden;
+  }
+  /* Een zweem van het spectrum uit het merkteken, zodat dit blok niet leest als tekst. */
+  .pc::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg,
+      color-mix(in oklab, var(--sp0) 14%, transparent),
+      color-mix(in oklab, var(--sp2) 10%, transparent) 45%,
+      transparent 72%);
+  }
+  .pc > * { position: relative; }
+
+  .pc-text > .eyebrow { margin-bottom: 0.5rem; }
+  .pc-text > h2 { margin: 0 0 0.75rem; text-wrap: balance; }
+  .pc-intro { margin: 0 0 1.5rem; max-width: 46ch; color: var(--text-2); }
+
+  .pc-go {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.85rem 1.6rem; border-radius: 999px;
+    background: var(--ink); color: var(--on-ink); text-decoration: none;
+    font-weight: 600; transition: transform 0.2s var(--ease), box-shadow 0.2s;
+  }
+  .pc-go:hover {
+    text-decoration: none; transform: translateY(-2px);
+    box-shadow: 0 14px 30px -14px color-mix(in oklab, var(--ink) 60%, transparent);
+  }
+
+  /* Smal: de tekening boven de tekst. Eén streepje per vraag, of het bord. */
+  .pc-dots, .pc-board { list-style: none; display: grid; padding: 0; margin: 0; order: -1; }
+  .pc-dots { grid-template-columns: repeat(10, 1fr); gap: 0.7rem; }
+  .pc-dots li { height: 0.75rem; border-radius: 999px; background: oklch(0.68 0.15 var(--h)); }
+  .pc-board { grid-template-columns: repeat(6, 1.5rem); gap: 0.35rem; }
+  .pc-board li { aspect-ratio: 1; border-radius: 6px; }
+  .pc-higher { background: oklch(0.66 0.17 48); }
+  .pc-lower { background: oklch(0.58 0.16 255); }
+  .pc-same { background: oklch(0.58 0.15 148); }
+
+  /* Breed genoeg: de tekst links, de tekening rechts. Naar de breedte van het kaartje, want op de voordeur staan er twee naast elkaar. */
+  @container (min-width: 34rem) {
+    .pc { grid-template-columns: minmax(0, 1fr) auto; gap: clamp(1.5rem, 5cqw, 3rem); }
+    .pc-dots, .pc-board { order: 0; }
+    .pc-dots { grid-template-columns: repeat(5, 1.5rem); }
+    .pc-dots li { height: 1.5rem; }
+  }
+
+  /*
+   * :global(.js), want .js staat op <html> en dat element hoort bij de layout, niet bij dit
+   * bestand. Zonder :global() hangt Astro er het scope-attribuut aan en matcht de regel nooit.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .pc.in li { animation: pc-pop 0.5s var(--ease) backwards; animation-delay: calc(var(--i) * 45ms); }
+  }
+  @keyframes pc-pop { from { opacity: 0; transform: scale(0.4); } }
+</style>

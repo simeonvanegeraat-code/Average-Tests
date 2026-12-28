@@ -27,6 +27,7 @@ import { catalogue } from '../lib/catalogue.js';
 import { notes, NOTES_LINK } from '../lib/notes.js';
 import { ADS_ON } from '../lib/ads.js';
 import { cardPath } from '../lib/map-images.js';
+import GameNote from '../components/GameNote.astro';
 
 interface Props {
   title: string;
@@ -68,6 +69,7 @@ const canonicalUrl = new URL(`${prefixOf(lang)}${canonical}`, Astro.site).href;
  */
 const CATALOGUE = catalogue(lang);
 const QUIZ = ui(lang).quiz;
+const GAME = ui(lang).game;
 /** De artikelen in de taal van deze pagina. Zie src/lib/notes.js. */
 const NOTES = notes(lang);
 
@@ -282,11 +284,14 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
           * linkje. Simeon kon hem zelf niet vinden en vroeg waar hij was — dat is het
           * bewijs dat die plek niet werkt. Hij staat nu in de balk en in het paneel.
           *
-          * Let op: onder 560px verbergt de balk elke .nav-method, dus de balk alleen is
+          * Let op: onder 760px verbergt de balk elke .nav-method, dus de balk alleen is
           * niet genoeg. Hetzelfde gat waar /notes/ eerder in viel. Daarom óók een kaart
           * in het paneel hieronder.
           */}
-        <a class="nav-method" href={linkTo('/quiz/', lang)} aria-current={isCurrent('/quiz/') ? 'page' : undefined}>{t.quiz}</a>{
+        <a class="nav-method" href={linkTo('/quiz/', lang)} aria-current={isCurrent('/quiz/') ? 'page' : undefined}>{t.quiz}</a>
+
+        {/* Het land van de dag, sinds 27 december 2026. Een vierde link past pas vanaf 860px; daaronder staat hij alleen in het paneel. */}
+        <a class="nav-method nav-game" href={linkTo('/game/', lang)} aria-current={isCurrent('/game/') ? 'page' : undefined}>{t.game}</a>{
           /*
            * De taalkiezer. Leeg zolang LOCALES één taal bevat, want alternatesOf()
            * geeft dan een lege lijst — dus deze fase verandert de HTML niet.
@@ -358,6 +363,7 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
 
       <div id="metrics-menu" class="catalogue" popover data-on-metric={onMetric ? 'yes' : 'no'}>
         <nav aria-label={t.allMetrics}>
+            <GameNote place="first" current={isCurrent('/game/')} />
             <div class="cat-grid">
           {
             CATALOGUE.map((metric, i) => (
@@ -425,6 +431,13 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
             {
               NOTES.length > 0 && (
                 <div class="cat-notes">
+                  {/*
+                    Het land van de dag, als strip en niet als kaart: elf cijfers, de methode en de
+                    quiz vullen het raster precies, en een dertiende vak zou alleen op een nieuwe rij
+                    staan. Op een breed scherm staat hij naast het nieuwste artikel.
+                  */}
+                  <GameNote place="beside" current={isCurrent('/game/')} />
+
                   {NOTES.slice(0, 1).map((note) => (
                     <a class="cat-note" href={linkTo(note.path, lang)} data-note-card>
                       <span class="cue">{t.note}</span>
@@ -439,7 +452,7 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
 
                   {/*
                     De weg naar het overzicht hoort in het paneel, niet alleen in de
-                    balk. Onder 560px verbergt de balk zijn losse links (.nav-method)
+                    balk. Onder 760px verbergt de balk zijn losse links (.nav-method)
                     en dan was /notes/ nergens meer vanaf de kop te bereiken: de
                     strip hierboven wijst naar het nieuwste artikel, niet naar de
                     lijst. Op een telefoon bestond het overzicht dus niet.
@@ -503,6 +516,7 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
               {ADS_ON && <button type="button" class="consent-link" id="consent-link" hidden>{t.consentSettings}</button>}
               <a href={linkTo('/updates/', lang)}>{t.updates}</a>
               <a href={linkTo('/quiz/', lang)}>{t.quiz}</a>
+              <a href={linkTo('/game/', lang)}>{GAME.title}</a>
               {NOTES.slice(0, 3).map((note) => <a href={linkTo(note.path, lang)}>{note.title}</a>)}
               {NOTES.length > 3 && <a href={linkTo('/notes/', lang)}>{t.allNotes}</a>}
             </div>

@@ -220,8 +220,9 @@
 
   /* ---------- zwevende navigatie ---------- */
   .nav-shell { position: sticky; top: 0; z-index: 40; padding: 12px var(--gutter) 0; pointer-events: none; }
+  /* De breedte in rem (900 pixels bij gewone letters), zodat de balk meegroeit met grotere letters in de browser. */
   .nav {
-    pointer-events: auto; position: relative; max-width: 900px; height: 58px; margin-inline: auto; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 20px;
+    pointer-events: auto; position: relative; max-width: 56.25rem; height: 58px; margin-inline: auto; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 20px;
     border-radius: 999px; border: 1px solid var(--line);
     background: color-mix(in oklab, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
     box-shadow: 0 16px 40px -22px rgb(0 0 0 / .35);
@@ -300,12 +301,19 @@
   /* Eén brede balk per artikel, onder het raster. Als kaart stond er één alleen
      op een derde rij met drie lege plekken naast zich. */
   .cat-notes { display: grid; gap: 10px; margin-top: 12px; }
+  /* Breed: het land van de dag naast het nieuwste artikel, zodat het paneel niet hoger wordt. */
+  @media (min-width: 900px) {
+    .cat-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cat-note--all { grid-column: 1 / -1; }
+  }
   .cat-note { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border: 1px dashed var(--line-strong); border-radius: var(--radius-md); color: var(--text); text-decoration: none; transition: border-color .3s, background-color .3s; }
   .cat-note:hover { border-color: var(--text-3); background: var(--surface-2); text-decoration: none; }
   .cat-note .cue { flex: none; font: 500 .7rem/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
   .cat-note .name { flex: 1 1 auto; min-width: 0; font: 650 1.02rem/1.2 var(--font-display); letter-spacing: -.025em; }
   .cat-note .go { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--on-ink); transition: transform .3s var(--ease); }
   .cat-note:hover .go { transform: translateX(3px); }
+  /* Het land van de dag bovenaan in het paneel, alleen waar de balk er geen link naar heeft. Zie GameNote.astro. */
+  .cat-note--first { display: none; margin-bottom: 10px; }
   /* De weg naar het overzicht staat onder het nieuwste artikel en hoort stiller te
      zijn dan dat artikel: hij is de uitgang van de strip, niet de inhoud ervan. */
   .cat-note--all { padding: 11px 18px; }
@@ -717,9 +725,15 @@
   @media (max-width: 1000px) {
     .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 560px) {
-    .nav-method { display: none; }
+  /* De losse links in de balk staan ook in het paneel, dus ze mogen weg zodra ze niet passen. Gemeten
+     in het Nederlands, de langste van de twee talen: vier passen vanaf 850px, drie vanaf 750px. Tot
+     27 december 2026 verdwenen ze pas onder 560px, en tussen 560 en 750px liep de balk van het scherm.
+     In em, dus 859 en 759 pixels bij gewone letters en meer bij grotere. */
+  @media (max-width: 53.6875em) {
+    .nav-game, .cat-note--beside { display: none; }
+    .cat-note--first { display: flex; }
   }
+  @media (max-width: 47.4375em) { .nav-method { display: none; } }
   /* Ook bij een laag venster: liggend op een telefoon is 844 breed en 390 hoog, en
      daar is een kaart van 157px net zo onbruikbaar als op een smal scherm. */
   @media (max-width: 560px), (max-height: 560px) {

@@ -28,6 +28,7 @@ Live sinds 24 oktober 2026 op `https://www.humanaverage.com`:
 | `/method/` | Een blok per dataset: code, definitie van de uitgever, dekking, verversing |
 | `/notes/` + `/notes/<slug>/` | Artikelen, met een overzicht |
 | `/quiz/` | Tien vragen over de cijfers |
+| `/game/` | Het land van de dag: raad een verborgen Europees land in zes pogingen, met zes van onze cijfers als aanwijzing (sinds 28 december 2026) |
 | `/updates/` | Wat er wanneer veranderde, gebouwd uit de git-historie van `main` |
 | `/about/` · `/contact/` · `/privacy/` · 404 | De rest |
 
@@ -67,6 +68,7 @@ npm run wealth               # idem voor de ECB-vermogensdata
 npm run hfcs                 # idem voor vermogen naar leeftijd (ECB-enquête)
 npm run legal                # idem voor de wettelijke pensioenleeftijd (Europese Commissie)
 npm run geo:build            # Europakaart uit Natural Earth
+npm run game:validate        # het land van de dag: een jaar vooruit, draait mee met npm run metrics
 
 npm run maps                 # de kaartafbeeldingen, na elke verversing (vraagt Chrome)
 npm run og                   # de deelafbeeldingen van pagina's zonder kaart (vraagt Chrome)
@@ -97,6 +99,11 @@ Ollama op poort 11434.
 
 **Na een verversing hoort `npm run maps`.** De kaarten in `public/maps/` zijn kopieën van de
 cijfers. Vergeet je het, dan stopt `npm run build` met de naam van de kaart die achterloopt.
+
+**Het land van de dag volgt uit de datum.** De volgorde staat vast in `src/lib/game.js`; wie daar
+iets omwisselt, verandert ook het land van vandaag. Welke landen meedoen komt uit de data: elk land met
+een cijfer voor het laatste jaar in alle zes. Worden dat er na een verversing minder dan 21, dan stopt
+`npm run game:validate`. In een PR of bericht noem je nooit het land van een dag die nog komt.
 
 **Stopt `npm run legal` op een land?** Dan heeft de Commissie de tekst van dat land veranderd.
 Lees de nieuwe tekst en pas de lezing aan in `scripts/legal-ages.mjs`; werk nooit alleen de
@@ -220,6 +227,11 @@ zet de ECB-bestanden om naar die vorm.
 **De landentabel van een metriekpagina is `CountryTable.astro`**, met sorteerknoppen in de kop
 en de CSV eronder. Op `/wealth/` zit er `WealthTable.astro` omheen, met de vier bedragen per land.
 
+**Het land van de dag staat bovenaan de voorpagina** (`GameStrip.astro`), omdat Simeon wil dat het
+makkelijk te vinden is (27 december 2026). Heeft de balk er geen link naar, zoals op een telefoon,
+dan staat het bovenaan in het menu. `npm run check` kijkt of het spel en de landkeuze allebei in
+het eerste scherm staan.
+
 **Een artikel staat in `src/lib/notes.js`**, met drie vervolgartikelen in `next`. De build stopt
 als een artikel er geen drie heeft of door minder dan twee andere wordt genoemd.
 
@@ -283,7 +295,7 @@ eronder, en let op layout shift.
 ## Buiten scope
 
 - Accounts, login, backend, database. Het profiel leeft in `localStorage` onder één
-  sleutel (`humanaverage:profile`: land, leeftijd, thema), verlaat de browser niet, en de
+  sleutel (`humanaverage:profile`: land, leeftijd, thema en het spel van vandaag), verlaat de browser niet, en de
   grens ligt daar hard.
 - Een CMS, een nieuwsbrief, e-mailverzameling.
 - Een percentiel op de bestaande reactietijd-, typ- en geheugentests: daar bestaat geen
@@ -291,7 +303,8 @@ eronder, en let op layout shift.
 - Advertentieplekken op de pagina's, tot AdSense de site heeft goedgekeurd.
 
 Op de later-lijst, dus niet "buiten scope" maar ook niet nu: **de geld-categorie**
-(inkomen en vermogen), en het dagelijkse raadspel herbouwen op Europese data.
+(inkomen en vermogen). Het dagelijkse raadspel stond hier ook; dat is sinds 27 december 2026
+gebouwd als `/game/`.
 
 ## Besloten op 24 oktober 2026
 

@@ -25,6 +25,7 @@ import { readFile, readdir, mkdir, writeFile, rm } from 'node:fs/promises';
 import { extname, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cardPath } from '../src/lib/map-images.js';
+import { EXAMPLE } from '../src/lib/game-data.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -139,8 +140,12 @@ async function pages() {
  * Draait in de pagina zelf, dus met de lettertypen en de kleurvariabelen die daar al
  * geladen zijn. Leest het kopje, de kop en de eenheidsregel; vindt hij geen kop, dan
  * valt hij terug op de titel van het document.
+ *
+ * Alleen het spel krijgt er een tekening bij: het voorbeeldbord in gekleurde vakjes. Zo ziet
+ * een gedeelde link eruit als een spel, en er staat geen land in.
  */
 const CARD = `(() => {
+  const board = document.querySelector('[data-gm-row]') ? ${JSON.stringify(EXAMPLE.flat())} : [];
   const text = (sel) => (document.querySelector(sel)?.textContent ?? '').replace(/\\s+/g, ' ').trim();
   const eyebrow = text('.hero .eyebrow');
   const heading = text('.hero h1') || document.title.split('|')[0].trim();
@@ -160,6 +165,7 @@ const CARD = `(() => {
         <p class="og-head">\${lead}</p>
         \${giant ? '<p class="og-giant">' + giant + '</p>' : ''}
         \${unit ? '<p class="og-unit">' + unit + '</p>' : ''}
+        \${board.length ? '<p class="og-board">' + board.map((hint) => '<i class="og-' + hint + '"></i>').join('') + '</p>' : ''}
       </div>
       <p class="og-foot">humanaverage.com</p>
     </div>\`;
@@ -183,6 +189,9 @@ const CARD = `(() => {
     .og-giant { margin:12px 0 0; font-size:96px; line-height:1; font-weight:800; letter-spacing:-0.04em; }
     .og-unit { margin:10px 0 0; font-size:26px; color:#4a4756; }
     .og-foot { margin:0; font-size:23px; color:#6b6878; }
+    .og-board { display:grid; grid-template-columns:repeat(6,64px); gap:10px; margin:26px 0 0; }
+    .og-board i { height:64px; border-radius:14px; }
+    .og-higher { background:oklch(0.66 0.17 48); } .og-lower { background:oklch(0.58 0.16 255); } .og-same { background:oklch(0.58 0.15 148); }
   \`;
   document.head.appendChild(style);
   return JSON.stringify({ heading: heading.slice(0, 80), giant });

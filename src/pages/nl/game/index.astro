@@ -1,0 +1,28 @@
+---
+import BaseV2 from '../../../layouts/BaseV2.astro';
+import PageSchema from '../../../components/PageSchema.astro';
+import GameBoard from '../../../components/GameBoard.astro';
+import GameFacts from '../../../components/GameFacts.astro';
+import PlayCard from '../../../components/PlayCard.astro';
+
+/**
+ * De Nederlandse /nl/game/. Zie de Engelse pagina voor waarom hij bestaat.
+ *
+ * Alles wat je ziet staat in GameBoard.astro en is gelijk aan /game/. Hier staan alleen de woorden
+ * die in Google terechtkomen.
+ */
+const title = 'Land van de Dag: Raad Elke Dag een Land | HumanAverage';
+const description =
+  'Raad in zes pogingen welk Europees land verborgen is. Na elke poging zie je voor zes ' +
+  'officiële cijfers of het hoger of lager zit. Elke dag een nieuw land.';
+---
+
+<BaseV2 title={title} description={description} canonical="/game/" hue={233}>
+  <PageSchema slot="head" path="/game/" name={title} description={description} trail={[{ name: 'Land van de dag', path: '/game/' }]} />
+  <GameBoard />
+  <GameFacts />
+
+  <section class="block" aria-labelledby="play-quiz">
+    <div class="wrap"><PlayCard to="quiz" /></div>
+  </section>
+</BaseV2>

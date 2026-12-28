@@ -37,6 +37,7 @@ Google een reden om vaker te komen.
 | Minder scriptbestanden per pagina, en echte wijzigingsdatums in de sitemap | Google verdeelt zijn elf bestanden per dag over minder ballast. Dat het helpt is aannemelijk, niet bewezen |
 | Ook `/wealth/` opent met antwoord, kaart en tabel, en het formulier werkt op een telefoon | De enige cijferpagina die nog met een formulier begon |
 | Een commando dat Bing vertelt welke pagina's veranderd zijn | Staat klaar en is nog niet gebruikt; dat is aan Simeon |
+| Een dagelijks spel op `/game/`: het land van de dag | De enige reden om morgen terug te komen, en een uitslag om te delen |
 
 ## 3. Wat het meest oplevert, op volgorde
 
@@ -46,7 +47,7 @@ Google een reden om vaker te komen.
 | 2 | **Een link vanaf EUDebtMap**, en een terug | Na de goedkeuring door AdSense (besloten 27 december) | Eigen site, zelfde soort lezer, kost niets. Eén link per site op een plek waar hij hoort, niet op elke pagina |
 | 3 | **Indexering aanvragen** in Search Console voor de pagina's hieronder | Simeon | Vijf minuten; Google heeft ze niet uit zichzelf opgehaald |
 | 4 | **Bing Webmaster Tools**, en Bing laten weten wat er verandert | Simeon maakt het account | Bing kent de site al beter dan Google, en neemt zulke meldingen aan. Google niet |
-| 5 | **Een dagelijks landenspel**: één geheim land per dag, aanwijzingen uit onze eigen cijfers | Wordt gebouwd sinds 27 december | De enige reden om morgen terug te komen. Zie paragraaf 5 |
+| 5 | **Het land van de dag aanmelden** bij de gratis spellijsten | Simeon | Het spel is er, maar zonder aanmelding vindt niemand het. Zie paragraaf 5 |
 | 6 | **Geldonderwerpen**: minimumloon, huur | Eerst onderzoeken | Het gemiddelde loon viel eerder af: Wikipedia, Numbeo en de OESO staan daar bovenaan. Minimumloon en huur zijn nog niet nagekeken |
 
 Indexering aanvragen voor: `/retirement-age/`, `/nl/retirement-age/`, `/notes/retirement-age-2027/`,
@@ -83,7 +84,11 @@ van elk cijfer.
 - **Wat er tegen pleit:** de meeste van deze spellen worden nooit bekend. Zonder berichten op Reddit en
   een plek op die lijsten weet niemand dat het bestaat.
 
-Simeon zei op 27 december ja. Het spel gaat live nadat Simeon het zelf gespeeld heeft.
+**Live sinds 28 december 2026** als `/game/` en `/nl/game/`. Zevenentwintig landen doen mee: alle
+landen met een cijfer voor het laatste jaar in alle zes. Ierland valt erbuiten omdat Eurostat er geen
+woonoppervlak voor heeft. Een reeks ("vijf dagen op rij") zit er bewust niet in, want de site bewaart
+alleen het spel van vandaag. Het staat bovenaan de voorpagina, in de balk en het menu, in de voettekst en
+bij de quiz.
 
 ## 6. Wat we niet doen
 

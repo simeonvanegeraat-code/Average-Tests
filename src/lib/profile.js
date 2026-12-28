@@ -12,7 +12,8 @@
  * Wat erin staat: `country`, `theme`, en één veld per pagina die om een getal vraagt —
  * `leaving-home`, `household-size`, `working-hours` enzovoort (de sleutel van de
  * metriek), plus `wealth-age` voor de leeftijd op /wealth/. Het bedrag op /wealth/ staat
- * er nooit in.
+ * er nooit in. En `game`: het spel van vandaag op /game/, met de dag, het antwoord en de
+ * landen die je raadde. Dat gaat weg zodra je het spel op een andere dag opent.
  *
  * Er is met opzet geen gedeeld `age`. Dat was er tot 15 november 2026, en twee pagina's
  * schreven ernaar met elk een andere betekenis: /leaving-home/ de leeftijd waarop je het
