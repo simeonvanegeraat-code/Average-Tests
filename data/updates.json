@@ -1,7 +1,13 @@
 {
- "generated": "2026-12-27",
+ "generated": "2026-12-28",
  "since": "2026-10-01",
  "entries": [
+  {
+   "sha": "941daff",
+   "date": "2026-12-27",
+   "subject": "Add a daily game: guess the country from six figures",
+   "kind": "page"
+  },
   {
    "sha": "0e34144",
    "date": "2026-12-27",
@@ -487,10 +493,10 @@
  "firstDay": "2026-10-20",
  "lastDay": "2026-12-27",
  "counts": {
+  "page": 13,
   "correction": 43,
   "data": 18,
-  "article": 7,
-  "page": 12
+  "article": 7
  },
  "sources": [
   {
