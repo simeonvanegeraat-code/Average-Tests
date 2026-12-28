@@ -28,7 +28,7 @@ Live sinds 24 oktober 2026 op `https://www.humanaverage.com`:
 | `/method/` | Een blok per dataset: code, definitie van de uitgever, dekking, verversing |
 | `/notes/` + `/notes/<slug>/` | Artikelen, met een overzicht |
 | `/quiz/` | Tien vragen over de cijfers |
-| `/game/` | Het land van de dag: raad een verborgen Europees land in zes pogingen, met zes van onze cijfers als aanwijzing (sinds 27 december 2026) |
+| `/game/` | Het land van de dag: raad een verborgen Europees land in zes pogingen, met zes van onze cijfers als aanwijzing (sinds 28 december 2026) |
 | `/updates/` | Wat er wanneer veranderde, gebouwd uit de git-historie van `main` |
 | `/about/` · `/contact/` · `/privacy/` · 404 | De rest |
 

@@ -84,7 +84,7 @@ van elk cijfer.
 - **Wat er tegen pleit:** de meeste van deze spellen worden nooit bekend. Zonder berichten op Reddit en
   een plek op die lijsten weet niemand dat het bestaat.
 
-**Gebouwd op 27 december 2026** als `/game/` en `/nl/game/`. Zevenentwintig landen doen mee: alle
+**Live sinds 28 december 2026** als `/game/` en `/nl/game/`. Zevenentwintig landen doen mee: alle
 landen met een cijfer voor het laatste jaar in alle zes. Ierland valt erbuiten omdat Eurostat er geen
 woonoppervlak voor heeft. Een reeks ("vijf dagen op rij") zit er bewust niet in, want de site bewaart
 alleen het spel van vandaag. Het staat bovenaan de voorpagina, in de balk en het menu, in de voettekst en
