@@ -44,8 +44,8 @@ const shared = ui(lang).metricPage;
 
 const euValue = h.eu ? age(h.eu.total) : age(h.earliest.total);
 
-const title = `Average Age of Leaving Home by Country in Europe (${h.year})`;
-const description = `Half of young people in the EU have left home by age ${euValue}. Map and table of ${h.countries} countries, from ${h.earliest.name} (${age(h.earliest.total)}) to ${h.latest.name} (${age(h.latest.total)}). See where you fit.`;
+const title = `Average Age to Move Out by Country in Europe (${h.year})`;
+const description = `Half of young people in the EU have moved out of their parents' home by age ${euValue}. Map and table of ${h.countries} countries, from ${h.earliest.name} (${age(h.earliest.total)}) to ${h.latest.name} (${age(h.latest.total)}).`;
 ---
 
 <BaseV2 title={title} description={description} canonical="/leaving-home/" hue={STAGES.leave} stageTop>
@@ -82,7 +82,8 @@ const description = `Half of young people in the EU have left home by age ${euVa
         <p class="eyebrow mono">All {index.countries.length} countries, earliest to latest</p>
         <h2 id="table-title">Age of leaving home by country</h2>
         <p>
-          Sort by any column. The gap column is men minus women, so a positive number means women
+          The age by which half of young people have moved out of their parents' home. Sort by any
+          column. The gap column is men minus women, so a positive number means women
           leave earlier.
         </p>
       </header>

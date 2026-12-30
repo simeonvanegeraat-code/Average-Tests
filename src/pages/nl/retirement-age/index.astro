@@ -37,7 +37,7 @@ const {
 const { age, list, upper } = copy;
 const names = (rows: any[]) => list(rows.map((row) => row.name));
 
-const title = `Pensioenleeftijd in Europa per land (${facts.year}${ahead ? ` en ${ahead.year}` : ''})`;
+const title = `Pensioenleeftijd en AOW-leeftijd in Europa per land (${facts.year})`;
 const description = `De wettelijke pensioenleeftijd in ${facts.of} Europese landen in ${facts.year}, voor mannen en vrouwen. Zie hoe lang jij nog moet, en waar de leeftijd ${ahead ? `in ${ahead.year} ` : ''}stijgt.`;
 const datasetDescription = `De wettelijke pensioenleeftijd in ${facts.of} Europese landen op ${date}, in jaren en maanden, voor mannen en vrouwen apart, met de hogere leeftijd die al in de regels staat. Gelezen uit de MISSOC-tabellen van de Europese Commissie.`;
 const oecdDescription = `De normale pensioenleeftijd in ${oecd.of} Europese landen volgens de OECD: de leeftijd waarop iemand die op zijn 22e begon te werken een volledig pensioen krijgt zonder korting, voor wie in ${oecd.year} met pensioen ging en voor wie dat jaar begon te werken. Vrouwen en mannen apart.`;
@@ -105,7 +105,7 @@ const oecdMovesText =
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">Alle {facts.of} landen, van hoog naar laag</p>
         <h2 id="table-title">De pensioenleeftijd in elk land</h2>
-        <p>In jaren en maanden, op {date}. Wat er bij de leeftijd hoort, zoals een geboortejaar of een aantal verzekerde jaren, staat <a href="#countries">per land</a>.</p>
+        <p>In jaren en maanden, op {date}. In Nederland heet dit de AOW-leeftijd. Wat er bij de leeftijd hoort, zoals een geboortejaar of een aantal verzekerde jaren, staat <a href="#countries">per land</a>.</p>
       </header>
       <div data-reveal>
         <div class="ctable-set">

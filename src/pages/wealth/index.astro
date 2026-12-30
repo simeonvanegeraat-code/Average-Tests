@@ -62,9 +62,9 @@ const {
 } = wealthIndexPage(lang);
 
 /** De titel noemt het onderwerp: hier stond "Where Does Your Household Stand?", en dat zoekt niemand. */
-const title = 'Median Household Wealth by Country in Europe';
+const title = 'Median Household Net Worth by Country in Europe';
 const description =
-  `The median household in the euro area owns ${money(euroArea.median)} (${euroPeriod}). Table of ${countries.length} countries, from ` +
+  `The median household in the euro area has a net worth of ${money(euroArea.median)} (${euroPeriod}). Table of ${countries.length} countries, from ` +
   `${money(poorest.median)} in ${withArticle(poorest.name)} to ${money(richest.median)} in ${withArticle(richest.name)}.`;
 const wealthHistory = wealthIndexRaw.euroArea.medianHistory;
 const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + wealthHistory[wealthHistory.length - 1].period : wealthIndexRaw.latestPeriod;
@@ -98,7 +98,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
   >
     <p class="stage-answer">In {period} the median household in the euro area had a net wealth of <b>{money(euroArea.median)}</b>: half of all households have more, half have less. By country it runs from {money(poorest.median)} in {withArticle(poorest.name)} to {money(richest.median)} in {withArticle(richest.name)}.</p>
     <p class="stage-claim">The average is {money(euroArea.mean)}, {meanTimes} times as much, because the richest households pull it up. <a href="#compare">See where your household stands.</a></p>
-    <p slot="note">Net wealth is everything a household owns minus everything it owes: its home, savings, investments, business and life insurance, less the mortgage and other debt. Pension rights from work or the state are not counted.</p>
+    <p slot="note">Net wealth, or net worth, is everything a household owns minus everything it owes: its home, savings, investments, business and life insurance, less the mortgage and other debt. Pension rights from work or the state are not counted.</p>
   </StageMap>
 
   <section class="block" id="countries" aria-labelledby="table-title">
@@ -107,7 +107,7 @@ const wealthCoverage = wealthHistory.length ? wealthHistory[0].period + '/' + we
         <p class="eyebrow mono">All {countries.length} countries, highest median first</p>
         <h2 id="table-title">Household net wealth by country</h2>
         <p>
-          The median is the household in the middle. The average is higher everywhere, because a few
+          This is the net worth of a whole household, not of one person. The median is the household in the middle. The average is higher everywhere, because a few
           very rich households count for so much. Pick a country for its full breakdown.
         </p>
       </header>
