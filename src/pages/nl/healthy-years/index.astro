@@ -61,7 +61,7 @@ const description = `Een pasgeborene in de EU kan ${euValue} gezonde jaren verwa
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">Alle {index.countries.length} landen, van minst naar meest</p>
         <h2 id="table-title">Gezonde levensjaren per land</h2>
-        <p>Sorteer op elke kolom. De verschilkolom is mannen min vrouwen, dus een positief getal betekent dat mannen meer gezonde jaren verwachten.</p>
+        <p>De gezonde levensverwachting bij geboorte, zoals Eurostat die meet: de jaren zonder langdurige beperking in het dagelijks leven. Sorteer op elke kolom. De verschilkolom is mannen min vrouwen, dus een positief getal betekent dat mannen meer gezonde jaren verwachten.</p>
       </header>
       <div data-reveal>
         <RankTable index={index} metric={metric} />
@@ -121,7 +121,7 @@ const description = `Een pasgeborene in de EU kan ${euValue} gezonde jaren verwa
       </header>
       <div data-reveal>
         <dl>
-          <div><dt>{shared.whatTheFigureIs}</dt><dd>Het aantal jaren dat een pasgeborene kan verwachten te leven zonder langdurige beperking in het dagelijks leven, uit de combinatie van sterftetafels met de zelfgerapporteerde beperkingsvraag in EU-SILC.</dd></div>
+          <div><dt>{shared.whatTheFigureIs}</dt><dd>Het aantal jaren dat een pasgeborene kan verwachten te leven zonder langdurige beperking in het dagelijks leven, uit de combinatie van sterftetafels met de zelfgerapporteerde beperkingsvraag in EU-SILC. Het is een vorm van gezonde levensverwachting. De Wereldgezondheidsorganisatie publiceert ook een gezonde levensverwachting, die anders berekend wordt, dus de twee zijn niet te vergelijken.</dd></div>
           <div><dt>{shared.whatItIsNot}</dt><dd>Het is geen levensverwachting, geen maat voor ziekte, en geen verdeling. Één getal per land betekent dat er geen percentiel mogelijk is — alleen aan welke kant ervan je zit.</dd></div>
           <div>
             <dt>{shared.coverage}</dt>

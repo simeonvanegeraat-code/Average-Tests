@@ -67,7 +67,7 @@ const description = `A newborn in the EU can expect ${euValue} healthy years (${
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">All {index.countries.length} countries, fewest to most</p>
         <h2 id="table-title">Healthy life years by country</h2>
-        <p>Sort by any column. The gap column is men minus women, so a positive number means men expect more healthy years.</p>
+        <p>Healthy life expectancy at birth, as Eurostat measures it: the years without a lasting limitation in daily life. Sort by any column. The gap column is men minus women, so a positive number means men expect more healthy years.</p>
       </header>
       <div data-reveal>
         <RankTable index={index} metric={metric} />
@@ -129,7 +129,7 @@ const description = `A newborn in the EU can expect ${euValue} healthy years (${
       </header>
       <div data-reveal>
         <dl>
-          <div><dt>{shared.whatTheFigureIs}</dt><dd>The number of years a newborn can expect to live without a long-standing limitation in daily activity, combining life tables with the self-reported limitation question in EU-SILC.</dd></div>
+          <div><dt>{shared.whatTheFigureIs}</dt><dd>The number of years a newborn can expect to live without a long-standing limitation in daily activity, combining life tables with the self-reported limitation question in EU-SILC. It is one form of healthy life expectancy. The World Health Organization also publishes a healthy life expectancy, worked out in another way, so the two cannot be compared.</dd></div>
           <div><dt>{shared.whatItIsNot}</dt><dd>It is not life expectancy, not a measure of illness, and not a distribution. One number per country means no percentile is possible — only which side of it you fall on.</dd></div>
           <div>
             <dt>{shared.coverage}</dt>

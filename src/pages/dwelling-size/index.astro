@@ -52,7 +52,7 @@ const {
 /** Het Europese cijfer en de twee uitersten, voor de antwoordzin bovenaan. */
 const top = pageTop(index, metric, lang);
 
-const title = `Average House Size by Country in Europe (${h.year})`;
+const title = `Average Home and House Size by Country in Europe (${h.year})`;
 const description = `The average home in the EU measures ${euValue} m² (${squareFeet} sq ft). Map and table of ${h.countries} countries, from ${fmt(h.earliest.total)} m² in ${withArticle(h.earliest.name)} to ${fmt(h.latest.total)} m² in ${withArticle(h.latest.name)}, and space per person.`;
 ---
 
@@ -89,7 +89,7 @@ const description = `The average home in the EU measures ${euValue} m² (${squar
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">All {index.countries.length} countries, smallest to largest</p>
         <h2 id="table-title">Average house size by country</h2>
-        <p>The average floor area of a home, houses and flats together, in square metres and in square feet. Sort by country or by size.</p>
+        <p>The average floor area, or living space, of a home, houses and flats together, in square metres and in square feet. Sort by country or by size.</p>
       </header>
       <div data-reveal>
         <RankTable index={index} metric={metric} valueLabel="m²" extra={{ label: 'sq ft', text: toSquareFeet }} />

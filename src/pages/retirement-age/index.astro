@@ -44,7 +44,7 @@ const { age, list } = copy;
 const names = (rows: any[]) => list(rows.map((row) => row.name));
 
 const title = `Retirement Age in Europe by Country (${facts.year}${ahead ? ` and ${ahead.year}` : ''})`;
-const description = `The legal retirement age in ${facts.of} European countries in ${facts.year}, for men and women. See how long you have to go, and where the age goes up${ahead ? ` in ${ahead.year}` : ''}.`;
+const description = `The legal retirement age, or state pension age, in ${facts.of} European countries in ${facts.year}, for men and women. See how long you have to go, and where it goes up${ahead ? ` in ${ahead.year}` : ''}.`;
 const datasetDescription = `The legal retirement age in ${facts.of} European countries on ${date}, in years and months, for men and women separately, with the higher age that is already in the rules. Read from the MISSOC tables of the European Commission.`;
 const oecdDescription = `The normal retirement age in ${oecd.of} European countries according to the OECD: the age at which someone who started work at 22 gets a full pension without a penalty, for people who retired in ${oecd.year} and for people who started work that year. Women and men separately.`;
 
@@ -111,7 +111,7 @@ const oecdMovesText =
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">All {facts.of} countries, highest to lowest</p>
         <h2 id="table-title">The retirement age in every country</h2>
-        <p>In years and months, on {date}. What comes with the age, such as a year of birth or years of insurance, is <a href="#countries">listed per country</a>.</p>
+        <p>In years and months, on {date}. Some countries call it the pension age or the state pension age. What comes with the age, such as a year of birth or years of insurance, is <a href="#countries">listed per country</a>.</p>
       </header>
       <div data-reveal>
         <div class="ctable-set">
