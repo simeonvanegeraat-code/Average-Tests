@@ -1,13 +1,17 @@
 ---
 /**
- * Het bord van /game/: de landkeuze, het raster met hints, de uitslag en de zes cijfers eronder.
+ * Het bord van /game/: de landkeuze, de uitleg, de hints, de pogingen, de uitslag en de zes cijfers.
  *
  * De regels staan in src/lib/game.js, de cijfers en de landen in src/lib/game-data.js, de woorden
  * in ui.json. Hier staat alleen hoe het eruitziet en wat er gebeurt als je op de knop drukt.
  *
- * Het raster staat al compleet in de HTML, leeg en verborgen voor schermlezers. Het script vult het
- * en maakt geen elementen bij, want een element uit een script draagt het kenmerk niet waarmee
- * Astro de stijl hieronder koppelt. Alleen de vakjes van de uitslag zijn een uitzondering.
+ * **Hints zijn zinnen, geen raster.** Tot 28 december 2026 stonden hier 36 vakjes met teksten als
+ * "Hoger 24,1" achter het geraden land, en Simeon snapte het spel niet: het leek alsof dat land hoger
+ * zat. Nu staat er wat je over het geheime land weet: "Jongeren gaan het huis uit: later dan in
+ * Duitsland, eerder dan in Spanje". Vóór de eerste poging staat op die plek hoe het werkt.
+ *
+ * Alles staat al in de HTML, leeg en verborgen. Het script vult het en maakt geen elementen bij, want
+ * een element uit een script draagt het kenmerk niet waarmee Astro de stijl hieronder koppelt.
  *
  * Bewaard wordt alleen het spel van vandaag, in het profiel van de bezoeker (src/lib/profile.js).
  * Op /privacy/ staat dat ook. Komt hier iets bij, pas dan die tekst aan.
@@ -28,16 +32,19 @@ const ranks = frontDoor(lang).countries as Record<string, { phases: { rows: { ke
 const rankOf = (code: string, key: string) => ranks[code].phases.flatMap((phase) => phase.rows).find((row) => row.key === key)?.note ?? '';
 
 const forBrowser = JSON.stringify({
-  figures: figures.map(({ label, unit, decimals }) => ({ label, unit, decimals })),
+  /** "Meer mensen dan in Spanje (2,5)": bij het huishouden zegt de zin zelf al wat er geteld wordt. */
+  figures: figures.map(({ key, unit, decimals }) => ({ life: t.life[key], unit: key === 'household-size' ? '' : unit, decimals })),
   countries: countries.map((country) => ({ ...country, ranks: figures.map(({ key }) => rankOf(country.code, key)) })),
   text: {
-    title: t.title, guessOf: t.guessOf, pickFirst: t.pickFirst, hints: t.hints, than: t.than, won: t.won, wonAtOnce: t.wonAtOnce,
-    lost: t.lost, share: t.share, shareSheet: t.shareSheet, copied: t.copied, blocked: t.blocked, next: t.next, nextSoon: t.nextSoon,
-    newDay: t.newDay, six: t.six, sixAnswer: t.sixAnswer,
+    title: t.title, guessOf: t.guessOf, pickFirst: t.pickFirst, wrong: t.wrong, fit: t.fit, fitOne: t.fitOne, inSecret: t.inSecret,
+    won: t.won, wonAtOnce: t.wonAtOnce, lost: t.lost, share: t.share, shareSheet: t.shareSheet, copied: t.copied, blocked: t.blocked,
+    next: t.next, nextSoon: t.nextSoon, newDay: t.newDay, six: t.six, sixAnswer: t.sixAnswer,
   },
 }).replace(/</g, '\\u003c');
 
-const HINTS = ['higher', 'lower', 'same'] as const;
+/** Het voorbeeld in de uitleg ziet eruit als een echte hint, zodat je hem straks herkent. */
+const example = t.life['leaving-home'];
+const exampleLand = countries.find(({ code }) => code === 'DE')!.inSentence;
 ---
 
 <section class="hero hero--tight gm-top" aria-labelledby="gm-title">
@@ -45,22 +52,10 @@ const HINTS = ['higher', 'lower', 'same'] as const;
     <div class="gm-side">
       <p class="eyebrow mono">{t.eyebrow}</p>
       <h1 id="gm-title">{t.title}</h1>
-
-      <div class="gm-intro" data-gm-intro>
-        <p class="lead">{t.intro}</p>
-        <ul class="gm-legend">
-          {HINTS.map((hint) => (
-            <li data-gm={hint}>
-              <i class="gm-icon" aria-hidden="true"></i>
-              <p><b>{t.hints[hint]}</b>{' '}<span>{t.legend[hint]}</span></p>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <p class="lead" data-gm-intro>{t.intro}</p>
 
       <div class="gm-result" data-gm-result hidden>
         <h2 tabindex="-1" data-gm-verdict></h2>
-        <div class="gm-squares" data-gm-squares aria-hidden="true"></div>
         <button class="btn" type="button" data-gm-share>{t.share}</button>
         <p class="gm-status" role="status" data-gm-status></p>
         <textarea class="gm-text" readonly aria-label={t.shareText} data-gm-text hidden></textarea>
@@ -91,35 +86,48 @@ const HINTS = ['higher', 'lower', 'same'] as const;
         <p class="gm-name" data-gm-name></p>
       </div>
 
-      {/* De rollen staan er voluit bij: een browser die een tabel als raster toont, vergeet anders dat het een tabel is. */}
-      <table class="gm-grid" role="table">
-        <caption class="vh">{t.board}</caption>
-        <thead role="rowgroup">
-          <tr role="row">
-            <th role="columnheader" scope="col"><span class="vh">{t.country}</span></th>
-            {figures.map((figure) => (
-              <th role="columnheader" scope="col">
-                <span class="vh">{figure.label}, {figure.unit}, {figure.year}</span>
-                <span class="gm-figure" aria-hidden="true">{t.short[figure.key]}</span>
-                <span class="gm-year" aria-hidden="true">{figure.year}</span>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody role="rowgroup">
-          {Array.from({ length: GUESSES }, (_, n) => (
-            <tr role="row" aria-hidden="true" data-gm-row>
-              <th role="rowheader" scope="row"><span class="gm-n">{n + 1}</span><span class="gm-who" data-gm-who></span></th>
-              {figures.map((_figure, i) => (
-                <td role="cell" style={`--i:${i}`}>
-                  <span class="gm-hint"><i class="gm-icon" aria-hidden="true"></i><b data-gm-word></b></span>
-                  <span class="gm-value"><span data-gm-than></span><span class="num" data-gm-value></span></span>
-                </td>
+      <div data-gm-steps>
+        <h2 class="gm-head">{t.howToPlay}</h2>
+        <ol class="gm-steps">
+          <li><p><b>{t.steps.pick.do}</b>{' '}{t.steps.pick.why}</p></li>
+          <li>
+            <p><b>{t.steps.read.do}</b>{' '}{t.steps.read.why}</p>
+            <p class="gm-example">{example.what}{' '}<span class="gm-bound" data-gm="higher"><i class="gm-icon" aria-hidden="true"></i>{fill(example.higher, { country: exampleLand })}</span></p>
+            <p>{t.steps.read.so}</p>
+          </li>
+          <li><p><b>{t.steps.again.do}</b>{' '}{t.steps.again.why}</p></li>
+        </ol>
+      </div>
+
+      <div data-gm-hints hidden>
+        <p class="gm-left"><b data-gm-wrong></b>{' '}<span data-gm-left></span></p>
+        <h2 class="gm-head">{t.inSecret}</h2>
+        <dl class="gm-life">
+          {figures.map(({ key }, i) => (
+            <div style={`--i:${i}`} data-gm-figure>
+              <dt>{t.life[key].what}</dt>
+              {[0, 1].map(() => (
+                <dd class="gm-bound" data-gm-bound hidden>
+                  <i class="gm-icon" aria-hidden="true"></i><span><span data-gm-said></span>{' '}<span class="gm-amount num" data-gm-amount></span></span>
+                </dd>
               ))}
-            </tr>
+            </div>
           ))}
-        </tbody>
-      </table>
+        </dl>
+      </div>
+
+      <div data-gm-guesses hidden>
+        <h2 class="gm-head">{t.guesses}</h2>
+        <ol class="gm-tried">
+          {Array.from({ length: GUESSES }, (_, n) => (
+            <li data-gm-row hidden>
+              <span class="gm-n" aria-hidden="true">{n + 1}</span>
+              <span class="gm-who" data-gm-who></span>
+              <span class="gm-marks" aria-hidden="true">{figures.map(() => <span data-gm-mark><i class="gm-icon"></i></span>)}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
       <p class="vh" aria-live="polite" data-gm-say></p>
     </div>
   </div>
@@ -155,10 +163,11 @@ const HINTS = ['higher', 'lower', 'same'] as const;
   import { formatValue } from '../lib/metric.js';
   import { withUnit } from '../lib/units.js';
   import { monthName } from '../lib/period.js';
-  import { GUESSES, dayOf, dateOf, countryOn, hint, outcome, restore, score, shareText, untilNextDay } from '../lib/game.js';
+  import { GUESSES, dayOf, dateOf, countryOn, hint, closest, fitting, outcome, restore, score, shareText, untilNextDay } from '../lib/game.js';
 
+  type Hint = 'higher' | 'lower' | 'same';
   type Country = { code: string; name: string; inSentence: string; values: number[]; ranks: string[] };
-  type Figure = { label: string; unit: string; decimals: number };
+  type Figure = { life: Record<Hint | 'what', string>; unit: string; decimals: number };
 
   const data = JSON.parse(document.getElementById('gm-data')!.textContent!) as { figures: Figure[]; countries: Country[]; text: any };
   const { figures, text } = data;
@@ -166,89 +175,98 @@ const HINTS = ['higher', 'lower', 'same'] as const;
   const codes = [...countries.keys()];
 
   const $ = <T extends HTMLElement = HTMLElement>(name: string) => document.querySelector<T>(`[data-gm-${name}]`)!;
+  const all = (name: string, within: ParentNode = document) => [...within.querySelectorAll<HTMLElement>(`[data-gm-${name}]`)];
   const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ''));
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const form = $<HTMLFormElement>('form');
   const pick = $<HTMLSelectElement>('pick');
   const count = $('count');
-  const rows = [...document.querySelectorAll<HTMLElement>('[data-gm-row]')];
-  const tiles = [...document.querySelectorAll<HTMLElement>('[data-gm-tile]')];
+  const rows = all('row');
 
   let game: { day: number; answer: string; guesses: string[] };
 
   const answer = () => countries.get(game.answer)!;
   const state = () => outcome(game.guesses, game.answer);
-  /** De zes hints bij een gok: waar het verborgen land zit ten opzichte van het gekozen land. */
-  const hintsFor = (code: string) => figures.map(({ decimals }, i) => hint(answer().values[i], countries.get(code)!.values[i], decimals));
   const shown = (code: string, i: number) => formatValue(countries.get(code)!.values[i], figures[i]);
-
-  /** Het cijfer en de rang van het antwoord, op de zes tegels. */
-  const showAnswer = (on: boolean) => document.querySelectorAll<HTMLElement>('[data-gm-tile-answer]').forEach((part) => (part.hidden = !on));
-
-  function clearRow(row: HTMLElement) {
-    row.setAttribute('aria-hidden', 'true');
-    row.classList.remove('gm-fresh', 'gm-unused');
-    for (const part of row.querySelectorAll('[data-gm-who], [data-gm-word], [data-gm-than], [data-gm-value]')) part.textContent = '';
-    for (const cell of row.querySelectorAll('td')) delete cell.dataset.gm;
+  const amount = (code: string, i: number) => withUnit(shown(code, i), figures[i].unit);
+  /** De zes hints bij een poging: waar het geheime land zit ten opzichte van het gekozen land. */
+  const hintsFor = (code: string) => figures.map(({ decimals }, i) => hint(answer().values[i], countries.get(code)!.values[i], decimals) as Hint);
+  /** Een hint in woorden: "later dan in Duitsland". */
+  const said = (i: number, side: Hint, code: string) => fill(figures[i].life[side], { country: countries.get(code)!.inSentence });
+  /** "Het is niet Duitsland." */
+  const wrong = (code: string) => fill(text.wrong, { country: countries.get(code)!.inSentence });
+  /** "Nog 3 landen mogelijk." */
+  function left() {
+    const { length } = fitting(data.countries, answer(), game.guesses.map((code) => countries.get(code)!), figures.map(({ decimals }) => decimals));
+    return length === 1 ? text.fitOne : fill(text.fit, { n: length });
   }
 
-  function fillRow(n: number, fresh = false) {
-    const row = rows[n];
-    const code = game.guesses[n];
-    row.removeAttribute('aria-hidden');
-    row.classList.toggle('gm-fresh', fresh);
-    row.querySelector('[data-gm-who]')!.textContent = countries.get(code)!.name;
-    const hints = hintsFor(code);
-    row.querySelectorAll('td').forEach((cell, i) => {
-      cell.dataset.gm = hints[i];
-      cell.querySelector('[data-gm-word]')!.textContent = `${text.hints[hints[i]]} `;
-      cell.querySelector('[data-gm-than]')!.textContent = `${text.than[hints[i]]} `;
-      cell.querySelector('[data-gm-value]')!.textContent = shown(code, i);
+  /** Per cijfer wat je nu weet. Wat er door de laatste poging bij kwam licht even op. */
+  function showHints(latest?: string) {
+    all('figure').forEach((figure, i) => {
+      const known = closest(answer().values[i], game.guesses.map((code) => ({ code, value: countries.get(code)!.values[i] })), figures[i].decimals);
+      all('bound', figure).forEach((bound, k) => {
+        const found = known[k];
+        bound.hidden = !found;
+        bound.classList.toggle('gm-fresh', found?.code === latest);
+        if (!found) return;
+        bound.dataset.gm = found.hint;
+        bound.querySelector('[data-gm-said]')!.textContent = said(i, found.hint, found.code);
+        bound.querySelector('[data-gm-amount]')!.textContent = `(${amount(found.code, i)})`;
+      });
     });
   }
 
-  /** Klaar voor de volgende poging. */
-  function paint() {
+  /** Tekent het hele spel. `latest` is het land dat net geraden is; bij het openen van de pagina is dat er niet. */
+  function paint(latest?: string) {
     const n = game.guesses.length;
-    rows.forEach((row, i) => row.classList.toggle('gm-now', i === n));
-    count.textContent = fill(text.guessOf, { n: n + 1, total: GUESSES });
+    const over = state() !== 'playing';
+    form.hidden = over;
     form.classList.remove('gm-missing');
-    pick.value = '';
-    for (const option of pick.options) option.disabled = game.guesses.includes(option.value);
+    $('intro').hidden = over;
+    $('steps').hidden = n > 0;
+    $('hints').hidden = n === 0 || over;
+    $('guesses').hidden = n === 0;
+    $('answer').hidden = $('result').hidden = !over;
+
+    rows.forEach((row, i) => {
+      const code = game.guesses[i];
+      row.hidden = !code;
+      if (!code) return;
+      row.querySelector('[data-gm-who]')!.textContent = countries.get(code)!.name;
+      const hints = hintsFor(code);
+      all('mark', row).forEach((mark, k) => (mark.dataset.gm = hints[k]));
+    });
+
+    if (!over) {
+      count.textContent = fill(text.guessOf, { n: n + 1, total: GUESSES });
+      pick.value = '';
+      for (const option of pick.options) option.disabled = game.guesses.includes(option.value);
+      if (n) {
+        $('wrong').textContent = wrong(game.guesses[n - 1]);
+        $('left').textContent = left();
+        showHints(latest);
+      }
+    }
+    showAnswer(over);
   }
 
-  function finish(moveFocus: boolean) {
+  /** De uitslag, en het antwoord op de zes tegels eronder. */
+  function showAnswer(over: boolean) {
+    const { name, inSentence, ranks } = answer();
+    for (const part of document.querySelectorAll<HTMLElement>('[data-gm-tile-answer]')) part.hidden = !over;
+    $('six').textContent = over ? fill(text.sixAnswer, { country: inSentence.charAt(0).toUpperCase() + inSentence.slice(1) }) : text.six;
+    if (!over) return;
     const n = game.guesses.length;
     const won = state() === 'won';
-    const { name, inSentence, ranks } = answer();
-    rows.forEach((row, i) => {
-      row.classList.remove('gm-now');
-      row.classList.toggle('gm-unused', i >= n);
-    });
-    form.hidden = true;
-    $('intro').hidden = true;
     $('name').textContent = name;
     $('answer').dataset.gm = won ? 'same' : '';
-    $('answer').hidden = false;
     $('verdict').textContent = fill(won ? (n === 1 ? text.wonAtOnce : text.won) : text.lost, { country: inSentence, n });
-    $('squares').replaceChildren(
-      ...game.guesses.flatMap((code) => hintsFor(code)).map((h) => {
-        const square = document.createElement('i');
-        square.dataset.gm = h;
-        return square;
-      }),
-    );
-    $('result').hidden = false;
-
-    $('six').textContent = fill(text.sixAnswer, { country: inSentence.charAt(0).toUpperCase() + inSentence.slice(1) });
-    tiles.forEach((tile, i) => {
+    all('tile').forEach((tile, i) => {
       tile.querySelector('[data-gm-tile-value]')!.textContent = shown(game.answer, i);
       tile.querySelector('[data-gm-tile-rank]')!.textContent = ranks[i];
     });
-    showAnswer(true);
     tick();
-    if (moveFocus) $('verdict').focus();
   }
 
   /** Begint de dag: het bewaarde spel van vandaag, of een nieuw. */
@@ -259,19 +277,11 @@ const HINTS = ['higher', 'lower', 'same'] as const;
     if (saved && !kept) mergeProfile({ game: undefined });
     game = kept ?? { day, answer: countryOn(day, codes), guesses: [] };
 
-    rows.forEach(clearRow);
-    game.guesses.forEach((_, n) => fillRow(n));
     const date = dateOf(day);
     $('date').textContent = `${date.getUTCDate()} ${monthName(date.getUTCMonth() + 1)} ${date.getUTCFullYear()}`;
-    form.hidden = false;
-    for (const name of ['answer', 'result', 'text', 'new']) $(name).hidden = true;
-    $('intro').hidden = false;
-    $('status').textContent = '';
-    $('say').textContent = '';
-    $('six').textContent = text.six;
-    showAnswer(false);
-    if (state() === 'playing') paint();
-    else finish(false);
+    for (const name of ['text', 'new']) $(name).hidden = true;
+    for (const name of ['status', 'say']) $(name).textContent = '';
+    paint();
   }
 
   /**
@@ -298,17 +308,17 @@ const HINTS = ['higher', 'lower', 'same'] as const;
       pick.focus();
       return;
     }
-    const n = game.guesses.length;
     game.guesses.push(code);
     mergeProfile({ game });
-    fillRow(n, true);
-    $('say').textContent = [
-      `${fill(text.guessOf, { n: n + 1, total: GUESSES })}: ${countries.get(code)!.name}`,
-      ...hintsFor(code).map((h, i) => `${figures[i].label}: ${text.hints[h].toLowerCase()} ${text.than[h]} ${withUnit(shown(code, i), figures[i].unit)}`),
-    ].join('. ') + '.';
-    if (state() === 'playing') paint();
-    else setTimeout(() => finish(true), still ? 0 : 1100);
-    rows[n].scrollIntoView({ block: 'nearest' });
+    paint(code);
+    if (state() !== 'playing') {
+      /** De uitslag krijgt de aandacht, dus die leest een schermlezer zelf voor. */
+      $('say').textContent = '';
+      $('verdict').focus();
+      return;
+    }
+    const hints = hintsFor(code).map((side, i) => `${figures[i].life.what} ${said(i, side, code)}, ${amount(code, i)}`);
+    $('say').textContent = `${wrong(code)} ${left()} ${text.inSecret}: ${hints.join('. ')}.`;
   });
 
   pick.addEventListener('change', () => {
@@ -365,96 +375,110 @@ const HINTS = ['higher', 'lower', 'same'] as const;
    * Alle klassen beginnen met gm-. ha.css heeft korte generieke namen (.seg, .bar, .result), en de
    * scoping van Astro houdt die niet buiten de deur.
    *
-   * De kleur van een hint hangt aan data-gm en staat in :global(), want de vakjes van de uitslag
-   * maakt het script en die dragen het kenmerk van deze stijl niet. Oranje en blauw zijn ook voor
-   * kleurenblinden uit elkaar te houden, en er staat altijd een pijl of een woord bij.
+   * De kleur van een hint hangt aan data-gm. Oranje en blauw zijn ook voor kleurenblinden uit elkaar te
+   * houden, en er staat altijd een pijl bij.
    */
   .gm {
     --gm-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19.5v-15M5 11.5l7-7 7 7'/%3E%3C/svg%3E");
     --gm-equal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M5 8.5h14M5 15.5h14'/%3E%3C/svg%3E");
-    display: grid; gap: clamp(18px, 3vw, 32px);
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(18px, 3vw, 32px);
   }
-  .gm :global([data-gm='higher']) { --gm-color: oklch(0.66 0.17 48); }
-  .gm :global([data-gm='lower']) { --gm-color: oklch(0.58 0.16 255); }
-  .gm :global([data-gm='same']) { --gm-color: oklch(0.58 0.15 148); }
+  [data-gm='higher'] { --gm-color: oklch(0.66 0.17 48); }
+  [data-gm='lower'] { --gm-color: oklch(0.58 0.16 255); }
+  [data-gm='same'] { --gm-color: oklch(0.58 0.15 148); }
 
   .gm-side h1 { max-width: none; }
-  .gm-side .lead { max-width: 58ch; }
+  .gm-side .lead { max-width: 58ch; margin-top: 16px; }
 
   /* In hoog contrast haalt de browser achtergronden weg, en deze pijlen zijn achtergronden. */
-  .gm-icon, .gm-squares :global(i) { forced-color-adjust: none; }
-  .gm-icon { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--gm-color); }
+  .gm-icon { forced-color-adjust: none; flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--gm-color); }
   .gm-icon::before { content: ''; width: 64%; height: 64%; background: #fff; -webkit-mask: var(--gm-up) center / contain no-repeat; mask: var(--gm-up) center / contain no-repeat; }
   [data-gm='lower'] .gm-icon::before { rotate: 180deg; }
   [data-gm='same'] .gm-icon::before { -webkit-mask-image: var(--gm-equal); mask-image: var(--gm-equal); }
 
-  .gm-legend { display: grid; gap: 10px; margin-top: 22px; }
-  .gm-legend li { display: flex; align-items: flex-start; gap: 10px; }
-  .gm-legend .gm-icon { margin-top: 2px; }
-  .gm-legend p { font-size: .95rem; line-height: 1.45; color: var(--text-2); }
-  .gm-legend b { color: var(--text); }
-
-  /* ---------- de kaart met het raster ---------- */
+  /* ---------- de kaart ---------- */
+  /* Wat er naast elkaar past hangt af van de breedte van de kaart in rem: grote letters in de browser tellen zo mee. */
   .gm-card {
-    position: relative; padding: clamp(14px, 2.2vw, 28px); border: 1px solid var(--line-strong); border-radius: var(--radius-lg);
+    container-type: inline-size; position: relative; padding: clamp(14px, 2.2vw, 28px); border: 1px solid var(--line-strong); border-radius: var(--radius-lg);
     background: var(--surface); box-shadow: 0 32px 64px -44px light-dark(oklch(0.2 0.025 265 / .6), transparent);
   }
   .gm-label { display: block; margin-bottom: 10px; padding-right: 8.4rem; line-height: 1.4; color: var(--text-2); }
   .gm-date { position: absolute; top: clamp(14px, 2.2vw, 28px); right: clamp(14px, 2.2vw, 28px); line-height: 1.4; color: var(--text-2); }
+  @container (max-width: 16rem) {
+    .gm-date { position: static; margin-bottom: 6px; }
+    .gm-label { padding-right: 0; }
+  }
   .gm-missing .gm-label { color: light-dark(oklch(0.5 0.15 40), oklch(0.8 0.13 60)); }
   .gm-missing select { border-color: oklch(0.66 0.17 48); }
   :global(html:not(.js)) .gm-form { display: none; }
   .gm-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  @container (max-width: 24rem) { .gm-pick .btn { padding-inline: 20px; } }
   .gm-name {
     display: grid; place-items: center; min-height: 52px; padding: 4px 20px; border-radius: 999px; background: var(--ink); color: var(--on-ink);
     font: 700 1.45rem/1.15 var(--font-display); letter-spacing: -.03em; text-align: center;
   }
   .gm-answer[data-gm='same'] .gm-name { background: oklch(0.5 0.13 148); color: #fff; }
   .gm-noscript { margin-top: 10px; color: var(--text-2); }
-
-  .gm-grid { display: grid; gap: 6px; margin-top: 18px; font-size: 1rem; }
-  .gm-grid thead, .gm-grid tbody { display: grid; gap: 6px; }
-  .gm-grid tr { display: grid; grid-template-columns: 8.7rem repeat(6, minmax(0, 1fr)); gap: 6px; background: none; }
-  .gm-grid th, .gm-grid td { position: static; padding: 0; border: 0; background: none; text-align: left; white-space: normal; letter-spacing: 0; text-transform: none; }
-
-  .gm-grid thead th { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; padding-bottom: 2px; text-align: center; color: var(--text); font: 600 .82rem/1.15 var(--font-text); }
-  .gm-figure { hyphens: manual; text-wrap: balance; }
-  .gm-year { font: 500 .68rem/1 var(--font-mono); color: var(--text-2); }
-
-  .gm-grid tbody th { display: flex; align-items: center; gap: 9px; min-width: 0; font: 600 .95rem/1.15 var(--font-text); }
+  .gm-head { margin-top: 22px; font-size: 1.15rem; line-height: 1.2; letter-spacing: -.02em; }
   .gm-n { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--line-strong); font: 600 .74rem/1 var(--font-mono); color: var(--text-2); }
-  .gm-who { min-width: 0; overflow-wrap: anywhere; }
-  .gm-now .gm-n { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
 
-  .gm-grid td {
-    display: grid; align-content: center; justify-items: center; gap: 3px; height: 3.5rem; border: 1px solid var(--line); border-radius: 12px;
-    background: var(--bg-sunk); text-align: center;
+  /* ---------- een hint ---------- */
+  .gm-bound {
+    display: flex; align-items: flex-start; gap: 8px; width: fit-content; margin: 0; padding: .3rem .75rem .3rem .35rem; border-radius: 1rem;
+    border: 1px solid color-mix(in oklab, var(--gm-color) 45%, var(--surface)); background: color-mix(in oklab, var(--gm-color) 14%, var(--surface));
+    color: var(--text); font-size: .95rem; font-weight: 600; line-height: 1.35;
   }
-  .gm-now td { border-style: dashed; border-color: var(--line-strong); }
-  .gm-grid td[data-gm] {
-    border-color: color-mix(in oklab, var(--gm-color) 55%, var(--surface));
-    background: color-mix(in oklab, var(--gm-color) 17%, var(--surface));
-  }
-  .gm-grid td:not([data-gm]) > * { display: none; }
-  .gm-hint { display: inline-flex; align-items: center; gap: 5px; font-size: .92rem; line-height: 1.15; }
-  .gm-hint b { font-weight: 650; }
-  .gm-value { font: 500 .76rem/1.15 var(--font-mono); letter-spacing: -.01em; color: var(--text-2); white-space: pre; }
+  .gm-bound .gm-icon { margin-top: .02rem; }
+  .gm-amount { color: var(--text-2); font-weight: 400; white-space: nowrap; }
 
-  /* Vakje voor vakje, zodat je ze een voor een leest. Niet voor wie beweging uit heeft staan: ha.css
+  /* ---------- zo werkt het ---------- */
+  .gm-steps { display: grid; gap: 14px; margin-top: 14px; counter-reset: gm; }
+  .gm-steps li { position: relative; padding-left: 2.3rem; line-height: 1.5; color: var(--text-2); }
+  .gm-steps li::before {
+    counter-increment: gm; content: counter(gm); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 1.6rem; height: 1.6rem;
+    border-radius: 50%; background: var(--ink); color: var(--on-ink); font: 600 .8rem/1 var(--font-mono);
+  }
+  .gm-steps b { color: var(--text); }
+  .gm-example { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; color: var(--text); }
+
+  /* ---------- in het geheime land ---------- */
+  .gm-left { margin-top: 16px; line-height: 1.4; }
+  .gm-left > * { display: inline-block; }
+  /* Smal: het onderwerp boven zijn hints, krap genoeg om ze op een telefoon na de eerste poging alle zes te zien. */
+  .gm-life { display: grid; gap: 10px; margin-top: 12px; }
+  .gm-life > div { display: flex; flex-wrap: wrap; gap: 3px 8px; }
+  .gm-life dt { flex: 0 0 100%; color: var(--text-2); line-height: 1.3; }
+  .gm-life .gm-bound { padding: .14rem .6rem .14rem .2rem; }
+  /* Ruim: onderwerp en hints op één regel, zodat het leest als een zin. */
+  @container (min-width: 41rem) {
+    .gm-life { gap: 0; }
+    .gm-life > div { display: grid; grid-template-columns: 10.5rem repeat(2, minmax(0, 1fr)); align-items: center; min-height: 3.3rem; padding: 6px 0; border-top: 1px solid var(--line); }
+    .gm-life > div:first-child { border-top: 0; }
+    .gm-life dt { color: var(--text); }
+    .gm-life .gm-bound { padding: .3rem .75rem .3rem .35rem; font-size: .93rem; }
+  }
+
+  /* ---------- jouw pogingen ---------- */
+  .gm-tried { display: grid; margin-top: 8px; }
+  .gm-tried li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .gm-tried li[hidden] { display: none; }
+  .gm-tried li:first-child { border-top: 0; }
+  .gm-who { flex: 0 1 11rem; min-width: 0; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+  .gm-marks { display: flex; gap: 5px; }
+
+  /* Hint voor hint, zodat je ziet wat er nieuw is. Niet voor wie beweging uit heeft staan: ha.css
      maakt animaties dan kort, maar laat de wachttijd staan. */
   @media (prefers-reduced-motion: no-preference) {
-    .gm-fresh td { animation: gm-flip .42s var(--ease) backwards; animation-delay: calc(var(--i) * 110ms); }
+    .gm-fresh { animation: gm-in .45s var(--ease) backwards; animation-delay: calc(var(--i) * 90ms); }
     .gm-name, .gm-tile-value { animation: gm-in .5s var(--ease); }
   }
-  @keyframes gm-flip { from { opacity: 0; transform: rotateX(80deg) scale(.96); } }
   @keyframes gm-in { from { opacity: 0; transform: scale(.94); } }
 
   /* ---------- de uitslag ---------- */
-  .gm-result { display: grid; justify-items: start; gap: 16px; margin-top: 16px; }
+  .gm-result { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 16px; margin-top: 16px; }
+  .gm-result .btn { max-width: 100%; white-space: normal; }
   .gm-result h2 { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); line-height: 1.15; letter-spacing: -.03em; }
   .gm-result h2:focus { outline: none; }
-  .gm-squares { display: grid; grid-template-columns: repeat(6, 1.35rem); gap: 4px; }
-  .gm-squares :global(i) { aspect-ratio: 1; border-radius: 5px; background: var(--gm-color); }
   .gm-status, .gm-next { color: var(--text-2); font-size: .95rem; }
   .gm-status:empty { display: none; }
   .gm-text { width: 100%; max-width: 26rem; padding: 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); font: .85rem/1.4 var(--font-mono); resize: vertical; }
@@ -477,31 +501,8 @@ const HINTS = ['higher', 'lower', 'same'] as const;
   .gm-tile-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; align-self: end; gap: 4px 14px; padding-top: 8px; color: var(--text-2); }
   .gm-tile .arr { color: var(--data); font-weight: 600; font-size: .92rem; }
 
-  /* Breed: de uitleg links, het bord rechts, alles in één scherm. */
+  /* De titel links, het spel rechts. */
   @media (min-width: 1180px) {
     .gm { grid-template-columns: 20rem minmax(0, 1fr); gap: 48px; }
-  }
-  @media (min-width: 760px) and (max-width: 1179px) {
-    .gm-intro { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: start; }
-  }
-  /* Telefoon: het land boven zijn zes vakjes, zodat elk vakje breed genoeg is om te lezen. */
-  @media (max-width: 759px) {
-    .gm-legend { display: none; }
-    .gm-grid tr { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-    .gm-grid tbody { gap: 7px; }
-    .gm-grid .gm-unused { display: none; }
-    /* Uit het raster, maar niet weg: zonder deze kop telt een schermlezer de kolommen één te vroeg. */
-    .gm-grid thead th:first-child { position: absolute; }
-    .gm-grid thead th { font-size: .66rem; letter-spacing: -.015em; }
-    .gm-year { font-size: .62rem; }
-    .gm-grid tr { row-gap: 3px; }
-    .gm-grid tbody th { grid-column: 1 / -1; gap: 6px; font-size: .88rem; }
-    .gm-n { width: 1.1rem; height: 1.1rem; font-size: .62rem; }
-    .gm-grid td { height: 2.95rem; gap: 0; border-radius: 10px; }
-    .gm-hint { flex-direction: column; gap: 1px; font-size: .68rem; }
-    .gm-hint .gm-icon { width: .95rem; height: .95rem; }
-    .gm-value { font-size: .66rem; }
-    .gm-value [data-gm-than] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .gm-pick .btn { padding-inline: 20px; }
   }
 </style>

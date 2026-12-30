@@ -508,36 +508,70 @@
   "game": {
     "eyebrow": "Elke dag een nieuw land",
     "title": "Land van de dag",
-    "intro": "Eén Europees land is verborgen. Kies een land en zie voor zes cijfers of het verborgen land hoger, lager of gelijk zit. Je hebt zes pogingen.",
-    "legend": {
-      "higher": "Het verborgen land zit hoger dan jouw land.",
-      "lower": "Het verborgen land zit lager.",
-      "same": "Beide landen hebben hetzelfde cijfer."
+    "intro": "Eén Europees land is vandaag geheim. Raad jij welk land het is?",
+    "howToPlay": "Zo werkt het",
+    "steps": {
+      "pick": {
+        "do": "Kies een land.",
+        "why": "Je eerste keuze is altijd een gok. Begin bijvoorbeeld met je eigen land."
+      },
+      "read": {
+        "do": "Lees de hints.",
+        "why": "Ze vergelijken het geheime land met het land dat jij koos. Bijvoorbeeld:",
+        "so": "Dan zoek je een land waar jongeren langer thuis blijven wonen."
+      },
+      "again": {
+        "do": "Raad opnieuw.",
+        "why": "Welk land past beter bij de hints? Je hebt zes pogingen."
+      }
     },
-    "country": "Land",
     "pick": "Kies een land",
     "guess": "Raad",
     "guessOf": "Poging {n} van {total}",
     "pickFirst": "Kies eerst een land",
-    "board": "Jouw pogingen",
-    "short": {
-      "leaving-home": "Het huis uit",
-      "working-hours": "Werkuren",
-      "first-child": "Eerste kind",
-      "pension-age": "Pensioen",
-      "household-size": "Huis­houden",
-      "dwelling-size": "Woning"
+    "wrong": "Het is niet {country}.",
+    "fit": "Nog {n} landen mogelijk.",
+    "fitOne": "Nog maar 1 land mogelijk.",
+    "inSecret": "In het geheime land",
+    "life": {
+      "leaving-home": {
+        "what": "Jongeren gaan het huis uit",
+        "higher": "later dan in {country}",
+        "lower": "eerder dan in {country}",
+        "same": "net zo laat als in {country}"
+      },
+      "working-hours": {
+        "what": "De werkweek is",
+        "higher": "langer dan in {country}",
+        "lower": "korter dan in {country}",
+        "same": "even lang als in {country}"
+      },
+      "first-child": {
+        "what": "Vrouwen krijgen hun eerste kind",
+        "higher": "later dan in {country}",
+        "lower": "eerder dan in {country}",
+        "same": "net zo laat als in {country}"
+      },
+      "pension-age": {
+        "what": "Het pensioen begint",
+        "higher": "later dan in {country}",
+        "lower": "eerder dan in {country}",
+        "same": "net zo laat als in {country}"
+      },
+      "household-size": {
+        "what": "In één huis wonen",
+        "higher": "meer mensen dan in {country}",
+        "lower": "minder mensen dan in {country}",
+        "same": "evenveel mensen als in {country}"
+      },
+      "dwelling-size": {
+        "what": "Een woning is",
+        "higher": "groter dan in {country}",
+        "lower": "kleiner dan in {country}",
+        "same": "even groot als in {country}"
+      }
     },
-    "hints": {
-      "higher": "Hoger",
-      "lower": "Lager",
-      "same": "Gelijk"
-    },
-    "than": {
-      "higher": "dan",
-      "lower": "dan",
-      "same": "op"
-    },
+    "guesses": "Jouw pogingen",
     "answer": "Het land van de dag",
     "won": "Je vond {country} in {n} pogingen",
     "wonAtOnce": "Je vond {country} in één keer",
@@ -557,11 +591,11 @@
     "sixAnswer": "{country} in zes cijfers",
     "open": "Bekijk elk land",
     "whoTitle": "Welke landen meedoen",
-    "who": "{count} landen: alle landen die voor elk van de zes een cijfer van het laatste jaar hebben. Dat jaar verschilt per kolom, want {source} publiceert niet alles tegelijk. Binnen een kolom is het voor elk land hetzelfde.",
+    "who": "{count} landen: alle landen die voor elk van de zes een cijfer van het laatste jaar hebben. Dat jaar verschilt per cijfer, want {source} publiceert niet alles tegelijk. Binnen één cijfer is het voor elk land hetzelfde.",
     "whoNot": "Niet in het spel, omdat minstens één van de zes ontbreekt of ouder is: {countries}.",
     "howTitle": "Hoe een dag werkt",
     "how": "Iedereen krijgt hetzelfde land. Het wisselt om middernacht UTC: in Nederland en België is dat 1 uur 's nachts, in de zomer 2 uur. Na zijn beurt blijft een land minstens {days} dagen weg. Wat je raadt blijft in deze browser.",
-    "card": "Eén verborgen land, zes pogingen. Na elke poging vertellen zes officiële cijfers of het hoger of lager zit.",
+    "card": "Eén Europees land is vandaag geheim. Na elke poging zie je hoe mensen daar leven: gaan ze later het huis uit, werken ze langer, wonen ze groter? Raad het in zes pogingen.",
     "start": "Raad het land",
     "hook": "Raad het in zes pogingen",
     "play": "Speel nu"

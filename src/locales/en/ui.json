@@ -508,36 +508,70 @@
   "game": {
     "eyebrow": "A new country every day",
     "title": "Country of the day",
-    "intro": "One European country is hidden. Pick a country, and six figures show whether the hidden one is higher, lower or the same. You have six guesses.",
-    "legend": {
-      "higher": "The hidden country has a higher figure than yours.",
-      "lower": "It has a lower figure.",
-      "same": "Both have the same figure."
+    "intro": "One European country is today's mystery. Can you guess which?",
+    "howToPlay": "How it works",
+    "steps": {
+      "pick": {
+        "do": "Pick a country.",
+        "why": "Your first pick is always a guess. Start with your own country, for example."
+      },
+      "read": {
+        "do": "Read the hints.",
+        "why": "They compare the mystery country with the one you picked. For example:",
+        "so": "So you are looking for a country where young people live at home for longer."
+      },
+      "again": {
+        "do": "Guess again.",
+        "why": "Which country fits the hints better? You have six guesses."
+      }
     },
-    "country": "Country",
     "pick": "Pick a country",
     "guess": "Guess",
     "guessOf": "Guess {n} of {total}",
     "pickFirst": "Pick a country first",
-    "board": "Your guesses",
-    "short": {
-      "leaving-home": "Leaving home",
-      "working-hours": "Working hours",
-      "first-child": "First child",
-      "pension-age": "Pension start",
-      "household-size": "House­hold size",
-      "dwelling-size": "Home size"
+    "wrong": "It is not {country}.",
+    "fit": "{n} countries are still possible.",
+    "fitOne": "Only 1 country is still possible.",
+    "inSecret": "In the mystery country",
+    "life": {
+      "leaving-home": {
+        "what": "Young people leave home",
+        "higher": "later than in {country}",
+        "lower": "earlier than in {country}",
+        "same": "as late as in {country}"
+      },
+      "working-hours": {
+        "what": "The working week is",
+        "higher": "longer than in {country}",
+        "lower": "shorter than in {country}",
+        "same": "as long as in {country}"
+      },
+      "first-child": {
+        "what": "Women have their first child",
+        "higher": "later than in {country}",
+        "lower": "earlier than in {country}",
+        "same": "as late as in {country}"
+      },
+      "pension-age": {
+        "what": "Pensions start",
+        "higher": "later than in {country}",
+        "lower": "earlier than in {country}",
+        "same": "as late as in {country}"
+      },
+      "household-size": {
+        "what": "A household has",
+        "higher": "more people than in {country}",
+        "lower": "fewer people than in {country}",
+        "same": "as many people as in {country}"
+      },
+      "dwelling-size": {
+        "what": "A home is",
+        "higher": "bigger than in {country}",
+        "lower": "smaller than in {country}",
+        "same": "as big as in {country}"
+      }
     },
-    "hints": {
-      "higher": "Higher",
-      "lower": "Lower",
-      "same": "Same"
-    },
-    "than": {
-      "higher": "than",
-      "lower": "than",
-      "same": "at"
-    },
+    "guesses": "Your guesses",
     "answer": "The country of the day",
     "won": "You found {country} in {n} guesses",
     "wonAtOnce": "You found {country} on your first guess",
@@ -557,11 +591,11 @@
     "sixAnswer": "{country} in six figures",
     "open": "See every country",
     "whoTitle": "Which countries take part",
-    "who": "{count} countries: all that have a figure for the latest year in each of the six. That year differs per column, because {source} does not publish everything at once. Within a column it is the same for every country.",
+    "who": "{count} countries: all that have a figure for the latest year in each of the six. That year differs per figure, because {source} does not publish everything at once. Within one figure it is the same for every country.",
     "whoNot": "Not in the game, because at least one of the six is missing or older: {countries}.",
     "howTitle": "How a day works",
     "how": "Everyone gets the same country. It changes at midnight UTC, and after its turn a country stays away for at least {days} days. Your guesses stay in this browser.",
-    "card": "One hidden country, six guesses. After every guess, six official figures tell you whether it is higher or lower.",
+    "card": "One European country is today's mystery. After every guess you see how people live there: do they leave home later, work longer, have bigger homes? Guess it in six tries.",
     "start": "Play today's country",
     "hook": "Guess it in six tries",
     "play": "Play now"
