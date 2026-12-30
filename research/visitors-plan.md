@@ -71,10 +71,10 @@ De teksten zelf staan hier niet, want deze repo is openbaar. Simeon krijgt ze in
 
 ## 5. Het dagelijkse spel
 
-Eén geheim Europees land per dag, voor iedereen hetzelfde. Je raadt een land en ziet per cijfer of het
-geheime land hoger of lager zit: leeftijd waarop jongeren het huis uit gaan, werkweek, eerste kind,
-pensioen. Zes pogingen, daarna een uitslag van gekleurde vakjes om te delen, en een link naar de pagina
-van elk cijfer.
+Eén geheim Europees land per dag, voor iedereen hetzelfde. Je raadt een land en leest hoe het geheime
+land daarvan verschilt: "Jongeren gaan het huis uit: later dan in Duitsland". Zo zijn er zes hints per
+poging, uit zes van onze cijfers. Zes pogingen, daarna een uitslag van gekleurde vakjes om te delen, en
+een link naar de pagina van elk cijfer.
 
 - **Waarom dit past:** de cijfers liggen er, er is geen server nodig, en het werkt in twee talen.
 - **Het voorbeeld:** Tradle, het dagelijkse landenspel van de datasite OEC, werkt hetzelfde. Een
@@ -89,6 +89,11 @@ landen met een cijfer voor het laatste jaar in alle zes. Ierland valt erbuiten o
 woonoppervlak voor heeft. Een reeks ("vijf dagen op rij") zit er bewust niet in, want de site bewaart
 alleen het spel van vandaag. Het staat bovenaan de voorpagina, in de balk en het menu, in de voettekst en
 bij de quiz.
+
+**De eerste versie was niet te volgen.** Er stonden 36 lege vakjes, en na een poging "Hoger 24,1" achter
+het land dat je koos. Simeon schreef op de dag van live gaan: "snap het spel niet echt". Sindsdien staat er
+vooraf in drie stappen hoe het werkt, en zijn de hints zinnen over het geheime land. Verander je hier iets,
+lees het dan alsof je de site niet kent.
 
 ## 6. Wat we niet doen
 

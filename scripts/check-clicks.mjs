@@ -31,6 +31,7 @@ import { indexablePages, SITE } from './lib/built-pages.mjs';
 import { SCREENS, inParallel, openBrowser, sleep } from './lib/browser.mjs';
 import { countryNames, localise } from '../src/lib/country-names.js';
 import { countryOn } from '../src/lib/game.js';
+import { withArticle } from '../src/lib/grammar.js';
 import { legalCopy } from '../src/lib/legal-age-copy.js';
 import { legalRise } from '../src/lib/legal-rise.js';
 import { riseCopy } from '../src/lib/legal-rise-copy.js';
@@ -459,8 +460,9 @@ async function game(browser, path, check) {
   /** Welk cijfer in welke kolom staat zegt de pagina zelf, met de links onder het spel. De waarden komen uit de bestanden. */
   const hrefs = await ev(`[...document.querySelectorAll('[data-gm-tile]')].map((tile) => tile.getAttribute('href'))`);
   const files = await Promise.all(hrefs.map((href) => json(`${href.replace(/^\/nl|\//g, '')}/index.json`)));
-  const heads = await ev(`[...document.querySelectorAll('.gm-grid thead th')].slice(1).map((head) => head.textContent)`);
-  check(hrefs.length === 6 && heads.length === 6 && heads.every((head, i) => head.includes(files[i].latestYear)), 'boven elk cijfer staat zijn jaar', heads.join(' | '));
+  const keys = hrefs.map((href) => href.replace(/^\/nl|\//g, ''));
+  const [feet, units] = await ev(`['.gm-tile-foot', '.gm-tile-value span'].map((part) => [...document.querySelectorAll('[data-gm-tile] ' + part)].map((found) => found.textContent))`);
+  check(hrefs.length === 6 && feet.length === 6 && feet.every((foot, i) => foot.includes(files[i].latestYear)), 'bij elk cijfer staat zijn jaar', feet.join(' | '));
   const values = files.map(({ countries, latestYear }) => new Map(countries.filter(({ year }) => year === String(latestYear)).map(({ code, total }) => [code, total])));
   const playing = [...values[0].keys()].filter((code) => values.every((figure) => figure.has(code)));
   const options = await ev(`[...document.querySelector('${PICK}').options].slice(1).map(({ value, text }) => [value, text])`);
@@ -473,31 +475,59 @@ async function game(browser, path, check) {
 
   const number = (value) => new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
   const hintsFor = (secret, code) => values.map((figure) => (figure.get(secret) > figure.get(code) ? 'higher' : figure.get(secret) < figure.get(code) ? 'lower' : 'same'));
-  const rows = `[...document.querySelectorAll('[data-gm-row]')].map((row) => row.hasAttribute('aria-hidden') ? null : {
-    who: row.querySelector('[data-gm-who]').textContent,
-    cells: [...row.querySelectorAll('td')].map((cell) => {
-      const mark = getComputedStyle(cell.querySelector('.gm-icon'), '::before');
-      return [cell.dataset.gm, cell.textContent.replace(/\\s+/g, ' ').trim(), mark.maskImage.includes('h14') ? 'same' : mark.rotate === '180deg' ? 'lower' : 'higher'];
-    }),
-  })`;
-  /** Wat er in een rij hoort: de hint, het woord met het cijfer van het gekozen land, en het teken. */
-  const rowFor = (secret, code) => ({
-    who: names[code],
-    cells: hintsFor(secret, code).map((hint, i) => [hint, `${words.hints[hint]} ${words.than[hint]} ${number(values[i].get(code))}`, hint]),
-  });
+  const inSentence = (code) => withArticle(names[code], { lang });
+  /** Wat er getekend is, uit de stijl zelf: een pijl omhoog, een pijl omlaag of een is-teken. */
+  const drawn = `((part) => { const mark = getComputedStyle(part.querySelector('.gm-icon'), '::before'); return mark.maskImage.includes('h14') ? 'same' : mark.rotate === '180deg' ? 'lower' : 'higher'; })`;
+  const seen = `(selector, within = document) => [...within.querySelectorAll(selector)].filter((part) => part.getClientRects().length)`;
+  /** De pogingen die er staan: het land, met per cijfer de hint en het teken. */
+  const rows = `(${seen})('[data-gm-row]').map((row) => [row.querySelector('[data-gm-who]').textContent, [...row.querySelectorAll('[data-gm-mark]')].map((mark) => [mark.dataset.gm, ${drawn}(mark)])])`;
+  const rowsFor = (secret, codes) => codes.map((code) => [names[code], hintsFor(secret, code).map((hint) => [hint, hint])]);
+  /** Wat er over het geheime land staat: per cijfer de hint, het teken en de zin. */
+  const known = `(${seen})('[data-gm-figure]').map((figure) => [figure.querySelector('dt').textContent, (${seen})('[data-gm-bound]', figure).map((bound) => [bound.dataset.gm, ${drawn}(bound), bound.innerText.replace(/\\s+/g, ' ').trim()])])`;
+  const sentence = (i, hint, code) => fill(words.life[keys[i]][hint], { country: inSentence(code) });
+  const amount = (i, code) => `${number(values[i].get(code))}${keys[i] === 'household-size' ? '' : ` ${units[i]}`}`;
+  /** Hetzelfde, hier uitgerekend: van alle landen eronder het hoogste, van alle landen erboven het laagste. */
+  const knownFor = (secret, codes) =>
+    values.map((figure, i) => {
+      const goal = figure.get(secret);
+      const nearest = (list) => list.sort((a, b) => Math.abs(figure.get(a) - goal) - Math.abs(figure.get(b) - goal))[0];
+      const equal = codes.find((code) => figure.get(code) === goal);
+      const bounds = equal ? [['same', equal]] : [['higher', nearest(codes.filter((code) => figure.get(code) < goal))], ['lower', nearest(codes.filter((code) => figure.get(code) > goal))]];
+      return [words.life[keys[i]].what, bounds.filter(([, code]) => code).map(([hint, code]) => [hint, hint, `${sentence(i, hint, code)} (${amount(i, code)})`])];
+    });
+  /** De landen die bij alle hints passen. */
+  const possible = (secret, codes) => playing.filter((code) => codes.every((guess) => same(hintsFor(code, guess), hintsFor(secret, guess))));
+  const howToPlay = () => ev(`(${seen})('[data-gm-steps] li').length === 3 && !(${seen})('[data-gm-hints], [data-gm-guesses]').length`);
 
-  /** Raadt een land, en legt de rij en de tekst voor een schermlezer naast de bestanden. */
-  const guess = async (secret, code, n, how = 'muis') => {
+  /** Hoe het bord eruit hoort te zien zolang er nog geraden wordt. */
+  const playingOn = async (secret, codes) => {
+    const found = await ev(known);
+    check(same(found, knownFor(secret, codes)), `na ${codes.map((code) => names[code]).join(', ')}: de hints kloppen met de databestanden`, JSON.stringify(found));
+    const left = possible(secret, codes);
+    check(left.includes(secret) && !codes.some((code) => left.includes(code)), 'het geheime land blijft altijd mogelijk, een geraden land nooit', left.join(' '));
+    const [no, still] = [await say('wrong'), await say('left')];
+    check(no === fill(words.wrong, { country: inSentence(codes.at(-1)) }) && still === (left.length === 1 ? words.fitOne : fill(words.fit, { n: left.length })), 'er staat welk land het niet is en hoeveel er nog kunnen', `${no} ${still}`);
+    check((await say('count')) === fill(words.guessOf, { n: codes.length + 1, total: 6 }), 'er staat bij de hoeveelste poging je bent', await say('count'));
+    const again = await ev(`[...document.querySelector('${PICK}').options].filter((option) => option.disabled).map((option) => option.value)`);
+    check(same([...again].sort(), [...codes].sort()) && (await ev(`document.querySelector('${PICK}').value === ''`)), 'een geraden land kan niet nog eens', again.join(' '));
+    check(await ev(`!(${seen})('[data-gm-steps]').length`), 'de uitleg heeft plaatsgemaakt voor de hints');
+  };
+
+  /** Raadt het laatste land van de lijst, en legt alles wat er dan staat naast de bestanden. */
+  const guess = async (secret, codes, how = 'muis') => {
+    const code = codes.at(-1);
     if (how === 'muis') {
       await browser.choose(PICK, code);
       const pressed = await click(GUESS);
       check(pressed === 'ok', 'de knop is aanklikbaar', pressed);
     }
-    const shown = (await ev(rows))[n - 1];
-    check(same(shown, rowFor(secret, code)), `${names[code]}: de zes hints kloppen met de databestanden`, JSON.stringify(shown));
-    const said = await say('say');
-    check(said.includes(names[code]) && hintsFor(secret, code).every((hint, i) => said.includes(`${words.hints[hint].toLowerCase()} ${words.than[hint]} ${number(values[i].get(code))}`)), `${names[code]}: een schermlezer hoort alle zes`, said);
-    check((await ev(rows)).filter(Boolean).length === n, `na poging ${n} staan er ${n} rijen`);
+    const shown = await ev(rows);
+    check(same(shown, rowsFor(secret, codes)), `${names[code]}: elke poging staat er met zijn zes hints`, JSON.stringify(shown.at(-1)));
+    if (code !== secret && codes.length < 6) {
+      await playingOn(secret, codes);
+      const heard = await say('say');
+      check(heard.includes(inSentence(code)) && hintsFor(secret, code).every((hint, i) => heard.includes(`${words.life[keys[i]].what} ${sentence(i, hint, code)}, ${amount(i, code)}`)), `${names[code]}: een schermlezer hoort alle zes`, heard);
+    }
     check((await ev(tooWide)) <= 0, 'niets is breder dan het scherm');
   };
 
@@ -509,8 +539,9 @@ async function game(browser, path, check) {
     check(verdict?.includes(names[secret]) && fill(wanted, { country: '', n: codes.length }).split(/\s+/).every((word) => verdict.includes(word)), 'de uitslag noemt het land', verdict);
     check((await shows('form')) === null && (await shows('name')) === names[secret], 'het land staat op de plek van het formulier', await shows('name'));
     const hints = codes.map((code) => hintsFor(secret, code));
-    const squares = await ev(`[...document.querySelectorAll('[data-gm-squares] i')].map((square) => [square.dataset.gm, square.getBoundingClientRect().width > 10, getComputedStyle(square).backgroundColor])`);
-    check(same(squares.map(([hint]) => hint), hints.flat()) && squares.every(([, big]) => big) && new Set(squares.map(([, , color]) => color)).size === new Set(hints.flat()).size, 'een vakje per hint, elke soort in zijn eigen kleur', JSON.stringify(squares));
+    const signs = await ev(`[...document.querySelectorAll('[data-gm-mark]')].filter((mark) => mark.getClientRects().length).map((mark) => [mark.dataset.gm, getComputedStyle(mark.querySelector('.gm-icon')).backgroundColor])`);
+    check(same(signs.map(([hint]) => hint), hints.flat()) && new Set(signs.map(([, color]) => color)).size === new Set(hints.flat()).size, 'een teken per hint, elke soort in zijn eigen kleur', JSON.stringify(signs));
+    check(await ev(`!(${seen})('[data-gm-hints], [data-gm-steps], [data-gm-intro]').length`), 'de hints en de uitleg zijn weg');
     const tiles = await ev(`[...document.querySelectorAll('[data-gm-tile]')].map((tile) => ({ text: tile.innerText.replace(/\\s+/g, ' '), value: tile.querySelector('[data-gm-tile-value]').innerText.trim(), rank: tile.querySelector('[data-gm-tile-rank]').innerText.trim() }))`);
     check(tiles.every(({ value, rank, text: whole }, i) => value === number(values[i].get(secret)) && /\d/.test(rank) && whole.includes(files[i].latestYear)), 'onder het spel staan de zes cijfers van het land, met rang en jaar', JSON.stringify(tiles));
     check(hrefs.every((href) => langOf(href) === lang) && (await Promise.all(hrefs.map((href) => fetch(`${browser.origin}${href}`)))).every((response) => response.ok), 'elk cijfer heeft een link naar zijn eigen pagina, in deze taal', hrefs.join(' '));
@@ -529,7 +560,7 @@ async function game(browser, path, check) {
 
   /* een lege keuze */
   let secret = countryOn(today, playing);
-  check((await ev(rows)).every((row) => row === null) && (await say('count')) === fill(words.guessOf, { n: 1, total: 6 }), 'het spel begint leeg');
+  check((await howToPlay()) && (await say('count')) === fill(words.guessOf, { n: 1, total: 6 }), 'voor de eerste poging staat er hoe het werkt');
   const pressed = await click(GUESS);
   check(pressed === 'ok' && (await say('count')) === words.pickFirst && (await focused('pick')), 'zonder land komt er een melding, met de cursor bij het land', await say('count'));
   check((await kept()) === undefined, 'er is nog niets bewaard');
@@ -537,9 +568,13 @@ async function game(browser, path, check) {
   /* een verloren spel */
   const wrong = playing.filter((code) => code !== secret);
   const six = Array.from({ length: 6 }, (_, i) => wrong[Math.floor((i * wrong.length) / 6)]);
-  for (const [i, code] of six.entries()) {
-    await guess(secret, code, i + 1);
-    if (i < 5) check((await say('count')) === fill(words.guessOf, { n: i + 2, total: 6 }) && (await ev(`document.querySelector('${PICK}').value === '' && document.querySelector('${PICK} option[value="${code}"]').disabled`)), `na poging ${i + 1} is de volgende aan de beurt, en kan ${names[code]} niet nog eens`);
+  for (let n = 1; n <= 6; n++) {
+    await guess(secret, six.slice(0, n));
+    if (n !== 3) continue;
+    /* halverwege weg en weer terug */
+    await browser.go(path);
+    check(same(await ev(rows), rowsFor(secret, six.slice(0, 3))), 'wie halverwege terugkomt, ziet zijn pogingen');
+    await playingOn(secret, six.slice(0, 3));
   }
   await sleep(150);
   check(await focused('verdict'), 'na de laatste poging staat de cursor op de uitslag');
@@ -554,7 +589,7 @@ async function game(browser, path, check) {
   /* terugkomen, met een browser die kopiëren weigert */
   await browser.clipboard(false);
   await browser.go(path);
-  check(same(await ev(rows), six.map((code) => rowFor(secret, code))) && !(await focused('verdict')), 'na terugkomen staat het hele spel er weer');
+  check(same(await ev(rows), rowsFor(secret, six)) && !(await focused('verdict')), 'na terugkomen staat het hele spel er weer');
   await finished(secret, six, today);
   await click(SHARE);
   check((await ev(`(() => { const field = document.querySelector('[data-gm-text]'); return !field.hidden && document.activeElement === field && field.value.slice(field.selectionStart, field.selectionEnd); })()`)) === lost, 'mag kopiëren niet, dan staat de tekst geselecteerd in beeld');
@@ -565,7 +600,7 @@ async function game(browser, path, check) {
   await ev(`document.dispatchEvent(new Event('visibilitychange'))`);
   check((await shows('next')) === words.newDay && (await shows('verdict')) !== null, 'om middernacht blijft de uitslag staan en komt er een nieuw land bij', await shows('next'));
   const again = await click('[data-gm-new]');
-  check(again === 'ok' && (await ev(rows)).every((row) => row === null) && (await focused('pick')) && (await shows('verdict')) === null, 'de knop begint het nieuwe land', again);
+  check(again === 'ok' && (await howToPlay()) && (await focused('pick')) && (await shows('verdict')) === null, 'de knop begint het nieuwe land', again);
   check((await kept()) === undefined, 'het spel van gisteren is weg');
   const before = await shows('date');
   await later(2);
@@ -585,10 +620,10 @@ async function game(browser, path, check) {
   await key('Tab', 9);
   await key('Enter', 13);
   check(playing.includes(typed) && typed !== secret, 'een land kiezen gaat met de pijltjestoetsen', typed);
-  await guess(secret, typed, 1, 'toetsen');
+  await guess(secret, [typed], 'toetsen');
   const other = playing.find((code) => ![typed, secret].includes(code));
-  await guess(secret, other, 2);
-  await guess(secret, secret, 3);
+  await guess(secret, [typed, other]);
+  await guess(secret, [typed, other, secret]);
   await sleep(150);
   const won = await finished(secret, [typed, other, secret], today + 2);
   await click(SHARE);
@@ -600,9 +635,9 @@ async function game(browser, path, check) {
   await ev(`sessionStorage.setItem('deelmenu', 1)`);
   await send('Emulation.setTouchEmulationEnabled', { enabled: true });
   await browser.go(path);
-  check((await kept()) === undefined && (await ev(rows)).every((row) => row === null), 'een bewaard spel van een andere dag telt niet meer');
+  check((await kept()) === undefined && (await howToPlay()), 'een bewaard spel van een andere dag telt niet meer');
   secret = countryOn(today + 3, playing);
-  await guess(secret, secret, 1);
+  await guess(secret, [secret]);
   await sleep(150);
   const once = await finished(secret, [secret], today + 3);
   check((await say('share')) === words.shareSheet, 'op een telefoon heet de knop delen', await say('share'));

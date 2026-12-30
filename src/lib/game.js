@@ -1,7 +1,7 @@
 /**
  * Het land van de dag: de regels van het spel.
  *
- * Eén verborgen land per dag, voor iedereen hetzelfde en zonder server: het volgt uit de datum
+ * Eén geheim land per dag, voor iedereen hetzelfde en zonder server: het volgt uit de datum
  * en de vaste volgorde hieronder. Dit bestand kent geen cijfers en geen zinnen. De pagina, de
  * browser en de controles gebruiken allemaal deze functies, dus de regels staan maar op één plek.
  *
@@ -68,7 +68,7 @@ export function countryOn(day, playing) {
 }
 
 /**
- * Waar het verborgen land zit ten opzichte van de gok: 'higher', 'lower' of 'same'.
+ * Waar het geheime land zit ten opzichte van de gok: 'higher', 'lower' of 'same'.
  *
  * Gelijk is wat er op het scherm gelijk uitziet. Zou een bron ooit meer decimalen geven dan de
  * site toont, dan stond er anders "hoger dan 2,1" bij een land dat zelf ook 2,1 heeft.
@@ -78,6 +78,31 @@ export function hint(secret, guess, decimals = 1) {
   if (decimal(secret, decimals) === decimal(guess, decimals)) return 'same';
   return secret > guess ? 'higher' : 'lower';
 }
+
+/**
+ * Wat alle pogingen samen over één cijfer zeggen, in hooguit twee hints.
+ *
+ * Wie Duitsland en Frankrijk raadt, leest twee keer "later dan". Dan telt alleen het land dat er het
+ * dichtst onder zit. Zo staat er nooit meer dan "later dan in het ene land, eerder dan in het andere".
+ * Is het cijfer van een geraden land gelijk, dan is dat het enige wat er staat.
+ */
+export function closest(secret, tried, decimals = 1) {
+  const found = {};
+  for (const { code, value } of tried) {
+    const side = hint(secret, value, decimals);
+    if (!found[side] || Math.abs(value - secret) < Math.abs(found[side].value - secret)) found[side] = { hint: side, code, value };
+  }
+  return found.same ? [found.same] : [found.higher, found.lower].filter(Boolean);
+}
+
+/**
+ * De landen die bij alle hints passen. Het geheime land zit er altijd bij, en een geraden land nooit:
+ * dat zou met zichzelf zes keer gelijk zijn, en geen twee landen hebben dezelfde zes cijfers.
+ */
+export const fitting = (countries, answer, guesses, decimals) =>
+  countries.filter(({ values }) =>
+    guesses.every((guess) => guess.values.every((value, i) => hint(values[i], value, decimals[i]) === hint(answer.values[i], value, decimals[i]))),
+  );
 
 /** 'won', 'lost' of 'playing'. */
 export function outcome(guesses, answer) {
