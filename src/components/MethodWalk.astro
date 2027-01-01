@@ -1,0 +1,204 @@
+---
+/**
+ * De bovenkant van /method/: kies een land en volg zijn cijfer van Eurostat naar de kaart.
+ *
+ * Hier stond tot 1 januari 2027 een kop met een halve pagina wit ernaast. Simeon miste
+ * beweging en iets om te doen; nu laat de pagina zien wat de tekst eronder uitlegt.
+ *
+ * - Alles staat er al zonder script, met het eerste land ingevuld. De animatie licht alleen
+ *   op en verbergt niets: dit is het eerste scherm.
+ * - De kaart is een plaatje met een samenvatting; de landkiezer doet hetzelfde voor het
+ *   toetsenbord, een schermlezer en landen die te klein zijn om aan te tikken.
+ * - Het cijfer uit het antwoord van Eurostat staat in een `<code>`, met een punt: zo staat het daar.
+ * - Een gekozen land wordt hier niet bewaard. Een land dat al in het profiel staat wel gebruikt.
+ */
+import { ui } from '../lib/ui.js';
+import { localeOf, linkTo } from '../lib/locales.js';
+import { rampFor, STAGES } from '../lib/hue.js';
+import { methodWalk } from '../lib/pages/method-walk.js';
+import geo from '../../data/geo/europe.json';
+
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang).method;
+const { rows, first, source } = methodWalk(lang);
+const ramp = rampFor(STAGES.leave);
+const shapes = Object.entries(geo.countries as Record<string, { d: string; lx: number; ly: number }>);
+const rowOf = new Map(rows.map((row: any) => [row.code, row]));
+/** De naam boven het land, maar nooit half buiten de kaart. */
+const places = Object.fromEntries(rows.map((row: any) => {
+  const shape = (geo.countries as any)[row.code];
+  return [row.code, [Math.round(shape.lx), Math.round(shape.ly)]];
+}));
+const json = JSON.stringify({ rows, places }).replace(/</g, '\\u003c');
+---
+
+<section class="hero hero--tight mw">
+  <div class="wrap mw-grid">
+    <div class="mw-text">
+      <p class="eyebrow mono">{t.method}</p>
+      <h1>{t.howWeGetThese}</h1>
+      <p class="lead">{t.shortVersionWeDo}</p>
+
+      <div class="mw-pick">
+        <label for="mw-country">{t.walkPick}</label>
+        <span class="select">
+          <select id="mw-country" autocomplete="off">
+            {rows.map((row: any) => <option value={row.code} selected={row.code === first.code}>{row.name}</option>)}
+          </select>
+        </span>
+      </div>
+      <p class="mw-subject">{t.walkSubject}</p>
+    </div>
+
+    <div class="mw-map">
+      <p class="mw-tap">{t.walkTap}</p>
+      <svg viewBox="0 0 900 855" role="img" aria-label={t.walkMapLabel}>
+        {shapes.map(([code, shape]) => {
+          const row: any = rowOf.get(code);
+          return <path d={shape.d} data-c={row ? code : undefined} class={row ? 'mw-land' : undefined} fill={row ? ramp[row.band] : 'oklch(0.265 0.036 268)'}></path>;
+        })}
+        <path class="mw-chosen" d={(geo.countries as any)[first.code].d}></path>
+        <circle class="mw-ring" cx={places[first.code][0]} cy={places[first.code][1]} r="46"></circle>
+        <text class="mw-name" x={places[first.code][0]} y={places[first.code][1] - 58} text-anchor="middle">{first.name} {first.shown}</text>
+      </svg>
+    </div>
+
+    <ol class="mw-steps" aria-live="polite">
+      <li>
+        <h2>{t.walkOne}</h2>
+        <p class="mw-raw">
+          <span>{t.walkCountry} <b data-w="code">{first.code}</b></span>{' '}
+          <span>{t.walkYear} <b data-w="year">{first.year}</b></span>{' '}
+          <span>{t.walkValue} <code class="mw-hit" data-w="raw">{first.raw}</code></span>
+        </p>
+        <p><a data-w="href" data-method-link href={first.href} rel="noopener">{t.walkAsk}</a> (<span class="code">{source.dataset}</span>)</p>
+      </li>
+      <li>
+        <h2>{t.walkTwo}</h2>
+        <p class="mw-raw"><span><code data-w="raw">{first.raw}</code> = <code class="mw-hit" data-w="raw">{first.raw}</code></span> <span class="mw-ok" aria-hidden="true"></span></p>
+        <p>{t.walkGate} <span data-w="breaks">{first.breaks}</span></p>
+      </li>
+      <li>
+        <h2>{t.walkThree}</h2>
+        <p class="mw-raw"><span><span data-w="name">{first.name}</span> <b class="mw-hit" data-w="shown">{first.shown}</b></span></p>
+        <p><span data-w="colour">{first.colour}</span> <a href={linkTo('/leaving-home/', lang)}>{t.walkSee}</a></p>
+      </li>
+    </ol>
+  </div>
+  <script type="application/json" data-walk set:html={json}></script>
+</section>
+
+<style>
+  .mw-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .mw-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 24px; font-weight: 600; }
+  .mw-pick .select { flex: 0 1 17rem; }
+  .mw-subject { margin-top: 12px; color: var(--text-2); font-size: 0.95rem; max-width: 46ch; }
+  :global(html:not(.js)) :is(.mw-pick, .mw-tap) { display: none; }
+
+  .mw-map {
+    position: relative; overflow: hidden; color-scheme: dark; border-radius: var(--radius-lg);
+    background: var(--stage); color: oklch(0.97 0.006 265);
+  }
+  .mw-map svg { display: block; width: 100%; height: auto; max-height: 30rem; }
+  .mw-map path { stroke: oklch(0.175 0.035 268); stroke-width: 1.4; }
+  .mw-land { cursor: pointer; transition: opacity 0.2s; }
+  .mw-land:hover { opacity: 0.75; }
+  .mw-tap { position: absolute; z-index: 1; left: 18px; top: 14px; font-size: 0.88rem; }
+  .mw-map .mw-chosen { fill: none; stroke: #fff; stroke-width: 4; stroke-linejoin: round; pointer-events: none; }
+  .mw-ring { fill: none; stroke: #fff; stroke-width: 3; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+  .mw-name {
+    font: 700 32px/1 var(--font-text); fill: #fff; stroke: oklch(0.175 0.035 268); stroke-width: 9; stroke-linejoin: round;
+    paint-order: stroke; pointer-events: none;
+  }
+
+  .mw-steps { list-style: none; counter-reset: mw; display: grid; gap: 12px; margin: 0; padding: 0; }
+  .mw-steps li {
+    counter-increment: mw; position: relative; padding: 18px 20px 18px 60px;
+    border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface);
+  }
+  .mw-steps li::before {
+    content: counter(mw); position: absolute; left: 18px; top: 17px; width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--data-tint); color: var(--data-on-tint); font-weight: 700; font-size: 0.9rem;
+  }
+  .mw-steps h2 { font: 650 1.1rem/1.3 var(--font-display); letter-spacing: -0.02em; }
+  .mw-steps p { margin: 6px 0 0; color: var(--text-2); font-size: 0.92rem; line-height: 1.5; }
+  .mw-steps .code { font-family: var(--font-mono); font-size: 0.92em; overflow-wrap: anywhere; }
+  .mw-steps .mw-raw { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; font-size: 1rem; }
+  .mw-raw :is(b, code) { display: inline-block; font-family: inherit; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .mw-raw .mw-hit { transform-origin: left center; margin-right: 4px; font-size: 1.5rem; color: var(--data); }
+  .mw-ok { align-self: center; width: 22px; height: 22px; background: oklch(0.6 0.15 150); mask: var(--check) center / contain no-repeat; -webkit-mask: var(--check) center / contain no-repeat; }
+
+  /* Het cijfer loopt door de drie stappen en komt dan aan op de kaart. */
+  .mw.go li { animation: mw-step 0.9s var(--ease) both; }
+  .mw.go .mw-hit { animation: mw-hit 0.9s var(--ease) both; }
+  .mw.go li:nth-child(2), .mw.go li:nth-child(2) .mw-hit { animation-delay: 0.6s; }
+  .mw.go li:nth-child(3), .mw.go li:nth-child(3) .mw-hit { animation-delay: 1.2s; }
+  .mw.go .mw-ring { animation: mw-ring 1s ease-out 1.7s 2; }
+  @keyframes mw-step { 35% { border-color: var(--data); box-shadow: 0 0 0 3px var(--data-tint); transform: translateY(-3px); } }
+  @keyframes mw-hit { 35% { transform: scale(1.25); } }
+  @keyframes mw-ring { from { opacity: 1; transform: scale(0.25); } to { opacity: 0; transform: scale(1.3); } }
+  @media (prefers-reduced-motion: reduce) {
+    .mw.go :is(li, .mw-hit, .mw-ring) { animation: none; }
+  }
+
+  @media (min-width: 900px) {
+    .mw-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; align-items: center; }
+    .mw-steps { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .mw-map svg { height: min(50vh, 27rem); }
+    .mw .lead { max-width: 46ch; }
+  }
+</style>
+
+<script>
+  import { readProfile } from '../lib/profile.js';
+  import { track, EVENTS } from '../lib/analytics.js';
+
+  const walk = document.querySelector<HTMLElement>('.mw')!;
+  const { rows, places } = JSON.parse(walk.querySelector('[data-walk]')!.textContent!);
+  const select = walk.querySelector<HTMLSelectElement>('#mw-country')!;
+  const chosen = walk.querySelector('.mw-chosen')!;
+  const ring = walk.querySelector('.mw-ring')!;
+  const name = walk.querySelector<SVGTextElement>('.mw-name')!;
+
+  /** Houdt de naam binnen de kaart; hoe breed hij is weet alleen de browser. */
+  function placeName(code: string) {
+    const [x, y] = places[code];
+    const room = name.getBBox().width / 2 + 14;
+    name.setAttribute('x', String(Math.min(Math.max(x, room), 900 - room)));
+    name.setAttribute('y', String(y - 58));
+  }
+
+  function play() {
+    walk.classList.remove('go');
+    void walk.offsetWidth;
+    walk.classList.add('go');
+  }
+
+  function show(code: string) {
+    const row = rows.find((entry: any) => entry.code === code);
+    if (!row) return;
+    select.value = code;
+    for (const slot of walk.querySelectorAll<HTMLElement>('[data-w]')) {
+      const key = slot.dataset.w!;
+      if (key === 'href') slot.setAttribute('href', row.href);
+      else slot.textContent = row[key];
+    }
+    chosen.setAttribute('d', walk.querySelector(`[data-c="${code}"]`)!.getAttribute('d')!);
+    ring.setAttribute('cx', places[code][0]);
+    ring.setAttribute('cy', places[code][1]);
+    name.textContent = `${row.name} ${row.shown}`;
+    placeName(code);
+    play();
+  }
+
+  select.addEventListener('change', () => show(select.value));
+  for (const land of walk.querySelectorAll<SVGPathElement>('[data-c]')) {
+    land.addEventListener('click', () => show(land.dataset.c!));
+  }
+  for (const link of document.querySelectorAll('[data-method-link]')) {
+    link.addEventListener('click', () => track(EVENTS.methodologyOpened, { from: 'method' }));
+  }
+
+  const own = readProfile().country;
+  show(rows.some((row: any) => row.code === own) ? own : select.value);
+</script>
