@@ -26,7 +26,7 @@ import { withArticle, ordinal } from './grammar.js';
 import { ui, fill } from './ui.js';
 import { linkTo, DEFAULT_LOCALE } from './locales.js';
 import { STAGES } from './hue.js';
-import { legalAgeFacts, sameForBoth } from './legal-age.js';
+import { legalAgeFacts, months, sameForBoth } from './legal-age.js';
 import { legalCopy, legalPageCopy } from './legal-age-copy.js';
 
 import leavingHome from './metrics/leaving-home.js';
@@ -106,6 +106,15 @@ function storyOf(stopsFor, where, lang) {
   return lines.length ? lines.join(' ') : fill(t.storySameOrder, { Where });
 }
 
+/**
+ * Waar een waarde op de schaal van zijn cijfer ligt: 0 is het laagste land, 100 het hoogste.
+ * Null zonder waarde, zodat een ontbrekend cijfer nooit als 0 getekend wordt.
+ */
+const placeOn = (low, high, value) => {
+  if ([low, high, value].some((v) => typeof v !== 'number' || !Number.isFinite(v)) || high <= low) return null;
+  return Math.round(((value - low) / (high - low)) * 1000) / 10;
+};
+
 /** Eurostat schrijft Griekenland als EL, de ECB als GR. */
 const canonical = (code) => (code === 'GR' ? 'EL' : code);
 
@@ -149,6 +158,8 @@ function table(metric, data, lang) {
     const copy = legalCopy(lang);
     const { card } = legalPageCopy(lang);
     const f = legalAgeFacts(localise(data, lang));
+    /** Hier loopt de schaal in maanden, en een land kan er twee keer op staan: mannen en vrouwen. */
+    const on = (age) => placeOn(months(f.lowest.age), months(f.high.men.age), months(age));
     return {
       key: 'retirement-age',
       label: copy.label,
@@ -157,12 +168,14 @@ function table(metric, data, lang) {
       format: (text) => text,
       unit: '',
       eu: { value: null, text: copy.short(f.common.age) },
-      euLabel: ui(lang).home.europe,
+      euLabel: ui(lang).home.mostCommon,
+      euAt: on(f.common.age),
+      ends: [{ name: '', value: copy.short(f.lowest.age) }, { name: '', value: copy.short(f.high.men.age) }],
       note: card.europe(f),
       rows: new Map(
         f.rows.map((row) => [
           row.code,
-          { code: row.code, name: row.name, value: sameForBoth(row) ? copy.short(row.men) : `${copy.short(row.men)} / ${copy.short(row.women)}`, year: f.year, ranked: false, note: card.country(row) },
+          { code: row.code, name: row.name, value: sameForBoth(row) ? copy.short(row.men) : `${copy.short(row.men)} / ${copy.short(row.women)}`, year: f.year, ranked: false, note: card.country(row), dots: sameForBoth(row) ? [on(row.men)] : [on(row.women), on(row.men)] },
         ]),
       ),
       low: null,
@@ -248,6 +261,9 @@ export function frontDoor(lang = DEFAULT_LOCALE) {
         hue: x.hue,
         value: x.eu?.text ?? '—',
         unit: x.unit,
+        /** De schaal: de twee uitersten met hun land, en waar het Europese cijfer ertussen ligt. */
+        ends: x.ends ?? [x.low, x.high].map((end) => ({ name: end?.name ?? '', value: end ? x.format(end.value) : '—' })),
+        at: x.euAt ?? placeOn(x.low?.value, x.high?.value, x.eu?.value),
         note: x.note ?? (x.low && x.high ? fill(t.range, { low: x.low.name, lowValue: x.format(x.low.value), high: x.high.name, highValue: x.format(x.high.value) }) : ''),
         who: x.euLabel,
       })),
@@ -289,6 +305,8 @@ export function frontDoor(lang = DEFAULT_LOCALE) {
           note: r ? r.text : row?.note ? row.note : row ? fill(t.notRanked, { year: row.year ?? row.period ?? '' }) : t.noFigure,
           path: row?.path ? linkTo(row.path, lang) : linkTo(x.path, lang),
           top: r ? r.place <= 3 : false,
+          /** Een land met een ouder cijfer krijgt geen bolletje: de schaal is die van het laatste jaar. */
+          dots: row?.dots ?? (row?.ranked ? [placeOn(x.low.value, x.high.value, row.value)] : []),
           who: name,
         };
       }),
