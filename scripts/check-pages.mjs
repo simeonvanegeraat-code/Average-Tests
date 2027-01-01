@@ -356,6 +356,23 @@ const FIRST_SCREEN = `(() => {
   return wrong;
 })()`;
 
+/**
+ * Wacht tot de browser de pagina op deze plek getekend heeft.
+ *
+ * De observer achter `data-reveal` kijkt alleen als er een beeld getekend wordt. Hier stond een vaste
+ * pauze van 90 ms per stap, en met veel Chromes tegelijk kwam er in die tijd soms geen beeld. Een blok
+ * dat maar bij één stap in zicht is werd dan overgeslagen, en de controle noemde het "blijft
+ * onzichtbaar": elke keer een ander blok, op pagina's waar niets mis mee was (1 januari 2027). Een
+ * bezoeker heeft daar geen last van, want een overgeslagen blok verschijnt zodra het wel in beeld komt.
+ *
+ * Twee beelden: in het eerste kijkt de observer, en voor het tweede is zijn antwoord verwerkt. Komt er
+ * tien seconden geen beeld, dan gaat hij door; een blok dat daardoor wegblijft wordt gewoon gemeld.
+ */
+const DRAWN = `Promise.race([
+  new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 0)))),
+  new Promise((done) => setTimeout(done, 10000)),
+]).then(() => true)`;
+
 /** Elke link die vanaf de kop zichtbaar is, balk en paneel samen. */
 const REACH = `(() => {
   const seen = (element) => {
@@ -477,11 +494,13 @@ async function main() {
        * In stappen naar beneden, zoals een lezer: anders onthult de observer niets. Met
        * `instant`, want de site scrolt vloeiend, en elke stap wachtte op die animatie: een
        * halve seconde per stap, 25 seconden voor de langste pagina.
+       *
+       * Na elke stap wacht hij tot er getekend is, en niet een vaste tijd. Zie DRAWN.
        */
       const height = await evaluate('document.body.scrollHeight');
       for (let y = 0; y <= height; y += Math.round(view.height * 0.8)) {
         await evaluate(`window.scrollTo({ top: ${y}, behavior: 'instant' })`);
-        await sleep(90);
+        await evaluate(DRAWN);
       }
       await sleep(400);
       await evaluate(`window.scrollTo({ top: 0, behavior: 'instant' })`);
