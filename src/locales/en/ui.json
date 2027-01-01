@@ -226,7 +226,7 @@
     "theValuesYouEnter": "The values you enter",
     "thePagesAskFor": "The pages ask for a country and one number — the age you left home, the hours you work, what your household is worth. They are used to look up a position in a table that was downloaded with the page. Nothing is transmitted to us, and no account is created.",
     "whatYourBrowserRemembers": "What your browser remembers",
-    "soThatYouDo": "So that you do not have to enter them again, this browser keeps four things in its local storage, under a single key: the country you pick; the number you enter on a comparison page, such as the age you left home or, on the wealth page, your own age; what you guessed today in the country of the day, until you open the game on another day; and the light or dark theme you choose. The one value that is never kept is the amount you enter on the wealth page: it stays in the memory of the open page and is gone when you reload or close it. That storage sits on your own device: it is never sent to us, there is no server behind it, and no profile of you exists anywhere else. Clearing site data for this domain removes it, and a private window keeps nothing at all.",
+    "soThatYouDo": "So that you do not have to enter them again, this browser keeps five things in its local storage, under a single key: the country you pick; the number you enter on a comparison page, such as the age you left home or, on the wealth page, your own age; what you guessed today in the country of the day, until you open the game on another day; how many days in a row you found that country; and the light or dark theme you choose. The one value that is never kept is the amount you enter on the wealth page: it stays in the memory of the open page and is gone when you reload or close it. That storage sits on your own device: it is never sent to us, there is no server behind it, and no profile of you exists anywhere else. Clearing site data for this domain removes it, and a private window keeps nothing at all.",
     "analyticsAndCookies": "Advertising and cookies",
     "technicallyNecessaryData": "Technically necessary data",
     "weDoAlsoUse": "We do also use Google Search Console, which reports how the site performs in Google Search. It shows aggregated figures — how often pages appeared and were clicked — and does not identify individual visitors to us.",
@@ -508,73 +508,13 @@
   "game": {
     "eyebrow": "A new country every day",
     "title": "Country of the day",
-    "intro": "One European country is today's mystery. Can you guess which?",
-    "howToPlay": "How it works",
-    "steps": {
-      "pick": {
-        "do": "Pick a country.",
-        "why": "Your first pick is always a guess. Start with your own country, for example."
-      },
-      "read": {
-        "do": "Read the hints.",
-        "why": "They compare the mystery country with the one you picked. For example:",
-        "so": "So you are looking for a country where young people live at home for longer."
-      },
-      "again": {
-        "do": "Guess again.",
-        "why": "Which country fits the hints better? You have six guesses."
-      }
-    },
+    "intro": "Which country is this? Point to it on the map.",
     "pick": "Pick a country",
     "guess": "Guess",
-    "guessOf": "Guess {n} of {total}",
-    "pickFirst": "Pick a country first",
-    "wrong": "It is not {country}.",
-    "fit": "{n} countries are still possible.",
-    "fitOne": "Only 1 country is still possible.",
-    "inSecret": "In the mystery country",
-    "life": {
-      "leaving-home": {
-        "what": "Young people leave home",
-        "higher": "later than in {country}",
-        "lower": "earlier than in {country}",
-        "same": "as late as in {country}"
-      },
-      "working-hours": {
-        "what": "The working week is",
-        "higher": "longer than in {country}",
-        "lower": "shorter than in {country}",
-        "same": "as long as in {country}"
-      },
-      "first-child": {
-        "what": "Women have their first child",
-        "higher": "later than in {country}",
-        "lower": "earlier than in {country}",
-        "same": "as late as in {country}"
-      },
-      "pension-age": {
-        "what": "Pensions start",
-        "higher": "later than in {country}",
-        "lower": "earlier than in {country}",
-        "same": "as late as in {country}"
-      },
-      "household-size": {
-        "what": "A household has",
-        "higher": "more people than in {country}",
-        "lower": "fewer people than in {country}",
-        "same": "as many people as in {country}"
-      },
-      "dwelling-size": {
-        "what": "A home is",
-        "higher": "bigger than in {country}",
-        "lower": "smaller than in {country}",
-        "same": "as big as in {country}"
-      }
-    },
-    "guesses": "Your guesses",
-    "answer": "The country of the day",
-    "won": "You found {country} in {n} guesses",
-    "wonAtOnce": "You found {country} on your first guess",
+    "pickFirst": "Point to a country first",
+    "guesses": "Your picks",
+    "won": "You found {country} in {n} tries",
+    "wonAtOnce": "You found {country} on your first try",
     "lost": "It was {country}",
     "share": "Copy my result",
     "shareSheet": "Share my result",
@@ -594,11 +534,42 @@
     "who": "{count} countries: all that have a figure for the latest year in each of the six. That year differs per figure, because {source} does not publish everything at once. Within one figure it is the same for every country.",
     "whoNot": "Not in the game, because at least one of the six is missing or older: {countries}.",
     "howTitle": "How a day works",
-    "how": "Everyone gets the same country. It changes at midnight UTC, and after its turn a country stays away for at least {days} days. Your guesses stay in this browser.",
-    "card": "One European country is today's mystery. After every guess you see how people live there: do they leave home later, work longer, have bigger homes? Guess it in six tries.",
+    "how": "Everyone gets the same country. The first figure is the one it stands out on most. Hot is a neighbour, or at most {hot} kilometres from border to border. Warm is at most {warm} kilometres, and everything beyond that is cold. The country changes at midnight UTC, and after its turn it stays away for at least {days} days. What you guess, and how many days in a row you win, stays in this browser.",
+    "card": "You see one figure of a mystery country in Europe. Point to it on the map. Wrong? Then you hear cold, warm or hot, and you get another figure. You have four chances.",
     "start": "Play today's country",
-    "hook": "Guess it in six tries",
-    "play": "Play now"
+    "hook": "Point to it on the map",
+    "play": "Play now",
+    "chanceOf": "Chance {n} of {total}",
+    "heat": {
+      "cold": "Cold",
+      "warm": "Warm",
+      "hot": "Hot",
+      "found": "Found"
+    },
+    "heatMeans": {
+      "cold": "far away",
+      "warm": "in the area",
+      "hot": "very close"
+    },
+    "miss": {
+      "cold": "It is not {country}, and it is far away from there.",
+      "warm": "It is not {country}, but it is in the area.",
+      "hot": "It is not {country}, but it is very close to it."
+    },
+    "left": "{n} countries left.",
+    "leftOne": "Only 1 country left.",
+    "newClue": "New figure",
+    "out": "It cannot be {country}. Pick a country that is still lit.",
+    "notPlaying": "We are missing a figure for {country}, so it is not in the game.",
+    "notPlayingUnnamed": "That country is not in the game.",
+    "clues": "Figures of the mystery country",
+    "lowest": "lowest",
+    "highest": "highest",
+    "map": "Map of Europe. You can pick the same countries from the list.",
+    "standout": "What sets this country apart",
+    "streak": "Found {n} days in a row",
+    "streakFirst": "Find the next country tomorrow and you have two in a row.",
+    "streakOpen": "You have found the country {n} days in a row."
   },
   "article": {
     "note": "Note",

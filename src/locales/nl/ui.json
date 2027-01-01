@@ -226,7 +226,7 @@
     "theValuesYouEnter": "De waarden die je invult",
     "thePagesAskFor": "De pagina's vragen om een land en één getal — de leeftijd waarop je het huis uit ging, de uren die je werkt, wat je huishouden waard is. Ze worden gebruikt om een plek op te zoeken in een tabel die met de pagina is meegekomen. Er wordt niets naar ons verstuurd, en er wordt geen account aangemaakt.",
     "whatYourBrowserRemembers": "Wat je browser onthoudt",
-    "soThatYouDo": "Zodat je ze niet opnieuw hoeft in te vullen, bewaart deze browser vier dingen in zijn local storage, onder één sleutel: het land dat je kiest; het getal dat je op een vergelijkingspagina invult, zoals de leeftijd waarop je het huis uit ging of, op de vermogenspagina, je eigen leeftijd; wat je vandaag hebt geraden bij het land van de dag, tot je het spel op een andere dag opent; en het lichte of donkere thema dat je kiest. De ene waarde die nooit bewaard wordt is het bedrag dat je op de vermogenspagina invult: dat blijft in het geheugen van de geopende pagina en is weg zodra je herlaadt of sluit. Die opslag staat op je eigen apparaat: hij wordt nooit naar ons verstuurd, er zit geen server achter, en er bestaat nergens anders een profiel van je. Site-data wissen voor dit domein haalt het weg, en een privévenster bewaart helemaal niets.",
+    "soThatYouDo": "Zodat je ze niet opnieuw hoeft in te vullen, bewaart deze browser vijf dingen in zijn local storage, onder één sleutel: het land dat je kiest; het getal dat je op een vergelijkingspagina invult, zoals de leeftijd waarop je het huis uit ging of, op de vermogenspagina, je eigen leeftijd; wat je vandaag hebt geraden bij het land van de dag, tot je het spel op een andere dag opent; hoeveel dagen op rij je dat land vond; en het lichte of donkere thema dat je kiest. De ene waarde die nooit bewaard wordt is het bedrag dat je op de vermogenspagina invult: dat blijft in het geheugen van de geopende pagina en is weg zodra je herlaadt of sluit. Die opslag staat op je eigen apparaat: hij wordt nooit naar ons verstuurd, er zit geen server achter, en er bestaat nergens anders een profiel van je. Site-data wissen voor dit domein haalt het weg, en een privévenster bewaart helemaal niets.",
     "analyticsAndCookies": "Advertenties en cookies",
     "technicallyNecessaryData": "Technisch noodzakelijke gegevens",
     "weDoAlsoUse": "We gebruiken daarnaast Google Search Console, dat rapporteert hoe de site het doet in Google Search. Het toont geaggregeerde cijfers — hoe vaak pagina's verschenen en werden aangeklikt — en identificeert voor ons geen individuele bezoekers.",
@@ -508,72 +508,12 @@
   "game": {
     "eyebrow": "Elke dag een nieuw land",
     "title": "Land van de dag",
-    "intro": "Eén Europees land is vandaag geheim. Raad jij welk land het is?",
-    "howToPlay": "Zo werkt het",
-    "steps": {
-      "pick": {
-        "do": "Kies een land.",
-        "why": "Je eerste keuze is altijd een gok. Begin bijvoorbeeld met je eigen land."
-      },
-      "read": {
-        "do": "Lees de hints.",
-        "why": "Ze vergelijken het geheime land met het land dat jij koos. Bijvoorbeeld:",
-        "so": "Dan zoek je een land waar jongeren langer thuis blijven wonen."
-      },
-      "again": {
-        "do": "Raad opnieuw.",
-        "why": "Welk land past beter bij de hints? Je hebt zes pogingen."
-      }
-    },
+    "intro": "Welk land is dit? Wijs het aan op de kaart.",
     "pick": "Kies een land",
     "guess": "Raad",
-    "guessOf": "Poging {n} van {total}",
-    "pickFirst": "Kies eerst een land",
-    "wrong": "Het is niet {country}.",
-    "fit": "Nog {n} landen mogelijk.",
-    "fitOne": "Nog maar 1 land mogelijk.",
-    "inSecret": "In het geheime land",
-    "life": {
-      "leaving-home": {
-        "what": "Jongeren gaan het huis uit",
-        "higher": "later dan in {country}",
-        "lower": "eerder dan in {country}",
-        "same": "net zo laat als in {country}"
-      },
-      "working-hours": {
-        "what": "De werkweek is",
-        "higher": "langer dan in {country}",
-        "lower": "korter dan in {country}",
-        "same": "even lang als in {country}"
-      },
-      "first-child": {
-        "what": "Vrouwen krijgen hun eerste kind",
-        "higher": "later dan in {country}",
-        "lower": "eerder dan in {country}",
-        "same": "net zo laat als in {country}"
-      },
-      "pension-age": {
-        "what": "Het pensioen begint",
-        "higher": "later dan in {country}",
-        "lower": "eerder dan in {country}",
-        "same": "net zo laat als in {country}"
-      },
-      "household-size": {
-        "what": "In één huis wonen",
-        "higher": "meer mensen dan in {country}",
-        "lower": "minder mensen dan in {country}",
-        "same": "evenveel mensen als in {country}"
-      },
-      "dwelling-size": {
-        "what": "Een woning is",
-        "higher": "groter dan in {country}",
-        "lower": "kleiner dan in {country}",
-        "same": "even groot als in {country}"
-      }
-    },
-    "guesses": "Jouw pogingen",
-    "answer": "Het land van de dag",
-    "won": "Je vond {country} in {n} pogingen",
+    "pickFirst": "Wijs eerst een land aan",
+    "guesses": "Jouw keuzes",
+    "won": "Je vond {country} in {n} keer",
     "wonAtOnce": "Je vond {country} in één keer",
     "lost": "Het was {country}",
     "share": "Kopieer mijn uitslag",
@@ -594,11 +534,42 @@
     "who": "{count} landen: alle landen die voor elk van de zes een cijfer van het laatste jaar hebben. Dat jaar verschilt per cijfer, want {source} publiceert niet alles tegelijk. Binnen één cijfer is het voor elk land hetzelfde.",
     "whoNot": "Niet in het spel, omdat minstens één van de zes ontbreekt of ouder is: {countries}.",
     "howTitle": "Hoe een dag werkt",
-    "how": "Iedereen krijgt hetzelfde land. Het wisselt om middernacht UTC: in Nederland en België is dat 1 uur 's nachts, in de zomer 2 uur. Na zijn beurt blijft een land minstens {days} dagen weg. Wat je raadt blijft in deze browser.",
-    "card": "Eén Europees land is vandaag geheim. Na elke poging zie je hoe mensen daar leven: gaan ze later het huis uit, werken ze langer, wonen ze groter? Raad het in zes pogingen.",
+    "how": "Iedereen krijgt hetzelfde land. Het eerste cijfer is waarin dat land het meest opvalt. Heet is een buurland, of hooguit {hot} kilometer van grens tot grens. Warm is hooguit {warm} kilometer, en alles daarbuiten is koud. Het land wisselt om middernacht UTC: in Nederland en België is dat 1 uur 's nachts, in de zomer 2 uur. Na zijn beurt blijft een land minstens {days} dagen weg. Wat je raadt en hoeveel dagen je op rij wint, blijft in deze browser.",
+    "card": "Je ziet één cijfer van een geheim Europees land. Wijs het aan op de kaart. Mis? Dan hoor je koud, warm of heet, en krijg je een cijfer erbij. Je hebt vier kansen.",
     "start": "Raad het land",
-    "hook": "Raad het in zes pogingen",
-    "play": "Speel nu"
+    "hook": "Wijs het aan op de kaart",
+    "play": "Speel nu",
+    "chanceOf": "Kans {n} van {total}",
+    "heat": {
+      "cold": "Koud",
+      "warm": "Warm",
+      "hot": "Heet",
+      "found": "Gevonden"
+    },
+    "heatMeans": {
+      "cold": "ver weg",
+      "warm": "in de buurt",
+      "hot": "vlakbij"
+    },
+    "miss": {
+      "cold": "Het is niet {country}, en het ligt daar ver vandaan.",
+      "warm": "Het is niet {country}, maar het ligt wel in de buurt.",
+      "hot": "Het is niet {country}, maar het ligt er vlakbij."
+    },
+    "left": "Nog {n} landen over.",
+    "leftOne": "Nog maar 1 land over.",
+    "newClue": "Nieuw cijfer",
+    "out": "Het kan niet {country} zijn. Kies een land dat nog licht is.",
+    "notPlaying": "Voor {country} missen we een cijfer, dus dat land doet niet mee.",
+    "notPlayingUnnamed": "Dat land doet niet mee.",
+    "clues": "Cijfers van het geheime land",
+    "lowest": "laagst",
+    "highest": "hoogst",
+    "map": "Kaart van Europa. Je kunt hetzelfde land ook kiezen in de lijst.",
+    "standout": "Hier valt het land het meest op",
+    "streak": "{n} dagen op rij gevonden",
+    "streakFirst": "Vind morgen het volgende land, dan heb je er twee op rij.",
+    "streakOpen": "Je vond het land al {n} dagen op rij."
   },
   "article": {
     "note": "Artikel",

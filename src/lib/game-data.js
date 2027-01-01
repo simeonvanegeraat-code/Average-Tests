@@ -7,7 +7,7 @@
  *
  * Een land doet mee als het in alle zes een cijfer voor het laatste jaar heeft. Dat jaar mag per
  * cijfer verschillen, want Eurostat publiceert niet alles tegelijk. Binnen één cijfer is het voor
- * elk land hetzelfde, en daar gaat het om: een hint vergelijkt twee landen in hetzelfde jaar.
+ * elk land hetzelfde, en daar gaat het om: de schaal onder een cijfer zet landen uit één jaar naast elkaar.
  *
  * De lijst komt dus uit de data en niet uit een opsomming. Na een verversing kan er een land
  * bijkomen of wegvallen; `npm run game:validate` zegt of er dan nog genoeg over zijn.
@@ -17,6 +17,7 @@ import { countryNames } from './country-names.js';
 import { localiseMetric } from './metric-names.js';
 import { withArticle } from './grammar.js';
 import { DEFAULT_LOCALE } from './locales.js';
+import { neighbours, shapes } from './game-map.js';
 
 import leavingHome from './metrics/leaving-home.js';
 import workingHours from './metrics/working-hours.js';
@@ -54,12 +55,20 @@ export const PLAYING = everyCode.filter(inEvery);
 /** De landen die in minstens één van de zes staan, maar niet meedoen. */
 const ABSENT = everyCode.filter((code) => !inEvery(code));
 
-/** Een verzonnen spel, als versiering: op de kaart die naar het spel wijst en op de deelafbeelding. */
-export const EXAMPLE = [
-  ['higher', 'lower', 'lower', 'higher', 'same', 'lower'],
-  ['lower', 'higher', 'same', 'higher', 'same', 'higher'],
-  ['same', 'same', 'same', 'same', 'same', 'same'],
-];
+/** Een verzonnen spel, als versiering: in het menu, op de kaart die naar het spel wijst en op de deelafbeelding. */
+export const EXAMPLE = ['cold', 'warm', 'hot', 'found'];
+
+/** Wat heet en warm is. Eén keer uitgerekend, want elke grens met elke grens duurt een seconde. */
+let near;
+export const nearby = () => (near ??= neighbours(PLAYING));
+
+/** De landen op de kaart die niet meedoen, met hun naam. De kaart heet het Verenigd Koninkrijk UK, het woordenbestand GBR. */
+export function bystanders(lang = DEFAULT_LOCALE) {
+  const names = countryNames(lang);
+  return Object.fromEntries(
+    shapes(PLAYING).around.map(({ code }) => [code, names[code === 'UK' ? 'GBR' : code]]).filter(([, name]) => name).map(([code, name]) => [code, withArticle(name, { lang })]),
+  );
+}
 
 /** Alles wat de pagina van het spel nodig heeft, in de taal van die pagina. */
 export function gameData(lang = DEFAULT_LOCALE) {

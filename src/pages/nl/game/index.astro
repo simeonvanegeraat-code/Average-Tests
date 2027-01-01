@@ -13,11 +13,11 @@ import PlayCard from '../../../components/PlayCard.astro';
  */
 const title = 'Land van de Dag: Raad Elke Dag een Land | HumanAverage';
 const description =
-  'Raad in zes pogingen welk Europees land vandaag geheim is. Na elke poging zie je hoe mensen ' +
-  'daar leven, vergeleken met het land dat jij koos. Elke dag een nieuw land.';
+  'Eén cijfer, één geheim land in Europa. Wijs het aan op de kaart en hoor of je koud, warm of ' +
+  'heet zit. Vier kansen, en elke dag een nieuw land.';
 ---
 
-<BaseV2 title={title} description={description} canonical="/game/" hue={233}>
+<BaseV2 title={title} description={description} canonical="/game/" hue={233} stageTop>
   <PageSchema slot="head" path="/game/" name={title} description={description} trail={[{ name: 'Land van de dag', path: '/game/' }]} />
   <GameBoard />
   <GameFacts />

@@ -9,6 +9,7 @@ import { ui, fill } from '../lib/ui.js';
 import { localeOf } from '../lib/locales.js';
 import { gameData } from '../lib/game-data.js';
 import { REST } from '../lib/game.js';
+import { HOT, WARM } from '../lib/game-map.js';
 
 const lang = localeOf(Astro.url.pathname);
 const t = ui(lang).game;
@@ -28,7 +29,7 @@ const days = Math.min(REST, countries.length - 1);
     </div>
     <div>
       <h2>{t.howTitle}</h2>
-      <p>{fill(t.how, { days })}</p>
+      <p>{fill(t.how, { days, hot: HOT, warm: WARM })}</p>
     </div>
   </div>
 </section>

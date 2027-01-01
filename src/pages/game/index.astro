@@ -17,11 +17,11 @@ import PlayCard from '../../components/PlayCard.astro';
  */
 const title = 'Country of the Day: A Daily Guessing Game | HumanAverage';
 const description =
-  'Guess the mystery country in Europe in six tries. After every guess you see how people live ' +
-  'there, compared with the country you picked. A new country every day.';
+  'One figure, one mystery country in Europe. Point to it on the map and hear whether you are cold, ' +
+  'warm or hot. Four chances, and a new country every day.';
 ---
 
-<BaseV2 title={title} description={description} canonical="/game/" hue={233}>
+<BaseV2 title={title} description={description} canonical="/game/" hue={233} stageTop>
   <PageSchema slot="head" path="/game/" name={title} description={description} trail={[{ name: 'Country of the day', path: '/game/' }]} />
   <GameBoard />
   <GameFacts />

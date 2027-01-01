@@ -145,10 +145,10 @@ async function pages() {
  * een gedeelde link eruit als een spel, en er staat geen land in.
  */
 const CARD = `(() => {
-  const board = document.querySelector('[data-gm-row]') ? ${JSON.stringify(EXAMPLE.flat())} : [];
+  const board = document.querySelector('[data-gm-row]') ? ${JSON.stringify(EXAMPLE)} : [];
   const text = (sel) => (document.querySelector(sel)?.textContent ?? '').replace(/\\s+/g, ' ').trim();
-  const eyebrow = text('.hero .eyebrow');
-  const heading = text('.hero h1') || document.title.split('|')[0].trim();
+  const eyebrow = text('.hero .eyebrow, .gm-intro .eyebrow');
+  const heading = text('.hero h1, .gm-intro h1') || document.title.split('|')[0].trim();
   const unit = text('.hero .unit');
   const giant = text('.hero .giant');
   const lead = heading.replace(giant, '').replace(/\\s+/g, ' ').trim();
@@ -165,7 +165,7 @@ const CARD = `(() => {
         <p class="og-head">\${lead}</p>
         \${giant ? '<p class="og-giant">' + giant + '</p>' : ''}
         \${unit ? '<p class="og-unit">' + unit + '</p>' : ''}
-        \${board.length ? '<p class="og-board">' + board.map((hint) => '<i class="og-' + hint + '"></i>').join('') + '</p>' : ''}
+        \${board.length ? '<p class="og-board">' + board.map((heat) => '<i class="og-' + heat + '"></i>').join('') + '</p>' : ''}
       </div>
       <p class="og-foot">humanaverage.com</p>
     </div>\`;
@@ -189,9 +189,9 @@ const CARD = `(() => {
     .og-giant { margin:12px 0 0; font-size:96px; line-height:1; font-weight:800; letter-spacing:-0.04em; }
     .og-unit { margin:10px 0 0; font-size:26px; color:#4a4756; }
     .og-foot { margin:0; font-size:23px; color:#6b6878; }
-    .og-board { display:grid; grid-template-columns:repeat(6,64px); gap:10px; margin:26px 0 0; }
-    .og-board i { height:64px; border-radius:14px; }
-    .og-higher { background:oklch(0.66 0.17 48); } .og-lower { background:oklch(0.58 0.16 255); } .og-same { background:oklch(0.58 0.15 148); }
+    .og-board { display:grid; grid-template-columns:repeat(4,96px); gap:14px; margin:26px 0 0; }
+    .og-board i { height:96px; border-radius:20px; }
+    .og-cold { background:oklch(0.6 0.16 255); } .og-warm { background:oklch(0.79 0.16 70); } .og-hot { background:oklch(0.6 0.22 27); } .og-found { background:oklch(0.7 0.18 150); }
   \`;
   document.head.appendChild(style);
   return JSON.stringify({ heading: heading.slice(0, 80), giant });
