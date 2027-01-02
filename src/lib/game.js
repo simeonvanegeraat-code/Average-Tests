@@ -5,13 +5,26 @@
  * en de vaste volgorde hieronder. Dit bestand kent geen cijfers en geen zinnen. De pagina, de
  * browser en de controles gebruiken allemaal deze functies, dus de regels staan maar op één plek.
  *
- * Welke cijfers en landen meedoen staat in game-data.js. Dat leest zes databestanden en blijft
- * daarom op de server; dit bestand gaat wel mee naar de browser.
+ * DE REGELS (1 januari 2027)
+ *
+ * Je ziet één cijfer van het geheime land en wijst op de kaart aan welk land het is. Is het fout, dan
+ * hoor je hoe ver je ernaast zit: koud, warm of heet. Elk land dat daar niet bij past gaat uit op de
+ * kaart, en er komt een cijfer bij. Je hebt vier kansen.
+ *
+ * Tot die dag kreeg je na elke poging zes zinnen die twee landen vergeleken. Simeon speelde het,
+ * raakte in de war van de tekst en stopte na twee landen. Koud, warm en heet kent iedereen al, en dat
+ * de kaart leegloopt zie je zonder iets te lezen.
+ *
+ * Waarom vier kansen en drie warmtes: wie alleen gokt uit wat er nog aan staat, vindt het land twee
+ * op de drie keer. Met vijf kansen is dat negen op de tien, en dan doen de cijfers er niet meer toe.
+ * `npm run game:validate` rekent dat bij elke verversing opnieuw uit.
+ *
+ * Welke cijfers en landen meedoen staat in game-data.js, wat heet en warm is in game-map.js. Die
+ * lezen databestanden en blijven daarom op de server; dit bestand gaat wel mee naar de browser.
  */
-import { decimal } from './format.js';
 
-/** Het aantal pogingen. */
-export const GUESSES = 6;
+/** Het aantal kansen. Na elke misser komt er een cijfer bij, dus je ziet er hooguit zoveel. */
+export const GUESSES = 4;
 
 /** Zoveel dagen blijft een land weg nadat het aan de beurt was. */
 export const REST = 20;
@@ -67,42 +80,31 @@ export function countryOn(day, playing) {
   return today;
 }
 
-/**
- * Waar het geheime land zit ten opzichte van de gok: 'higher', 'lower' of 'same'.
- *
- * Gelijk is wat er op het scherm gelijk uitziet. Zou een bron ooit meer decimalen geven dan de
- * site toont, dan stond er anders "hoger dan 2,1" bij een land dat zelf ook 2,1 heeft.
- */
-export function hint(secret, guess, decimals = 1) {
-  if (!Number.isFinite(secret) || !Number.isFinite(guess)) throw new Error('game: een hint heeft twee cijfers nodig.');
-  if (decimal(secret, decimals) === decimal(guess, decimals)) return 'same';
-  return secret > guess ? 'higher' : 'lower';
+/** Hoe warm een gok is: 'found', 'hot', 'warm' of 'cold'. `near` is wat neighbours() in game-map.js per land geeft. */
+export function heat(near, guess, secret) {
+  if (guess === secret) return 'found';
+  if (near[guess].hot.includes(secret)) return 'hot';
+  return near[guess].warm.includes(secret) ? 'warm' : 'cold';
 }
 
-/**
- * Wat alle pogingen samen over één cijfer zeggen, in hooguit twee hints.
- *
- * Wie Duitsland en Frankrijk raadt, leest twee keer "later dan". Dan telt alleen het land dat er het
- * dichtst onder zit. Zo staat er nooit meer dan "later dan in het ene land, eerder dan in het andere".
- * Is het cijfer van een geraden land gelijk, dan is dat het enige wat er staat.
- */
-export function closest(secret, tried, decimals = 1) {
-  const found = {};
-  for (const { code, value } of tried) {
-    const side = hint(secret, value, decimals);
-    if (!found[side] || Math.abs(value - secret) < Math.abs(found[side].value - secret)) found[side] = { hint: side, code, value };
-  }
-  return found.same ? [found.same] : [found.higher, found.lower].filter(Boolean);
-}
+/** De landen die het nog kunnen zijn: even ver van elke gok als het geheime land. Dat zit er zelf altijd bij. */
+export const possible = (near, answer, guesses) =>
+  Object.keys(near).filter((code) => guesses.every((guess) => code !== guess && heat(near, guess, code) === heat(near, guess, answer)) || code === answer);
 
 /**
- * De landen die bij alle hints passen. Het geheime land zit er altijd bij, en een geraden land nooit:
- * dat zou met zichzelf zes keer gelijk zijn, en geen twee landen hebben dezelfde zes cijfers.
+ * De volgorde waarin de cijfers verschijnen: eerst waarin het land het meest opvalt.
+ *
+ * "Meest opvalt" is het dichtst bij een uiteinde van de rij landen. Zo zegt het eerste cijfer meteen
+ * iets, en begint het spel niet elke dag met hetzelfde onderwerp. `figures` is per cijfer de waarde
+ * van elk land. Bij gelijke stand telt de vaste volgorde.
  */
-export const fitting = (countries, answer, guesses, decimals) =>
-  countries.filter(({ values }) =>
-    guesses.every((guess) => guess.values.every((value, i) => hint(values[i], value, decimals[i]) === hint(answer.values[i], value, decimals[i]))),
-  );
+export function clueOrder(figures, answer) {
+  const lead = figures.map((figure) => {
+    const all = Object.values(figure);
+    return Math.abs(all.filter((value) => value < figure[answer]).length - all.filter((value) => value > figure[answer]).length);
+  });
+  return figures.map((_, i) => i).sort((a, b) => lead[b] - lead[a] || a - b);
+}
 
 /** 'won', 'lost' of 'playing'. */
 export function outcome(guesses, answer) {
@@ -129,12 +131,25 @@ export function untilNextDay(time = Date.now()) {
   return { hours: Math.floor(minutes / 60), minutes: minutes % 60 };
 }
 
-/** Een vakje per hint. Oranje en blauw zijn ook voor kleurenblinden uit elkaar te houden. */
-const SQUARES = { higher: '🟧', lower: '🟦', same: '🟩' };
+/**
+ * Hoeveel dagen op rij je het land vond, na een afgelopen spel. Verloren is opnieuw beginnen, en een
+ * dag overslaan ook. Twee keer hetzelfde spel afsluiten telt één keer.
+ */
+export function nextStreak(saved, day, won) {
+  const days = Number.isInteger(saved?.days) && saved.days > 0 ? saved.days : 0;
+  if (!won) return { day, days: 0 };
+  if (saved?.day === day && days) return { day, days };
+  return { day, days: saved?.day === day - 1 ? days + 1 : 1 };
+}
 
-/** "4/6", of "X/6" voor wie het land niet vond. */
+/** De rij die vandaag nog doorloopt: gisteren of vandaag bijgewerkt. Anders 0. */
+export const runningStreak = (saved, day) => ((saved?.day === day || saved?.day === day - 1) && Number.isInteger(saved.days) ? Math.max(0, saved.days) : 0);
+
+/** Een vakje per gok, in de kleuren van de kaart. */
+const SQUARES = { cold: '🟦', warm: '🟧', hot: '🟥', found: '🟩' };
+
+/** "3/4", of "X/4" voor wie het land niet vond. */
 export const score = (guesses, answer) => `${outcome(guesses, answer) === 'won' ? guesses.length : 'X'}/${GUESSES}`;
 
 /** Wat er gedeeld wordt. Er staat geen land in, en ook niet welke landen je koos. */
-export const shareText = ({ title, date, score: result, rows, url }) =>
-  [`${title}, ${date}: ${result}`, '', ...rows.map((row) => row.map((h) => SQUARES[h]).join('')), '', url].join('\n');
+export const shareText = ({ title, date, score: result, heats, url }) => [`${title}, ${date}: ${result}`, heats.map((h) => SQUARES[h]).join(''), '', url].join('\n');

@@ -28,7 +28,7 @@ Live sinds 24 oktober 2026 op `https://www.humanaverage.com`:
 | `/method/` | Een blok per dataset: code, definitie van de uitgever, dekking, verversing |
 | `/notes/` + `/notes/<slug>/` | Artikelen, met een overzicht |
 | `/quiz/` | Tien vragen over de cijfers |
-| `/game/` | Het land van de dag: raad een verborgen Europees land in zes pogingen, met zes van onze cijfers als aanwijzing (sinds 28 december 2026) |
+| `/game/` | Het land van de dag: je ziet één cijfer en wijst op de kaart aan welk land het is. Mis? Dan hoor je koud, warm of heet en komt er een cijfer bij. Vier kansen (sinds 28 december 2026, met de kaart sinds januari 2027) |
 | `/updates/` | Wat er wanneer veranderde, gebouwd uit de git-historie van `main` |
 | `/about/` · `/contact/` · `/privacy/` · 404 | De rest |
 
@@ -103,7 +103,7 @@ cijfers. Vergeet je het, dan stopt `npm run build` met de naam van de kaart die 
 **Het land van de dag volgt uit de datum.** De volgorde staat vast in `src/lib/game.js`; wie daar
 iets omwisselt, verandert ook het land van vandaag. Welke landen meedoen komt uit de data: elk land met
 een cijfer voor het laatste jaar in alle zes. Worden dat er na een verversing minder dan 21, dan stopt
-`npm run game:validate`. In een PR of bericht noem je nooit het land van een dag die nog komt.
+`npm run game:validate`. Wat heet en warm is volgt uit de grenzen op de kaart (`src/lib/game-map.js`). In een PR of bericht noem je nooit het land van een dag die nog komt.
 
 **Stopt `npm run legal` op een land?** Dan heeft de Commissie de tekst van dat land veranderd.
 Lees de nieuwe tekst en pas de lezing aan in `scripts/legal-ages.mjs`; werk nooit alleen de
@@ -295,7 +295,7 @@ eronder, en let op layout shift.
 ## Buiten scope
 
 - Accounts, login, backend, database. Het profiel leeft in `localStorage` onder één
-  sleutel (`humanaverage:profile`: land, leeftijd, thema en het spel van vandaag), verlaat de browser niet, en de
+  sleutel (`humanaverage:profile`: land, leeftijd, thema, het spel van vandaag en het aantal dagen op rij), verlaat de browser niet, en de
   grens ligt daar hard.
 - Een CMS, een nieuwsbrief, e-mailverzameling.
 - Een percentiel op de bestaande reactietijd-, typ- en geheugentests: daar bestaat geen

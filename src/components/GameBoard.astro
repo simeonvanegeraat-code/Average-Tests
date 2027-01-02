@@ -1,74 +1,113 @@
 ---
 /**
- * Het bord van /game/: de landkeuze, de uitleg, de hints, de pogingen, de uitslag en de zes cijfers.
+ * Het bord van /game/: een cijfer, een kaart en vier kansen.
  *
- * De regels staan in src/lib/game.js, de cijfers en de landen in src/lib/game-data.js, de woorden
- * in ui.json. Hier staat alleen hoe het eruitziet en wat er gebeurt als je op de knop drukt.
+ * De regels staan in src/lib/game.js, de cijfers en de landen in src/lib/game-data.js, wat heet en
+ * warm is in src/lib/game-map.js, de woorden in ui.json. Hier staat hoe het eruitziet en wat er
+ * gebeurt als je klikt.
  *
- * **Hints zijn zinnen, geen raster.** Tot 28 december 2026 stonden hier 36 vakjes met teksten als
- * "Hoger 24,1" achter het geraden land, en Simeon snapte het spel niet: het leek alsof dat land hoger
- * zat. Nu staat er wat je over het geheime land weet: "Jongeren gaan het huis uit: later dan in
- * Duitsland, eerder dan in Spanje". Vóór de eerste poging staat op die plek hoe het werkt.
+ * **Eerst aanwijzen, dan raden.** Een tik op de kaart zet het land klaar, met zijn naam erbij, en de
+ * knop raadt het. Op een telefoon is Slovenië dertien pixels breed: met één tik zou een misser je een
+ * kans kosten. De lijst eronder en de kaart zijn dezelfde keuze, dus met een toetsenbord of een
+ * schermlezer speel je hetzelfde spel. De landen op de kaart zijn daarom geen knoppen, net als op de
+ * andere kaarten (StageMap.astro).
+ *
+ * **Kleine landen.** `at()` zoekt rond de vinger naar het dichtstbijzijnde land dat nog kan. Malta,
+ * Luxemburg en wat er verder te klein is om te raken krijgt een rondje, en dat gaat voor.
  *
  * Alles staat al in de HTML, leeg en verborgen. Het script vult het en maakt geen elementen bij, want
  * een element uit een script draagt het kenmerk niet waarmee Astro de stijl hieronder koppelt.
  *
- * Bewaard wordt alleen het spel van vandaag, in het profiel van de bezoeker (src/lib/profile.js).
- * Op /privacy/ staat dat ook. Komt hier iets bij, pas dan die tekst aan.
+ * Bewaard worden het spel van vandaag en het aantal dagen op rij, in het profiel van de bezoeker
+ * (src/lib/profile.js). Op /privacy/ staat dat ook. Komt hier iets bij, pas dan die tekst aan.
  */
 import { ui, fill } from '../lib/ui.js';
 import { localeOf, linkTo } from '../lib/locales.js';
-import { gameData } from '../lib/game-data.js';
+import { bystanders, gameData, nearby } from '../lib/game-data.js';
+import { frame, shapes } from '../lib/game-map.js';
 import { frontDoor } from '../lib/front-door.js';
 import { GUESSES } from '../lib/game.js';
 
 const lang = localeOf(Astro.url.pathname);
 const t = ui(lang).game;
 const { figures, countries } = gameData(lang);
+const codes = countries.map(({ code }) => code);
 const sources = [...new Set(figures.map((figure) => figure.source))].join(', ');
+const box = frame(codes);
+const { playing, around } = shapes(codes);
+/** Landen die op een telefoon te klein zijn om te raken. Of hun rondje te zien is, meet het script. */
+const small = playing.filter(({ area }) => area < 1000);
 
 /** "7th earliest of 31": dezelfde rang als op de voordeur, uit dezelfde functie. */
 const ranks = frontDoor(lang).countries as Record<string, { phases: { rows: { key: string; note: string }[] }[] }>;
 const rankOf = (code: string, key: string) => ranks[code].phases.flatMap((phase) => phase.rows).find((row) => row.key === key)?.note ?? '';
 
+const near = nearby();
 const forBrowser = JSON.stringify({
-  /** "Meer mensen dan in Spanje (2,5)": bij het huishouden zegt de zin zelf al wat er geteld wordt. */
-  figures: figures.map(({ key, unit, decimals }) => ({ life: t.life[key], unit: key === 'household-size' ? '' : unit, decimals })),
-  countries: countries.map((country) => ({ ...country, ranks: figures.map(({ key }) => rankOf(country.code, key)) })),
+  box,
+  figures: figures.map(({ label, meaning, unit, decimals }) => ({ label, meaning, unit, decimals })),
+  countries: countries.map((country) => ({ ...country, ...near[country.code], ranks: figures.map(({ key }) => rankOf(country.code, key)) })),
+  others: bystanders(lang),
   text: {
-    title: t.title, guessOf: t.guessOf, pickFirst: t.pickFirst, wrong: t.wrong, fit: t.fit, fitOne: t.fitOne, inSecret: t.inSecret,
+    title: t.title, chanceOf: t.chanceOf, pickFirst: t.pickFirst, heat: t.heat, miss: t.miss, left: t.left, leftOne: t.leftOne, newClue: t.newClue,
+    out: t.out, notPlaying: t.notPlaying, notPlayingUnnamed: t.notPlayingUnnamed, standout: t.standout,
     won: t.won, wonAtOnce: t.wonAtOnce, lost: t.lost, share: t.share, shareSheet: t.shareSheet, copied: t.copied, blocked: t.blocked,
+    streak: t.streak, streakFirst: t.streakFirst, streakOpen: t.streakOpen,
     next: t.next, nextSoon: t.nextSoon, newDay: t.newDay, six: t.six, sixAnswer: t.sixAnswer,
   },
 }).replace(/</g, '\\u003c');
-
-/** Het voorbeeld in de uitleg ziet eruit als een echte hint, zodat je hem straks herkent. */
-const example = t.life['leaving-home'];
-const exampleLand = countries.find(({ code }) => code === 'DE')!.inSentence;
 ---
 
-<section class="hero hero--tight gm-top" aria-labelledby="gm-title">
-  <div class="wrap gm">
-    <div class="gm-side">
-      <p class="eyebrow mono">{t.eyebrow}</p>
+<section class="stage-sec stage-top gm-top" aria-labelledby="gm-title">
+  <div class="wrap gm" data-gm-board>
+    <header class="gm-intro">
+      <div class="gm-top-line mono"><p class="eyebrow">{t.eyebrow}</p><span data-gm-date></span></div>
       <h1 id="gm-title">{t.title}</h1>
-      <p class="lead" data-gm-intro>{t.intro}</p>
+      <p class="gm-ask" data-gm-intro>{t.intro}</p>
+      <p class="gm-streak" data-gm-open hidden></p>
+    </header>
 
-      <div class="gm-result" data-gm-result hidden>
-        <h2 tabindex="-1" data-gm-verdict></h2>
-        <button class="btn" type="button" data-gm-share>{t.share}</button>
-        <p class="gm-status" role="status" data-gm-status></p>
-        <textarea class="gm-text" readonly aria-label={t.shareText} data-gm-text hidden></textarea>
-        <p class="gm-next num" data-gm-next></p>
-        <button class="btn btn--ghost btn--sm" type="button" data-gm-new hidden>{t.playNew}</button>
+    <ol class="gm-clues" aria-label={t.clues} data-gm-clues>
+      {Array.from({ length: GUESSES }, () => (
+        <li class="gm-clue" data-gm-clue hidden>
+          <p class="gm-value"><b class="num" data-gm-value></b>{' '}<span data-gm-unit></span></p>
+          <p class="gm-meaning" data-gm-meaning></p>
+          <p class="gm-range num">
+            <span><span class="gm-word">{t.lowest}{' '}</span><b data-gm-min></b></span>{' '}
+            <span class="gm-scale" aria-hidden="true">
+              <i class="gm-here" data-gm-here></i>
+              {Array.from({ length: GUESSES }, (_, n) => <i class="gm-tick" data-gm-tick hidden>{n + 1}</i>)}
+            </span>{' '}
+            <span><span class="gm-word">{t.highest}{' '}</span><b data-gm-max></b></span>
+          </p>
+        </li>
+      ))}
+    </ol>
+
+    <figure class="gm-map">
+      <div class="gm-frame" data-gm-map>
+        <svg viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} role="img" aria-label={t.map}>
+          <g class="gm-zoom" data-gm-zoom>
+            <g>{around.map(({ code, d }) => <path class="gm-other" d={d} data-other={code}></path>)}</g>
+            <g data-gm-land>{playing.map(({ code, d, x, y }) => <path class="gm-land" d={d} data-c={code} data-x={x} data-y={y} data-heat="open"></path>)}</g>
+          </g>
+        </svg>
+        <div class="gm-over" aria-hidden="true">
+          {small.map(({ code, x, y, area }) => <i class="gm-ring" data-gm-ring={code} data-x={x} data-y={y} data-size={Math.round(Math.sqrt(area))} data-heat="open" hidden></i>)}
+          {Array.from({ length: GUESSES }, (_, n) => <i class="gm-pin" data-gm-pin hidden>{n + 1}</i>)}
+          <span class="gm-label" data-gm-label hidden></span>
+        </div>
       </div>
-    </div>
+      <figcaption class="gm-legend">
+        {(['cold', 'warm', 'hot'] as const).map((heat) => <span data-heat={heat}><i class="gm-dot" aria-hidden="true"></i><b>{t.heat[heat]}</b>{' '}{t.heatMeans[heat]}</span>)}
+      </figcaption>
+    </figure>
 
-    <div class="gm-card">
-      <p class="gm-date mono" data-gm-date></p>
+    <div class="gm-play">
+      <p class="gm-note" data-gm-note hidden><b class="gm-heat" data-gm-heat></b>{' '}<span data-gm-told></span></p>
 
       <form class="gm-form" data-gm-form>
-        <label class="gm-label mono" for="gm-pick" data-gm-count>{fill(t.guessOf, { n: 1, total: GUESSES })}</label>
+        <label class="gm-chance" for="gm-pick"><span data-gm-count>{fill(t.chanceOf, { n: 1, total: GUESSES })}</span><span class="gm-pips" aria-hidden="true">{Array.from({ length: GUESSES }, () => <i data-gm-pip></i>)}</span></label>
         <div class="gm-pick">
           <div class="select">
             <select id="gm-pick" autocomplete="off" data-gm-pick>
@@ -76,58 +115,27 @@ const exampleLand = countries.find(({ code }) => code === 'DE')!.inSentence;
               {countries.map(({ code, name }) => <option value={code}>{name}</option>)}
             </select>
           </div>
-          <button class="btn" type="submit">{t.guess}</button>
+          <button class="btn btn--light" type="submit">{t.guess}</button>
         </div>
       </form>
-      <noscript><p class="gm-noscript">{t.needsScript}</p></noscript>
+      <noscript><p class="gm-quiet">{t.needsScript}</p></noscript>
 
-      <div class="gm-answer" data-gm-answer hidden>
-        <p class="gm-label mono">{t.answer}</p>
-        <p class="gm-name" data-gm-name></p>
+      <div class="gm-result" data-gm-result hidden>
+        <h2 tabindex="-1" data-gm-verdict></h2>
+        <p class="gm-fact"><span class="gm-quiet" data-gm-fact-label></span>{' '}<b data-gm-fact></b></p>
+        <p class="gm-streak" data-gm-streak></p>
+        <button class="btn btn--light" type="button" data-gm-share>{t.share}</button>
+        <p class="gm-quiet gm-status" role="status" data-gm-status></p>
+        <textarea class="gm-text" readonly aria-label={t.shareText} data-gm-text hidden></textarea>
+        <p class="gm-quiet num" data-gm-next></p>
+        <button class="btn btn--ghost btn--sm" type="button" data-gm-new hidden>{t.playNew}</button>
       </div>
 
-      <div data-gm-steps>
-        <h2 class="gm-head">{t.howToPlay}</h2>
-        <ol class="gm-steps">
-          <li><p><b>{t.steps.pick.do}</b>{' '}{t.steps.pick.why}</p></li>
-          <li>
-            <p><b>{t.steps.read.do}</b>{' '}{t.steps.read.why}</p>
-            <p class="gm-example">{example.what}{' '}<span class="gm-bound" data-gm="higher"><i class="gm-icon" aria-hidden="true"></i>{fill(example.higher, { country: exampleLand })}</span></p>
-            <p>{t.steps.read.so}</p>
-          </li>
-          <li><p><b>{t.steps.again.do}</b>{' '}{t.steps.again.why}</p></li>
-        </ol>
-      </div>
-
-      <div data-gm-hints hidden>
-        <p class="gm-left"><b data-gm-wrong></b>{' '}<span data-gm-left></span></p>
-        <h2 class="gm-head">{t.inSecret}</h2>
-        <dl class="gm-life">
-          {figures.map(({ key }, i) => (
-            <div style={`--i:${i}`} data-gm-figure>
-              <dt>{t.life[key].what}</dt>
-              {[0, 1].map(() => (
-                <dd class="gm-bound" data-gm-bound hidden>
-                  <i class="gm-icon" aria-hidden="true"></i><span><span data-gm-said></span>{' '}<span class="gm-amount num" data-gm-amount></span></span>
-                </dd>
-              ))}
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <div data-gm-guesses hidden>
-        <h2 class="gm-head">{t.guesses}</h2>
-        <ol class="gm-tried">
-          {Array.from({ length: GUESSES }, (_, n) => (
-            <li data-gm-row hidden>
-              <span class="gm-n" aria-hidden="true">{n + 1}</span>
-              <span class="gm-who" data-gm-who></span>
-              <span class="gm-marks" aria-hidden="true">{figures.map(() => <span data-gm-mark><i class="gm-icon"></i></span>)}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <ol class="gm-tried" aria-label={t.guesses} data-gm-guesses hidden>
+        {Array.from({ length: GUESSES }, (_, n) => (
+          <li data-gm-row hidden><i class="gm-n" aria-hidden="true">{n + 1}</i><span data-gm-who></span>{' '}<b data-gm-how></b></li>
+        ))}
+      </ol>
       <p class="vh" aria-live="polite" data-gm-say></p>
     </div>
   </div>
@@ -163,16 +171,20 @@ const exampleLand = countries.find(({ code }) => code === 'DE')!.inSentence;
   import { formatValue } from '../lib/metric.js';
   import { withUnit } from '../lib/units.js';
   import { monthName } from '../lib/period.js';
-  import { GUESSES, dayOf, dateOf, countryOn, hint, closest, fitting, outcome, restore, score, shareText, untilNextDay } from '../lib/game.js';
+  import { GUESSES, clueOrder, countryOn, dateOf, dayOf, heat, nextStreak, outcome, possible, restore, runningStreak, score, shareText, untilNextDay } from '../lib/game.js';
 
-  type Hint = 'higher' | 'lower' | 'same';
-  type Country = { code: string; name: string; inSentence: string; values: number[]; ranks: string[] };
-  type Figure = { life: Record<Hint | 'what', string>; unit: string; decimals: number };
+  type Heat = 'cold' | 'warm' | 'hot' | 'found';
+  type Country = { code: string; name: string; inSentence: string; values: number[]; ranks: string[]; hot: string[]; warm: string[] };
+  type Figure = { label: string; meaning: string; unit: string; decimals: number };
+  type Box = { x: number; y: number; w: number; h: number };
 
-  const data = JSON.parse(document.getElementById('gm-data')!.textContent!) as { figures: Figure[]; countries: Country[]; text: any };
-  const { figures, text } = data;
+  const data = JSON.parse(document.getElementById('gm-data')!.textContent!) as { box: Box; figures: Figure[]; countries: Country[]; others: Record<string, string>; text: any };
+  const { box, figures, text } = data;
   const countries = new Map(data.countries.map((country) => [country.code, country]));
   const codes = [...countries.keys()];
+  const near = Object.fromEntries(countries);
+  /** Per cijfer de waarde van elk land. */
+  const byFigure = figures.map((_, i) => Object.fromEntries(data.countries.map(({ code, values }) => [code, values[i]])));
 
   const $ = <T extends HTMLElement = HTMLElement>(name: string) => document.querySelector<T>(`[data-gm-${name}]`)!;
   const all = (name: string, within: ParentNode = document) => [...within.querySelectorAll<HTMLElement>(`[data-gm-${name}]`)];
@@ -180,39 +192,182 @@ const exampleLand = countries.find(({ code }) => code === 'DE')!.inSentence;
 
   const form = $<HTMLFormElement>('form');
   const pick = $<HTMLSelectElement>('pick');
-  const count = $('count');
-  const rows = all('row');
+  const map = $('map');
+  const zoom = $('zoom');
+  const label = $('label');
+  const land = new Map([...map.querySelectorAll<SVGPathElement>('[data-c]')].map((path) => [path.dataset.c!, path]));
+  const rings = all('ring');
+  const pins = all('pin');
 
   let game: { day: number; answer: string; guesses: string[] };
+  /** Hoe de kaart staat: zoveel keer vergroot, en daarna verschoven. */
+  let view = { scale: 1, x: 0, y: 0 };
+  let hovered = '';
+  /** Het land dat net geraden is. Daar staat even het woord bij: op een kleine telefoon valt de regel onder de kaart buiten beeld. */
+  let flash = '';
+  let fading = 0;
 
   const answer = () => countries.get(game.answer)!;
   const state = () => outcome(game.guesses, game.answer);
+  const over = () => state() !== 'playing';
+  const heatOf = (code: string) => heat(near, code, game.answer) as Heat;
+  const open = () => possible(near, game.answer, game.guesses);
+  const order = () => clueOrder(byFigure, game.answer);
+  const inSentence = (code: string) => countries.get(code)!.inSentence;
   const shown = (code: string, i: number) => formatValue(countries.get(code)!.values[i], figures[i]);
-  const amount = (code: string, i: number) => withUnit(shown(code, i), figures[i].unit);
-  /** De zes hints bij een poging: waar het geheime land zit ten opzichte van het gekozen land. */
-  const hintsFor = (code: string) => figures.map(({ decimals }, i) => hint(answer().values[i], countries.get(code)!.values[i], decimals) as Hint);
-  /** Een hint in woorden: "later dan in Duitsland". */
-  const said = (i: number, side: Hint, code: string) => fill(figures[i].life[side], { country: countries.get(code)!.inSentence });
-  /** "Het is niet Duitsland." */
-  const wrong = (code: string) => fill(text.wrong, { country: countries.get(code)!.inSentence });
-  /** "Nog 3 landen mogelijk." */
-  function left() {
-    const { length } = fitting(data.countries, answer(), game.guesses.map((code) => countries.get(code)!), figures.map(({ decimals }) => decimals));
-    return length === 1 ? text.fitOne : fill(text.fit, { n: length });
+  const left = () => (open().length === 1 ? text.leftOne : fill(text.left, { n: open().length }));
+
+  /* ---------- de kaart ---------- */
+
+  /** Zet iets op de plek van een punt op de kaart, in procenten, zodat het meeschaalt met het scherm. */
+  function place(element: HTMLElement, x: number, y: number) {
+    element.style.left = `${((x * view.scale + view.x - box.x) / box.w) * 100}%`;
+    element.style.top = `${((y * view.scale + view.y - box.y) / box.h) * 100}%`;
+  }
+  const middle = (code: string) => [Number(land.get(code)!.dataset.x), Number(land.get(code)!.dataset.y)] as const;
+
+  /** Schuift in op de landen die nog kunnen, en blijft binnen het kader. */
+  function aim(targets: string[]) {
+    const edges = targets.map((code) => land.get(code)!.getBBox());
+    const x1 = Math.min(...edges.map((e) => e.x)), x2 = Math.max(...edges.map((e) => e.x + e.width));
+    const y1 = Math.min(...edges.map((e) => e.y)), y2 = Math.max(...edges.map((e) => e.y + e.height));
+    const scale = Math.min(2.6, Math.max(1, Math.min(box.w / (x2 - x1 + 110), box.h / (y2 - y1 + 110))));
+    const shift = (from: number, size: number, center: number) => Math.min(from - from * scale, Math.max(from + size - (from + size) * scale, from + size / 2 - center * scale));
+    view = scale < 1.15 ? { scale: 1, x: 0, y: 0 } : { scale, x: shift(box.x, box.w, (x1 + x2) / 2), y: shift(box.y, box.h, (y1 + y2) / 2) };
+    zoom.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
   }
 
-  /** Per cijfer wat je nu weet. Wat er door de laatste poging bij kwam licht even op. */
-  function showHints(latest?: string) {
-    all('figure').forEach((figure, i) => {
-      const known = closest(answer().values[i], game.guesses.map((code) => ({ code, value: countries.get(code)!.values[i] })), figures[i].decimals);
-      all('bound', figure).forEach((bound, k) => {
-        const found = known[k];
-        bound.hidden = !found;
-        bound.classList.toggle('gm-fresh', found?.code === latest);
-        if (!found) return;
-        bound.dataset.gm = found.hint;
-        bound.querySelector('[data-gm-said]')!.textContent = said(i, found.hint, found.code);
-        bound.querySelector('[data-gm-amount]')!.textContent = `(${amount(found.code, i)})`;
+  /** Alles wat boven op de kaart ligt. Een rondje staat er alleen bij een land dat kleiner is dan een vingertop. */
+  function layout() {
+    const pixels = (map.clientWidth / box.w) * view.scale;
+    for (const ring of rings) {
+      ring.hidden = ring.dataset.heat === 'out' || Number(ring.dataset.size) * pixels > 14;
+      place(ring, Number(ring.dataset.x), Number(ring.dataset.y));
+    }
+    pins.forEach((pin, i) => {
+      const code = game.guesses[i];
+      pin.hidden = !code || code === game.answer;
+      if (!code) return;
+      pin.dataset.heat = heatOf(code);
+      place(pin, ...middle(code));
+    });
+    name();
+  }
+
+  /** De naam bij het land onder de muis, of anders bij het gekozen land. Vlak na een gok: hoe warm het was. */
+  function name() {
+    const code = over() ? game.answer : hovered || pick.value || flash;
+    const word = !over() && !hovered && !pick.value && flash;
+    label.hidden = !code;
+    for (const [other, path] of land) path.classList.toggle('gm-on', !over() && other === pick.value);
+    for (const ring of rings) ring.classList.toggle('gm-on', !over() && ring.dataset.gmRing === pick.value);
+    if (!code) return;
+    label.textContent = word ? `${text.heat[heatOf(code)]}!` : countries.get(code)!.name;
+    label.dataset.heat = word ? heatOf(code) : '';
+    label.classList.toggle('gm-found', over());
+    place(label, ...middle(code));
+    /** Niet over de rand van de kaart: Portugal en Cyprus liggen er vlakbij. */
+    label.style.translate = '-50% -50%';
+    const [at, edge] = [label.getBoundingClientRect(), map.getBoundingClientRect()];
+    const aside = Math.max(0, edge.left + 4 - at.left) - Math.max(0, at.right - edge.right + 4);
+    const below = at.top - edge.top < 30;
+    label.style.translate = `calc(-50% + ${aside}px) ${below ? '90%' : '-165%'}`;
+  }
+
+  /**
+   * Het land onder een vinger: `open` als het nog kan, anders `closed`, of `other` als het niet meedoet.
+   *
+   * Eerst de rondjes, dan het land op de plek zelf, en daarna steeds iets verder eromheen. Zo is een
+   * tik net naast Slovenië ook Slovenië.
+   */
+  function at(x: number, y: number, reach: number): { open?: string; closed?: string; other?: string } {
+    const choices = open();
+    const ringed = rings
+      .filter((ring) => !ring.hidden && choices.includes(ring.dataset.gmRing!))
+      .map((ring) => { const { left, top, width, height } = ring.getBoundingClientRect(); return { code: ring.dataset.gmRing!, far: Math.hypot(left + width / 2 - x, top + height / 2 - y) }; })
+      .sort((a, b) => a.far - b.far)[0];
+    if (ringed && ringed.far <= Math.max(9, reach * 0.75)) return { open: ringed.code };
+    const under = (dx: number, dy: number) => document.elementFromPoint(x + dx, y + dy) as SVGPathElement | null;
+    const here = under(0, 0);
+    if (here?.dataset.c && choices.includes(here.dataset.c)) return { open: here.dataset.c };
+    for (let far = 4; far <= reach; far += 4) {
+      for (let turn = 0; turn < 12; turn++) {
+        const code = under(far * Math.cos((turn * Math.PI) / 6), far * Math.sin((turn * Math.PI) / 6))?.dataset.c;
+        if (code && choices.includes(code)) return { open: code };
+      }
+    }
+    return { closed: here?.dataset.c, other: here?.dataset.other };
+  }
+
+  map.addEventListener('click', (event) => {
+    if (over()) return;
+    const found = at(event.clientX, event.clientY, (event as PointerEvent).pointerType === 'mouse' ? 4 : 16);
+    hovered = '';
+    if (found.open) {
+      pick.value = found.open;
+      picked();
+    } else if (found.closed) tell('', fill(text.out, { country: inSentence(found.closed) }));
+    else if (found.other) tell('', data.others[found.other] ? fill(text.notPlaying, { country: data.others[found.other] }) : text.notPlayingUnnamed);
+  });
+  map.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || over()) return;
+    const code = at(event.clientX, event.clientY, 4).open ?? '';
+    map.classList.toggle('gm-can', !!code);
+    if (code !== hovered) { hovered = code; name(); }
+  });
+  map.addEventListener('pointerleave', () => { hovered = ''; name(); });
+
+  /* ---------- de woorden eromheen ---------- */
+
+  /** Eén regel onder de kaart: hoe warm de laatste gok was, of waarom een land niet kan. */
+  function tell(kind: Heat | '', words: string) {
+    $('note').hidden = !words;
+    $('note').dataset.heat = kind;
+    $('heat').hidden = !kind;
+    $('heat').textContent = kind ? `${text.heat[kind]}!` : '';
+    $('told').textContent = words;
+  }
+
+  /** Terug naar de laatste uitslag, zodra een melding over een verkeerde tik niet meer nodig is. */
+  function lastHeat() {
+    const code = game.guesses.at(-1);
+    if (!code || over()) return tell('', '');
+    tell(heatOf(code), `${fill(text.miss[heatOf(code)], { country: inSentence(code) })} ${left()}`);
+  }
+
+  function picked() {
+    form.classList.remove('gm-missing');
+    $('count').textContent = fill(text.chanceOf, { n: game.guesses.length + 1, total: GUESSES });
+    lastHeat();
+    name();
+  }
+
+  /** De cijfers die je al hebt, elk op een schaal van het laagste tot het hoogste land. */
+  function clues(latest?: string) {
+    const visible = over() ? 0 : game.guesses.length + 1;
+    $('clues').hidden = !visible;
+    $('clues').classList.toggle('gm-one', visible === 1);
+    all('clue').forEach((clue, n) => {
+      clue.hidden = n >= visible;
+      if (clue.hidden) return;
+      const i = order()[n];
+      const values = Object.values(byFigure[i]);
+      const [low, high] = [Math.min(...values), Math.max(...values)];
+      const spot = (code: string) => `${((byFigure[i][code] - low) / (high - low)) * 100}%`;
+      const put = (name: string, value: string) => (clue.querySelector(`[data-gm-${name}]`)!.textContent = value);
+      put('value', shown(game.answer, i));
+      put('unit', figures[i].unit);
+      put('meaning', figures[i].meaning);
+      put('min', formatValue(low, figures[i]));
+      put('max', formatValue(high, figures[i]));
+      clue.querySelector<HTMLElement>('[data-gm-here]')!.style.left = spot(game.answer);
+      clue.classList.toggle('gm-fresh', !!latest && n === visible - 1);
+      all('tick', clue).forEach((tick, k) => {
+        const code = game.guesses[k];
+        tick.hidden = !code;
+        if (!code) return;
+        tick.dataset.heat = heatOf(code);
+        tick.style.left = spot(code);
       });
     });
   }
@@ -220,48 +375,60 @@ const exampleLand = countries.find(({ code }) => code === 'DE')!.inSentence;
   /** Tekent het hele spel. `latest` is het land dat net geraden is; bij het openen van de pagina is dat er niet. */
   function paint(latest?: string) {
     const n = game.guesses.length;
-    const over = state() !== 'playing';
-    form.hidden = over;
+    const choices = open();
+    form.hidden = $('intro').hidden = over();
     form.classList.remove('gm-missing');
-    $('intro').hidden = over;
-    $('steps').hidden = n > 0;
-    $('hints').hidden = n === 0 || over;
+    $('result').hidden = !over();
     $('guesses').hidden = n === 0;
-    $('answer').hidden = $('result').hidden = !over;
+    pick.value = '';
+    hovered = '';
+    for (const option of pick.options) option.disabled = option.value !== '' && !choices.includes(option.value);
+    $('count').textContent = fill(text.chanceOf, { n: n + 1, total: GUESSES });
+    all('pip').forEach((pip, i) => (pip.dataset.heat = game.guesses[i] ? heatOf(game.guesses[i]) : ''));
 
-    rows.forEach((row, i) => {
+    flash = latest && !over() ? latest : '';
+    clearTimeout(fading);
+    if (flash) fading = window.setTimeout(() => { flash = ''; name(); }, 3000);
+
+    const look = (code: string) => (over() && code === game.answer ? 'found' : game.guesses.includes(code) ? heatOf(code) : over() || !choices.includes(code) ? 'out' : 'open');
+    for (const [code, path] of land) path.dataset.heat = look(code);
+    for (const ring of rings) ring.dataset.heat = look(ring.dataset.gmRing!);
+
+    all('row').forEach((row, i) => {
       const code = game.guesses[i];
       row.hidden = !code;
       if (!code) return;
+      row.dataset.heat = heatOf(code);
       row.querySelector('[data-gm-who]')!.textContent = countries.get(code)!.name;
-      const hints = hintsFor(code);
-      all('mark', row).forEach((mark, k) => (mark.dataset.gm = hints[k]));
+      row.querySelector('[data-gm-how]')!.textContent = text.heat[heatOf(code)];
     });
 
-    if (!over) {
-      count.textContent = fill(text.guessOf, { n: n + 1, total: GUESSES });
-      pick.value = '';
-      for (const option of pick.options) option.disabled = game.guesses.includes(option.value);
-      if (n) {
-        $('wrong').textContent = wrong(game.guesses[n - 1]);
-        $('left').textContent = left();
-        showHints(latest);
-      }
-    }
-    showAnswer(over);
+    const streak = runningStreak(readProfile().streak, game.day);
+    $('open').hidden = over() || n > 0 || streak < 2;
+    $('open').textContent = fill(text.streakOpen, { n: streak });
+
+    clues(latest);
+    lastHeat();
+    aim(over() ? codes : choices);
+    layout();
+    showAnswer();
   }
 
   /** De uitslag, en het antwoord op de zes tegels eronder. */
-  function showAnswer(over: boolean) {
-    const { name, inSentence, ranks } = answer();
-    for (const part of document.querySelectorAll<HTMLElement>('[data-gm-tile-answer]')) part.hidden = !over;
-    $('six').textContent = over ? fill(text.sixAnswer, { country: inSentence.charAt(0).toUpperCase() + inSentence.slice(1) }) : text.six;
-    if (!over) return;
+  function showAnswer() {
+    const { inSentence: country, ranks } = answer();
+    for (const part of document.querySelectorAll<HTMLElement>('[data-gm-tile-answer]')) part.hidden = !over();
+    $('six').textContent = over() ? fill(text.sixAnswer, { country: country.charAt(0).toUpperCase() + country.slice(1) }) : text.six;
+    if (!over()) return;
     const n = game.guesses.length;
     const won = state() === 'won';
-    $('name').textContent = name;
-    $('answer').dataset.gm = won ? 'same' : '';
-    $('verdict').textContent = fill(won ? (n === 1 ? text.wonAtOnce : text.won) : text.lost, { country: inSentence, n });
+    $('verdict').textContent = fill(won ? (n === 1 ? text.wonAtOnce : text.won) : text.lost, { country, n });
+    const [first] = order();
+    $('fact-label').textContent = `${text.standout}:`;
+    $('fact').textContent = `${figures[first].label}, ${withUnit(shown(game.answer, first), figures[first].unit)} (${ranks[first]})`;
+    const streak = runningStreak(readProfile().streak, game.day);
+    $('streak').hidden = !won || !streak;
+    $('streak').textContent = streak === 1 ? text.streakFirst : fill(text.streak, { n: streak });
     all('tile').forEach((tile, i) => {
       tile.querySelector('[data-gm-tile-value]')!.textContent = shown(game.answer, i);
       tile.querySelector('[data-gm-tile-rank]')!.textContent = ranks[i];
@@ -292,7 +459,7 @@ const exampleLand = countries.find(({ code }) => code === 'DE')!.inSentence;
   function tick() {
     const newDay = dayOf() !== game.day;
     if (newDay && !game.guesses.length) return start(dayOf());
-    if (state() === 'playing') return;
+    if (!over()) return;
     const { hours, minutes } = untilNextDay();
     $('next').textContent = newDay ? text.newDay : fill(hours ? text.next : text.nextSoon, { hours, minutes });
     $('new').hidden = !newDay;
@@ -300,33 +467,34 @@ const exampleLand = countries.find(({ code }) => code === 'DE')!.inSentence;
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (state() !== 'playing') return;
+    if (over()) return;
     const code = pick.value;
     if (!code) {
-      count.textContent = text.pickFirst;
+      $('count').textContent = text.pickFirst;
       form.classList.add('gm-missing');
       pick.focus();
       return;
     }
     game.guesses.push(code);
     mergeProfile({ game });
+    if (over()) mergeProfile({ streak: nextStreak(readProfile().streak, game.day, state() === 'won') });
     paint(code);
-    if (state() !== 'playing') {
+    if (over()) {
       /** De uitslag krijgt de aandacht, dus die leest een schermlezer zelf voor. */
       $('say').textContent = '';
-      $('verdict').focus();
+      $('verdict').focus({ preventScroll: true });
+      $('map').scrollIntoView({ block: 'nearest' });
+      $('verdict').scrollIntoView({ block: 'nearest' });
       return;
     }
-    const hints = hintsFor(code).map((side, i) => `${figures[i].life.what} ${said(i, side, code)}, ${amount(code, i)}`);
-    $('say').textContent = `${wrong(code)} ${left()} ${text.inSecret}: ${hints.join('. ')}.`;
+    const i = order()[game.guesses.length];
+    $('say').textContent = `${text.heat[heatOf(code)]}. ${$('told').textContent} ${text.newClue}: ${figures[i].meaning}, ${withUnit(shown(game.answer, i), figures[i].unit)}.`;
+    /** Op een telefoon past niet alles op het scherm. Dan begint het bij het nieuwe cijfer, met de kaart en de knop eronder. */
+    const fresh = all('clue')[game.guesses.length];
+    if (fresh.getBoundingClientRect().top < 80 || form.getBoundingClientRect().bottom > innerHeight) fresh.scrollIntoView({ block: 'start' });
   });
 
-  pick.addEventListener('change', () => {
-    if (state() === 'playing' && form.classList.contains('gm-missing')) {
-      form.classList.remove('gm-missing');
-      count.textContent = fill(text.guessOf, { n: game.guesses.length + 1, total: GUESSES });
-    }
-  });
+  pick.addEventListener('change', picked);
 
   $('new').addEventListener('click', () => {
     start(dayOf());
@@ -342,7 +510,7 @@ const exampleLand = countries.find(({ code }) => code === 'DE')!.inSentence;
       title: text.title,
       date: $('date').textContent!,
       score: score(game.guesses, game.answer),
-      rows: game.guesses.map(hintsFor),
+      heats: game.guesses.map(heatOf),
       url: document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href,
     });
     try {
@@ -366,6 +534,7 @@ const exampleLand = countries.find(({ code }) => code === 'DE')!.inSentence;
   });
 
   start(dayOf());
+  new ResizeObserver(layout).observe(map);
   setInterval(tick, 5000);
   document.addEventListener('visibilitychange', () => document.hidden || tick());
 </script>
@@ -375,113 +544,111 @@ const exampleLand = countries.find(({ code }) => code === 'DE')!.inSentence;
    * Alle klassen beginnen met gm-. ha.css heeft korte generieke namen (.seg, .bar, .result), en de
    * scoping van Astro houdt die niet buiten de deur.
    *
-   * De kleur van een hint hangt aan data-gm. Oranje en blauw zijn ook voor kleurenblinden uit elkaar te
-   * houden, en er staat altijd een pijl bij.
+   * De kleur hangt aan data-heat. Blauw, oranje en rood staan nooit alleen: bij een gok hoort een
+   * nummer op de kaart, en in de lijst staat het woord erbij.
    */
-  .gm {
-    --gm-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19.5v-15M5 11.5l7-7 7 7'/%3E%3C/svg%3E");
-    --gm-equal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M5 8.5h14M5 15.5h14'/%3E%3C/svg%3E");
-    display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(18px, 3vw, 32px);
-  }
-  [data-gm='higher'] { --gm-color: oklch(0.66 0.17 48); }
-  [data-gm='lower'] { --gm-color: oklch(0.58 0.16 255); }
-  [data-gm='same'] { --gm-color: oklch(0.58 0.15 148); }
+  [data-heat] { --gm-color: transparent; --gm-ink: #fff; }
+  [data-heat='cold'] { --gm-color: oklch(0.6 0.16 255); }
+  [data-heat='warm'] { --gm-color: oklch(0.79 0.16 70); --gm-ink: oklch(0.2 0.03 268); }
+  [data-heat='hot'] { --gm-color: oklch(0.6 0.22 27); }
+  [data-heat='found'] { --gm-color: oklch(0.76 0.19 150); --gm-ink: oklch(0.2 0.03 268); }
 
-  .gm-side h1 { max-width: none; }
-  .gm-side .lead { max-width: 58ch; margin-top: 16px; }
+  .gm { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .gm-top-line { display: flex; flex-wrap: wrap; gap: 0 16px; color: var(--text-2); line-height: 1.4; }
+  .gm-top-line .eyebrow { margin: 0; }
+  .gm-intro h1 { max-width: none; margin-top: 6px; font-size: clamp(1.9rem, 1.35rem + 2.1vw, 3rem); line-height: 1.02; letter-spacing: -.04em; }
+  .gm-ask { margin-top: 8px; font-size: clamp(1.06rem, 1rem + .3vw, 1.25rem); line-height: 1.4; }
+  .gm-streak { margin-top: 6px; color: oklch(0.84 0.14 150); font-weight: 600; }
 
-  /* In hoog contrast haalt de browser achtergronden weg, en deze pijlen zijn achtergronden. */
-  .gm-icon { forced-color-adjust: none; flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--gm-color); }
-  .gm-icon::before { content: ''; width: 64%; height: 64%; background: #fff; -webkit-mask: var(--gm-up) center / contain no-repeat; mask: var(--gm-up) center / contain no-repeat; }
-  [data-gm='lower'] .gm-icon::before { rotate: 180deg; }
-  [data-gm='same'] .gm-icon::before { -webkit-mask-image: var(--gm-equal); mask-image: var(--gm-equal); }
+  /* ---------- de cijfers ---------- */
+  .gm-clues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .gm-clues[hidden] { display: none; }
+  .gm-one { grid-template-columns: minmax(0, 1fr); }
+  .gm-clue { display: flex; flex-direction: column; padding: 10px 14px; border: 1px solid var(--stage-line); border-radius: var(--radius-md); background: oklch(1 0 0 / .05); scroll-margin-top: 90px; }
+  .gm-clue[hidden] { display: none; }
+  .gm-value { color: var(--text-2); line-height: 1.1; }
+  .gm-value b { font: 800 1.7rem/1 var(--font-display); letter-spacing: -.04em; color: #fff; }
+  .gm-one .gm-value b { font-size: 2.5rem; }
+  .gm-meaning { margin-top: 3px; font-size: .88rem; line-height: 1.3; }
+  .gm-one .gm-meaning { font-size: 1.05rem; }
+  .gm-range { display: flex; align-items: center; gap: 14px; margin-top: auto; padding-top: 8px; color: var(--text-2); font-size: .8rem; line-height: 1.3; }
+  .gm-range b { font-weight: 600; }
+  .gm-scale { position: relative; flex: 1; height: 4px; border-radius: 2px; background: linear-gradient(90deg, oklch(1 0 0 / .18), oklch(1 0 0 / .5)); }
+  /* Naast elkaar is er geen plek voor de woorden. Wat de uiteinden zijn heb je dan bij het eerste cijfer al gezien; een schermlezer hoort ze wel. */
+  .gm-clues:not(.gm-one) .gm-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .gm-here { position: absolute; top: -7px; width: 6px; height: 18px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 2px var(--stage), 0 0 12px 2px oklch(1 0 0 / .6); z-index: 1; }
+  .gm-tick { position: absolute; top: -7px; display: grid; place-items: center; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--gm-color); color: var(--gm-ink); font: 700 .7rem/1 var(--font-mono); }
+  .gm-tick[hidden] { display: none; }
 
   /* ---------- de kaart ---------- */
-  /* Wat er naast elkaar past hangt af van de breedte van de kaart in rem: grote letters in de browser tellen zo mee. */
-  .gm-card {
-    container-type: inline-size; position: relative; padding: clamp(14px, 2.2vw, 28px); border: 1px solid var(--line-strong); border-radius: var(--radius-lg);
-    background: var(--surface); box-shadow: 0 32px 64px -44px light-dark(oklch(0.2 0.025 265 / .6), transparent);
-  }
-  .gm-label { display: block; margin-bottom: 10px; padding-right: 8.4rem; line-height: 1.4; color: var(--text-2); }
-  .gm-date { position: absolute; top: clamp(14px, 2.2vw, 28px); right: clamp(14px, 2.2vw, 28px); line-height: 1.4; color: var(--text-2); }
-  @container (max-width: 16rem) {
-    .gm-date { position: static; margin-bottom: 6px; }
-    .gm-label { padding-right: 0; }
-  }
-  .gm-missing .gm-label { color: light-dark(oklch(0.5 0.15 40), oklch(0.8 0.13 60)); }
-  .gm-missing select { border-color: oklch(0.66 0.17 48); }
+  .gm-map { min-width: 0; margin: 0; }
+  .gm-frame { position: relative; overflow: hidden; border-radius: var(--radius-md); touch-action: manipulation; -webkit-tap-highlight-color: transparent; scroll-margin-top: 90px; }
+  .gm-frame svg { display: block; width: 100%; height: auto; }
+  .gm-frame.gm-can { cursor: pointer; }
+  .gm-zoom { transition: transform .7s var(--ease); }
+  .gm-other { fill: oklch(0.225 0.03 268); stroke: var(--stage); stroke-width: .8; vector-effect: non-scaling-stroke; }
+  .gm-land { fill: var(--gm-color); stroke: var(--stage); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: fill .5s ease; }
+  .gm-land[data-heat='open'] { fill: oklch(0.8 0.035 262); }
+  .gm-land[data-heat='out'] { fill: oklch(0.34 0.04 266); }
+  .gm-can .gm-land[data-heat='open']:hover { fill: oklch(0.93 0.03 262); }
+  .gm-land.gm-on { fill: #fff; stroke: oklch(0.7 0.17 235); stroke-width: 2.5; }
+  .gm-over { position: absolute; inset: 0; pointer-events: none; }
+  .gm-over > * { position: absolute; transition: left .7s var(--ease), top .7s var(--ease); }
+  .gm-over > [hidden] { display: none; }
+  .gm-ring { width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid var(--gm-color); border-radius: 50%; }
+  .gm-ring[data-heat='open'] { border-color: #fff; background: oklch(0.8 0.035 262 / .55); }
+  .gm-ring.gm-on { background: #fff; border-color: oklch(0.7 0.17 235); }
+  .gm-ring[data-heat='found'] { background: var(--gm-color); }
+  .gm-pin { display: grid; place-items: center; width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 2px solid var(--stage); border-radius: 50%; background: var(--gm-color); color: var(--gm-ink); font: 700 .8rem/1 var(--font-mono); }
+  .gm-label { z-index: 2; padding: 5px 11px; border-radius: 999px; background: #fff; color: oklch(0.2 0.03 268); font-size: .95rem; font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: 0 6px 18px oklch(0.1 0.03 268 / .6); }
+  /* De naam springt mee met de muis; alleen het antwoord schuift met de kaart mee. */
+  .gm-over > .gm-label:not(.gm-found) { transition: none; }
+  .gm-label:is([data-heat='cold'], [data-heat='warm'], [data-heat='hot']) { background: var(--gm-color); color: var(--gm-ink); font-size: 1.15rem; }
+  .gm-label.gm-found { background: oklch(0.76 0.19 150); }
+  .gm-legend { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 8px; color: var(--text-2); font-size: .85rem; line-height: 1.5; }
+  .gm-legend b { color: var(--text); }
+  .gm-dot { display: inline-block; width: .7em; height: .7em; margin-right: .4em; border-radius: 50%; background: var(--gm-color); }
+
+  /* ---------- raden ---------- */
+  .gm-play { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+  .gm-play > [hidden] { display: none; }
+  .gm-note { line-height: 1.4; }
+  .gm-heat { margin-right: 2px; padding: 2px 11px; border-radius: 999px; background: var(--gm-color); color: var(--gm-ink); font-size: 1.05rem; }
+  .gm-heat[hidden] { display: none; }
+  .gm-chance { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; color: var(--text-2); font-weight: 600; }
+  .gm-pips { display: flex; gap: 5px; }
+  .gm-pips i { width: 11px; height: 11px; border: 1.5px solid oklch(1 0 0 / .45); border-radius: 50%; background: var(--gm-color); }
+  .gm-missing .gm-chance { color: oklch(0.84 0.14 70); }
+  .gm-missing select { border-color: oklch(0.79 0.16 70); }
   :global(html:not(.js)) .gm-form { display: none; }
   .gm-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-  @container (max-width: 24rem) { .gm-pick .btn { padding-inline: 20px; } }
-  .gm-name {
-    display: grid; place-items: center; min-height: 52px; padding: 4px 20px; border-radius: 999px; background: var(--ink); color: var(--on-ink);
-    font: 700 1.45rem/1.15 var(--font-display); letter-spacing: -.03em; text-align: center;
-  }
-  .gm-answer[data-gm='same'] .gm-name { background: oklch(0.5 0.13 148); color: #fff; }
-  .gm-noscript { margin-top: 10px; color: var(--text-2); }
-  .gm-head { margin-top: 22px; font-size: 1.15rem; line-height: 1.2; letter-spacing: -.02em; }
-  .gm-n { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--line-strong); font: 600 .74rem/1 var(--font-mono); color: var(--text-2); }
-
-  /* ---------- een hint ---------- */
-  .gm-bound {
-    display: flex; align-items: flex-start; gap: 8px; width: fit-content; margin: 0; padding: .3rem .75rem .3rem .35rem; border-radius: 1rem;
-    border: 1px solid color-mix(in oklab, var(--gm-color) 45%, var(--surface)); background: color-mix(in oklab, var(--gm-color) 14%, var(--surface));
-    color: var(--text); font-size: .95rem; font-weight: 600; line-height: 1.35;
-  }
-  .gm-bound .gm-icon { margin-top: .02rem; }
-  .gm-amount { color: var(--text-2); font-weight: 400; white-space: nowrap; }
-
-  /* ---------- zo werkt het ---------- */
-  .gm-steps { display: grid; gap: 14px; margin-top: 14px; counter-reset: gm; }
-  .gm-steps li { position: relative; padding-left: 2.3rem; line-height: 1.5; color: var(--text-2); }
-  .gm-steps li::before {
-    counter-increment: gm; content: counter(gm); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 1.6rem; height: 1.6rem;
-    border-radius: 50%; background: var(--ink); color: var(--on-ink); font: 600 .8rem/1 var(--font-mono);
-  }
-  .gm-steps b { color: var(--text); }
-  .gm-example { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; color: var(--text); }
-
-  /* ---------- in het geheime land ---------- */
-  .gm-left { margin-top: 16px; line-height: 1.4; }
-  .gm-left > * { display: inline-block; }
-  /* Smal: het onderwerp boven zijn hints, krap genoeg om ze op een telefoon na de eerste poging alle zes te zien. */
-  .gm-life { display: grid; gap: 10px; margin-top: 12px; }
-  .gm-life > div { display: flex; flex-wrap: wrap; gap: 3px 8px; }
-  .gm-life dt { flex: 0 0 100%; color: var(--text-2); line-height: 1.3; }
-  .gm-life .gm-bound { padding: .14rem .6rem .14rem .2rem; }
-  /* Ruim: onderwerp en hints op één regel, zodat het leest als een zin. */
-  @container (min-width: 41rem) {
-    .gm-life { gap: 0; }
-    .gm-life > div { display: grid; grid-template-columns: 10.5rem repeat(2, minmax(0, 1fr)); align-items: center; min-height: 3.3rem; padding: 6px 0; border-top: 1px solid var(--line); }
-    .gm-life > div:first-child { border-top: 0; }
-    .gm-life dt { color: var(--text); }
-    .gm-life .gm-bound { padding: .3rem .75rem .3rem .35rem; font-size: .93rem; }
-  }
-
-  /* ---------- jouw pogingen ---------- */
-  .gm-tried { display: grid; margin-top: 8px; }
-  .gm-tried li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .gm-pick .select select { background: oklch(1 0 0 / .07); border-color: var(--stage-line); }
+  .gm-pick .select select option { color: oklch(0.2 0.03 268); background: oklch(0.97 0.006 265); }
+  .gm-pick .select select option:disabled { color: oklch(0.6 0.02 268); }
+  .gm-quiet { color: var(--text-2); }
+  .gm-tried { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; list-style: none; }
+  .gm-tried li { display: flex; align-items: center; gap: 7px; padding: 4px 12px 4px 5px; border: 1px solid var(--stage-line); border-radius: 999px; font-size: .9rem; line-height: 1.3; }
   .gm-tried li[hidden] { display: none; }
-  .gm-tried li:first-child { border-top: 0; }
-  .gm-who { flex: 0 1 11rem; min-width: 0; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
-  .gm-marks { display: flex; gap: 5px; }
+  .gm-n { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--gm-color); color: var(--gm-ink); font: 700 .75rem/1 var(--font-mono); }
 
-  /* Hint voor hint, zodat je ziet wat er nieuw is. Niet voor wie beweging uit heeft staan: ha.css
-     maakt animaties dan kort, maar laat de wachttijd staan. */
+  /* ---------- de uitslag ---------- */
+  .gm-result { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 12px; }
+  .gm-result .btn { max-width: 100%; white-space: normal; }
+  .gm-result h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); line-height: 1.1; letter-spacing: -.03em; }
+  .gm-result h2:focus { outline: none; }
+  .gm-result > p { margin: 0; line-height: 1.45; }
+  .gm-result > [hidden], .gm-status:empty { display: none; }
+  .gm-text { width: 100%; max-width: 26rem; padding: 12px; border: 1px solid var(--stage-line); border-radius: var(--radius-sm); background: oklch(1 0 0 / .07); color: var(--text); font: .85rem/1.4 var(--font-mono); resize: vertical; }
+
+  /* Niet voor wie beweging uit heeft staan. */
   @media (prefers-reduced-motion: no-preference) {
-    .gm-fresh { animation: gm-in .45s var(--ease) backwards; animation-delay: calc(var(--i) * 90ms); }
-    .gm-name, .gm-tile-value { animation: gm-in .5s var(--ease); }
+    .gm-fresh, .gm-tile-value { animation: gm-in .5s var(--ease) backwards; }
+    .gm-fresh { animation-delay: .35s; }
   }
   @keyframes gm-in { from { opacity: 0; transform: scale(.94); } }
 
-  /* ---------- de uitslag ---------- */
-  .gm-result { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 16px; margin-top: 16px; }
-  .gm-result .btn { max-width: 100%; white-space: normal; }
-  .gm-result h2 { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); line-height: 1.15; letter-spacing: -.03em; }
-  .gm-result h2:focus { outline: none; }
-  .gm-status, .gm-next { color: var(--text-2); font-size: .95rem; }
-  .gm-status:empty { display: none; }
-  .gm-text { width: 100%; max-width: 26rem; padding: 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); font: .85rem/1.4 var(--font-mono); resize: vertical; }
+  /* In hoog contrast haalt de browser achtergronden weg, en de kaart en de nummers zijn er vol van. */
+  @media (forced-colors: active) { .gm-frame, .gm-scale, .gm-dot, .gm-pips i, .gm-n, .gm-heat { forced-color-adjust: none; } .gm-frame { background: var(--stage); } }
 
   /* ---------- de zes cijfers ---------- */
   .gm-top + .block { padding-top: clamp(40px, 5vw, 64px); }
@@ -501,8 +668,17 @@ const exampleLand = countries.find(({ code }) => code === 'DE')!.inSentence;
   .gm-tile-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; align-self: end; gap: 4px 14px; padding-top: 8px; color: var(--text-2); }
   .gm-tile .arr { color: var(--data); font-weight: 600; font-size: .92rem; }
 
-  /* De titel links, het spel rechts. */
-  @media (min-width: 1180px) {
-    .gm { grid-template-columns: 20rem minmax(0, 1fr); gap: 48px; }
+  /* Smal: het eerste cijfer naast zijn uitleg, zodat ook de knop in het eerste scherm staat. */
+  @media (max-width: 899px) {
+    .gm-map { justify-self: center; width: min(100%, max(20rem, calc((100svh - 330px) * .973))); }
+    .gm-one .gm-clue { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 14px; }
+    .gm-one .gm-meaning { margin: 0; font-size: 1rem; }
+    .gm-one .gm-range { grid-column: 1 / -1; }
+  }
+
+  /* Breed: links wat je weet en wat je doet, rechts de kaart. Hij past in zijn geheel in het eerste scherm. */
+  @media (min-width: 900px) {
+    .gm { grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: clamp(28px, 4vw, 56px); row-gap: 18px; }
+    .gm-map { grid-column: 2; grid-row: 1 / span 3; justify-self: center; width: min(100%, max(26rem, calc((100svh - 190px) * .973))); }
   }
 </style>
