@@ -1,0 +1,32 @@
+---
+import BaseV2 from '../../layouts/BaseV2.astro';
+import PageSchema from '../../components/PageSchema.astro';
+import MatchBoard from '../../components/MatchBoard.astro';
+import MatchFacts from '../../components/MatchFacts.astro';
+import PlayCard from '../../components/PlayCard.astro';
+
+/**
+ * De Engelse /which-country/: zes vragen over je leven, en het land dat het meest op je lijkt.
+ *
+ * Waarom deze pagina bestaat: Google geeft op de meeste cijfervragen zelf al antwoord. Wat het niet
+ * kan is zeggen waar jij past, en dat is ook wat mensen aan elkaar laten zien (2 januari 2027).
+ *
+ * Alles wat je ziet staat in MatchBoard.astro en is gelijk aan /nl/which-country/. Hier staan alleen
+ * de woorden die in Google terechtkomen.
+ */
+const title = 'Which European Country Fits Your Life? Take the Test | HumanAverage';
+const description =
+  'Answer six questions about how you live and see which European country is most like you, ' +
+  'compared with official figures on leaving home, housing, work and family.';
+const HUE = 330;
+---
+
+<BaseV2 title={title} description={description} canonical="/which-country/" hue={HUE}>
+  <PageSchema slot="head" path="/which-country/" name={title} description={description} trail={[{ name: 'Which country fits you?', path: '/which-country/' }]} />
+  <MatchBoard hue={HUE} />
+  <MatchFacts />
+
+  <section class="block" aria-labelledby="play-game">
+    <div class="wrap"><PlayCard to="game" /></div>
+  </section>
+</BaseV2>

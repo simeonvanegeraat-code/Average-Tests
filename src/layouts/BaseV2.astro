@@ -438,6 +438,17 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
                   */}
                   <GameNote place="beside" current={isCurrent('/game/')} />
 
+                  {/* De test over jouw land. Met het spel, het nieuwste artikel en het overzicht vult hij op een breed scherm twee rijen van twee. */}
+                  <a class="cat-note" href={linkTo('/which-country/', lang)} aria-current={isCurrent('/which-country/') ? 'page' : undefined}>
+                    <span class="cue">{t.test}</span>
+                    <span class="name">{ui(lang).match.cardTitle}</span>
+                    <span class="go" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h13M12 5l7 7-7 7"></path>
+                      </svg>
+                    </span>
+                  </a>
+
                   {NOTES.slice(0, 1).map((note) => (
                     <a class="cat-note" href={linkTo(note.path, lang)} data-note-card>
                       <span class="cue">{t.note}</span>
@@ -515,6 +526,7 @@ const cardStyle = (metric: (typeof CATALOGUE)[number], i: number) =>
               */}
               {ADS_ON && <button type="button" class="consent-link" id="consent-link" hidden>{t.consentSettings}</button>}
               <a href={linkTo('/updates/', lang)}>{t.updates}</a>
+              <a href={linkTo('/which-country/', lang)}>{ui(lang).match.cardTitle}</a>
               <a href={linkTo('/quiz/', lang)}>{t.quiz}</a>
               <a href={linkTo('/game/', lang)}>{GAME.title}</a>
               {NOTES.slice(0, 3).map((note) => <a href={linkTo(note.path, lang)}>{note.title}</a>)}

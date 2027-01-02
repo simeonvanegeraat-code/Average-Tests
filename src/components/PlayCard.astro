@@ -16,12 +16,17 @@ import { quiz } from '../lib/quiz.js';
 import { EXAMPLE } from '../lib/game-data.js';
 
 interface Props {
-  to: 'game' | 'quiz';
+  to: 'game' | 'quiz' | 'match';
 }
 
 const { to } = Astro.props;
 const lang = localeOf(Astro.url.pathname);
 const t = ui(lang)[to];
+/** De test heet in de code `match`, naar zijn lib, en op de site /which-country/. */
+const path = to === 'match' ? '/which-country/' : `/${to}/`;
+const heading = to === 'match' ? t.cardTitle : t.title;
+/** Zes schuiven, als versiering: de stand zegt niets. */
+const slides = to === 'match' ? [262, 25, 350, 310, 50, 280].map((hue, i) => ({ hue, at: [30, 72, 48, 84, 38, 62][i] })) : [];
 
 /** De stippen komen uit de quiz zelf: de wettelijke pensioenleeftijd staat wel in het menu, maar heeft geen vraag. */
 const dots = to === 'quiz' ? quiz(lang).map((question) => question.hue) : [];
@@ -33,13 +38,18 @@ const board = to === 'game' ? EXAMPLE.flat() : [];
   <div class="pc" data-reveal>
     <div class="pc-text">
       <p class="eyebrow mono">{t.eyebrow}</p>
-      <h2 id={`play-${to}`}>{t.title}</h2>
-      <p class="pc-intro">{to === 'game' ? t.card : t.intro}</p>
-      <a class="pc-go" href={linkTo(`/${to}/`, lang)}>{t.start}{' '}<span aria-hidden="true">&#8594;</span></a>
+      <h2 id={`play-${to}`}>{heading}</h2>
+      <p class="pc-intro">{to === 'quiz' ? t.intro : t.card}</p>
+      <a class="pc-go" href={linkTo(path, lang)}>{t.start}{' '}<span aria-hidden="true">&#8594;</span></a>
     </div>
     {dots.length > 0 && (
       <ol class="pc-dots" aria-hidden="true">
         {dots.map((hue, i) => <li style={`--h:${hue};--i:${i}`}></li>)}
+      </ol>
+    )}
+    {slides.length > 0 && (
+      <ol class="pc-slides" aria-hidden="true">
+        {slides.map(({ hue, at }, i) => <li style={`--h:${hue};--at:${at}%;--i:${i}`}></li>)}
       </ol>
     )}
     {board.length > 0 && (
@@ -97,10 +107,15 @@ const board = to === 'game' ? EXAMPLE.flat() : [];
   .pc-lower { background: oklch(0.58 0.16 255); }
   .pc-same { background: oklch(0.58 0.15 148); }
 
+  .pc-slides { display: grid; gap: 0.8rem; max-width: 22rem; margin: 0; padding: 0; list-style: none; order: -1; }
+  .pc-slides li { position: relative; height: 0.5rem; border-radius: 999px; background: linear-gradient(to right, oklch(0.68 0.15 var(--h)) var(--at), var(--line-strong) 0); }
+  .pc-slides li::after { content: ''; position: absolute; top: 50%; left: var(--at); width: 1.15rem; height: 1.15rem; margin: -0.575rem 0 0 -0.575rem; border: 3px solid var(--surface); border-radius: 50%; background: oklch(0.68 0.15 var(--h)); }
+
   /* Breed genoeg: de tekst links, de tekening rechts. Naar de breedte van het kaartje, want op de voordeur staan er twee naast elkaar. */
   @container (min-width: 34rem) {
     .pc { grid-template-columns: minmax(0, 1fr) auto; gap: clamp(1.5rem, 5cqw, 3rem); }
-    .pc-dots, .pc-board { order: 0; }
+    .pc-dots, .pc-board, .pc-slides { order: 0; }
+    .pc-slides { width: clamp(11rem, 26cqw, 20rem); }
     .pc-dots { grid-template-columns: repeat(5, 1.5rem); }
     .pc-dots li { height: 1.5rem; }
   }

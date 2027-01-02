@@ -29,6 +29,7 @@ Live sinds 24 oktober 2026 op `https://www.humanaverage.com`:
 | `/notes/` + `/notes/<slug>/` | Artikelen, met een overzicht |
 | `/quiz/` | Tien vragen over de cijfers |
 | `/game/` | Het land van de dag: raad een verborgen Europees land in zes pogingen, met zes van onze cijfers als aanwijzing (sinds 28 december 2026) |
+| `/which-country/` | In welk Europees land pas jij: zes vragen over je leven, een kaart die oplicht en een plaatje om te delen (gebouwd op 2 januari 2027) |
 | `/updates/` | Wat er wanneer veranderde, gebouwd uit de git-historie van `main` |
 | `/about/` · `/contact/` · `/privacy/` · 404 | De rest |
 
@@ -69,6 +70,8 @@ npm run hfcs                 # idem voor vermogen naar leeftijd (ECB-enquête)
 npm run legal                # idem voor de wettelijke pensioenleeftijd (Europese Commissie)
 npm run geo:build            # Europakaart uit Natural Earth
 npm run game:validate        # het land van de dag: een jaar vooruit, draait mee met npm run metrics
+
+npm run match:validate       # de test over jouw land: elk land moet kunnen winnen, draait mee met npm run metrics
 
 npm run maps                 # de kaartafbeeldingen, na elke verversing (vraagt Chrome)
 npm run og                   # de deelafbeeldingen van pagina's zonder kaart (vraagt Chrome)
@@ -226,6 +229,10 @@ zet de ECB-bestanden om naar die vorm.
 
 **De landentabel van een metriekpagina is `CountryTable.astro`**, met sorteerknoppen in de kop
 en de CSV eronder. Op `/wealth/` zit er `WealthTable.astro` omheen, met de vier bedragen per land.
+
+**De uitslag van `/which-country/` is geen percentiel en geen percentage.** Per vraag telt je plek in de
+rij van landen (`src/lib/match.js`); zo weegt elk antwoord even zwaar. Zet er geen "87%" bij, want dat
+klinkt precies en is het niet.
 
 **Het land van de dag staat bovenaan de voorpagina** (`GameStrip.astro`), omdat Simeon wil dat het
 makkelijk te vinden is (27 december 2026). Heeft de balk er geen link naar, zoals op een telefoon,

@@ -233,7 +233,7 @@ export function getStaticPaths() {
   }
 
   {/*
-    Spelen: het land van de dag en de quiz, naast elkaar.
+    Spelen: de test over jouw land over de volle breedte, en daaronder het land van de dag en de quiz.
 
     De plek blijft: na de artikelen, vóór "een gemiddelde is geen persoon". Wie tot hier leest
     heeft de cijfers gezien, en de twee spellen vragen precies daarnaar. Het land van de dag
@@ -242,6 +242,7 @@ export function getStaticPaths() {
   */}
   <section class="block" aria-label={ui(lang).shell.play}>
     <div class="wrap plays">
+      <div class="plays-first"><PlayCard to="match" /></div>
       <PlayCard to="game" />
       <PlayCard to="quiz" />
     </div>
@@ -576,4 +577,5 @@ export function getStaticPaths() {
 
 <style>
   .plays { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 14px; }
+  .plays-first { grid-column: 1 / -1; }
 </style>

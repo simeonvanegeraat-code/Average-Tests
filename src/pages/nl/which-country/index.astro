@@ -1,0 +1,30 @@
+---
+import BaseV2 from '../../../layouts/BaseV2.astro';
+import PageSchema from '../../../components/PageSchema.astro';
+import MatchBoard from '../../../components/MatchBoard.astro';
+import MatchFacts from '../../../components/MatchFacts.astro';
+import PlayCard from '../../../components/PlayCard.astro';
+
+/**
+ * De Nederlandse /nl/which-country/. Zie de Engelse pagina voor waarom hij bestaat.
+ *
+ * Alles wat je ziet staat in MatchBoard.astro en is gelijk aan /which-country/. Hier staan alleen de
+ * woorden die in Google terechtkomen.
+ */
+const title = 'In Welk Europees Land Pas Jij? Doe de Test | HumanAverage';
+const description =
+  'Beantwoord zes vragen over hoe jij leeft en zie welk Europees land het meest op jou lijkt, ' +
+  'vergeleken met officiële cijfers over uit huis gaan, wonen, werk en gezin.';
+const HUE = 330;
+/** Een eigen deelafbeelding, want deze link is gemaakt om door te sturen en er staat een Nederlandse vraag op. */
+---
+
+<BaseV2 title={title} description={description} canonical="/which-country/" hue={HUE} ogImage="/og/nl-which-country.jpg">
+  <PageSchema slot="head" path="/which-country/" name={title} description={description} trail={[{ name: 'Bij welk land pas jij?', path: '/which-country/' }]} />
+  <MatchBoard hue={HUE} />
+  <MatchFacts />
+
+  <section class="block" aria-labelledby="play-game">
+    <div class="wrap"><PlayCard to="game" /></div>
+  </section>
+</BaseV2>

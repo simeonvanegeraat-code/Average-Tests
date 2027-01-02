@@ -26,6 +26,7 @@ import { extname, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cardPath } from '../src/lib/map-images.js';
 import { EXAMPLE } from '../src/lib/game-data.js';
+import { MATCHING } from '../src/lib/match-data.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -141,11 +142,14 @@ async function pages() {
  * geladen zijn. Leest het kopje, de kop en de eenheidsregel; vindt hij geen kop, dan
  * valt hij terug op de titel van het document.
  *
- * Alleen het spel krijgt er een tekening bij: het voorbeeldbord in gekleurde vakjes. Zo ziet
+ * De test over jouw land krijgt de kaart erbij, in kleuren die niets zeggen: een uitslag is het niet.
+ *
+ * Alleen het spel krijgt er verder een tekening bij: het voorbeeldbord in gekleurde vakjes. Zo ziet
  * een gedeelde link eruit als een spel, en er staat geen land in.
  */
 const CARD = `(() => {
   const board = document.querySelector('[data-gm-row]') ? ${JSON.stringify(EXAMPLE.flat())} : [];
+  const map = document.querySelector('[data-wc-map]');
   const text = (sel) => (document.querySelector(sel)?.textContent ?? '').replace(/\\s+/g, ' ').trim();
   const eyebrow = text('.hero .eyebrow');
   const heading = text('.hero h1') || document.title.split('|')[0].trim();
@@ -155,7 +159,8 @@ const CARD = `(() => {
 
   document.documentElement.style.colorScheme = 'light';
   document.body.innerHTML = \`
-    <div id="og-card">
+    <div id="og-card" class="\${map ? 'og-with-map' : ''}">
+      \${map ? '<svg class="og-map" viewBox="10 20 850 800">' + map.innerHTML + '</svg>' : ''}
       <div class="og-top">
         <span class="og-dot"></span>
         <span class="og-brand">HumanAverage</span>
@@ -191,6 +196,11 @@ const CARD = `(() => {
     .og-foot { margin:0; font-size:23px; color:#6b6878; }
     .og-board { display:grid; grid-template-columns:repeat(6,64px); gap:10px; margin:26px 0 0; }
     .og-board i { height:64px; border-radius:14px; }
+    #og-card.og-with-map { position:relative; color:#fff; background:linear-gradient(120deg,#0d1020 30%,#3a1746 100%); }
+    .og-with-map .og-head { max-width:9.5ch; font-size:76px; } .og-with-map :is(.og-eyebrow, .og-foot) { color:#cfd3e6; }
+    .og-map { position:absolute; right:0; top:0; height:630px; width:670px; }
+    .og-map path { stroke:#0d1020; stroke-width:1.4; fill:#343a54; }
+    \${map ? [...map.children].map((path) => path.dataset.c).filter((code) => ${JSON.stringify(MATCHING)}.includes(code)).map((code, i) => '.og-map [data-c=' + code + '] { fill: var(--r' + (i * 5 % 6) + '); }').join(' ') : ''}
     .og-higher { background:oklch(0.66 0.17 48); } .og-lower { background:oklch(0.58 0.16 255); } .og-same { background:oklch(0.58 0.15 148); }
   \`;
   document.head.appendChild(style);
@@ -227,9 +237,12 @@ async function main() {
   /**
    * Niet de pagina's met een kaartafbeelding: die krijgen hun deelafbeelding van
    * scripts/build-maps.mjs, in elke taal. En niet /nl/: een Nederlandse pagina zonder kaart
-   * wijst naar de Engelse afbeelding (BaseV2.astro), dus die bestanden gebruikte niemand.
+   * wijst naar de Engelse afbeelding (BaseV2.astro), dus die bestanden gebruikte niemand. De
+   * test over jouw land is de uitzondering. Met namen erachter maakt dit alleen die pagina's:
+   * `npm run og -- which-country nl-which-country`.
    */
-  const list = (await pages()).filter((path) => !path.startsWith('/nl/') && !cardPath(path, 'en'));
+  const only = process.argv.slice(2);
+  const list = (await pages()).filter((path) => (!path.startsWith('/nl/') || path === '/nl/which-country/') && !cardPath(path, 'en') && (!only.length || only.includes(slug(path))));
   let made = 0;
 
   for (const path of list) {

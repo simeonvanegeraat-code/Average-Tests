@@ -1,0 +1,48 @@
+---
+/**
+ * Onder de test: hoe er vergeleken wordt, wat de uitslag niet zegt, welke landen meedoen en welke
+ * cijfers erachter zitten. De lijsten komen uit src/lib/match-data.js, dus na een verversing kloppen ze.
+ */
+import { ui, fill } from '../lib/ui.js';
+import { localeOf, linkTo } from '../lib/locales.js';
+import { matchData } from '../lib/match-data.js';
+
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang).match;
+const { questions, countries, absent } = matchData(lang);
+const list = new Intl.ListFormat(lang === 'en' ? 'en-GB' : lang);
+---
+
+<section class="block" aria-label={t.howTitle}>
+  <div class="wrap mf">
+    <div>
+      <h2>{t.howTitle}</h2>
+      <p>{fill(t.how, { count: countries.length })}</p>
+    </div>
+    <div>
+      <h2>{t.notTitle}</h2>
+      <p>{t.not}</p>
+    </div>
+    <div>
+      <h2>{t.whoTitle}</h2>
+      <p>{fill(t.who, { count: countries.length, countries: list.format(absent) })}</p>
+      <p>{t.private}</p>
+    </div>
+    <div>
+      <h2>{t.figuresTitle}</h2>
+      <ul>
+        {questions.map(({ label, path, source, year }) => <li><a href={linkTo(path, lang)}>{label}</a>{' '}<span>{source}, {year}</span></li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .mf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 32px clamp(28px, 5vw, 64px); }
+  .mf h2 { font-size: 1.3rem; line-height: 1.2; letter-spacing: -.03em; }
+  .mf p { margin-top: 10px; max-width: 62ch; color: var(--text-2); }
+  .mf ul { margin: 10px 0 0; padding: 0; list-style: none; }
+  .mf li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .mf li:first-child { border-top: 0; }
+  .mf li span { color: var(--text-2); font-size: .92rem; }
+</style>

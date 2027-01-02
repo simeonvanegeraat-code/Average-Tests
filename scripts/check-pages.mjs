@@ -604,7 +604,7 @@ async function main() {
     await send('Page.navigate', { url: `http://127.0.0.1:${PORT}${list[0]}` });
     await until(evaluate, `document.readyState === 'complete' && !!document.querySelector('.nav')`);
     const reach = await evaluate(REACH);
-    for (const must of [`${prefix}/`, `${prefix}/method/`, `${prefix}/notes/`, `${prefix}/quiz/`, `${prefix}/game/`]) {
+    for (const must of [`${prefix}/`, `${prefix}/method/`, `${prefix}/notes/`, `${prefix}/quiz/`, `${prefix}/game/`, `${prefix}/which-country/`]) {
       if (!reach.includes(must)) problems.push(`kop ${view.width}px: ${must} is nergens vanaf de kop te bereiken`);
     }
     checked += 1;

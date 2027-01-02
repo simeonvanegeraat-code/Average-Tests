@@ -1,0 +1,503 @@
+---
+/**
+ * Het bord van /which-country/: zes vragen, een kaart die oplicht, en het land dat bij je past.
+ *
+ * Het rekenwerk staat in src/lib/match.js, de cijfers en vragen in src/lib/match-data.js, de woorden
+ * in ui.json onder `match`. Hier staat hoe het eruitziet en wat er gebeurt als je klikt.
+ *
+ * Alles staat al in de HTML, leeg of verborgen. Het script vult het en maakt geen elementen bij, want
+ * een element uit een script draagt het kenmerk niet waarmee Astro de stijl hieronder koppelt.
+ *
+ * Een antwoord gaat in het profiel van de bezoeker onder de naam van zijn cijferpagina, want het is
+ * hetzelfde getal: wie hier 21 invult, vindt dat op /leaving-home/ terug. De uitslag zelf wordt niet
+ * bewaard. Op /privacy/ staat dat ook.
+ */
+import { ui, fill } from '../lib/ui.js';
+import { localeOf, linkTo } from '../lib/locales.js';
+import { matchData } from '../lib/match-data.js';
+import { rampFor } from '../lib/hue.js';
+import geo from '../../data/geo/europe.json';
+
+interface Props {
+  hue: number;
+}
+
+const lang = localeOf(Astro.url.pathname);
+const t = ui(lang).match;
+const { questions, countries } = matchData(lang);
+const shapes = Object.entries(geo.countries as Record<string, { d: string }>);
+const ramp = rampFor(Astro.props.hue);
+
+const forBrowser = JSON.stringify({
+  lang,
+  ramp,
+  questions: questions.map(({ key, unit, unitOne, decimals, min, max, start }) => ({ key, unit, unitOne, decimals, min, max, start })),
+  countries,
+  text: {
+    of: t.of, orMore: t.orMore, orLess: t.orLess, next: t.next, finish: t.finish, mapWait: t.mapWait, mapNow: t.mapNow, mapWon: t.mapWon, alsoNear: t.alsoNear, far: t.far,
+    compare: t.compare, skipped: t.skipped, homeBest: t.homeBest, homeRank: t.homeRank, sharePicture: t.sharePicture, copied: t.copied, blocked: t.blocked,
+    saved: t.saved, failed: t.failed, message: t.message, pictureAlt: t.pictureAlt, pictureTop: t.pictureTop, pictureNext: t.pictureNext, pictureAsk: t.pictureAsk,
+  },
+}).replace(/</g, '\\u003c');
+---
+
+<section class="hero hero--tight wc-top" aria-labelledby="wc-title">
+  <div class="wrap wc">
+    <header class="wc-intro">
+      <p class="eyebrow mono">{t.eyebrow}</p>
+      <h1 id="wc-title">{t.title}</h1>
+      <p class="lead">{t.intro}</p>
+    </header>
+
+    <div class="wc-card" data-wc-card>
+      <form data-wc-form>
+        <div class="wc-progress">
+          <p class="mono" data-wc-count>{fill(t.of, { n: 1, total: questions.length })}</p>
+          <ol aria-hidden="true">{questions.map(({ hue }) => <li style={`--h:${hue}`} data-wc-tick></li>)}</ol>
+        </div>
+        {questions.map(({ key, hue, min, max, step, start }, i) => (
+          <div class="wc-question hued" style={`--h:${hue}`} data-wc-question hidden={i > 0}>
+            <label class="wc-ask" for={`wc-${key}`}>{t.ask[key]}</label>
+            <p class="wc-value num" aria-hidden="true"><b data-wc-number></b>{' '}<span data-wc-unit></span></p>
+            <div class="wc-slide">
+              <button type="button" class="wc-step" aria-label={t.less} data-wc-step="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"></path></svg></button>
+              <input type="range" id={`wc-${key}`} min={min} max={max} step={step} value={start} autocomplete="off" data-wc-range />
+              <button type="button" class="wc-step" aria-label={t.more} data-wc-step="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"></path></svg></button>
+            </div>
+            <button type="button" class="wc-skip" data-wc-skip>{t.skip[key]}</button>
+          </div>
+        ))}
+        <div class="wc-go">
+          <button type="button" class="btn btn--ghost" data-wc-back hidden>{t.back}</button>
+          <button type="submit" class="btn" data-wc-next>{t.next}</button>
+        </div>
+      </form>
+
+      <noscript>
+        <p>{t.needsScript}</p>
+        <ul>{questions.map(({ path, label }) => <li><a href={linkTo(path, lang)}>{label}</a></li>)}</ul>
+      </noscript>
+
+      <div class="wc-few" data-wc-few hidden>
+        <p tabindex="-1" data-wc-few-text>{t.tooFew}</p>
+        <button type="button" class="btn" data-wc-again>{t.tooFewBack}</button>
+      </div>
+
+      <div class="wc-result" data-wc-result hidden>
+        <h2 tabindex="-1" data-wc-verdict><span>{t.yours}</span>{' '}<strong data-wc-best></strong></h2>
+        <p class="wc-others"><span data-wc-near></span>{' '}<span data-wc-far></span></p>
+        <div class="wc-home">
+          <label for="wc-home">{t.home}</label>
+          <div class="select">
+            <select id="wc-home" autocomplete="off" data-wc-home>
+              <option value="">{t.pickHome}</option>
+              {countries.map(({ code, name }) => <option value={code}>{name}</option>)}
+            </select>
+          </div>
+          <p role="status" data-wc-rank></p>
+        </div>
+        <div class="wc-share">
+          <img width="1080" height="1350" alt="" data-wc-picture hidden />
+          <div>
+            <button type="button" class="btn" data-wc-share>{t.savePicture}</button>
+            <button type="button" class="btn btn--ghost" data-wc-copy>{t.copy}</button>
+            <p class="wc-note">{t.pictureNote}</p>
+            <p class="wc-note" role="status" data-wc-status></p>
+          </div>
+          <textarea readonly rows="4" aria-label={t.messageLabel} data-wc-message hidden></textarea>
+        </div>
+        <button type="button" class="wc-skip" data-wc-again>{t.again}</button>
+      </div>
+    </div>
+
+    <figure class="wc-map">
+      <svg viewBox="10 20 850 800" role="img" aria-label={t.mapLabel} data-wc-map>
+        {shapes.map(([code, { d }]) => <path d={d} data-c={code}></path>)}
+      </svg>
+      <figcaption>
+        <p data-wc-caption>{t.mapWait}</p>
+        <p class="wc-legend" aria-hidden="true"><span>{t.least}</span>{ramp.map((color) => <i style={`background:${color}`}></i>)}<span>{t.most}</span></p>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="wc-compare" data-wc-compare hidden>
+  <div class="wrap">
+    <h2 id="wc-compare" class="wc-head" data-wc-compare-title></h2>
+    <ul class="wc-rows">
+      {questions.map(({ label, hue, path, source, year }) => (
+        <li class="hued" style={`--h:${hue}`} data-wc-row>
+          <h3><a href={linkTo(path, lang)}>{label}</a></h3>
+          <p class="wc-both"><span class="wc-me"><i aria-hidden="true"></i>{t.you}: <b class="num" data-wc-mine></b></span>{' '}<span class="wc-them"><i aria-hidden="true"></i><span data-wc-name></span>: <b class="num" data-wc-theirs></b></span></p>
+          <div class="wc-line" aria-hidden="true" data-wc-line><i class="wc-dot-them"></i><i class="wc-dot-me"></i></div>
+          <p class="wc-ends mono" aria-hidden="true"><span>{t.low}</span><span>{t.high}</span></p>
+          <p class="wc-source">{source}, {year}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script type="application/json" id="wc-data" is:inline set:html={forBrowser} />
+
+<script>
+  import { readProfile, mergeProfile } from '../lib/profile.js';
+  import { track, EVENTS } from '../lib/analytics.js';
+  import { formatValue } from '../lib/metric.js';
+  import { withUnit } from '../lib/units.js';
+  import { GOLD, place, rank, shade } from '../lib/match.js';
+  import { matchPicture } from '../lib/match-picture.js';
+
+  type Question = { key: string; unit: string; unitOne: string; decimals: number; min: number; max: number; start: number };
+  type Country = { code: string; name: string; inSentence: string; values: number[] };
+  const data = JSON.parse(document.getElementById('wc-data')!.textContent!) as { lang: string; ramp: string[]; questions: Question[]; countries: Country[]; text: Record<string, string> };
+  const { questions, countries, text, ramp } = data;
+  const byCode = new Map(countries.map((country) => [country.code, country]));
+  const list = new Intl.ListFormat(data.lang === 'en' ? 'en-GB' : data.lang);
+
+  const $ = <T extends HTMLElement = HTMLElement>(name: string) => document.querySelector<T>(`[data-wc-${name}]`)!;
+  const all = <T extends HTMLElement = HTMLElement>(name: string) => [...document.querySelectorAll<T>(`[data-wc-${name}]`)];
+  const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ''));
+  const start = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
+
+  const ranges = all<HTMLInputElement>('range');
+  const shapes = [...document.querySelectorAll<SVGPathElement>('[data-wc-map] path')];
+  /** Per vraag het antwoord, `null` als hij is overgeslagen en `undefined` als hij nog komt. */
+  const answers: (number | null | undefined)[] = questions.map(() => undefined);
+  const touched = questions.map(() => false);
+  let at = 0;
+
+  const given = () => answers.map((answer) => answer ?? null);
+  const order = () => rank(countries, given()) as { code: string }[];
+  const unitOf = (i: number, value: number) => (value === 1 ? questions[i].unitOne : questions[i].unit);
+  /** Het antwoord in woorden. Aan het eind van de schuif staat er "of meer", want verder kon je niet. */
+  function said(i: number, value: number) {
+    const words = withUnit(String(value), unitOf(i, value));
+    const { min, max } = questions[i];
+    return value === max ? fill(text.orMore, { value: words }) : value === min && min > 1 ? fill(text.orLess, { value: words }) : words;
+  }
+
+  function showValue(i: number) {
+    const range = ranges[i];
+    const value = Number(range.value);
+    const box = range.closest<HTMLElement>('[data-wc-question]')!;
+    box.querySelector('[data-wc-number]')!.textContent = String(value) + (value === questions[i].max ? '+' : '');
+    box.querySelector('[data-wc-unit]')!.textContent = unitOf(i, value);
+    range.setAttribute('aria-valuetext', said(i, value));
+    range.style.setProperty('--at', `${((value - questions[i].min) / (questions[i].max - questions[i].min)) * 100}%`);
+  }
+
+  /** De kaart volgt elk antwoord. Na de laatste vraag is het winnende land goud. De landen die het best passen, lichten het laatst op. */
+  function paintMap() {
+    const sorted = order();
+    const where = new Map(sorted.map(({ code }, i) => [code, i]));
+    for (const shape of shapes) {
+      const n = where.get(shape.dataset.c!);
+      const plays = byCode.has(shape.dataset.c!);
+      shape.style.fill = n === undefined ? '' : n === 0 && !$('result').hidden ? GOLD : ramp[shade(n, sorted.length)];
+      shape.style.transitionDelay = n === undefined ? '0s' : `${(sorted.length - n) * 14}ms`;
+      shape.classList.toggle('wc-plays', plays);
+      shape.classList.toggle('wc-won', n === 0 && !$('result').hidden);
+    }
+    $('caption').textContent = !sorted.length ? text.mapWait : $('result').hidden ? text.mapNow : text.mapWon;
+    /** Wat later getekend is ligt bovenop, en de rand van het winnende land hoort heel te zijn. */
+    const won = shapes.find((shape) => shape.classList.contains('wc-won'));
+    won?.parentElement!.append(won);
+  }
+
+  function showQuestion(n: number, focus = true) {
+    at = n;
+    $('form').hidden = false;
+    $('result').hidden = $('few').hidden = $('compare').hidden = true;
+    all('question').forEach((question, i) => (question.hidden = i !== n));
+    all('tick').forEach((tick, i) => (tick.dataset.wcTick = i === n ? 'now' : answers[i] === undefined ? '' : answers[i] === null ? 'skipped' : 'done'));
+    $('count').textContent = fill(text.of, { n: n + 1, total: questions.length });
+    $('back').hidden = n === 0;
+    $('next').textContent = n === questions.length - 1 ? text.finish : text.next;
+    paintMap();
+    if (focus) ranges[n].focus({ preventScroll: true });
+  }
+
+  function answer(value: number | null) {
+    answers[at] = value;
+    const { key } = questions[at];
+    /** Stond er al een getal dat verder gaat dan de schuif, dan blijft dat staan zolang je niet schuift. */
+    if (value !== null && (touched[at] || !Number.isFinite(Number(readProfile()[key] ?? NaN)))) mergeProfile({ [key]: value });
+    if (at < questions.length - 1) showQuestion(at + 1);
+    else finish();
+  }
+
+  let message = '';
+  let picture: File | null = null;
+  let pictureUrl = '';
+
+  function finish() {
+    const sorted = order();
+    $('form').hidden = true;
+    if (!sorted.length) {
+      $('few').hidden = false;
+      $('few-text').focus();
+      return;
+    }
+    const best = byCode.get(sorted[0].code)!;
+    const next = sorted.slice(1, 3).map(({ code }) => byCode.get(code)!);
+    const last = byCode.get(sorted[sorted.length - 1].code)!;
+    $('result').hidden = $('compare').hidden = false;
+    $('best').textContent = best.inSentence;
+    $('near').textContent = fill(text.alsoNear, { countries: list.format(next.map(({ inSentence }) => inSentence)) });
+    $('far').textContent = fill(text.far, { country: last.inSentence });
+    $('status').textContent = '';
+    $('message').hidden = true;
+    const url = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href;
+    message = `${fill(text.message, { country: best.inSentence, of: countries.length })} ${url}`;
+
+    const home = readProfile().country;
+    $<HTMLSelectElement>('home').value = byCode.has(home) ? home : '';
+    showHome();
+    compare(best);
+    paintMap();
+    void draw(best, next, url);
+    track(EVENTS.valueSubmitted, { metric: 'which-country' });
+    $('verdict').focus({ preventScroll: true });
+    const top = $('card').getBoundingClientRect().top;
+    if (top < 80 || top > innerHeight / 2) $('card').scrollIntoView({ block: 'start' });
+  }
+
+  /** Op welke plek het eigen land staat. */
+  function showHome() {
+    const code = $<HTMLSelectElement>('home').value;
+    const sorted = order();
+    const n = sorted.findIndex((country) => country.code === code);
+    $('rank').textContent = n < 0 ? '' : n === 0 ? text.homeBest : fill(text.homeRank, { country: start(byCode.get(code)!.inSentence), n: n + 1, of: sorted.length });
+  }
+
+  /** Per vraag jouw plek in de rij van landen, naast die van het winnende land. */
+  function compare(best: Country) {
+    $('compare-title').textContent = fill(text.compare, { country: best.inSentence });
+    all('row').forEach((row, i) => {
+      const value = answers[i];
+      const figures = countries.map(({ values }) => values[i]);
+      const skipped = value === null || value === undefined;
+      row.classList.toggle('wc-skipped', skipped);
+      row.querySelector('[data-wc-mine]')!.textContent = skipped ? text.skipped : said(i, value);
+      row.querySelector('[data-wc-name]')!.textContent = best.name;
+      row.querySelector('[data-wc-theirs]')!.textContent = withUnit(formatValue(best.values[i], { decimals: questions[i].decimals, locale: data.lang }), questions[i].unit);
+      const line = row.querySelector<HTMLElement>('[data-wc-line]')!;
+      line.style.setProperty('--them', String(place(best.values[i], figures)));
+      line.style.setProperty('--me', String(skipped ? 0 : place(value, figures)));
+    });
+  }
+
+  /** Het plaatje staat klaar vóór de klik: het deelmenu van een telefoon wil niet wachten. */
+  async function draw(best: Country, next: Country[], url: string) {
+    picture = null;
+    $('picture').hidden = true;
+    try {
+      const blob = await matchPicture({
+        shapes: shapes.map((shape) => ({ d: shape.getAttribute('d')!, color: shape.style.fill, won: shape.dataset.c === best.code })),
+        country: best.name,
+        top: text.pictureTop,
+        next: fill(text.pictureNext, { countries: list.format(next.map(({ name }) => name)) }),
+        ask: text.pictureAsk,
+        address: url.replace(/^https:\/\/(www\.)?|\/$/g, ''),
+      });
+      picture = new File([blob], `humanaverage-${best.code.toLowerCase()}.png`, { type: 'image/png' });
+      if (pictureUrl) URL.revokeObjectURL(pictureUrl);
+      pictureUrl = URL.createObjectURL(blob);
+      const image = $<HTMLImageElement>('picture');
+      image.src = pictureUrl;
+      image.alt = fill(text.pictureAlt, { country: best.name });
+      image.hidden = false;
+      if (bySheet()) $('share').textContent = text.sharePicture;
+    } catch {
+      picture = null;
+    }
+  }
+
+  const bySheet = () => matchMedia('(pointer: coarse)').matches && !!picture && !!navigator.canShare?.({ files: [picture] });
+
+  $('share').addEventListener('click', async () => {
+    const status = $('status');
+    if (!picture) {
+      status.textContent = text.failed;
+      return;
+    }
+    try {
+      if (bySheet()) await navigator.share({ files: [picture], text: message });
+      else {
+        const link = document.createElement('a');
+        link.href = pictureUrl;
+        link.download = picture.name;
+        link.click();
+        status.textContent = text.saved;
+      }
+      track(EVENTS.resultShared, { metric: 'which-country' });
+    } catch (error) {
+      /** Het deelmenu dichtdoen is geen fout. */
+      if ((error as Error).name !== 'AbortError') status.textContent = text.failed;
+    }
+  });
+
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(message);
+      $('status').textContent = text.copied;
+      track(EVENTS.resultShared, { metric: 'which-country' });
+    } catch {
+      const field = $<HTMLTextAreaElement>('message');
+      $('status').textContent = text.blocked;
+      field.value = message;
+      field.hidden = false;
+      field.focus();
+      field.select();
+    }
+  });
+
+  const saved = readProfile();
+  ranges.forEach((range, i) => {
+    const before = saved[questions[i].key];
+    if (typeof before === 'number' && Number.isFinite(before)) range.value = String(before);
+    showValue(i);
+    range.addEventListener('input', () => {
+      touched[i] = true;
+      showValue(i);
+    });
+  });
+  for (const step of all<HTMLButtonElement>('step')) {
+    step.addEventListener('click', () => {
+      if (step.dataset.wcStep === '1') ranges[at].stepUp();
+      else ranges[at].stepDown();
+      touched[at] = true;
+      showValue(at);
+    });
+  }
+  $('form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    answer(Number(ranges[at].value));
+  });
+  for (const skip of document.querySelectorAll('[data-wc-skip]')) skip.addEventListener('click', () => answer(null));
+  $('back').addEventListener('click', () => showQuestion(at - 1));
+  for (const again of all('again')) again.addEventListener('click', () => showQuestion(0));
+  $('home').addEventListener('change', () => {
+    const code = $<HTMLSelectElement>('home').value;
+    if (code) mergeProfile({ country: code });
+    showHome();
+  });
+
+  showQuestion(0, false);
+</script>
+
+<style>
+  /* Alle klassen beginnen met wc-: ha.css heeft korte generieke namen, en de scoping van Astro houdt die niet buiten de deur. */
+  .wc-top { padding-bottom: clamp(40px, 5vw, 72px); }
+  .wc { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(18px, 2.4vw, 28px); }
+  .wc-intro h1 { max-width: 18ch; }
+  .wc-intro .lead { margin-top: 14px; max-width: 54ch; }
+  .wc [hidden] { display: none; }
+  :global(html:not(.js)) .wc-card form { display: none; }
+
+  .wc-card {
+    display: grid; align-content: center; padding: clamp(18px, 2.6vw, 36px); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface);
+    box-shadow: 0 32px 64px -44px light-dark(oklch(0.2 0.025 265 / .6), transparent); scroll-margin-top: 84px;
+  }
+  .wc-progress { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; color: var(--text-2); }
+  .wc-progress ol { display: flex; gap: 5px; }
+  .wc-progress li { width: 24px; height: 8px; border-radius: 99px; background: var(--line-strong); transition: background-color .3s, transform .3s var(--ease); }
+  .wc-progress li[data-wc-tick='done'] { background: oklch(0.68 0.15 var(--h)); }
+  .wc-progress li[data-wc-tick='now'] { background: var(--ink); transform: scaleY(1.35); }
+  .wc-progress li[data-wc-tick='skipped'] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+
+  .wc-question { margin-top: 20px; }
+  .wc-ask { display: block; min-height: 2.3em; font: 700 clamp(1.3rem, 1.1rem + .9vw, 1.75rem)/1.15 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
+  .wc-value { display: flex; align-items: baseline; gap: .5rem; margin-top: 12px; color: var(--text-2); font-size: 1.15rem; }
+  .wc-value b { color: var(--data); font: 800 clamp(3.6rem, 3rem + 2.6vw, 5.4rem)/1 var(--font-display); letter-spacing: -.06em; }
+  .wc-slide { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 14px; }
+  .wc-step { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--text); cursor: pointer; touch-action: manipulation; transition: border-color .2s, transform .15s; }
+  .wc-step:hover { border-color: var(--data); }
+  .wc-step:active { transform: scale(.92); }
+  .wc-step svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  .wc-slide input { appearance: none; width: 100%; height: 48px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+  .wc-slide input::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: linear-gradient(to right, var(--data) var(--at, 50%), var(--line-strong) 0); }
+  .wc-slide input::-moz-range-track { height: 10px; border-radius: 99px; background: linear-gradient(to right, var(--data) var(--at, 50%), var(--line-strong) 0); }
+  .wc-slide input::-webkit-slider-thumb { appearance: none; width: 32px; height: 32px; margin-top: -11px; border: 4px solid var(--surface); border-radius: 50%; background: var(--data); box-shadow: 0 2px 10px rgb(0 0 0 / .35); }
+  .wc-slide input::-moz-range-thumb { width: 24px; height: 24px; border: 4px solid var(--surface); border-radius: 50%; background: var(--data); box-shadow: 0 2px 10px rgb(0 0 0 / .35); }
+  .wc-skip { min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--text-2); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; text-align: left; }
+  .wc-skip:hover { color: var(--text); }
+  .wc-go { display: flex; gap: 10px; margin-top: 10px; }
+  .wc-go [data-wc-next] { flex: 1 1 auto; }
+  .wc-few { display: grid; gap: 18px; justify-items: start; }
+  .wc-few p { font-size: 1.15rem; }
+  .wc-few p:focus, .wc-result h2:focus { outline: none; }
+
+  /* ---------- de kaart ---------- */
+  .wc-map { position: relative; margin: 0; overflow: hidden; border-radius: var(--radius-lg); background: var(--stage); color: oklch(0.9 0.015 265); }
+  .wc-map svg { display: block; width: 100%; height: auto; }
+  .wc-map path { fill: oklch(0.265 0.036 268); stroke: oklch(0.175 0.035 268); stroke-width: 1.4; transition: fill .5s var(--ease); }
+  .wc-map path.wc-plays { fill: oklch(0.4 0.035 268); }
+  .wc-map path.wc-won { stroke: #fff; stroke-width: 3.5; stroke-linejoin: round; }
+  .wc-map figcaption { display: grid; gap: 10px; padding: 14px clamp(16px, 2vw, 24px) 18px; border-top: 1px solid var(--stage-line); font-size: .95rem; line-height: 1.4; }
+  .wc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: .8rem; color: oklch(0.78 0.02 265); }
+  .wc-legend i { width: 20px; height: 10px; }
+  .wc-legend span:first-child { margin-right: 7px; }
+  .wc-legend span:last-child { margin-left: 7px; }
+
+  /* ---------- de uitslag ---------- */
+  .wc-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .wc-result h2 { font-size: 1.15rem; line-height: 1.3; letter-spacing: -.01em; }
+  .wc-result h2 strong {
+    display: block; width: fit-content; max-width: 100%; padding: 0 .06em .08em 0; overflow-wrap: anywhere; font-size: clamp(2.7rem, 2rem + 3.2vw, 4.4rem); font-weight: 800; line-height: 1; letter-spacing: -.055em;
+    background: linear-gradient(168deg, var(--grad-a) 20%, var(--grad-b)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .wc-others { color: var(--text-2); }
+  .wc-home { display: grid; gap: 8px; padding: 16px; border-radius: var(--radius-md); background: var(--surface-2); }
+  .wc-home label { font-weight: 600; }
+  .wc-home p:empty, .wc-note:empty { display: none; }
+  .wc-share { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-items: center; gap: 16px; }
+  .wc-share img { width: 100%; height: auto; border-radius: 12px; }
+  .wc-share img[hidden] + div { grid-column: 1 / -1; }
+  .wc-share .btn { width: 100%; padding-inline: 14px; }
+  .wc-share .btn + .btn { margin-top: 8px; }
+  .wc-note { margin-top: 8px; color: var(--text-2); font-size: .88rem; line-height: 1.4; }
+  .wc-share textarea { grid-column: 1 / -1; width: 100%; padding: 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); font: .9rem/1.45 var(--font-text); }
+
+  /* ---------- jij en het land ---------- */
+  .wc-head { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); line-height: 1.1; }
+  .wc-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 12px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .wc-rows li { padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+  .wc-rows h3 { font-size: 1.12rem; line-height: 1.2; }
+  .wc-both { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 8px; }
+  .wc-both i { display: inline-block; width: .7em; height: .7em; margin-right: .45em; border-radius: 50%; background: var(--data); }
+  .wc-me i { background: var(--ink); }
+  .wc-line { position: relative; height: 6px; margin: 18px 10px 12px; border-radius: 99px; background: var(--line-strong); }
+  .wc-line i { position: absolute; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 3px solid var(--surface); transition: left .9s var(--ease); }
+  .wc-dot-them { left: calc(var(--them, .5) * 100%); background: var(--data); transform: scale(1.3); }
+  .wc-dot-me { left: calc(var(--me, .5) * 100%); background: var(--ink); transform: scale(.8); }
+  .wc-skipped .wc-dot-me { display: none; }
+  .wc-ends { display: flex; justify-content: space-between; gap: 12px; color: var(--text-2); }
+  .wc-source { margin-top: 10px; color: var(--text-2); font-size: .85rem; }
+
+  @media (min-width: 900px) {
+    /* Links de vraag onder de kop, rechts de kaart over beide rijen: zo staat de knop op een laptop meteen in beeld. */
+    .wc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(24px, 3.4vw, 48px); align-items: start; }
+    .wc-map { grid-column: 2; grid-row: 1 / 3; position: sticky; top: 84px; }
+    .wc-top { padding-top: 28px; }
+    .wc-intro h1 { margin-top: 12px; font-size: clamp(2.2rem, 1.2rem + 2.3vw, 3.3rem); }
+    .wc-intro .lead { margin-top: 10px; font-size: 1.1rem; }
+  }
+  @media (max-width: 639px) {
+    .wc-top { padding-top: 20px; }
+    .wc-intro .eyebrow { display: none; }
+    .wc-intro h1 { margin-top: 0; font-size: 1.95rem; }
+    .wc-intro .lead { margin-top: 8px; font-size: 1rem; line-height: 1.4; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wc-question:not([hidden]) { animation: wc-in .35s var(--ease); }
+    .wc-result h2 strong { animation: wc-pop .6s var(--ease); }
+    .wc-won { animation: wc-glow 1.6s var(--ease) 2; }
+  }
+  @media (prefers-reduced-motion: reduce) { .wc-map path { transition: none; } }
+  @keyframes wc-in { from { opacity: 0; transform: translateX(18px); } }
+  @keyframes wc-pop { from { opacity: 0; transform: scale(.86); } }
+  @keyframes wc-glow { 50% { stroke-width: 9; } }
+</style>
