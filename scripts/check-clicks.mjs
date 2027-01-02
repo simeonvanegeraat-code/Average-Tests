@@ -17,6 +17,7 @@
  * | `maps` | de kopieerknop bij een kaart, ook als de browser het kopiëren weigert |
  * | `links` | de kaartjes op /notes/, de links van en naar artikelen, en het spel bovenaan de voorpagina |
  * | `game` | /game/: een verloren, een gewonnen en een in één keer geraden spel, elke hint tegen de databestanden, delen, bewaren en middernacht |
+ * | `match` | /which-country/: de test met alle, met een paar en met te weinig antwoorden, het plaatje, delen en bewaren |
  *
  * Er staat hier geen cijfer van de site: wat er hoort te staan komt uit de databestanden, of uit
  * een andere plek op dezelfde pagina. Een verversing maakt deze proeven dus niet stuk.
@@ -31,6 +32,8 @@ import { indexablePages, SITE } from './lib/built-pages.mjs';
 import { SCREENS, inParallel, openBrowser, sleep } from './lib/browser.mjs';
 import { countryNames, localise } from '../src/lib/country-names.js';
 import { countryOn } from '../src/lib/game.js';
+import { rank } from '../src/lib/match.js';
+import { matchData } from '../src/lib/match-data.js';
 import { withArticle } from '../src/lib/grammar.js';
 import { legalCopy } from '../src/lib/legal-age-copy.js';
 import { legalRise } from '../src/lib/legal-rise.js';
@@ -654,6 +657,112 @@ async function game(browser, path, check) {
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 }
 
+/* ---------- in welk land pas jij ---------- */
+async function match(browser, path, check) {
+  const { ev, click, send } = browser;
+  const lang = langOf(path);
+  const words = JSON.parse(await readFile(new URL(`../src/locales/${lang}/ui.json`, import.meta.url), 'utf8')).match;
+  const { questions, countries } = matchData(lang);
+  const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => values[key]);
+  const shows = (name) => ev(`(() => { const part = document.querySelector('[data-wc-${name}]'); return part && part.getClientRects().length ? part.innerText.trim() : null; })()`);
+  const NOW = '[data-wc-question]:not([hidden])';
+  const set = (value) => ev(`(() => { const range = document.querySelector('${NOW} input'); range.value = ${value}; range.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  const lit = () => ev(`[...document.querySelectorAll('[data-wc-map] path')].filter((path) => path.style.fill).length`);
+  /** Beantwoordt alle vragen; null slaat er een over. */
+  const play = async (answers) => {
+    for (const [i, value] of answers.entries()) {
+      check((await shows('count')).toLowerCase() === fill(words.of, { n: i + 1, total: questions.length }).toLowerCase(), `vraag ${i + 1} staat er`, await shows('count'));
+      if (value !== null) await set(value);
+      const clicked = await click(value === null ? `${NOW} [data-wc-skip]` : '[data-wc-next]');
+      check(clicked === 'ok', `vraag ${i + 1} is te beantwoorden`, clicked);
+    }
+  };
+  const result = async (answers, what) => {
+    const sorted = rank(countries, answers).map(({ code }) => countries.find((country) => country.code === code));
+    check((await shows('best')) === sorted[0].inSentence, `${what}: het goede land wint`, `${await shows('best')} in plaats van ${sorted[0].inSentence}`);
+    check((await shows('far')) === fill(words.far, { country: sorted.at(-1).inSentence }), `${what}: het land dat het minst lijkt klopt`, await shows('far'));
+    check((await lit()) === countries.length, `${what}: elk land dat meedoet heeft een kleur`, await lit());
+    check((await ev(`document.querySelector('.wc-won')?.dataset.c`)) === sorted[0].code, `${what}: de kaart wijst het land aan`);
+    return sorted;
+  };
+
+  await browser.clipboard(true);
+  await fresh(browser, path);
+  check((await shows('result')) === null && (await shows('compare')) === null, 'je begint zonder uitslag');
+  const start = await ev(`Number(document.querySelector('${NOW} input').value)`);
+  await click(`${NOW} [data-wc-step="1"]`);
+  await click(`${NOW} [data-wc-step="1"]`);
+  await click(`${NOW} [data-wc-step="-1"]`);
+  check((await shows('number')) === String(start + questions[0].step), 'de knoppen min en plus doen het', await shows('number'));
+  const track = await ev(`(() => { const range = document.querySelector('${NOW} input'); range.scrollIntoView({ block: 'center', behavior: 'instant' }); const box = range.getBoundingClientRect(); return { x: box.x + box.width * 0.9, y: box.y + box.height / 2 }; })()`);
+  await browser.press(track.x, track.y);
+  check(Number(await ev(`document.querySelector('${NOW} input').value`)) > start + 5, 'de schuif volgt een tik');
+
+  /* de cijfers van een land invullen geeft dat land; afgerond op wat de schuif kan */
+  const near = (code) => countries.find((country) => country.code === code).values.map((value, i) => questions[i].min + Math.round((value - questions[i].min) / questions[i].step) * questions[i].step);
+  const answers = near('FI');
+  for (const [i, value] of answers.entries()) {
+    await set(value);
+    check((await lit()) === (i >= 3 ? countries.length : 0), `na ${i} antwoorden klopt de kaart`, await lit());
+    await click('[data-wc-next]');
+  }
+  const sorted = await result(answers, 'alles ingevuld');
+  check((await ev('document.activeElement === document.querySelector("[data-wc-verdict]")')) === true, 'de uitslag krijgt de aandacht');
+  check((await ev(`(() => { const { top } = document.querySelector('[data-wc-best]').getBoundingClientRect(); return top > 60 && top < innerHeight - 60; })()`)) === true, 'het land staat in beeld');
+  const rows = await ev(`[...document.querySelectorAll('[data-wc-row]')].map((row) => row.innerText)`);
+  check(rows.length === 6 && !/undefined|NaN|null/.test(rows.join()), 'de zes vergelijkingen hebben geen gat', rows.join(' | '));
+  const profile = await ev(saved);
+  check(questions.every(({ key }, i) => profile[key] === answers[i]), 'de antwoorden staan in het profiel', JSON.stringify(profile));
+
+  for (const code of [sorted[0].code, sorted[9].code]) {
+    await browser.choose('[data-wc-home]', code);
+    const n = sorted.findIndex((country) => country.code === code) + 1;
+    const said = await shows('rank');
+    check(n === 1 ? said === words.homeBest : said.includes(sorted[n - 1].name) && said.includes(String(n)), `de plek van je eigen land klopt: ${n}`, said);
+  }
+
+  await browser.until(`!document.querySelector('[data-wc-picture]').hidden`);
+  const picture = await ev(`(() => { const image = document.querySelector('[data-wc-picture]'); return [image.naturalWidth, image.naturalHeight, image.alt]; })()`);
+  check(picture[0] === 1080 && picture[1] === 1350 && picture[2].includes(sorted[0].name), 'het plaatje is gemaakt', picture.join());
+  await ev(`window.bewaard = null; HTMLAnchorElement.prototype.click = function () { window.bewaard = this.download; }`);
+  await click('[data-wc-share]');
+  check((await ev('window.bewaard')) === `humanaverage-${sorted[0].code.toLowerCase()}.png` && (await shows('status')) === words.saved, 'het plaatje is te bewaren', await ev('window.bewaard'));
+  await click('[data-wc-copy]');
+  const message = await ev('navigator.clipboard.readText()');
+  check(message === `${fill(words.message, { country: sorted[0].inSentence, of: countries.length })} ${SITE}${path}`, 'het berichtje klopt', message);
+  await browser.clipboard(false);
+  await click('[data-wc-copy]');
+  check((await shows('status')) === words.blocked && (await ev(`document.activeElement.value`)) === message, 'weigert de browser kopiëren, dan staat de tekst klaar');
+  await browser.clipboard(true);
+
+  /* delen met het menu van een telefoon */
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await ev(`navigator.canShare = () => true; navigator.share = async (what) => { window.gedeeld = [what.files[0].type, what.text]; }`);
+  await click('[data-wc-share]');
+  check(same(await ev('window.gedeeld'), ['image/png', message]), 'het deelmenu krijgt het plaatje en de tekst', JSON.stringify(await ev('window.gedeeld')));
+  await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+
+  /* antwoorden aanpassen, vragen overslaan, en te weinig antwoorden */
+  await click('[data-wc-result] [data-wc-again]');
+  check((await ev(`Number(document.querySelector('${NOW} input').value)`)) === answers[0], 'je antwoorden staan er nog');
+  const some = near('ES').map((value, i) => (i === 3 || i === 4 ? null : value));
+  await play(some);
+  await result(some, 'twee overgeslagen');
+  check((await ev(`document.querySelectorAll('.wc-skipped').length`)) === 2, 'overgeslagen vragen staan er zo bij');
+  await click('[data-wc-result] [data-wc-again]');
+  await play([null, 3, null, null, null, 65]);
+  check((await shows('few')) !== null && (await shows('result')) === null, 'met twee antwoorden komt er geen uitslag');
+  await click('[data-wc-few] [data-wc-again]');
+  await click('[data-wc-next]');
+  await click('[data-wc-back]');
+  check((await shows('count')).includes('1'), 'je kunt een vraag terug');
+
+  await browser.go(path);
+  check((await ev(`Number(document.querySelector('${NOW} input').value)`)) === some[0], 'na herladen staat je laatste antwoord klaar');
+  check((await ev(tooWide)) <= 0, 'niets steekt buiten beeld', await ev(tooWide));
+  check(browser.errors.length === 0, 'geen fouten in de browser', browser.errors.join(' | '));
+}
+
 /** Bij de links en de kopieerknop is één pagina per soort genoeg; ze komen uit hetzelfde onderdeel. */
 const both = (...paths) => paths.flatMap((path) => [path, `/nl${path}`]);
 const TESTS = {
@@ -665,6 +774,7 @@ const TESTS = {
   maps: [maps, both('/working-hours/', '/retirement-age/', '/wealth/', '/notes/retirement-age-2027/', '/notes/pension-age-europe/')],
   links: [links, both('/', '/notes/', '/working-hours/', '/retirement-age/', '/unemployment/by-age/', '/wealth/', '/wealth/nl/', '/notes/pension-age-europe/', '/notes/eurostat-2021-series-break/')],
   game: [game, having('id="gm-data"')],
+  match: [match, having('id="wc-data"')],
 };
 
 const wanted = process.argv.slice(2);
