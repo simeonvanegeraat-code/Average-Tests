@@ -821,6 +821,27 @@
   /* Ook gewone tekst: een bestandsnaam als HFCS_Statistical_Tables_…xlsx is één woord en maakte /method/ op een telefoon 448px breed. */
   .dataset dd, .dataset dd a { word-break: break-word; }
   .dataset .wide { grid-column: 1 / -1; }
+
+  /* Inklapbaar (1 januari 2027): zestien blokken onder elkaar maakten van /method/ vijftien
+     schermen. Zoeken in de pagina klapt ze in Chrome vanzelf open. */
+  details.dataset { padding: 0; }
+  details.dataset > summary { position: relative; align-items: center; padding: 18px 56px 18px 24px; border-bottom: 0; list-style: none; cursor: pointer; border-radius: inherit; }
+  details.dataset > summary::-webkit-details-marker { display: none; }
+  details.dataset > summary::after { content: ""; position: absolute; right: 26px; top: 50%; width: 9px; height: 9px; margin-top: -7px; border: solid var(--text-2); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s var(--ease); }
+  details.dataset[open] > summary::after { margin-top: -2px; transform: rotate(225deg); }
+  details.dataset > summary:hover h3 { text-decoration: underline; }
+  details.dataset h3 { color: var(--data); }
+  details.dataset > :is(dl, .dataset-open) { margin-inline: 24px; }
+  details.dataset > dl { margin-bottom: 24px; }
+
+  /* Kop links, tekst rechts: anders blijft naast een lopende tekst de helft van het scherm leeg. */
+  .mw ~ .block { padding-top: clamp(48px, 6vw, 84px); }
+  @media (min-width: 1000px) {
+    .side-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 64px; align-items: start; }
+    .side-head .sec-head h2 { font-size: clamp(1.8rem, 1rem + 1.9vw, 2.7rem); line-height: 1.05; }
+    .side-head > .prose { margin-top: 0; padding-top: 26px; }
+    .side-head + :is(.bento, .datasets) { margin-top: 24px; }
+  }
   @media (max-width: 680px) { .dataset dl { grid-template-columns: 1fr; } }
   /* ---------- vermogen: de ECB-pagina's hebben een eigen vorm ---------- */
   /* Het bedragveld is breder dan het leeftijdsveld van de andere metrieken, en draagt een euroteken. */

@@ -314,7 +314,7 @@ function wealthAge(lang) {
 
   return {
     key: 'wealth-age',
-    label: 'Wealth by age',
+    label: ui(lang).wealthTop.ageLink,
     path: '/wealth/by-age/',
     hue: STAGES.money,
 

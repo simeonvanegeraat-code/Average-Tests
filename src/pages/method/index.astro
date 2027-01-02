@@ -3,6 +3,8 @@ import { ui } from '../../lib/ui.js';
 import { localeOf, linkTo } from '../../lib/locales.js';
 import BaseV2 from '../../layouts/BaseV2.astro';
 import PageSchema from '../../components/PageSchema.astro';
+import MethodWalk from '../../components/MethodWalk.astro';
+import SpreadDemo from '../../components/SpreadDemo.astro';
 import { periodLabel } from '../../lib/period.js';
 import { count } from '../../lib/metric.js';
 import { noteDate } from '../../lib/notes.js';
@@ -52,21 +54,14 @@ const description =
     description={description}
     trail={[{ name: 'Method', path: '/method/' }]}
   />
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow mono">{t.method}</p>
-      <h1 data-reveal>{t.howWeGetThese}</h1>
-      <p class="lead">
-        {t.shortVersionWeDo}
-      </p>
-    </div>
-  </section>
+  <MethodWalk />
 
   <section class="block" aria-labelledby="kind-title">
-    <div class="wrap">
+    <div class="wrap side-head">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">{t.whatYouAreLooking}</p>
         <h2 id="kind-title">{t.aFigureIsNot}</h2>
+        <SpreadDemo />
       </header>
 
       <div class="prose" data-reveal>
@@ -92,7 +87,7 @@ const description =
 
   <section class="block" aria-labelledby="source-title">
     <div class="wrap">
-      <header class="sec-head" data-reveal>
+      <header class="sec-head long" data-reveal>
         <p class="eyebrow mono">{t.sources}</p>
         <h2 id="source-title">{t.whereTheDataComes}</h2>
         <p>
@@ -173,9 +168,12 @@ const description =
 
   <section class="block" aria-labelledby="datasets-title">
     <div class="wrap">
-      <header class="sec-head" data-reveal>
+      <div class="side-head">
+        <header class="sec-head" data-reveal>
         <p class="eyebrow mono">{t.everyDatasetLineBy}</p>
         <h2 id="datasets-title">{t.whatEachSourcePublishes}</h2>
+        </header>
+        <div class="prose" data-reveal>
         <p>
           {t.oneBlockPerDataset}
         </p>
@@ -192,19 +190,22 @@ const description =
           <a href={linkTo('/notes/eurostat-2021-series-break/', lang)}>why you cannot compare Eurostat figures
           across 2021</a>.
         </p>
-      </header>
+        </div>
+      </div>
 
       <div class="datasets" data-reveal>
         {
           METHODOLOGY.map((set) => (
-            <article class="dataset hued" id={`ds-${set.key}`} style={`--h:${set.hue}`}>
-              <header class="dataset-head">
-                <h3><a href={linkTo(set.path, lang)}>{set.label}</a></h3>
+            <details class="dataset hued" id={`ds-${set.key}`} style={`--h:${set.hue}`}>
+              <summary class="dataset-head">
+                <h3>{set.label}</h3>
                 <p class="mono who">
                   {set.publisher}
                   {set.dataset && <> · {set.dataset}</>}
                 </p>
-              </header>
+              </summary>
+
+              <p class="dataset-open"><a href={linkTo(set.path, lang)}>{t.openSet}<span class="vh">: {set.label}</span></a></p>
 
               <dl>
                 {set.sourceLabel && (
@@ -335,7 +336,7 @@ const description =
                   </dd>
                 </div>
               </dl>
-            </article>
+            </details>
           ))
         }
       </div>
@@ -343,7 +344,7 @@ const description =
   </section>
 
   <section class="block" aria-labelledby="pipeline-title">
-    <div class="wrap">
+    <div class="wrap side-head">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">{t.pipeline}</p>
         <h2 id="pipeline-title">{t.whatWeDoTo}</h2>
@@ -378,7 +379,7 @@ const description =
   </section>
 
   <section class="block" aria-labelledby="check-title">
-    <div class="wrap">
+    <div class="wrap side-head">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">{t.checks}</p>
         <h2 id="check-title">{t.howWeCheckOurselves}</h2>
@@ -420,7 +421,7 @@ const description =
   </section>
 
   <section class="block" aria-labelledby="limits-title">
-    <div class="wrap">
+    <div class="wrap side-head">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">{t.limits}</p>
         <h2 id="limits-title">{t.whatWeWillNot}</h2>
@@ -466,7 +467,7 @@ const description =
   </section>
 
   <section class="block" id="maps" aria-labelledby="maps-title">
-    <div class="wrap">
+    <div class="wrap side-head">
       <header class="sec-head" data-reveal>
         <p class="eyebrow mono">Reuse</p>
         <h2 id="maps-title">Using our maps and tables</h2>
@@ -502,6 +503,9 @@ const description =
   }
 
   .tile .code {
+    /* `.tile b` in ha.css is het grote getal van een tegel en staat op een eigen regel. */
+    display: inline;
+    letter-spacing: 0;
     font-family: var(--font-mono);
     font-size: 0.92em;
     color: var(--data);
@@ -517,6 +521,7 @@ const description =
   .prose ol {
     margin: 0 0 1.1em;
     padding-left: 1.3em;
+    list-style: decimal;
   }
 
   .prose ol li {

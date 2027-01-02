@@ -14,6 +14,7 @@
  * | `wealth` | /wealth/: elk land in het paneel tegen de databestanden, en het formulier |
  * | `tables` | elke sorteerknop van elke landentabel, twee keer |
  * | `rise` | het artikel over de pensioenleeftijd van 2027: elke rij van de tabel, en alle links |
+ * | `method` | /method/: elk land in het voorbeeld tegen het databestand, een tik op de kaart, de stippen en de uitklappers |
  * | `maps` | de kopieerknop bij een kaart, ook als de browser het kopiëren weigert |
  * | `links` | de kaartjes op /notes/, de links van en naar artikelen, en het spel bovenaan de voorpagina |
  * | `game` | /game/: een verloren, een gewonnen en een in één keer geraden spel, elke hint tegen de databestanden, delen, bewaren en middernacht |
@@ -42,6 +43,7 @@ const json = async (path) => JSON.parse(await readFile(new URL(`../data/${path}`
 const legal = await json('legal-retirement-age/index.json');
 const legalAhead = await json('legal-retirement-age/2027.json');
 const wealth = await json('wealth/index.json');
+const leaving = await json('leaving-home/index.json');
 
 const { pages } = await indexablePages();
 const having = (marker) => pages.filter(({ html }) => html.includes(marker)).map(({ path }) => path);
@@ -426,6 +428,58 @@ async function links(browser, path, check) {
   }
 }
 
+/* ---------- /method/: één cijfer van bron tot kaart ---------- */
+async function method(browser, path, check) {
+  const { ev } = browser;
+  const lang = langOf(path);
+  await fresh(browser, path);
+
+  /** Wat de drie stappen en de kaart over het gekozen land zeggen, en of de naam binnen de kaart valt. */
+  const state = `(() => {
+    const at = (key) => [...document.querySelectorAll('.mw [data-w="' + key + '"]')].map((slot) => slot.textContent.trim());
+    const map = document.querySelector('.mw-map svg').getBoundingClientRect(), name = document.querySelector('.mw-name').getBoundingClientRect();
+    return { code: at('code'), year: at('year'), raw: at('raw'), shown: at('shown'), name: at('name'), breaks: at('breaks')[0], href: document.querySelector('.mw [data-w="href"]').href,
+      label: document.querySelector('.mw-name').textContent, inside: name.left >= map.left - 1 && name.right <= map.right + 1 && name.top >= map.top && name.bottom <= map.bottom };
+  })()`;
+  const right = (now, row) => {
+    const shown = row.total.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const query = new URL(now.href).searchParams;
+    return same(now.code, [row.code]) && same(now.year, [row.year]) && now.raw.length === 3 && now.raw.every((raw) => raw === String(row.total))
+      && same(now.shown, [shown]) && now.label === `${now.name[0]} ${shown}` && now.inside
+      && row.breaks.every((year) => now.breaks.includes(year)) && !/undefined|[{}]/.test(JSON.stringify(Object.values(now).flat()))
+      && query.get('geo') === row.code && query.get('time') === row.year && query.get('sex') === 'T';
+  };
+  const wrong = [];
+  for (const row of leaving.countries) {
+    await ev(`(() => { const select = document.querySelector('#mw-country'); select.value = '${row.code}'; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    const now = await ev(state);
+    if (!right(now, row)) wrong.push([row.code, now]);
+  }
+  check(wrong.length === 0, `alle ${leaving.countries.length} landen kloppen in de drie stappen en op de kaart`, JSON.stringify(wrong[0]));
+
+  for (const code of ['FR', 'PL']) {
+    await browser.click(`.mw path[data-c="${code}"]`);
+    await sleep(150);
+    check(right(await ev(state), leaving.countries.find((row) => row.code === code)) && (await ev(`document.querySelector('#mw-country').value`)) === code, `een tik op ${code} kiest dat land`);
+  }
+  check((await ev(`${saved}.country ?? null`)) === null, 'een land hier kiezen wordt niet bewaard');
+  await ev(`localStorage.setItem('humanaverage:profile', '{"country":"ES"}')`);
+  await browser.go(path);
+  check((await ev(`document.querySelector('#mw-country').value`)) === 'ES', 'een land dat al bewaard was staat klaar');
+
+  const reach = `(() => { const dots = [...document.querySelectorAll('.sd-field i')].map((dot) => dot.getBoundingClientRect().left); return Math.max(...dots) - Math.min(...dots); })()`;
+  const wide = await ev(reach);
+  await browser.click('[data-to="close"]');
+  await sleep(900);
+  check((await ev(reach)) < wide / 2 && (await ev(`document.querySelector('[data-to="close"]').getAttribute('aria-pressed')`)) === 'true', 'de stippen schuiven naar elkaar toe');
+
+  await browser.click('details.dataset > summary');
+  await sleep(150);
+  check(await ev(`document.querySelector('details.dataset').open && document.querySelector('details.dataset dl').getBoundingClientRect().height > 100`), 'een dataset klapt open');
+  check((await ev(tooWide)) <= 0, 'niets steekt buiten beeld');
+  check(browser.errors.length === 0, 'geen fouten in de browser', browser.errors.join(' | '));
+}
+
 /* ---------- het land van de dag ---------- */
 async function game(browser, path, check) {
   const { ev, click, send } = browser;
@@ -663,6 +717,7 @@ const TESTS = {
   tables: [tables, having('data-country-table')],
   rise: [rise, having('class="rs-all"')],
   maps: [maps, both('/working-hours/', '/retirement-age/', '/wealth/', '/notes/retirement-age-2027/', '/notes/pension-age-europe/')],
+  method: [method, both('/method/')],
   links: [links, both('/', '/notes/', '/working-hours/', '/retirement-age/', '/unemployment/by-age/', '/wealth/', '/wealth/nl/', '/notes/pension-age-europe/', '/notes/eurostat-2021-series-break/')],
   game: [game, having('id="gm-data"')],
 };

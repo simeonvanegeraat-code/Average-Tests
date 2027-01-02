@@ -1,0 +1,63 @@
+---
+/**
+ * Twee groepen met hetzelfde midden, om te laten zien wat één cijfer per land verzwijgt.
+ *
+ * Dit is een tekening en geen grafiek: de stippen zijn geen mensen uit een dataset. Daarom
+ * staat dat erbij, en staat er nergens een getal. Ze liggen links en rechts van het midden
+ * gelijk, dus het midden blijft echt op zijn plek als ze uit elkaar schuiven.
+ */
+import { ui } from '../lib/ui.js';
+import { localeOf } from '../lib/locales.js';
+
+const t = ui(localeOf(Astro.url.pathname)).method;
+const half = [0.1, 0.2, 0.34, 0.5, 0.64, 0.82, 1];
+const dots = [...half.map((at) => -at), 0, ...half];
+---
+
+<div class="sd" data-spread="wide">
+  <p class="sd-label">{t.spreadLabel}</p>
+  <div class="sd-field" aria-hidden="true">
+    <span class="sd-mid"><span>{t.spreadMiddle}</span></span>
+    {dots.map((at, i) => <i style={`--at:${at};--row:${(i * 2) % 5}`}></i>)}
+  </div>
+  <div class="seg sd-seg">
+    <button type="button" data-to="close" aria-pressed="false">{t.spreadClose}</button>
+    <button type="button" data-to="wide" aria-pressed="true">{t.spreadWide}</button>
+  </div>
+  <p class="sd-say" aria-live="polite" data-close={t.spreadClosed} data-wide={t.spreadOpen}>{t.spreadOpen}</p>
+</div>
+
+<style>
+  .sd { margin-top: 14px; max-width: 30rem; }
+  .sec-head .sd p { max-width: none; font-size: 0.95rem; }
+  .sec-head .sd .sd-label { font-size: 0.82rem; }
+  .sd-field {
+    --reach: 44; position: relative; height: 150px; margin: 10px 0 14px; overflow: hidden;
+    border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface);
+  }
+  .sd[data-spread='close'] .sd-field { --reach: 11; }
+  .sd-mid { position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px dashed var(--data); }
+  .sd-mid span { position: absolute; left: 8px; top: 8px; white-space: nowrap; font-size: 0.82rem; font-weight: 600; color: var(--data); }
+  .sd-field i {
+    position: absolute; left: calc(50% + var(--at) * var(--reach) * 1%); top: calc(42px + var(--row) * 19px);
+    width: 14px; height: 14px; margin-left: -6px; border-radius: 50%; background: var(--data);
+    transition: left 0.7s var(--ease);
+  }
+  .sd-say { margin-top: 12px; min-height: 3em; }
+  :global(html:not(.js)) .sd-seg { display: none; }
+</style>
+
+<script>
+  for (const demo of document.querySelectorAll<HTMLElement>('.sd')) {
+    const buttons = [...demo.querySelectorAll<HTMLButtonElement>('[data-to]')];
+    const say = demo.querySelector<HTMLElement>('.sd-say')!;
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const to = button.dataset.to!;
+        demo.dataset.spread = to;
+        say.textContent = say.dataset[to]!;
+        for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      });
+    }
+  }
+</script>
