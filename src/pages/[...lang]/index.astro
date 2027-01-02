@@ -163,24 +163,44 @@ export function getStaticPaths() {
         <p data-ranks-lead data-europe={t.ranksLeadEurope} data-country={t.ranksLeadCountry}>{t.ranksLeadEurope}</p>
       </header>
 
-      <div class="phases" data-reveal>
-        {europe.phases.map((phase) => (
-          <div class="phase">
-            <h3 class="mono">{phase.label}</h3>
-            <ul>
-              {phase.rows.map((row) => (
-                <li>
-                  <a class="rankrow hued" href={row.path} style={`--h:${row.hue}`} data-row={row.key}>
-                    <span class="k">{row.label}</span>
-                    <span class="v num"><span data-row-value>{row.value}</span> <small>{row.unit}</small></span>
-                    <span class="rank-note" data-row-note>{row.note}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      {/*
+        Eén raster van gelijke vakken (1 januari 2027). Per levensfase een kolom gaf kolommen van
+        drie, vijf en twee, met Geld alleen eronder, en Simeon vond dat gek staan. De landkeuze is
+        zelf een vak: samen met de elf cijfers is het raster vol met twee, drie en vier kolommen.
+        Het bolletje op de schaal schuift naar het gekozen land; zonder land staat het op Europa.
+      */}
+      <ul class="figures" data-figures>
+        <li class="fg-pick">
+          <label for="pick-country-2">{t.figuresPick}</label>
+          <span class="select">
+            <select id="pick-country-2" autocomplete="off" data-pick-country>
+              <option value="">{t.europe}</option>
+              {door.codes.map((c) => <option value={c.code}>{c.name}</option>)}
+            </select>
+          </span>
+          <button class="btn btn--light btn--sm" type="button" data-pick-random>{t.figuresRandom}</button>
+        </li>
+        {europe.phases.flatMap((phase) => phase.rows.map((row) => (
+          <li>
+            <a class="fg hued" href={row.path} style={`--h:${row.hue}`} data-row={row.key}>
+              <span class="fg-phase mono">{phase.label}</span>
+              <span class="fg-label">{row.label}</span>
+              <span class="fg-value num"><span data-row-value>{row.value}</span> <small>{row.unit}</small></span>
+              <span class="fg-note"><span data-row-note data-europe={row.who}>{row.who}</span></span>
+              <span class="fg-scale" aria-hidden="true">
+                <i class="fg-eu" style={`--at:${row.at}`}></i>
+                <i class="fg-dot" data-dot style={`--at:${row.at}`}></i>
+                <i class="fg-dot" data-dot hidden style={`--at:${row.at}`}></i>
+              </span>
+              <span class="fg-ends">
+                {row.ends.map((end, n) => (
+                  <span><span class="vh">{n ? t.figuresHighest : t.figuresLowest}: </span><b class="num">{end.value}</b>{end.name && <>{' '}{end.name}</>}</span>
+                ))}
+              </span>
+            </a>
+          </li>
+        )))}
+      </ul>
     </div>
   </section>
 
@@ -270,9 +290,10 @@ export function getStaticPaths() {
      * tekst, de rang en de positie op de as. Dit script rekent niets uit.
      */
     const holder = document.getElementById('door-data');
-    const select = document.querySelector<HTMLSelectElement>('[data-pick-country]');
+    /** Twee keer dezelfde keuze: bovenaan en bij de cijfers. Ze lopen altijd gelijk. */
+    const selects = [...document.querySelectorAll<HTMLSelectElement>('[data-pick-country]')];
 
-    if (holder && select) {
+    if (holder && selects.length) {
       const data = JSON.parse(holder.textContent ?? '{}');
       const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel);
       const $$ = <T extends Element = HTMLElement>(sel: string) => [...document.querySelectorAll<T>(sel)];
@@ -294,6 +315,7 @@ export function getStaticPaths() {
             value: a.querySelector('[data-row-value]')?.textContent ?? '',
             note: a.querySelector('[data-row-note]')?.textContent ?? '',
             href: a.getAttribute('href') ?? '',
+            at: a.querySelector<HTMLElement>('[data-dot]')?.style.getPropertyValue('--at') ?? '',
           },
         ]),
       );
@@ -356,9 +378,16 @@ export function getStaticPaths() {
           row.querySelector('[data-row-value]')!.textContent = cell ? cell.value : base.value;
           row.querySelector('[data-row-note]')!.textContent = cell ? cell.note : base.note;
           row.setAttribute('href', cell ? cell.path : base.href);
+          // Het tweede bolletje is er alleen waar mannen en vrouwen een andere pensioenleeftijd hebben.
+          const dots: (string | number)[] = cell ? cell.dots : [base.at];
+          row.querySelectorAll<HTMLElement>('[data-dot]').forEach((dot, n) => {
+            dot.hidden = dots[n] === undefined;
+            dot.style.setProperty('--at', String(dots[n] ?? dots[0] ?? base.at));
+          });
           row.toggleAttribute('data-top', Boolean(cell?.top));
           row.toggleAttribute('data-empty', Boolean(country && cell && cell.value === '—'));
         }
+        $('[data-figures]')?.toggleAttribute('data-own', Boolean(country));
         const ranksTitle = $('[data-ranks-title]');
         titled(ranksTitle, country);
         titled($('[data-ranks-lead]'), country);
@@ -394,15 +423,36 @@ export function getStaticPaths() {
         seen.observe(figRowForEntrance);
       }
 
-      select.addEventListener('change', () => {
-        show(select.value);
-        if (select.value) mergeProfile({ country: select.value });
-        document.dispatchEvent(new CustomEvent('ha:country', { detail: { code: select.value } }));
+      /** Komt een vak in beeld, dan schuift zijn bolletje vanaf het laagste land naar zijn plek. */
+      if (!still && 'IntersectionObserver' in window) {
+        const arrive = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            arrive.unobserve(entry.target);
+            for (const dot of entry.target.querySelectorAll<HTMLElement>('[data-dot]:not([hidden])')) {
+              dot.animate([{ left: '0%' }, { left: `${dot.style.getPropertyValue('--at')}%` }], { duration: 1100, easing: 'cubic-bezier(.2,.8,.2,1)' });
+            }
+          }
+        }, { threshold: 0.6 });
+        $$('[data-row]').forEach((row) => arrive.observe(row));
+      }
+
+      /** `keep`: alleen een land dat iemand zelf koos wordt bewaard, een verrassing niet. */
+      function choose(code: string, keep: boolean) {
+        for (const select of selects) select.value = code;
+        show(code);
+        if (code && keep) mergeProfile({ country: code });
+        document.dispatchEvent(new CustomEvent('ha:country', { detail: { code } }));
+      }
+      for (const select of selects) select.addEventListener('change', () => choose(select.value, true));
+      $('[data-pick-random]')?.addEventListener('click', () => {
+        const others = Object.keys(data.countries).filter((code) => code !== selects[0].value);
+        choose(others[Math.floor(Math.random() * others.length)], false);
       });
 
       const saved = readProfile();
       if (typeof saved.country === 'string' && data.countries[saved.country]) {
-        select.value = saved.country;
+        for (const select of selects) select.value = saved.country;
         show(saved.country, false);
       }
     }
@@ -537,21 +587,57 @@ export function getStaticPaths() {
     .figs-story { margin-top: 20px; max-width: 62ch; min-height: 3.2em; font-size: 1.1rem; line-height: 1.5; }
     .figs figcaption { margin-top: 14px; max-width: 72ch; color: var(--text-2); font-size: .88rem; line-height: 1.55; }
 
-    /* Elk cijfer, per levensfase */
-    .phases { display: grid; gap: 28px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
-    .phase h3 { margin: 0 0 10px; font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--text-2); }
-    .phase ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-    .rankrow {
-      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding: 14px 18px;
-      border: 1px solid var(--line); border-left: 4px solid var(--data); border-radius: var(--radius-md);
+    /* Elk cijfer: twaalf gelijke vakken, met de landkeuze als eerste */
+    .figures { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 1159px) { .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 859px) { .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 559px) { .figures { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+    .fg-pick {
+      display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 12px; padding: 20px;
+      color-scheme: dark; border-radius: var(--radius-md); background: var(--stage); color: oklch(0.97 0.006 265);
+    }
+    .fg-pick label { font: 700 1.3rem/1.15 var(--font-display); letter-spacing: -.03em; }
+    .fg-pick .select select { background: oklch(1 0 0 / .07); border-color: var(--stage-line); }
+    .fg-pick .select select option { color: oklch(0.2 0.03 268); background: oklch(0.97 0.006 265); }
+    html:not(.js) .fg-pick { display: none; }
+    .fg {
+      display: flex; flex-direction: column; height: 100%; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius-md);
       background: var(--surface); color: var(--text); text-decoration: none; transition: border-color .3s, transform .3s var(--ease);
     }
-    .rankrow:hover { transform: translateX(3px); text-decoration: none; }
-    .rankrow .k { font-weight: 700; }
-    .rankrow .v { font: 800 1.35rem/1 var(--font-display); color: var(--data); text-align: right; white-space: nowrap; }
-    .rankrow .rank-note { grid-column: 1 / -1; color: var(--text-2); font-size: .9rem; }
-    .rankrow[data-top] .rank-note { color: var(--text); font-weight: 600; }
-    .rankrow[data-empty] { opacity: .55; }
+    .fg:hover { border-color: color-mix(in oklab, var(--data) 55%, var(--line)); transform: translateY(-3px); text-decoration: none; }
+    .fg-phase { font-size: .68rem; letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
+    .fg-label { margin-top: 4px; font-weight: 700; line-height: 1.25; }
+    .fg-value { margin-top: 8px; font: 800 1.9rem/1 var(--font-display); letter-spacing: -.03em; color: var(--data); }
+    .fg-value small { font: 600 .9rem/1 var(--font-text); letter-spacing: 0; }
+    .fg-note { margin-top: 6px; min-height: 2.7em; color: var(--text-2); font-size: .88rem; line-height: 1.35; }
+    .fg[data-top] .fg-note { color: var(--text); font-weight: 600; }
+    .fg[data-empty] { opacity: .6; }
+    .fg-scale {
+      position: relative; display: block; height: 8px; margin: auto 8px 0; border-radius: 999px;
+      background: linear-gradient(90deg, color-mix(in oklab, var(--data) 14%, var(--surface)), color-mix(in oklab, var(--data) 50%, var(--surface)));
+    }
+    .fg-scale i { position: absolute; left: calc(var(--at) * 1%); top: 50%; }
+    .fg-eu { width: 2px; height: 16px; margin: -8px 0 0 -1px; background: var(--text-2); }
+    .fg-dot {
+      width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 3px solid var(--surface); background: var(--data);
+      box-shadow: 0 0 0 1px var(--data); transition: left .9s var(--ease);
+    }
+    .fg-dot[hidden] { display: none; }
+    .fg-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; color: var(--text-2); font-size: .8rem; line-height: 1.3; }
+    .fg-ends > :last-child { text-align: right; }
+    .fg-ends b { display: block; color: var(--text); }
+    /* Telefoon: naam en cijfer naast elkaar, anders is het blok drie schermen lang. */
+    @media (max-width: 559px) {
+      .fg-pick { padding: 16px; gap: 10px; }
+      .fg { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; padding: 12px 16px; }
+      .fg-phase { display: none; }
+      .fg-label { margin: 0; }
+      .fg-value { margin: 0; font-size: 1.5rem; }
+      .fg-note { grid-column: 1 / -1; margin: 2px 0 0; min-height: 0; }
+      .fg-scale { grid-column: 1 / -1; margin-top: 12px; }
+      .fg-ends { grid-column: 1 / -1; margin-top: 9px; }
+      .fg-ends b { display: inline; }
+    }
 
     /* Drie feiten */
     .facts { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }

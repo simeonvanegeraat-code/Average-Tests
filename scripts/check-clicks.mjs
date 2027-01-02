@@ -14,6 +14,7 @@
  * | `wealth` | /wealth/: elk land in het paneel tegen de databestanden, en het formulier |
  * | `tables` | elke sorteerknop van elke landentabel, twee keer |
  * | `rise` | het artikel over de pensioenleeftijd van 2027: elke rij van de tabel, en alle links |
+ * | `home` | de voorpagina: elk land in de elf cijfers, de bolletjes tegen de databestanden, de twee landkeuzes en de verrassing |
  * | `maps` | de kopieerknop bij een kaart, ook als de browser het kopiëren weigert |
  * | `links` | de kaartjes op /notes/, de links van en naar artikelen, en het spel bovenaan de voorpagina |
  * | `game` | /game/: een verloren, een gewonnen en een in één keer geraden spel, elke hint tegen de databestanden, delen, bewaren en middernacht |
@@ -42,6 +43,8 @@ const json = async (path) => JSON.parse(await readFile(new URL(`../data/${path}`
 const legal = await json('legal-retirement-age/index.json');
 const legalAhead = await json('legal-retirement-age/2027.json');
 const wealth = await json('wealth/index.json');
+const HOME = ['leaving-home', 'household-size', 'dwelling-size', 'working-life', 'working-hours', 'unemployment', 'pension-age', 'first-child', 'healthy-years'];
+const homeData = await Promise.all(HOME.map(async (key) => [key, await json(`${key}/index.json`)]));
 
 const { pages } = await indexablePages();
 const having = (marker) => pages.filter(({ html }) => html.includes(marker)).map(({ path }) => path);
@@ -426,6 +429,49 @@ async function links(browser, path, check) {
   }
 }
 
+/* ---------- de elf cijfers op de voorpagina ---------- */
+async function home(browser, path, check) {
+  const { ev } = browser;
+  await fresh(browser, path);
+  const pick = (selector, code) => browser.choose(selector, code);
+  /** Per cijfer waar de zichtbare bolletjes horen te staan, en wat er in het vak staat. */
+  const state = `Object.fromEntries([...document.querySelectorAll('[data-row]')].map((row) => [row.dataset.row, {
+    dots: [...row.querySelectorAll('[data-dot]:not([hidden])')].map((dot) => Number(dot.style.getPropertyValue('--at'))),
+    value: row.querySelector('[data-row-value]').textContent, note: row.querySelector('[data-row-note]').textContent, text: row.textContent }]))`;
+  const before = await ev(state);
+  check(Object.keys(before).length === 11 && Object.values(before).every(({ dots, note }) => dots.length === 1 && dots[0] >= 0 && dots[0] <= 100 && note), 'zonder land staat elk bolletje op Europa', JSON.stringify(before));
+
+  const codes = await ev(`[...document.querySelector('#pick-country-2').options].map((option) => option.value).filter(Boolean)`);
+  const wrong = [];
+  for (const code of codes) {
+    await pick('#pick-country-2', code);
+    const now = await ev(state);
+    for (const [key, data] of homeData) {
+      const current = data.countries.filter((country) => country.year === data.latestYear);
+      const values = current.map((country) => country.total);
+      const [low, high] = [Math.min(...values), Math.max(...values)];
+      const own = current.find((country) => country.code === code);
+      const want = own ? [((own.total - low) / (high - low)) * 100] : [];
+      if (now[key].dots.length !== want.length || want.some((at, n) => Math.abs(at - now[key].dots[n]) > 0.06)) wrong.push([code, key, now[key], want]);
+    }
+    for (const [key, { dots, text: said }] of Object.entries(now)) if (dots.some((at) => !(at >= 0 && at <= 100)) || /undefined|NaN|null|[{}]/.test(said)) wrong.push([code, key, dots, said]);
+  }
+  check(codes.length > 30 && wrong.length === 0, `alle ${codes.length} landen staan op de goede plek op elke schaal`, JSON.stringify(wrong[0]));
+
+  await pick('#pick-country-2', 'PL');
+  check((await ev(`document.querySelector('#pick-country').value`)) === 'PL' && (await ev(`${saved}.country`)) === 'PL', 'de keuze bij de cijfers staat ook bovenaan, en wordt bewaard');
+  await pick('#pick-country', 'SE');
+  check((await ev(`document.querySelector('#pick-country-2').value`)) === 'SE', 'de keuze bovenaan staat ook bij de cijfers');
+  const title = await ev(text('#ranks-title'));
+  await browser.click('[data-pick-random]');
+  const other = await ev(`document.querySelector('#pick-country-2').value`);
+  check(other && other !== 'SE' && (await ev(text('#ranks-title'))) !== title && (await ev(`${saved}.country`)) === 'SE', 'de verrassing kiest een ander land en bewaart het niet', other);
+  await pick('#pick-country-2', '');
+  check(same(await ev(state), before), 'terug naar Europa zet alles terug');
+  check((await ev(tooWide)) <= 0, 'niets steekt buiten beeld');
+  check(browser.errors.length === 0, 'geen fouten in de browser', browser.errors.join(' | '));
+}
+
 /* ---------- het land van de dag ---------- */
 async function game(browser, path, check) {
   const { ev, click, send } = browser;
@@ -663,6 +709,7 @@ const TESTS = {
   tables: [tables, having('data-country-table')],
   rise: [rise, having('class="rs-all"')],
   maps: [maps, both('/working-hours/', '/retirement-age/', '/wealth/', '/notes/retirement-age-2027/', '/notes/pension-age-europe/')],
+  home: [home, ['/', '/nl/']],
   links: [links, both('/', '/notes/', '/working-hours/', '/retirement-age/', '/unemployment/by-age/', '/wealth/', '/wealth/nl/', '/notes/pension-age-europe/', '/notes/eurostat-2021-series-break/')],
   game: [game, having('id="gm-data"')],
 };
